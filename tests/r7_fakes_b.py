@@ -116,6 +116,7 @@ def run_dom(script: str, **payload: Any) -> dict[str, Any]:
 # R8 I0 (S19): the coach files that are not use cases: the two pixel panes, the renderer (both
 # held to the panes' rules in tests/test_r13_seams.py) and the pure modules (`pure_problems`)
 COACH_PANES = ("console-coach-desk.js", "console-coach-workout.js", "console-coach-view.js")
+COACH_PANES += ("console-coach-bpcard.js",)  # R8 K: the BP reading card (no camera, no engine)
 PURE_MODULES = ("console-coach-geom.js", "console-coach-bp.js", "console-dock-layout.js")
 
 

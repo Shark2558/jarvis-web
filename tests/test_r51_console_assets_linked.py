@@ -141,6 +141,7 @@ NOT_IN_PAGE = {
     "console-coach-geom.js": ("console-coach-desk.js", "import('./console-coach-geom.js')"),
     "console-coach-view.js": ("console-coach-desk.js", "import('./console-coach-view.js')"),
     "console-coach-bp.js": ("console-coach-desk.js", "import('./console-coach-bp.js')"),
+    "console-coach-bpcard.js": ("console-coach-desk.js", "import('./console-coach-bpcard.js')"),
     "console-coach-reaction.js": ("console-coach-desk.js", "import('./console-coach-reaction.js')"),
     "console-coach-breath.js": ("console-coach-desk.js", "import('./console-coach-breath.js')"),
     "console-coach-water.js": ("console-coach-desk.js", "import('./console-coach-water.js')"),

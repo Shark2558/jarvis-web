@@ -2,7 +2,9 @@
 """R8 rows 217, 184 and 377 (docs/plans/r8-vision.md v8.0.4 sections 4.5, 4.6; I0 seam S12,
 builder B): camera setup, the off switches, camera health and the no-cloud camera check.
 Owner-only (`require_auth` + `current_user`), `no-store`, JSON object bodies of at most 16 KB.
-Errors are `{error, detail}` in plain words, never library text.
+Errors are `{error, detail}` in plain words, never library text. R8 review: per-owner write limits
+(`CHANGES_PER_MINUTE` for the setup's changes, `CHECKS_PER_MINUTE` for the camera check, which
+makes the home laptop probe a camera); past one, 429 `rate_limited`.
 
     GET  /v1/camera/spots    his cameras, rooms and switches, with `allowed`, `why` and `coach`
                              per camera (`jarvis.camera.spots.view_of`), the home kit's cameras
@@ -37,6 +39,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 
 from jarvis.api.auth import require_auth
 from jarvis.api.body import BodyTooLarge, read_capped
+from jarvis.api.coach import write_limit
 from jarvis.api.identity import current_user
 from jarvis.camera.health import HealthStore, HomeSeen, UnknownCamera
 from jarvis.camera.ports import CameraUnavailable
@@ -73,7 +76,16 @@ BAD = "That request isn't one JARVIS takes."
 NOT_HIS = "That camera isn't set up in Camera, Cameras."
 NO_KIT = "The camera check runs on your home laptop, which isn't linked yet: link it in Home."
 KIT_OFF = "Your home laptop didn't answer, so the camera can't be checked right now."
-router = APIRouter(prefix="/v1/camera", dependencies=[Depends(require_auth)])
+CHANGES_PER_MINUTE = 30  # a saved set, "cameras off", each device's health every 5 minutes
+CHECKS_PER_MINUTE = 6  # each check makes the home laptop probe a camera on his network
+router = APIRouter(
+    prefix="/v1/camera",
+    dependencies=[
+        Depends(require_auth),
+        Depends(write_limit("camera_changes", CHANGES_PER_MINUTE, but="/check")),
+        Depends(write_limit("camera_checks", CHECKS_PER_MINUTE, only="/check")),
+    ],
+)
 
 
 @dataclass

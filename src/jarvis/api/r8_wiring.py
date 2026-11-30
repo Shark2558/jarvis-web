@@ -34,7 +34,7 @@ from fastapi import FastAPI
 
 from jarvis.api.camera_spots import CameraSetupApp, build_camera_setup
 from jarvis.api.camera_spots import router as camera_router
-from jarvis.api.coach import CoachApp
+from jarvis.api.coach import CoachApp, WriteLimited, limited_answer
 from jarvis.api.coach import router as coach_router
 from jarvis.api.coach_day import router as day_router
 from jarvis.camera.health import camera_setup_privacy
@@ -75,6 +75,7 @@ Names = Callable[[str], Awaitable[Mapping[str, str]]]
 def install_r8_routes(app: FastAPI) -> None:
     for router in ROUTERS:
         app.include_router(router)
+    app.add_exception_handler(WriteLimited, limited_answer)  # R8 review: 429 {error, detail}
 
 
 def wire_r8(

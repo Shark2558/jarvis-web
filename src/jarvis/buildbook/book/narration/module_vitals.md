@@ -6,7 +6,7 @@ pages:
   "pg_module_vitals": "df6c2bc317fe5733"
   "pg_card_c44": "82626a80cc75e907"
   "pg_card_c54": "c0fb0155b89ba5f3"
-  "pg_card_c55": "4a46d0e5ed03c7af"
+  "pg_card_c55": "aa2b1e589cb43b64"
   "pg_card_c56": "807204726a181f73"
   "pg_card_c67": "d886a2ba380e16b0"
   "pg_screen_vitals": "2b2d7e74f855e8af"
@@ -76,7 +76,7 @@ pages:
 - [count:{{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}}] A background job looks at most every {{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}} seconds, and alerts only when a line crosses upwards.
 - The laptop speech kit's line shows only once the kit is set up: which engine heard and spoke last, and what the laptop costs a minute.
 - It never alerts, because a laptop asleep is normal, and voice falls back to Google by itself.
-- [count:{{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}}] Each registered camera gets its own line, amber when a camera that is switched on hasn't been seen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds.
+- [count:{{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}}] Each registered camera gets its own line, amber when a camera that is switched on hasn't been seen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds, and that line never alerts.
 - And a quiet screen-time line says whether ActivityWatch on your laptop can be read.
 - [count:{{fact:src/jarvis/vitals/brief.py:MAX_LINES}}] The morning brief names at most {{fact:src/jarvis/vitals/brief.py:MAX_LINES}} amber or red lines, and you can ask about them by voice.
 - [show:example] In the example, a domain renewal you added turns amber within the warning days, with one alert, and red with one more on the day it expires.

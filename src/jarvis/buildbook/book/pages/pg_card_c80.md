@@ -8,7 +8,7 @@ sources:
   "src/jarvis/config_voice.py": "cc7af41e22be3757"
   "src/jarvis/localspeech/client.py": "6e6755da76ff1a32"
   "src/jarvis/localspeech/desk.py": "2bd10408f3800e30"
-  "src/jarvis/vitals/own.py": "ad3604a0f4b14eab"
+  "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "src/jarvis/vitals/words.py": "7c2a4d6158218b19"
   "src/jarvis/voice/calls_bridge.py": "dee4357bb0a42ba0"
   "src/jarvis/voice/laptop.py": "c05c622c3b08fee0"

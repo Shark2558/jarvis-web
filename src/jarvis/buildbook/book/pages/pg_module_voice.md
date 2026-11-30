@@ -75,7 +75,7 @@ sources:
   "src/jarvis/localspeech/wakeword/streaming.py": "f40214e50c0c63c1"
   "src/jarvis/localspeech/wakeword/synth.py": "854c11974d520e49"
   "src/jarvis/localspeech/wakeword/verifier_train.py": "0fac06005967adc4"
-  "src/jarvis/vitals/own.py": "ad3604a0f4b14eab"
+  "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "src/jarvis/vitals/words.py": "7c2a4d6158218b19"
   "src/jarvis/voice/calls_bridge.py": "dee4357bb0a42ba0"
   "src/jarvis/voice/catalogue.py": "a7d5423e32e6e4ec"

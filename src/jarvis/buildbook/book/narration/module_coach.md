@@ -3,13 +3,13 @@ chapter: module_coach
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_module_coach": "673454098460b150"
+  "pg_module_coach": "601bcc3df3771bee"
   "pg_card_c84": "db5c135865ecbe70"
-  "pg_card_c85": "2863d59d4eb27c1d"
-  "pg_card_c86": "e49d309a38ad827e"
-  "pg_card_c87": "1bd89052737d2597"
-  "pg_card_c88": "4cc07dcc46858db5"
-  "pg_card_c89": "4bf59711b9e3c78d"
+  "pg_card_c85": "4ad7f3dea318a6b5"
+  "pg_card_c86": "7d35a4b222a2083a"
+  "pg_card_c87": "6893f4317ec1a357"
+  "pg_card_c88": "fe66f5f67a03ec93"
+  "pg_card_c89": "f36e04118ec27691"
   "pg_service_google_cloud_storage": "ccfcdb42514bcad4"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, all on your own devices.
@@ -62,7 +62,7 @@ pages:
 - One rule decides on every device and on the home laptop: every camera off, that camera off, its room off or never, or a camera that isn't yours.
 - A change made meanwhile on another device wins, and is shown to you instead.
 - [count:{{fact:src/jarvis/camera/spots.py:RECHECK_S}}] A looking device reads the switches when it starts, and every {{fact:src/jarvis/camera/spots.py:RECHECK_S}} seconds after that.
-- Vitals shows each camera as fine, amber when a switched-on camera hasn't been seen for a day, or switched off.
+- Vitals shows each camera as fine, amber when a switched-on camera hasn't been seen for a day, or switched off, and that line never alerts.
 - The check takes only an address on your home network, and the laptop talks to that camera alone.
 - [count:{{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}}] With the camera's internet blocked, the second stage passes only when everything answers in all {{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}} rounds, {{fact:src/jarvis/homebridge/camcheck.py:GAP_S}} seconds apart.
 - The camera's login stays on the laptop, and the answer names only which pieces worked.
@@ -131,12 +131,13 @@ pages:
 - [page:pg_card_c89] [show:title] The sixth part decides whom the coaches follow.
 - [show:plain] By default they follow everyone in view, and keep everyone's results: yours, enrolled people's, and numbered guests'.
 - Say "track me" and only you are followed; say "track" and a name, and that enrolled person is followed, on the home camera.
+- On the home camera, you are your own enrolled face, which you pick once in the Desk pane; until then, the person alone in view.
 - [show:how] The choice is kept as a kind and a Faces id, never a name.
 - A name becomes a person only through the Faces consent registry, and only when exactly one enrolled person has it.
 - [count:{{fact:src/jarvis/coach/people.py:GUESTS_MAX}}] A body JARVIS didn't know gets a guest id, at most {{fact:src/jarvis/coach/people.py:GUESTS_MAX}} guests, and you may rename a guest or merge it later.
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Each tally must fit its coach's shape, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} a day, sealed with JARVIS's own key.
 - [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] They stay {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days by default, and the Privacy panel counts, exports and deletes them with your passkey.
-- [count:{{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}}] When you ask, the brain reads your kept results, {{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}} days unless you say otherwise, and answers with counts.
+- [count:{{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}}] When you ask, the brain reads your kept results, {{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}} days unless you say otherwise, and answers with the numbers; a blood-pressure reading comes with its category and source.
 - [show:example] In the example, a neighbour becomes the first guest and you rename him, while a name nobody enrolled is politely refused.
 - [show:costs] It costs nothing in rupees: no AI and no outside service, only a few small writes.
 - [show:fails] Without the token key nothing is kept, and deleting one person's whole record from the Results tab isn't wired; Privacy deletes it instead.

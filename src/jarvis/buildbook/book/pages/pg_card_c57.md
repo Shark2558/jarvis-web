@@ -122,7 +122,7 @@ sources:
   "src/jarvis/buildbook/writer/__init__.py": "cbf8badf2e2309ad"
   "src/jarvis/buildbook/writer/carry.py": "d88742644ccf35e0"
   "src/jarvis/buildbook/writer/chapters.py": "c253ae7cc576a3e1"
-  "src/jarvis/buildbook/writer/checks.py": "e753b27107a46f37"
+  "src/jarvis/buildbook/writer/checks.py": "6b601e54e7b534e3"
   "src/jarvis/buildbook/writer/fill.py": "15da9b37dca0161e"
   "src/jarvis/buildbook/writer/http.py": "9668b3094fd7142d"
   "src/jarvis/buildbook/writer/model.py": "3b4a5d458ccc6e43"

@@ -15,7 +15,7 @@ sources:
   "src/jarvis/home/link.py": "165c8f9201511281"
   "src/jarvis/home/models.py": "1ed38e8733e48134"
   "src/jarvis/home/parts.py": "b36a459efc6d3aa3"
-  "src/jarvis/home/ports.py": "97cc1725876e1523"
+  "src/jarvis/home/ports.py": "4b538204b4122b00"
   "src/jarvis/home/privacy.py": "22b4bdd8c270d811"
   "src/jarvis/home/signing.py": "4499c07dbb6aa847"
   "src/jarvis/home/store.py": "df4eb9b455c772e0"

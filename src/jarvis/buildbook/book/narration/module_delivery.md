@@ -3,11 +3,11 @@ chapter: module_delivery
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_module_delivery": "50bfbeeafa067d24"
+  "pg_module_delivery": "3ae5df4cbd6c7216"
   "pg_card_c49": "680c426e27d8e66d"
   "pg_card_c50": "8d10c4707cf79f68"
   "pg_card_c58": "6cf39816086b3a9e"
-  "pg_card_c59": "083c4342593411e9"
+  "pg_card_c59": "92e0cdfbd7f301ed"
   "pg_card_c66": "c86cb20aa78e3fe9"
   "pg_service_cloud_run": "4de48cc894d8aa97"
   "pg_service_cloud_scheduler": "dfd852efa753ba2d"
@@ -21,7 +21,7 @@ pages:
 - [edge:pr>tests] The change goes straight to the checks.
 - [node:tests] The unit tests run on both supported Python versions, beside a Firestore emulator, the browser tests, the mock evals and the visual gate.
 - The mock evals include the phone calls' language check, run scripted, with no network and no paid speech.
-- They also check your own wake word's training, on made-up sounds.
+- They also check your own wake word's training, on made-up sounds, and the camera and workout coaches, on made-up data.
 - [edge:tests>blocked] When any check fails, the merge is blocked until the change is fixed.
 - [edge:tests>build] Once every check passes and the change is merged, it moves on to be built.
 - [node:build] The new image is built with the exact package versions written in a locked list.
@@ -71,7 +71,7 @@ pages:
 - [show:plain] Each skill has fixed cases for right answers, tricks hidden in e-mails or web pages, privacy, and staying inside your budget.
 - Each exam also holds a deliberately broken version that must fail, which proves the exam really catches problems.
 - [show:how] The mock evals run every suite against a fake AI that always answers the same way, so the results repeat and cost nothing.
-- The suites cover the core loop, the calendar, the brief, memory, voice, attached documents, the phone calls' language check, your own wake word and more.
+- The suites cover the core loop, the calendar, the brief, memory, voice, attached documents, the phone calls' language check, your own wake word, the camera coaches, the workout coaches on made-up sessions and more.
 - A run against the real AI shows a rupee estimate and waits for your typed YES; a safety stop ends it if spending goes well past that.
 - The visual gate opens each console panel at desktop and phone size, in Night and Day.
 - It fails on overlaps, low contrast, and touch targets too small for a finger.

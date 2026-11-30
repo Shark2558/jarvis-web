@@ -3,39 +3,37 @@ chapter: story_planned
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_chapter_planned": "8cb4f7b26c8b303f"
+  "pg_chapter_planned": "67f2e355d7ea9f2d"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
 - Every other page of this book describes the code as it runs now. This one looks ahead.
-- But first, what has just left the list: this release, {{fact:release.label}}, Vision core and your desk camera, is built.
-- It brings the vision engine on your devices, camera setup with the no-cloud check, posture and your day, and the desk coaches.
-- It also brings home vision on the laptop, tracking everyone or just one person, and a bar you arrange yourself.
-- Next comes the fitness coach at your workout spot, then the kitchen vision uses.
+- But first, what has just left the list: this release, {{fact:release.label}}, the fitness coach at your workout spot, is built.
+- It brings the Workout pane on a phone on a tripod, with strength and form, flow and balance, and dynamic moves.
+- It also brings a partner stretch, a walk, sit to stand and your meal pace, all practice only.
+- It follows R8, the vision core and your desk camera, built just before it.
+- Next comes the kitchen vision uses, in R9.
 - Later come care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
-- A few things wait from this release: the model files' pins, the object model's licence, and a try on the real home camera.
+- A few things still wait: the model files' pins, the object model's licence, and a try on the real home camera and a real upright phone.
 - And before any public launch, your own wake-word model, with freely licensed parts under it.
-- None of it is built yet, and plans can change.
+- None of it is built yet, and plans change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
 - So a reader never mistakes a plan for a feature.
 - Its roadmap lists the next releases in the order you set, with what each one holds, and says plainly that nothing in it is built.
-- Each release also has its own plan, which says what it holds and what it leaves for later.
+- Each release has a plan, which says what it holds and what it leaves for later.
+- This release has none of its own: the plan before it holds both, first the desk camera, then the workout coaches.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
-- [node:built] It starts with {{fact:release.label}}, built: your desk camera.
-- Its plan holds the desk camera's coaches, camera setup with its off switches and the no-cloud check, the home laptop's vision, tracking and your own bar.
-- The guide's cards for these parts call them built and joined, though not yet deployed, so this book describes them as built.
+- [node:built] It starts with {{fact:release.label}}, built: your workout spot.
+- The guide's cards for its parts, and for the desk camera's, call them built and joined, though not yet deployed, so this book describes them as built.
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
+- The guide adds that on an upright phone the workout coaches' angles skew, and that your tai chi and dance recordings have no delete yet.
 - So today the pose and hands models say not installed, and the coaches that need them wait.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.
 - [node:tour] It reads its next and after-that lines from the top rows of the roadmap.
-- [edge:guide>workout] First on the roadmap now comes your workout spot.
-- [node:workout] The next release makes the phone on a tripod a personal trainer, counting reps and timing holds from fixed rules, with no AI.
-- [node:tripod] Here you play a part: you set the phone up where you exercise and run its setup test.
-- [edge:tripod>workout] Only then do its coaches begin.
-- [edge:workout>kitchen] And then the kitchen.
+- [edge:guide>kitchen] First on the roadmap now comes the kitchen.
 - [node:kitchen] R9 brings the kitchen vision uses, on the same engine on your devices.
 - [edge:kitchen>later] Beyond that, the list goes on.
 - [node:later] Later come R10, with care uses and a fitness coach, and R12, with smart-home extras.
@@ -46,17 +44,16 @@ pages:
 - [node:launch] Before any public launch, you train your own wake-word model on the laptop, and it needs a freely licensed source for the feature models it reads.
 - The guide adds that the speaker check's model slot is still empty.
 - [show:example] In the made-up example, Priya opens the Book on her phone one evening.
-- She wonders whether JARVIS can already count her squats.
-- She opens this chapter, and finds the workout coach at the top of the list, now that the desk camera release is built.
-- So she doesn't hunt for it in the console.
-- She turns instead to the Camera coaches chapter, which tells her what the desk coaches need from her today, and presses Play to hear it.
-- Then she makes a note to look again after the next release.
+- She wonders whether JARVIS counts her squats yet.
+- She opens this chapter, and finds the workout coach is no longer on the list: it was built in this release, and the kitchen is now at the top.
+- So she turns to the Camera coaches chapter, which tells her how to set the phone up on its tripod and what each session counts.
+- She presses Play to hear it, and makes a note to look here again after the next release.
 - [show:costs] Reading this list costs nothing.
 - What a release on it would cost is worked out in that release's own plan, before any work starts, and is not guessed here.
-- This release did exactly that: its plan priced it at nothing a month.
-- All the looking happens on your own devices, the coaches use fixed rules instead of AI calls, and there is no new account or key.
+- This release and the one before it did exactly that: their plan priced them at nothing a month.
+- All the looking happens on your own devices, the coaches use fixed rules instead of AI calls, the counts are spoken in the browser's own voice, and there is no new account or key.
 - [show:fails] A roadmap row goes out of date when plans change.
 - The guide is updated with each release, and its change log at the end says what moved.
-- A plan's own change log says what changed in it after approval, as this release's records the answers that changed its decisions.
+- A plan's own change log says what changed in it after approval, as this plan records the answers that changed its decisions.
 - The roadmap follows the order relayed from your release plan, which isn't kept with the code, so a change there reaches this chapter only when the guide is updated.
 - That is the road ahead: in your order, honestly marked, and never mistaken for what runs today.

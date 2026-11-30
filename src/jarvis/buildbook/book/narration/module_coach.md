@@ -3,18 +3,24 @@ chapter: module_coach
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_module_coach": "601bcc3df3771bee"
+  "pg_module_coach": "9bdbb0998a1f36ff"
   "pg_card_c84": "db5c135865ecbe70"
   "pg_card_c85": "4ad7f3dea318a6b5"
   "pg_card_c86": "7d35a4b222a2083a"
-  "pg_card_c87": "6893f4317ec1a357"
+  "pg_card_c87": "18d0f3b6c719286b"
   "pg_card_c88": "fe66f5f67a03ec93"
   "pg_card_c89": "f36e04118ec27691"
+  "pg_card_c91": "b676aeb3d8dd2e95"
+  "pg_card_c92": "3b5add5041a7d9c4"
+  "pg_card_c93": "b0b717d648a04586"
+  "pg_card_c94": "9e2a20d39a487e76"
+  "pg_card_c95": "da071140ad657597"
   "pg_service_google_cloud_storage": "ccfcdb42514bcad4"
 ---
-- [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, all on your own devices.
+- [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk and at your workout spot, all on your own devices.
 - [show:plain] The home camera sees the whole of you at the desk, and its pictures are looked at on the home laptop only.
 - The laptop's webcam is for short sessions with your face and hands, and for reading your blood-pressure monitor.
+- A phone on a tripod is your trainer for strength, flow, dynamic moves and gentler practice measures.
 - Posture notes, a strip of your day, screen time, short exercises and that reading all come from fixed rules, never from an AI.
 - Nothing is recorded: only counts, times and scores are kept, sealed, and you can export or delete them in the Privacy panel.
 - [show:overview] Here is the whole path, from a camera to a kept result.
@@ -23,6 +29,7 @@ pages:
 - [edge:check>home] A home camera is used only once the home laptop has checked that it still answers with its internet blocked.
 - [edge:switches>webcam] On the webcam, the engine in your browser does the looking, and hands each result only to the coach your tap started.
 - [count:{{fact:src/jarvis/vision/results.py:BODIES_MAX}}] It now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands, and reads a monitor's digits.
+- [edge:switches>phone] On the tripod phone, a session fills the screen, and the phone's own browser does the looking for the workout coaches.
 - [edge:switches>home] On the home camera, the home laptop reads the smaller stream, looks at each frame and drops it.
 - [node:faces] Who a body is comes only from faces enrolled with consent; anyone else is a guest of that session.
 - [node:rules] Fixed rules then turn what was seen into short views and tallies, never a picture.
@@ -37,7 +44,7 @@ pages:
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}, inside the database's free use.
 - [show:fails] Until the model files are pinned, the coaches that need the pose and hands tasks don't start.
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
-- The workout coaches, for a phone on a tripod, are planned for the next release.
+- On an upright phone the workout coaches' angles skew, because they don't yet pass the picture's shape to the shared geometry.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
 - [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
 - [show:how] The live driver runs only during a look you started with a tap, and hands each result, one body at a time, to the coaches that look named.
@@ -141,6 +148,58 @@ pages:
 - [show:example] In the example, a neighbour becomes the first guest and you rename him, while a name nobody enrolled is politely refused.
 - [show:costs] It costs nothing in rupees: no AI and no outside service, only a few small writes.
 - [show:fails] Without the token key nothing is kept, and deleting one person's whole record from the Results tab isn't wired; Privacy deletes it instead.
+- [page:pg_card_c91] [show:title] The seventh part is the Workout pane, on a phone on a tripod.
+- [show:plain] You check that the phone sees all of you and that the floor is clear, then pick a session, and the phone's screen becomes your scoreboard.
+- Lines draw your body instead of the picture, only the numbers are kept, and the picture never leaves the phone.
+- [show:overview] Here is one session, from your tap to what is kept.
+- [node:tap] It starts with your tap on a session.
+- [edge:tap>setup] Some sessions ask first: a wall or a spotter for a handstand, marks for agility, your partner's agreement, or the course length for the walk.
+- [node:switches] Then this phone's switches in Cameras are read, and a camera or room switched off starts nothing.
+- [node:camera] The front camera starts, and the session fills the screen, so you read it from across the room.
+- [node:coaches] The engine hands each frame's points only to that session's coaches, with your setup on every one.
+- [edge:coaches>lines] The body lines keep only each body's newest points, in the phone's memory, and drop them when the look pauses or ends.
+- [node:view] Counts and times show as big tiles, a slip in form as a tip, and the browser's own voice says each new count and tip.
+- [edge:view>pause] Pause stops the camera and keeps the counts, and only a tap starts it again.
+- [edge:view>keep] Stop keeps each body's tally: counts, times and scores only, and for a partner stretch only yours.
+- [edge:view>routine] A tai chi or dance recording is saved as joint angles only, never as a result.
+- [count:{{fact:src/jarvis/api/coach.py:WRITES_PER_MINUTE}}] The coach routes take at most {{fact:src/jarvis/api/coach.py:WRITES_PER_MINUTE}} writes a minute for you.
+- [show:example] In the example, a squat session counts your reps and tempo, gives one tip on depth, and a handstand waits until you tap that a wall is behind you.
+- [show:costs] It costs nothing: the counting runs on the phone with fixed rules, and the voice is the browser's own.
+- [show:fails] If the camera is blocked or switched off, nothing starts, and until the pose model is pinned no session looks at all.
+- [page:pg_card_c92] [show:title] The eighth part is strength and form.
+- [show:plain] One coach counts your reps and their tempo, and finds by itself whether you are doing squats, lunges, push-ups, curls, presses or jumping jacks.
+- Others tick off a warm-up, count band work, give one fixed form tip a rep, and time your plank and keep it straight.
+- [show:how] Each rep is a dip below a low line and a rise above a high one, so a half rep never counts.
+- Form judges each rep once, at its end, and shows only the first rule broken.
+- Before you start, the space check names anything on the floor you might trip on, and keeps nothing.
+- [show:example] In the example, the checklist ticks your warm-up, the squats are counted set by set, and a sagging push-up gets the tip to lift your hips.
+- [show:costs] It costs nothing: fixed rules on the phone, with no AI call.
+- [show:fails] A body half out of view counts nothing, and on an upright phone squat depth and the tips may be off.
+- [page:pg_card_c93] [show:title] The ninth part is flow and balance.
+- [show:plain] Yoga recognises the poses on its list and times each hold, balance times one foot off the floor and scores how steady you were, and Pilates follows the mat sequence step by step.
+- For tai chi and dance you record your own routine once, and from then on the phone compares you with it.
+- [show:how] A recording keeps the directions of your torso, arms and legs on a fixed grid, angles only, never a picture.
+- [count:{{fact:src/jarvis/coach/store.py:ANGLES_MAX}}] It is sealed in its own record, at most {{fact:src/jarvis/coach/store.py:ANGLES_MAX}} rows.
+- Tai chi takes your recording's pauses as the form's steps, and dance scores how well you keep time with it.
+- [show:example] In the example, your best hold is a warrior pose, a roll up done too early is called out, and your recorded form is followed step by step.
+- [show:costs] It costs nothing: fixed rules on the phone, and a recording is one small sealed record.
+- [show:fails] With no recording yet, tai chi and dance offer to record one first, and a recording has no delete yet: recording again replaces it.
+- [page:pg_card_c94] [show:title] The tenth part is dynamic moves.
+- [show:plain] Shadowboxing tells your punches apart, agility times your runs between marks you tap, jumps work out your height from your time in the air, and the kettlebell coach tells a hinge from a squat.
+- The handstand coach has a firm rule: it times nothing until you say there is a wall behind you or a spotter with you.
+- [show:how] During a hold it warns as your hips drift, shows come down now past the limit, and tells you to come down safely if it loses sight of you.
+- [show:example] In the example, a combination of jab, cross and hook is read, and a drifting handstand is told to come down.
+- [show:costs] It costs nothing: fixed rules on the phone.
+- [show:fails] At the phone's usual frame rate, punch types and jump heights are shown as about right.
+- [page:pg_card_c95] [show:title] The eleventh part is the gentler practice measures.
+- [show:plain] The partner stretch measures only your stretch while someone helps you, and never tracks your partner at all.
+- The six-minute walk counts laps along a course you measured, sit to stand counts your stands from a chair, and meal pace counts your bites.
+- [show:how] The phone matches no face, so a body is taken as you only when it comes alone in view first, shortly after your consent tap.
+- Every other body is frozen for the whole session: no point, count, time or angle.
+- At the table, anyone else in view pauses the meal count, and a bite while paused is never counted.
+- [show:example] In the example, your stretches are kept and nothing about your partner, and the walk counts its laps along your course.
+- [show:costs] It costs nothing: fixed rules on the phone.
+- [show:fails] Without the consent tap every body stays frozen, and without a course length the walk counts nothing.
 - [page:pg_service_google_cloud_storage] [show:title] Last, Google Cloud Storage, the one outside service in this chapter.
 - [show:plain] It is Google's file store, where MediaPipe publishes the model files the home laptop's coaches use.
 - Nothing of yours ever goes to it: no picture, no result and no account detail.

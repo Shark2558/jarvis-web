@@ -110,10 +110,10 @@ OPTS = write.Options(flows=FLOWS, layer_of={"demo": "L4", "config": "X"}, licenc
 
 
 def test_the_generator_refuses_a_card_in_no_module(tmp_path: Path) -> None:
-    """Through the join with the real module map: C84 is placed nowhere, so no book is built (R18
-    placed C74-C78 in the Phone calls module, R5.2 C79-C83 in Voice)."""
-    with pytest.raises(GenError, match="cards in no module.*C91"):
-        write.build(a_repo(tmp_path, c74=True, card_id="C91"), OPTS)
+    """Through the join with the real module map: C96 is placed nowhere, so no book is built (R18
+    placed C74-C78 in the Phone calls module, R5.2 C79-C83 in Voice, R8.1 C91-C95 in coach)."""
+    with pytest.raises(GenError, match="cards in no module.*C96"):
+        write.build(a_repo(tmp_path, c74=True, card_id="C96"), OPTS)
 
 
 def test_the_join_writes_the_pages_into_facts_json(

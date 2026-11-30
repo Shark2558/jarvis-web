@@ -1,4 +1,4 @@
-Version v8.1.2 · 30 Nov 2026, 14:29 IST · Release R8.1 · Status: Current · Owner: 🛠 Mark XXVI
+Version v8.1.2 · 30 Nov 2026, 14:52 IST · Release R8.1 · Status: Current · Owner: 🛠 Mark XXVI
 
 # JARVIS Architecture & Technology Guide
 
@@ -2713,8 +2713,8 @@ Playwright, ruff, mypy and the like) are described in the technology table, sect
   review merged): cards C91 to C95 as built, each with its modules, routes, collections, cost and
   how it fails, from the code; R8.1's 21 console modules move from C87 (stubs) to them, so
   `scripts/arch_coverage.py` still finds every console module in a card's code field; the
-  opening, the layers table, 2.1, C01, C87, 6.2, section 10 and the glossary; the roadmap's R8.1
-  row removed (built). `scripts/arch_coverage.py` passes. The diagrams are unchanged.
+  opening, the layers table, 2.1, C01, C87, 6.2, 6.6 (the recordings have no delete yet), section
+  10 and the glossary; the roadmap's R8.1 row removed (built). `scripts/arch_coverage.py` passes. The diagrams are unchanged.
 
 ## Change log
 
@@ -2760,4 +2760,4 @@ Playwright, ruff, mypy and the like) are described in the technology table, sect
 | v8.0.2 | 30 Nov 2026, 14:20 IST | R8 | The combined review: C87 names builder K's reading card (`console-coach-bpcard.js`, so `scripts/arch_coverage.py` passes again) and `aspectOf`; C88 and C89: "me" on the home camera is his enrolled face (Your face), the lone body only until he picks it; C85: a camera's Vitals line never alerts | 🛠 Mark XXVI |
 | v8.1.0 | 28 Nov 2026, 09:47 IST | R8.1 | R8.1 I1: the version line moves to R8.1 (the repository is 8.1.0); nothing else changes here: R8.1's card (C90) and the workout pages come at R8.1's Book step | 🛠 Mark XXVI |
 | v8.1.1 | 30 Nov 2026, 14:40 IST | R8.1 | R8.1's review branch joins R8 as reviewed (v8.0.2); R8.1's own card takes the next free number after C90 (C90 is the bar) at R8.1's Book step | 🛠 Mark XXVI |
-| v8.1.2 | 30 Nov 2026, 14:29 IST | R8.1 | R8.1's Book step (after its I1 join and R8's review): cards C91 The Workout pane on the tripod phone (the picker, a full-screen session, the setups, the recordings, the band's anchor, the body lines drawn on the phone only), C92 Strength and form, C93 Flow and balance (tai chi and dance against his own recording in `coach_routines`), C94 Dynamic moves (a handstand only with a wall or a spotter) and C95 Partner stretch (the partner never tracked), six-minute walk, sit to stand and meal pace, naming R8.1's 21 console modules (from C87, where they were stubs), their tests, fixtures and evals; C87's stubs and its built reading card taken out of "Not done", its `coach_routines` line; the opening (this edition, the program at v8.1.0, R8.1), the layers table, 2.1, C01, 6.2, section 10 (the coaches' angles on an upright phone), the roadmap's R8.1 row removed (built), the glossary (body lines, Workout pane); this edition line | 🛠 Mark XXVI |
+| v8.1.2 | 30 Nov 2026, 14:52 IST | R8.1 | R8.1's Book step (after its I1 join and R8's review): cards C91 The Workout pane on the tripod phone (the picker, a full-screen session, the setups, the recordings, the band's anchor, the body lines drawn on the phone only), C92 Strength and form, C93 Flow and balance (tai chi and dance against his own recording in `coach_routines`), C94 Dynamic moves (a handstand only with a wall or a spotter) and C95 Partner stretch (the partner never tracked), six-minute walk, sit to stand and meal pace, naming R8.1's 21 console modules (from C87, where they were stubs), their tests, fixtures and evals; C87's stubs and its built reading card taken out of "Not done", its `coach_routines` line; a tai-chi or dance recording has no delete and no Privacy row yet (C93, 6.2, 6.6, section 10); the opening (this edition, the program at v8.1.0, R8.1), the layers table, 2.1, C01, 6.2, section 10 (the coaches' angles on an upright phone), the roadmap's R8.1 row removed (built), the glossary (body lines, Workout pane); this edition line | 🛠 Mark XXVI |

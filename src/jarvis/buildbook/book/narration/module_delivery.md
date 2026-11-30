@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
   "pg_module_delivery": "50bfbeeafa067d24"
-  "pg_card_c49": "08c10f4ef4b34297"
+  "pg_card_c49": "680c426e27d8e66d"
   "pg_card_c50": "8d10c4707cf79f68"
   "pg_card_c58": "6cf39816086b3a9e"
   "pg_card_c59": "083c4342593411e9"
@@ -46,7 +46,7 @@ pages:
 - [show:plain] Settings are read from the server's environment when JARVIS starts, and secret values are held in a type that never prints them.
 - [show:how] On Cloud Run, JARVIS refuses unsafe settings at start-up, such as developer mode, token-only sign-in, or an AI choice without its key.
 - [count:{{fact:src/jarvis/config.py:MIN_SESSION_SECRET_LEN}}] Google sign-in also needs a session secret of at least {{fact:src/jarvis/config.py:MIN_SESSION_SECRET_LEN}} characters.
-- The phone calls' settings, their speech keys, prices, caps and keeping time, sit in a group of their own, and the laptop speech kit's address and key in another, all loaded and checked the same way.
+- The phone calls' settings sit in a group of their own, the laptop speech kit's address and key in another, and the camera coaches' switch and keeping time in a third, all loaded and checked the same way.
 - [show:example] In the made-up example, Imran forgets that secret, and the server stops at once with a message naming the setting, before it serves a single page.
 - [show:costs] Reading settings costs nothing; a few extra secrets in Google's Secret Manager may cost a few rupees a month, which is Unverified.
 - [show:fails] A failed check names the setting, never its value, and a missing optional key just leaves its feature off.

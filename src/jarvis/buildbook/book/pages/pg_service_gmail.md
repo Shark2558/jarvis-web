@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
   "src/jarvis/brief/deliver.py": "b961684f4ad40dc0"
-  "src/jarvis/config.py": "965b3658da16361e"
+  "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/integrations/google.py": "5e687c47689b959b"
   "src/jarvis/tools/gmail.py": "b20d7099344ef32a"
 ---

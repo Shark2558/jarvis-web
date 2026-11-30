@@ -3,7 +3,7 @@ chapter: module_android
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_module_android": "665ef44d0430e321"
+  "pg_module_android": "64ff7ab4d4908dd0"
   "pg_card_c62": "cd56c82ba4deb235"
   "pg_card_c64": "96ee0e66356181e1"
   "pg_card_c65": "6608284f309c2e1b"

@@ -249,3 +249,39 @@ def test_review_without_faces_the_route_says_it_is_not_built() -> None:
     c, _ = _client(None)
     assert c.get("/v1/coach/me").json() == {"me": None, "name": None, "choices": []}
     assert c.put("/v1/coach/me", json={"name": "Arun"}).status_code == 501
+
+
+# ---- the cost: switch reads per report (R8 review, MEDIUM) -------------------------------------
+class Counting:
+    """Counts the reads of B's switches and the target document."""
+
+    def __init__(self, sw: Any, setup: Any, target: Any) -> None:
+        self.n = 0
+        spots_get, target_read = setup.spots.get, target.read
+
+        async def spots(uid: str) -> Any:
+            self.n += 1
+            return await spots_get(uid)
+
+        async def both(uid: str) -> Any:
+            self.n += 1
+            return await target_read(uid)
+
+        setup.spots.get, target.read = spots, both
+
+
+async def test_review_reports_reuse_one_switch_read_and_a_change_is_seen_at_once() -> None:
+    clock = [NOW]
+    setup, _, _, target, sw, live = _rig()
+    sw.clock = lambda: clock[0]
+    await setup.spots.put(UID, _spots(), base_rev=0)
+    count = Counting(sw, setup, target)
+    nudger = Nudger()
+    handler = W.CoachReports(live, nudger, sw)  # type: ignore[arg-type]
+    for i in range(20):  # a minute of views (the laptop's cap: 20 a minute)
+        clock[0] = NOW + i
+        await handler.handle(UID, _report(ANA, track=2))
+    assert count.n <= 2 * 2  # at most one read of each document per 10 seconds
+    await target.set_me(UID, ANA)  # a change: pushed and read again at once
+    await handler.handle(UID, _report(ANA, track=2))
+    assert nudger.asked == [70.0]  # his face now: no stale "not him"

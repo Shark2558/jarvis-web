@@ -67,6 +67,7 @@ ROUTERS = (coach_router, day_router, camera_router)
 DESK_HOME_USES: tuple[str, ...] = tuple(
     u.id for u in USE_CASES if u.source == "home" and u.spot == "desk"
 )
+SWITCHES_TTL_S = 10.0  # R8 review: one read of the switches serves the reports of 10 seconds
 SWEEP_JOB = "coach_sweep"
 SWEEP_BUDGET_S = 20.0
 Names = Callable[[str], Awaitable[Mapping[str, str]]]
@@ -133,27 +134,45 @@ def wanted_of(spots: Spots, target: TrackTarget, me: str | None = None) -> Wante
 
 
 class CoachSwitches:
-    """HomeLive's reader and push: B's sealed switches and the target store, read each time."""
+    """HomeLive's reader and push: B's sealed switches and the target store. R8 review: a read
+    serves the reports of `SWITCHES_TTL_S` (each report read them twice: up to ~58k Firestore
+    reads a day at the laptop's view cap); every change on this server is pushed through `push`,
+    which reads afresh and refreshes it at once."""
 
-    def __init__(self, setup: CameraSetupApp, target: TargetStore) -> None:
+    def __init__(
+        self,
+        setup: CameraSetupApp,
+        target: TargetStore,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._setup, self._target = setup, target
         self.live: HomeLive | None = None
+        self.clock = clock
+        self._last: dict[str, tuple[float, Wanted]] = {}
 
     async def read(self, uid: str) -> Wanted | None:
+        last = self._last.get(uid)
+        if last is not None and 0 <= self.clock() - last[0] < SWITCHES_TTL_S:
+            return last[1]
+        return await self._fresh(uid)
+
+    async def _fresh(self, uid: str, spots: Spots | None = None) -> Wanted | None:
         try:
-            target, me = await self._target.get(uid), await self._target.me(uid)
-            return wanted_of(await self._setup.spots.get(uid), target, me)
+            target, me = await self._target.read(uid)
+            found = spots if spots is not None else await self._setup.spots.get(uid)
+            wanted = wanted_of(found, target, me)
         except Exception as exc:  # noqa: BLE001 - unreadable: HomeLive uses the last push
             log.warning("coach switches unreadable", extra={"error": type(exc).__name__})
+            self._last.pop(uid, None)
             return None
+        self._last[uid] = (self.clock(), wanted)
+        return wanted
 
     async def push(self, uid: str, spots: Spots | None = None) -> None:
         if self.live is None:
             return
-        found = None
-        if spots is not None:
-            found = wanted_of(spots, await self._target.get(uid), await self._target.me(uid))
-        wanted = found or await self.read(uid)
+        wanted = await self._fresh(uid, spots)
         if wanted is None:
             return
         target = TrackTarget(kind=wanted.target, person=wanted.person)  # type: ignore[arg-type]

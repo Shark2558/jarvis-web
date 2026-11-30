@@ -133,15 +133,22 @@ class TargetStore:
         return f"{self._prefix}{COLLECTION}/{uid}"
 
     async def get(self, uid: str) -> TrackTarget:
+        return (await self.read(uid))[0]
+
+    async def read(self, uid: str) -> tuple[TrackTarget, str | None]:
+        """The target and his face's id (`me`) from one read of the document."""
         doc = await self._docs.get(self._path(uid))
         if not doc:
-            return EVERYONE
+            return EVERYONE, None
+        found = doc.get("me")
+        me = found if isinstance(found, str) and re.fullmatch(PERSON_ID, found) else None
         try:
-            return TrackTarget.model_validate(
+            target = TrackTarget.model_validate(
                 {"kind": doc.get("kind"), "person": doc.get("person")}
             )
         except ValidationError:
-            return EVERYONE
+            return EVERYONE, me
+        return target, me
 
     async def set(self, uid: str, target: TrackTarget) -> TrackTarget:
         await self._write(uid, target, await self.me(uid))
@@ -149,9 +156,7 @@ class TargetStore:
 
     async def me(self, uid: str) -> str | None:
         """R8 review (G36): his own enrolled face's fp_ id, or None while he hasn't said."""
-        doc = await self._docs.get(self._path(uid))
-        found = doc.get("me") if doc else None
-        return found if isinstance(found, str) and re.fullmatch(PERSON_ID, found) else None
+        return (await self.read(uid))[1]
 
     async def set_me(self, uid: str, person: str | None) -> str | None:
         if person is not None and (

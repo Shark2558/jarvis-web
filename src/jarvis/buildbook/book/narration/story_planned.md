@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_chapter_planned": "8cb4f7b26c8b303f"
+  "pg_chapter_planned": "5007123ba18fa1e8"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
@@ -13,7 +13,7 @@ pages:
 - It also brings home vision on the laptop, tracking everyone or just one person, and a bar you arrange yourself.
 - Next comes the fitness coach at your workout spot, then the kitchen vision uses.
 - Later come care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
-- A few things wait from this release: the model files' pins, the object model's licence, and a try on the real home camera.
+- A few things wait from this release: the object model's licence, and a try on the real home camera.
 - And before any public launch, your own wake-word model, with freely licensed parts under it.
 - None of it is built yet, and plans can change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
@@ -26,7 +26,7 @@ pages:
 - The guide's cards for these parts call them built and joined, though not yet deployed, so this book describes them as built.
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
-- So today the pose and hands models say not installed, and the coaches that need them wait.
+- So the pose and hands models are pinned from two downloads that agreed, with no fingerprint from their maker to compare them with.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.

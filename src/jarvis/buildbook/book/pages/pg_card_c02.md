@@ -278,7 +278,7 @@ sources:
   "src/jarvis/api/static/console-vault.js": "7693be82eb53b3c8"
   "src/jarvis/api/static/console-vision-check.js": "65dcccea6f5e593b"
   "src/jarvis/api/static/console-vision-r13.js": "257e08f6dbb85e66"
-  "src/jarvis/api/static/console-vision-r8.js": "fa9c18ebe44e1683"
+  "src/jarvis/api/static/console-vision-r8.js": "66d8f3495c14112e"
   "src/jarvis/api/static/console-vision.js": "463a46bc9eeb15ba"
   "src/jarvis/api/static/console-vitals.css": "ed1d8054cbb99e6d"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"

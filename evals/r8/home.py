@@ -232,8 +232,12 @@ async def _d4_model(tmp: Path) -> dict[str, Any]:
     changed = E.MediaPipePose(tmp, load=_fake_mediapipe, pins=pins)
     if changed.status() != E.READY or changed.model != "lite":
         failures.append("a changed full model file was loaded (or the good lite one was not)")
-    if E.MediaPipePose(tmp, load=_never).status() != E.NOT_PINNED:
+    blank = {k: type(p)(p.name, "", 0, p.licence, p.source) for k, p in E.POSE_MODELS.items()}
+    if E.MediaPipePose(tmp, load=_never, pins=blank).status() != E.NOT_PINNED:
         failures.append("a model with no pin was loaded")
+    # the shipped pins (ADR-50) never take these made-up bytes for the reviewed files
+    if E.MediaPipePose(tmp, load=_never).status() != E.CHANGED_MODEL:
+        failures.append("a file that isn't the shipped pin's was loaded")
     return _case("d4_model", failures)
 
 

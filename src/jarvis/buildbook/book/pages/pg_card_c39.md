@@ -10,14 +10,14 @@ sources:
   "deploy/home/frigate/README.txt": "fe9736516a619a9d"
   "deploy/home/frigate/config.yml": "1f68e068fe75298f"
   "deploy/home/homeassistant/configuration.yaml": "953add6ef76bbe0a"
-  "deploy/home/models/.gitignore": "8d9a294fd35f1cee"
+  "deploy/home/models/.gitignore": "4d90fc4357b59c72"
   "deploy/home/models/LICENSE-sface-Apache-2.0.txt": "cfc7749b96f63bd3"
   "deploy/home/models/LICENSE-yunet-MIT.txt": "c83b8120c50ccbd4"
-  "deploy/home/models/MODELS.txt": "5f95fe81a8f35239"
+  "deploy/home/models/MODELS.txt": "27b5c853912ca2b4"
   "deploy/home/mosquitto/acl": "39c602bca80a945f"
   "deploy/home/mosquitto/mosquitto.conf": "82979e5f4e46fbe0"
   "deploy/home/setup-windows.ps1": "7378aa83970169c5"
-  "deploy/home/setup-wsl.sh": "0622754cb5e95a4e"
+  "deploy/home/setup-wsl.sh": "09bc3e0f918fed58"
   "deploy/home/start-home.ps1": "b7b542257f3142ce"
   "deploy/home/stop-home.ps1": "80a7e2e8e35e8e7f"
   "deploy/home/wslconfig.example": "ea540076246a7986"
@@ -73,4 +73,4 @@ At 02:14, with the alarm armed, a person walks into the driveway zone you drew. 
 Nothing in software: every part is free and runs on your laptop (`deploy/home/docker-compose.yml`). The laptop's electricity is yours, and its amount is Unverified here.
 
 ## When it fails
-If a container stops, the heartbeat reports it and the systems check shows it (`src/jarvis/homebridge/heartbeat.py`). The setup refuses the bridge's own Funnel port while it serves something else, so it never takes another part's door (`deploy/home/setup-windows.ps1`). An unsigned or malformed call gets a bare refusal before any handler runs (`src/jarvis/homebridge/app.py`). A snapshot that isn't a small clean JPEG is dropped, and the alert goes out without it (`src/jarvis/homebridge/snapshot.py`). A face model that is missing or not the pinned one is never loaded; the camera keeps working and photos wait (`EngineOff`). The home camera's pose models are not pinned yet, so the home vision plugin loads none and its coaches don't run (`deploy/home/models/MODELS.txt`). A photo the reader can't read is tried a few times, then marked unreadable (`src/jarvis/homebridge/face_folder.py`).
+If a container stops, the heartbeat reports it and the systems check shows it (`src/jarvis/homebridge/heartbeat.py`). The setup refuses the bridge's own Funnel port while it serves something else, so it never takes another part's door (`deploy/home/setup-windows.ps1`). An unsigned or malformed call gets a bare refusal before any handler runs (`src/jarvis/homebridge/app.py`). A snapshot that isn't a small clean JPEG is dropped, and the alert goes out without it (`src/jarvis/homebridge/snapshot.py`). A face model that is missing or not the pinned one is never loaded; the camera keeps working and photos wait (`EngineOff`). A pose model for the home camera whose SHA-256 isn't the listed one is thrown away, never loaded (`deploy/home/models/MODELS.txt`). A photo the reader can't read is tried a few times, then marked unreadable (`src/jarvis/homebridge/face_folder.py`).

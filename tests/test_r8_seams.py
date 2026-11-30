@@ -648,7 +648,8 @@ def test_vitals_has_one_line_per_camera_amber_after_a_day_unseen() -> None:
 
 
 # ---- S4 · the r8-1 release, S5 · the fetch-and-hash workflow ------------------------------------
-def test_the_r8_release_lists_its_two_models_not_installed() -> None:
+def test_the_r8_release_pins_its_two_models_and_refuses_them_unpinned() -> None:
+    import hashlib
     import json
 
     from jarvis.vision import assets
@@ -657,12 +658,17 @@ def test_the_r8_release_lists_its_two_models_not_installed() -> None:
     assert assets.R8_FILES == {"hands": ("hand_landmarker.task",),
                                "pose_full": ("pose_landmarker_full.task",)}  # fmt: skip
     doc = json.loads((assets.FOLDER / "r8-1" / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert doc["release"] == "r8-1" and doc["files"] == {}
-    assert set(doc["models"]) == {assets.HAND_MODEL, assets.POSE_FULL_MODEL}
-    assert {m["licence"] for m in doc["models"].values()} == {"Apache-2.0"}
+    assert doc["release"] == "r8-1" and doc["models"] == {}  # both pinned (ADR-50)
+    assert set(doc["files"]) == {assets.HAND_MODEL, assets.POSE_FULL_MODEL}
+    words = (assets.FOLDER / "LICENSE-mediapipe-models.txt").read_text(encoding="utf-8")
+    for name, entry in doc["files"].items():
+        data = (assets.FOLDER / "r8-1" / name).read_bytes()
+        assert entry["sha256"] == hashlib.sha256(data).hexdigest() and entry["bytes"] == len(data)
+        assert entry["licence"] == "LICENSE-mediapipe-models.txt"
+        assert f"{name}: Apache-2.0 (from " in words, name
     r7 = {n: "x" for n in (*assets.MEDIAPIPE, assets.POSE_MODEL)}
     assert "hands" not in assets.installed(r7)  # R7's answer is unchanged without r8-1
-    assert assets.installed(r7, None, {})["hands"] is False
+    assert assets.installed(r7, None, {})["hands"] is False  # r8-1 serves nothing unpinned
     assert assets.installed(r7, None, {assets.HAND_MODEL: "x"})["hands"] is True
     assert assets.installed({}, None, {assets.HAND_MODEL: "x"})["hands"] is False  # no runtime
 

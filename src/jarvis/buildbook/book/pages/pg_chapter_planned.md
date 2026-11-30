@@ -8,7 +8,7 @@ sources:
 ---
 ## In plain words
 This chapter lists what isn't part of JARVIS yet, so you know which parts you use today and which exist only on paper; every other page describes the code as it runs now. This release, {{fact:release.label}}, "Vision core and your desk camera", is built and has left the list: the vision engine on your devices, camera setup and the no-cloud check, posture and your day, the desk coaches, home vision on the laptop, tracking everyone or one person, and a bar you arrange yourself.
-Planned: next the fitness coach at your workout spot, then the kitchen vision uses. Later: care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing. Waiting from this release: the model files' pins, the object model's licence and a try on the real home camera. None of it is built, and plans change.
+Planned: next the fitness coach at your workout spot, then the kitchen vision uses. Later: care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing. Waiting from this release: the object model's licence and a try on the real home camera. None of it is built, and plans change.
 
 ## Example (made up)
 Priya opens the Book on her phone one evening and wonders whether JARVIS can already count her squats. She opens this chapter and finds the workout coach at the top of the list, now that the desk camera release is built. So she doesn't hunt for it in the console. She turns instead to the Camera coaches chapter, which tells her what the desk coaches need from her today, presses Play to hear it, and makes a note to look again after the next release.

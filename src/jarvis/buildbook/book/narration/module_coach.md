@@ -3,14 +3,14 @@ chapter: module_coach
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_module_coach": "601bcc3df3771bee"
-  "pg_card_c84": "db5c135865ecbe70"
+  "pg_module_coach": "a2a4ba27ab5de96b"
+  "pg_card_c84": "e03033a283e3a5b8"
   "pg_card_c85": "4ad7f3dea318a6b5"
   "pg_card_c86": "7d35a4b222a2083a"
-  "pg_card_c87": "6893f4317ec1a357"
-  "pg_card_c88": "fe66f5f67a03ec93"
+  "pg_card_c87": "3b46eea31980588b"
+  "pg_card_c88": "e9fa33a70f4efff2"
   "pg_card_c89": "f36e04118ec27691"
-  "pg_service_google_cloud_storage": "ccfcdb42514bcad4"
+  "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, all on your own devices.
 - [show:plain] The home camera sees the whole of you at the desk, and its pictures are looked at on the home laptop only.
@@ -35,7 +35,7 @@ pages:
 - A friend who sits beside you is kept as a guest, and a breathing session runs in a small window on top while you read your mail.
 - [show:costs] It all costs nothing: the coaches run on your own laptop and phone with no AI call, and the model files are free downloads.
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}, inside the database's free use.
-- [show:fails] Until the model files are pinned, the coaches that need the pose and hands tasks don't start.
+- [show:fails] A model file whose bytes differ from its pin is never loaded, so the coaches that need it don't start.
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
 - The workout coaches, for a phone on a tripod, are planned for the next release.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
@@ -46,13 +46,13 @@ pages:
 - [count:{{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}}] The digits task reads up to {{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}} lines from a monitor with plain arithmetic and no model.
 - A line read with any doubt scores too low to be proposed.
 - Before its first use, it reads a known display through the device's own canvas, so a browser that changes pixels is found, never trusted.
-- The model files are fetched twice by an automatic check on GitHub, and a file is served only when its bytes match its recorded fingerprint.
+- The model files were pinned by an automatic check on GitHub, from two downloads that agreed, and a file is served only when its bytes match its recorded fingerprint.
 - A setup test measures frames a second, and keeps the full pose model only where pose still runs at its full rate with it.
 - [show:example] In the example, the setup test finds the laptop too slow for the full model, so it keeps the lighter one.
 - Later a second person's breaths are counted apart from yours, and neither of you is named on the laptop.
 - [show:costs] It costs nothing: no cloud vision service and no AI call, and the model files are free under Apache's open-source licence.
 - Whether the check on GitHub stays inside its free minutes is Unverified.
-- [show:fails] Until a model file is pinned, pose and hands say not installed, while text, codes, quality, digits and objects still work.
+- [show:fails] A task whose model file has no pin says not installed, while the other tasks still work.
 - A file whose bytes differ from its pinned fingerprint is never loaded.
 - [page:pg_card_c85] [show:title] The second part is camera setup, and the check that a camera needs no cloud.
 - [show:plain] In Camera, Cameras you name each camera, give it a spot such as the desk and a room, and switch it off or allow it.
@@ -127,7 +127,7 @@ pages:
 - Cameras off closes the stream and the models at once, and the plugin reads its own copy of the stream, never touching Frigate.
 - [show:example] In the example, a visitor at the desk is a guest of that session, and your upright is remembered while you step out.
 - [show:costs] It costs nothing: free software, MediaPipe and OpenCV, on your home laptop, with no AI call.
-- [show:fails] Until the pose files are pinned nothing loads, and a report that fails a check is counted and dropped.
+- [show:fails] Until the kit's setup has fetched the pose files, or with a file that isn't the pinned one, nothing loads, and a report that fails a check is counted and dropped.
 - [page:pg_card_c89] [show:title] The sixth part decides whom the coaches follow.
 - [show:plain] By default they follow everyone in view, and keep everyone's results: yours, enrolled people's, and numbered guests'.
 - Say "track me" and only you are followed; say "track" and a name, and that enrolled person is followed, on the home camera.
@@ -148,4 +148,4 @@ pages:
 - The laptop loads the model from its own folder, never from the internet.
 - [show:example] In the example, a changed file, even by one byte, would be refused, and the coaches would stay off.
 - [show:costs] It costs nothing: the files are free, with no account or key.
-- [show:fails] Today no fingerprint is recorded yet, so no pose file is loaded, and the laptop says the pose model isn't pinned yet.
+- [show:fails] Until the kit's setup has fetched the pose files to the laptop, the pose coaches don't start, and the laptop asks you to run the kit's update.

@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import re
+import shutil
 import sqlite3
 import types
 from pathlib import Path
@@ -514,7 +515,9 @@ def test_a_model_that_is_missing_unpinned_or_changed_is_never_loaded(tmp_path: P
     def never() -> Any:
         raise AssertionError("loaded")
 
-    assert E.MediaPipePose(tmp_path, load=never).status() == E.NOT_PINNED  # the shipped pins
+    blank = {k: type(p)(p.name, "", 0, p.licence, p.source) for k, p in E.POSE_MODELS.items()}
+    assert E.MediaPipePose(tmp_path, load=never, pins=blank).status() == E.NOT_PINNED
+    assert E.MediaPipePose(tmp_path, load=never).status() == E.NO_MODELS  # the shipped pins
     assert E.MediaPipePose(tmp_path, load=never, pins=_pins(tmp_path)).status() == E.NO_MODELS
     pins = _pins(tmp_path, "full")
     (tmp_path / "pose_landmarker_full.task").write_bytes(b"model fulL")
@@ -525,9 +528,27 @@ def test_a_model_that_is_missing_unpinned_or_changed_is_never_loaded(tmp_path: P
     assert only_lite.status() == E.READY and only_lite.model == "lite"
 
 
+def test_the_shipped_pins_load_the_reviewed_files_and_refuse_any_other(tmp_path: Path) -> None:
+    def never() -> Any:
+        raise AssertionError("loaded")
+
+    vendor = ROOT / "src" / "jarvis" / "api" / "static" / "vendor" / "vision"
+    created: list[str] = []
+    for kind, release in (("lite", "r7-1"), ("full", "r8-1")):  # the real bytes: lite, then both
+        pin = E.POSE_MODELS[kind]
+        shutil.copy(vendor / release / pin.name, tmp_path / pin.name)
+        pose = E.MediaPipePose(tmp_path, load=lambda: _fake_mp(created))
+        assert pose.status() == E.READY and pose.model == kind
+    assert created == ["pose_landmarker_lite.task", "pose_landmarker_full.task"]
+    for pin in E.POSE_MODELS.values():
+        (tmp_path / pin.name).write_bytes(b"not the reviewed bytes")
+    assert E.MediaPipePose(tmp_path, load=never).status() == E.CHANGED_MODEL
+
+
 def test_the_laptop_pose_pins_follow_the_browser_manifests() -> None:
-    """The same files as the browser's (D4, ADR-50): once the vision-models workflow pins a
-    model in its manifest, the laptop's pin and the kit's model list carry the same SHA-256."""
+    """The same files as the browser's (D4, ADR-50): the vision-models workflow pinned each
+    model in its manifest, and the laptop's pin and the kit's model list carry the same SHA-256,
+    size and address."""
     vendor = ROOT / "src" / "jarvis" / "api" / "static" / "vendor" / "vision"
     where = {"lite": vendor / "r7-1" / "MANIFEST.json", "full": vendor / "r8-1" / "MANIFEST.json"}
     listed = (HOME / "models" / "MODELS.txt").read_text()
@@ -536,11 +557,12 @@ def test_the_laptop_pose_pins_follow_the_browser_manifests() -> None:
         data = json.loads(manifest.read_text())
         entry = data.get("files", {}).get(pin.name) or data.get("models", {}).get(pin.name, {})
         sha = entry.get("sha256", "")
+        assert sha, f"{pin.name}: not pinned in {manifest.name}"
         assert pin.sha256 == sha, f"{pin.name}: pin it in engines.POSE_MODELS from {manifest.name}"
-        if sha:
-            assert entry.get("bytes") == pin.size
-            assert re.search(rf"^{sha}\s+{pin.size}\s+Apache-2.0\s+{pin.name}\s", listed, re.M)
-        assert pin.licence == "Apache-2.0" and pin.source == entry.get("url", pin.source)
+        assert entry.get("bytes") == pin.size
+        line = rf"^{sha}\s+{pin.size}\s+Apache-2.0\s+{pin.name}\s+{re.escape(pin.source)}$"
+        assert re.search(line, listed, re.M), f"{pin.name}: list it in MODELS.txt"
+        assert pin.licence == "Apache-2.0" and pin.source == entry.get("source", entry.get("url"))
 
 
 def test_mediapipe_is_imported_with_an_inert_matplotlib_that_is_then_taken_away() -> None:

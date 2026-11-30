@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,4 +61,25 @@ def run_node(module: str | Path, call: str, *args: Any) -> Any:
     return json.loads(done.stdout)
 
 
-__all__ = ["FIXTURES", "KEY", "NOON_IST", "SESSION", "STATIC", "run_node"]
+def unpinned_vision(va: ModuleType, src: Path, dst: Path, js: Path | None = None) -> Path:
+    """`src` (a vision folder) copied to `dst` as it was before any model was pinned: every
+    model file of each release (`va`: scripts/vision_assets.py) and the models' licence file taken
+    out, and each manifest written again by the script, so it lists those models "not installed".
+    With `js` (a copy of console-vision-r8.js), its SUMS8 block is emptied too. -> `dst`"""
+    shutil.copytree(src, dst)
+    models = {s.name for s in va.SOURCES if s.kind == "model"}
+    (dst / va.MODELS_LICENCE).unlink(missing_ok=True)
+    for release in va.RELEASES:
+        doc = json.loads((dst / release / "MANIFEST.json").read_text(encoding="utf-8"))
+        kept = {name: entry for name, entry in doc["files"].items() if name not in models}
+        for name in set(doc["files"]) - set(kept):
+            (dst / release / name).unlink()
+        va.write_manifest(dst, release, kept)
+    if js is not None:
+        empty = "/*SUMS8-BEGIN*/{}/*SUMS8-END*/"
+        text = va.SUMS_BLOCK.sub(lambda _m: empty, js.read_text(encoding="utf-8"))
+        js.write_text(text, encoding="utf-8")
+    return dst
+
+
+__all__ = ["FIXTURES", "KEY", "NOON_IST", "SESSION", "STATIC", "run_node", "unpinned_vision"]

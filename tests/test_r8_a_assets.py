@@ -4,7 +4,9 @@
 # `check` holds equal to them; pinning r7-1 and r8-1 in either order keeps both manifests' licence
 # sums true; a model whose storage address fails comes from its model page's address; the object
 # model's licence is still to be read (D9's fallback serves `objects`); the CI job ships SUMS8.
-# Fake downloads only: this workspace can't reach the model hosts, and nothing here is a model.
+# The shipped pins (ADR-50's fallback, 30 Nov 2026) are the vendored files' own SHA-256 and agree
+# everywhere; a fetch whose bytes differ from them is refused. Fake downloads only, on a copy from
+# before the pins (`unpinned_vision`): this workspace can't reach the model hosts.
 from __future__ import annotations
 
 import hashlib
@@ -17,6 +19,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from r8_fakes import unpinned_vision
 
 from jarvis.vision import assets
 
@@ -45,11 +48,11 @@ def _fake(url: str) -> bytes:
 
 
 def _copy(tmp_path: Path) -> tuple[Path, Path]:
-    folder = tmp_path / "vision"
-    shutil.copytree(assets.FOLDER, folder)
+    """The vision folder and console-vision-r8.js as they were before the model pins."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
     js = tmp_path / "console-vision-r8.js"
     shutil.copy(assets.R8_JS, js)
-    return folder, js
+    return unpinned_vision(_script(), assets.FOLDER, tmp_path / "vision", js), js
 
 
 def _pin(va: ModuleType, folder: Path, release: str, licence: str | None) -> None:
@@ -61,9 +64,29 @@ def _pin(va: ModuleType, folder: Path, release: str, licence: str | None) -> Non
 # ---- the SUMS8 block -----------------------------------------------------------------------------
 def test_the_shipped_sums_block_equals_the_manifests() -> None:
     va = _script()
-    assert va.read_sums(assets.R8_JS) == va.pinned_sums(assets.FOLDER) == {}  # none pinned yet
+    sums = va.read_sums(assets.R8_JS)
+    assert sums == va.pinned_sums(assets.FOLDER)
+    want = {f"{r}/{n}" for r, names in va.SUMS_MODELS.items() for n in names}
+    assert set(sums) == want  # all three pinned (ADR-50)
+    for key, digest in sums.items():  # each pin is the vendored file's own SHA-256
+        assert hashlib.sha256((assets.FOLDER / key).read_bytes()).hexdigest() == digest, key
     assert va.sums_problems(assets.FOLDER, assets.R8_JS) == []
     assert va.main(["check"]) == 0 and va.main(["check", "--release", "r8-1"]) == 0
+
+
+def test_a_fetch_whose_bytes_differ_from_the_shipped_pins_is_refused(tmp_path: Path) -> None:
+    va = _script()
+    folder = tmp_path / "vision"
+    shutil.copytree(assets.FOLDER, folder)
+    before = {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+    for release, first in (
+        (assets.RELEASE, assets.POSE_MODEL),
+        (assets.R8_RELEASE, assets.HAND_MODEL),
+    ):
+        with pytest.raises(SystemExit, match=f"{first} does not match the sum pinned before"):
+            va.fetch_models(folder, release, None, fetch=_fake)
+    after = {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+    assert after == before  # nothing written
 
 
 def test_sums_writes_the_pins_and_check_holds_the_block_to_them(tmp_path: Path) -> None:
@@ -83,10 +106,8 @@ def test_sums_writes_the_pins_and_check_holds_the_block_to_them(tmp_path: Path) 
     assert va.main(["check", "--folder", str(folder), "--js", str(js)]) == 0
     assert va.main(["check", "--release", "r8-1", "--folder", str(folder), "--js", str(js)]) == 0
     text = js.read_text(encoding="utf-8")
-    assert (
-        text.isascii()
-        and text.replace(json.dumps(want, sort_keys=True), "{}") == assets.R8_JS.read_text()
-    )
+    blank = va.SUMS_BLOCK.sub(lambda _m: "/*SUMS8-BEGIN*/{}/*SUMS8-END*/", assets.R8_JS.read_text())
+    assert text.isascii() and text.replace(json.dumps(want, sort_keys=True), "{}") == blank
     js.write_text(text.replace(want[f"r8-1/{assets.HAND_MODEL}"], "0" * 64), encoding="utf-8")
     assert va.sums_problems(folder, js) == [
         "console-vision-r8.js: its SUMS8 block differs from the manifests (run `sums`)"

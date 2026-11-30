@@ -14,9 +14,10 @@ MediaPipe are loaded by name, `RUNTIME_PACKAGES`, and are in the bridge image on
 - `MediaPipePose`: MediaPipe's pose landmarker (Apache-2.0), VIDEO mode, up to `BODIES_MAX` 4
   bodies. The model files are the same pinned files as the browser's (`POSE_MODELS`: the lite
   model of release r7-1, the full model of r8-1); a file whose size or SHA-256 is not the pinned
-  one is never loaded, and a pin that is still empty (before the vision-models workflow, ADR-50)
-  loads nothing. D4: the full model while the laptop keeps `FULL_FPS` 15 frames a second with it
-  (measured on the first `BENCH_FRAMES` looks), else the lite model.
+  one is never loaded, and an empty pin loads nothing. Both are pinned (30 Nov 2026) from the
+  vision-models workflow's two fresh fetches, which agreed byte for byte (ADR-50). D4: the full
+  model while the laptop keeps `FULL_FPS` 15 frames a second with it (measured on the first
+  `BENCH_FRAMES` looks), else the lite model.
 - `MediaPipeObjects`: MediaPipe's object detector for the `objects` task (cup, phone, chair ...),
   only with a pinned model whose licence was read as permissive (D9); until then `objects` is
   "not installed" and the home use cases get poses only.
@@ -63,20 +64,21 @@ OBJECT_SCORE = 0.4
 OBJECTS_MAX = 20
 _MP = "https://storage.googleapis.com/mediapipe-models"
 # The same files the browser loads (src/jarvis/api/static/vendor/vision/r7-1 and r8-1). Their
-# SHA-256 and size are filled from those manifests when the vision-models workflow has pinned them
-# (ADR-50; tests/test_r8_j_homevision.py fails until both agree); empty = not pinned = never loaded.
+# SHA-256 and size are copied from those manifests, which the vision-models workflow pinned from two
+# fresh fetches that agreed (ADR-50; tests/test_r8_j_homevision.py holds them equal, and
+# deploy/home/models/MODELS.txt lists the same); an empty pin matches no file and loads nothing.
 POSE_MODELS: dict[str, ModelPin] = {
     "full": ModelPin(
         "pose_landmarker_full.task",
-        "",
-        0,
+        "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+        9_398_198,
         "Apache-2.0",
         f"{_MP}/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
     ),
     "lite": ModelPin(
         "pose_landmarker_lite.task",
-        "",
-        0,
+        "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+        5_777_746,
         "Apache-2.0",
         f"{_MP}/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
     ),

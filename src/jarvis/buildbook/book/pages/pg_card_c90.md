@@ -8,7 +8,7 @@ sources:
   "src/jarvis/api/static/console-dock-layout.js": "7f9a91bea0f39aab"
   "src/jarvis/api/static/console-dock.js": "f5738a58b6190dad"
   "tests/browser/test_dock_fit.py": "17bb768fc1ae0d15"
-  "tests/browser/test_r8_dock_edit.py": "c7bcce1f1148eed4"
+  "tests/browser/test_r8_dock_edit.py": "cf37a84cc5f465ac"
   "tests/test_r8_i_dock.py": "78c69cf9e8f5bf43"
 ---
 ## In plain words

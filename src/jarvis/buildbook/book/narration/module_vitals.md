@@ -1,13 +1,13 @@
 ---
 chapter: module_vitals
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
-  "pg_module_vitals": "55bb94dec7ff1956"
+  "pg_module_vitals": "df6c2bc317fe5733"
   "pg_card_c44": "82626a80cc75e907"
   "pg_card_c54": "c0fb0155b89ba5f3"
-  "pg_card_c55": "fdd9bc895f16d39e"
-  "pg_card_c56": "4780cfe91ff30bf4"
+  "pg_card_c55": "aa2b1e589cb43b64"
+  "pg_card_c56": "807204726a181f73"
   "pg_card_c67": "d886a2ba380e16b0"
   "pg_screen_vitals": "2b2d7e74f855e8af"
   "pg_service_frankfurter": "572319c24dce3f86"
@@ -30,7 +30,7 @@ pages:
 - [edge:told>board] [node:board] And the Vitals board shows it too.
 - [node:check] [edge:check>board] Whenever you ask for a systems check, its result reaches the board as well.
 - [show:how] The board is filled with no model call: the brains' last call, the Google link, the last systems check, the web search vendor's usage and the home link, among others.
-- Once you set it up, the laptop speech kit's engine line is there too.
+- Once you set it up, the laptop speech kit's engine line is there too, and since {{fact:release.label}} one line for each camera you registered, and a screen-time line.
 - [count:{{fact:settings.selfwatch_brief_grace_min}}] The watch notices a brief more than {{fact:settings.selfwatch_brief_grace_min}} minutes late, and more than {{fact:settings.selfwatch_errors_per_hour}} error lines in an hour.
 - [count:₹{{fact:settings.selfwatch_spike_min_inr}}] It warns when a day's AI spend is over {{fact:settings.selfwatch_spike_factor}} times the recent daily average, and at least ₹{{fact:settings.selfwatch_spike_min_inr}}.
 - The About line at the board's foot shows the running version and its build day.
@@ -76,6 +76,8 @@ pages:
 - [count:{{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}}] A background job looks at most every {{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}} seconds, and alerts only when a line crosses upwards.
 - The laptop speech kit's line shows only once the kit is set up: which engine heard and spoke last, and what the laptop costs a minute.
 - It never alerts, because a laptop asleep is normal, and voice falls back to Google by itself.
+- [count:{{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}}] Each registered camera gets its own line, amber when a camera that is switched on hasn't been seen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds, and that line never alerts.
+- And a quiet screen-time line says whether ActivityWatch on your laptop can be read.
 - [count:{{fact:src/jarvis/vitals/brief.py:MAX_LINES}}] The morning brief names at most {{fact:src/jarvis/vitals/brief.py:MAX_LINES}} amber or red lines, and you can ask about them by voice.
 - [show:example] In the example, a domain renewal you added turns amber within the warning days, with one alert, and red with one more on the day it expires.
 - [show:costs] It costs nothing: only meters, arithmetic and fixed words.
@@ -97,7 +99,8 @@ pages:
 - [edge:debounce>alert] [node:alert] If it does, an alert goes through the alert policy; only "down" rings, and "degraded" is a silent note.
 - [count:{{fact:src/jarvis/health/changes.py:RECOVERY_CHECKS}}] A recovery needs {{fact:src/jarvis/health/changes.py:RECOVERY_CHECKS}} clear checks.
 - [show:how] [count:{{fact:src/jarvis/health/tick.py:CHECK_EVERY_S}}] In the background, the check runs at most every {{fact:src/jarvis/health/tick.py:CHECK_EVERY_S}} seconds for an owner with a linked home, and on the morning tick for everyone.
-- Since {{fact:release.label}}, what Vitals tracks of JARVIS's own connections, which the briefing reads, includes the laptop speech kit's engine line, at no cost.
+- What Vitals tracks of JARVIS's own connections, which the briefing reads, includes the laptop speech kit's engine line, at no cost.
+- Since {{fact:release.label}} it includes each registered camera's line and the screen-time line too.
 - [show:example] In the example, you ask for a check one evening, and every system turns green except Telegram.
 - JARVIS says alerts and Telegram chat won't reach you, offers a reminder to fix it, and you pick tomorrow morning for your calendar.
 - [show:costs] It costs nothing: the brain probe only reads what JARVIS already knows.

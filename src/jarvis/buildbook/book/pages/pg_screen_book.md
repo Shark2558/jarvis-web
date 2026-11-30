@@ -30,7 +30,7 @@ sources:
   "src/jarvis/api/static/console-book-script.js": "b05346ce9a31efc5"
   "src/jarvis/api/static/console-book-show.js": "3a53ebbcf354215b"
   "src/jarvis/api/static/console-book-talk.js": "17d0515bfbb34ddf"
-  "src/jarvis/api/static/console-book-tour.js": "72eec1b2c26a8eaa"
+  "src/jarvis/api/static/console-book-tour.js": "6572936e962a23fa"
   "src/jarvis/api/static/console-book-voice.js": "d8758d303187cdc6"
   "src/jarvis/api/static/console-book.js": "1ca3680249aaf9d0"
   "src/jarvis/api/static/console.html": "6bf7eb0ad6bc821c"

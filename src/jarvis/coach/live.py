@@ -15,12 +15,13 @@ a `HomeEventHandler` for "coach" events and a `StateSource` (`jarvis.home.ports`
   the bridge retries; a tally that can't be kept (no keyring, a full day) is dropped with its class
   in the log.
 - **The coach part** (`push`, `state_part`): which use cases run on which home camera, the
-  tracking target and "cameras off". `push` sends it at once (`POST /bridge/v1/state`; an offline
-  laptop catches up from the next heartbeat reply); `state_part` gives it with every heartbeat
-  reply, read from `reader` (I1: B's switches and the target store, the durable truth) or the last
-  push. Its `rev` grows whenever the content changes (centiseconds since 1970, never lower than the
-  last), so after a cloud restart the same content is sent again with a newer rev, which the
-  bridge applies harmlessly. It never carries the alarm's arm state (D11).
+  tracking target, "cameras off" and (R8 review, G36) which enrolled face is his (`me`; a report
+  of that id is kept and shown as "me"). `push` sends it at once (`POST /bridge/v1/state`; an
+  offline laptop catches up from the next heartbeat reply); `state_part` gives it with every
+  heartbeat reply, read from `reader` (I1: B's switches and the target store, the durable truth)
+  or the last push. Its `rev` grows whenever the content changes (centiseconds since 1970, never
+  lower than the last), so after a cloud restart the same content is sent again with a newer rev,
+  which the bridge applies harmlessly. It never carries the alarm's arm state (D11).
 """
 
 from __future__ import annotations
@@ -59,9 +60,16 @@ class Wanted:
     target: str = "all"
     person: str | None = None
     all_off: bool = False
+    me: str | None = None  # R8 review (G36): his own enrolled face's fp_ id
 
     @classmethod
-    def of(cls, uses: Mapping[str, Sequence[str]], target: TrackTarget, all_off: bool) -> Wanted:
+    def of(
+        cls,
+        uses: Mapping[str, Sequence[str]],
+        target: TrackTarget,
+        all_off: bool,
+        me: str | None = None,
+    ) -> Wanted:
         return cls(
             tuple(
                 sorted((str(c), tuple(dict.fromkeys(str(u) for u in us))) for c, us in uses.items())
@@ -69,10 +77,15 @@ class Wanted:
             target.kind,
             target.person,
             bool(all_off),
+            me,
         )
 
     def on(self, camera: str, use: str) -> bool:
         return not self.all_off and use in dict(self.uses).get(camera, ())
+
+    def as_me(self, event: CoachReport) -> CoachReport:
+        """A report of his own face's id is his ("me"): one the laptop sent before it knew."""
+        return event.model_copy(update={"who": "me"}) if self.me and event.who == self.me else event
 
 
 Reader = Callable[[str], Awaitable[Wanted | None]]
@@ -117,6 +130,7 @@ class HomeLive:
         if wanted is not None and not wanted.on(event.camera, event.use):
             log.info("a coach report for a coach that is off was ignored")
             return
+        event = wanted.as_me(event) if wanted is not None else event
         self._remember(uid, event)
         if event.tally is not None:
             await self._keep(uid, event)
@@ -175,6 +189,7 @@ class HomeLive:
             target=wanted.target,  # type: ignore[arg-type]
             person=wanted.person,
             all_off=wanted.all_off,
+            me=wanted.me,
         )
 
     async def _wanted(self, uid: str) -> Wanted | None:
@@ -192,8 +207,9 @@ class HomeLive:
         uses: Mapping[str, Sequence[str]],
         target: TrackTarget,
         all_off: bool,
+        me: str | None = None,
     ) -> None:
-        state = self._state(uid, Wanted.of(uses, target, all_off))
+        state = self._state(uid, Wanted.of(uses, target, all_off, me))
         if self._caller is None:
             return
         try:

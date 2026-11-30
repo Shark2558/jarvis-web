@@ -46,6 +46,7 @@
     pg_module_book: 'The Build Book',
     pg_module_wardrobe: 'Wardrobe & Try-on',
     pg_module_calls: 'Phone calls',
+    pg_module_coach: 'Camera coaches and vision',
   });
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const store = {

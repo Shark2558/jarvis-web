@@ -64,6 +64,10 @@ html[data-surface="night"] .r8-card.r8-warn{background:color-mix(in srgb,#F59E0B
 .r8-sub{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--ink-2)}
 .r8-add{margin-top:12px}
 .r8-sess .hp-acts .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+/* R8 review (G36): which enrolled face is his, in the home camera's list */
+.r8-face[hidden],.r8-face select[hidden]{display:none}
+.r8-face .hp-txt small{display:block;margin-top:2px;line-height:1.4;color:var(--ink-2)}
+.r8-face select.minput{min-width:160px;max-width:100%}
 .r8-live{margin:10px 0 0}
 .r8-live[hidden]{display:none}
 .r8-live .sacts .btn.sact{height:44px}
@@ -93,13 +97,55 @@ html[data-surface="night"] .r8-card.r8-warn{background:color-mix(in srgb,#F59E0B
 .r8-progs li em{font:400 12.5px/1.2 var(--tech);font-style:normal;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .r8-sub-h{margin:12px 0 4px;font:400 10.5px/1.2 var(--tech);letter-spacing:.22em;text-transform:uppercase;color:var(--k)}
 
+/* the blood-pressure reading card (K, row 262): the three numbers large, the AHA's steps first above 180/120 (a heading
+   and an alert: never colour alone), numbers-only fields, his last 30 days (solid top, dashed bottom, both named) */
+.r8-bp .sacts .btn.sact{height:44px}
+.r8-bp .r8-lead,.r8-bp-refused{margin-top:8px}
+.r8-bp .r8-lead:focus,.r8-bp-refused:focus{outline:none}
+.r8-bp .r8-bp-say:empty{display:none}
+.r8-bpnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.r8-bpnum{min-width:0;padding:10px 8px 9px;border-radius:var(--r-sm);background:var(--well-2);border:1px solid var(--line-2);text-align:center}
+.r8-bpnum .k{display:block}
+.r8-bpnum b{display:block;margin-top:6px;font:400 44px/1 var(--tech);letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r8-bpnum small{display:block;margin-top:6px;font:400 11px/1.3 var(--tech);letter-spacing:.08em;color:var(--ink-2)}
+.r8-bp-steps{margin-top:10px;border-width:2px}
+.r8-bp-steps h4{margin:0 0 4px;font:400 12px/1.3 var(--tech);letter-spacing:.16em;text-transform:uppercase;color:var(--bad-ink)}
+.r8-bp-steps p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.r8-bp .r8-reading{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px}
+.r8-bp .r8-reading .minput{font:400 20px/1 var(--tech);letter-spacing:.04em;text-align:center}
+.r8-bp .minput[aria-invalid="true"]{border-color:var(--bad-line);box-shadow:0 0 0 1px var(--bad-line)}
+.r8-bp-cat{margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink)}
+.r8-bp-trend{margin-top:12px;padding-top:2px;border-top:1px solid var(--line-2)}
+.r8-bp-key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:2px 0 0;padding:0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.r8-bp-key li{display:flex;align-items:center;gap:6px}
+.r8-bp-sw{display:inline-block;flex:none;width:20px;height:0;border-top:2px solid var(--accent)}
+.r8-bp-sw.bot{border-top:2px dashed var(--ink-2)}
+.r8-bp-chart{display:block;width:100%;height:auto;max-height:200px;margin-top:6px;overflow:visible}
+.r8-bp-chart .r8-bp-grid{stroke:var(--line-2);stroke-width:1}
+.r8-bp-chart text{font:400 10px/1 var(--tech);letter-spacing:.06em;fill:var(--ink-2)}
+.r8-bp-chart .r8-bp-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.r8-bp-chart .r8-bp-line.top{stroke:var(--accent)}
+.r8-bp-chart .r8-bp-line.bot{stroke:var(--ink-2);stroke-dasharray:5 4}
+.r8-bp-chart .r8-bp-dot.top{fill:var(--accent);stroke:var(--panel-solid);stroke-width:2}
+.r8-bp-chart .r8-bp-dot.bot{fill:var(--panel-solid);stroke:var(--ink-2);stroke-width:2}
+.r8-bp-every{margin-top:4px}
+.r8-bp-every summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:400 11px/1.2 var(--tech);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink, var(--accent))}
+.r8-bp-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;color:var(--ink)}
+.r8-bp-table th{padding:4px 0;font:400 10.5px/1.2 var(--tech);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);text-align:left}
+.r8-bp-table td{padding:6px 0;border-top:1px dashed var(--line-2);font-variant-numeric:tabular-nums}
+.r8-bp-table th + th,.r8-bp-table td + td{text-align:right}
+
 /* the small window (Document Picture-in-Picture, D10): the live view, the chip and Stop */
 .r8-pip{margin:0;padding:10px;min-height:100vh;box-sizing:border-box;background:var(--panel-solid, var(--well));color:var(--ink)}
 .r8-pip .r8-pip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .r8-pip .btn.sact{height:44px}
 
 @media (max-width:899px){
+  .r8-bpnum b{font-size:38px}
   .r8-sess .hp-acts .btn{min-height:44px}
+  .r8-face{flex-wrap:wrap}
+  .r8-face .hp-acts{flex:1 1 100%}
+  .r8-face select.minput{width:100%}
   .r8-card .sacts .btn.sact{height:44px}
 }
 @media (prefers-reduced-motion:reduce){

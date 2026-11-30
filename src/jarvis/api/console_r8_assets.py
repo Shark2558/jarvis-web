@@ -19,6 +19,7 @@ R8_ASSETS: Final[dict[str, str]] = {
     "console-coach-workout.js": _JS,  # E: Camera -> Workout, a pixel pane; loaded by console-r7.js
     "console-coach-view.js": _JS,  # C: the panes' one view renderer
     "console-coach-bp.js": _JS,  # D: the monitor's reading from `digits` (pure)
+    "console-coach-bpcard.js": _JS,  # K: the blood-pressure reading card; imported by the Desk pane
     "console-coach.css": "text/css",  # C: the panes' places only
     "console-camera-setup.js": _JS,  # B: Camera -> Cameras' setup, a pixel pane
     "console-camera-setup.css": "text/css",  # B: its places only

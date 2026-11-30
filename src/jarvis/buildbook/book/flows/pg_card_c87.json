@@ -1,0 +1,37 @@
+{
+  "title": "Your blood-pressure reading",
+  "dir": "down",
+  "nodes": [
+    {"id": "hold", "label": "You hold up your monitor", "kind": "person", "rank": 0, "col": 0},
+    {"id": "read", "label": "The webcam reads it", "kind": "step", "rank": 1, "col": 0,
+     "ref": "src/jarvis/api/static/console-coach-bp.js"},
+    {"id": "rule", "label": "Sure lines, top larger", "kind": "guard", "rank": 2, "col": 0,
+     "ref": "src/jarvis/coach/bp.py"},
+    {"id": "ask", "label": "Is this right?", "kind": "person", "rank": 3, "col": 0},
+    {"id": "refused", "label": "I can't read that screen", "kind": "step", "rank": 3, "col": 1,
+     "ref": "src/jarvis/coach/bp.py"},
+    {"id": "edit", "label": "Correct or type numbers", "kind": "person", "rank": 4, "col": 1},
+    {"id": "confirm", "label": "You press Confirm", "kind": "person", "rank": 4, "col": 0},
+    {"id": "kept", "label": "Kept sealed, confirmed only", "kind": "store", "rank": 5, "col": 0,
+     "ref": "src/jarvis/coach/store.py"},
+    {"id": "severe", "label": "Steps first if very high", "kind": "guard", "rank": 6, "col": 1,
+     "ref": "src/jarvis/coach/bp.py"},
+    {"id": "view", "label": "Category, source, trend", "kind": "step", "rank": 6, "col": 0,
+     "ref": "src/jarvis/coach/bp.py"},
+    {"id": "chart", "label": "Your month as a chart", "kind": "step", "rank": 7, "col": 0}
+  ],
+  "edges": [
+    {"from": "hold", "to": "read"},
+    {"from": "read", "to": "rule"},
+    {"from": "rule", "to": "ask", "label": "a sure reading"},
+    {"from": "rule", "to": "refused", "label": "not sure", "style": "side"},
+    {"from": "refused", "to": "edit", "label": "type them", "style": "side"},
+    {"from": "ask", "to": "edit", "label": "correct", "style": "side"},
+    {"from": "ask", "to": "confirm", "label": "it is right"},
+    {"from": "edit", "to": "confirm", "style": "side"},
+    {"from": "confirm", "to": "kept", "label": "sent only now"},
+    {"from": "kept", "to": "view"},
+    {"from": "kept", "to": "severe", "label": "very high", "style": "side"},
+    {"from": "view", "to": "chart"}
+  ]
+}

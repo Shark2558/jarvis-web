@@ -13,6 +13,10 @@
 //                 "Keep a small window on top" (Chrome's Document Picture-in-Picture, D10): the view, the chip and Stop
 //                 in a small window; closing it stops the camera. The camera's switches (GET /v1/camera/spots) are read
 //                 when a session starts and every 60 s; a switch read as off stops the look at once.
+//   BP reading    R8 builder K (row 262, D7): the card (console-coach-bpcard.js, not a pixel pane) gets this pane's
+//                 doors: a tap reads the monitor on this camera (the `digits` task until two reads agree, at most 8 s;
+//                 then the camera stops), Confirm sends it (POST /v1/coach/bp/readings, the one place), and his last
+//                 30 days are read back for the trend. A session and a reading never share the camera.
 // Asks the server NOTHING before sign-in (jarvis:ready). Words from the server are shown with textContent. ASCII source.
 const USES = Object.freeze({
   'reaction-game': () => import('./console-coach-reaction.js'),
@@ -24,6 +28,7 @@ const USES = Object.freeze({
 const VIEW = () => import('./console-coach-view.js'); // the one view renderer (C)
 const GEOM = () => import('./console-coach-geom.js'); // preloaded once: the use cases import it statically
 const BP = () => import('./console-coach-bp.js'); // the monitor's reading (D7, D)
+const BPCARD = () => import('./console-coach-bpcard.js'); // the reading card (K)
 const M = window.JarvisMobile;
 const P = '/v1/coach';
 const SESSIONS = Object.freeze([ // the webcam's sessions, in the mockup's order: [id, name, what it does]
@@ -56,12 +61,22 @@ const WORDS = Object.freeze({
   noPip: 'This browser can\u2019t keep a small window on top. Keep the console visible while a session runs.',
   pipHidden: 'The camera stops if this tab is hidden, unless the small window on top is open: closing it stops the camera.',
   failed: 'That didn\u2019t work. Please try again.',
+  busy: 'End the session first: the reading uses the same camera.',
+  readingNow: 'The monitor is being read. Wait for it, or tap Cancel.',
   onePerson: 'I can recognise one person only on the home camera, Sir; here I follow everyone or you. Say \u201ctrack everyone\u201d or \u201ctrack me\u201d.',
+  // R8 review (G36): on the home camera "you" is your enrolled face; the person alone in view only until you pick it
+  face: 'Your face',
+  faceAsk: 'Which enrolled face is yours',
+  faceUnset: 'Not picked yet',
+  faceSet: 'The home camera follows you by your face.',
+  faceFallback: 'Pick your face so the home camera follows you by it. Until then, the person alone in view is taken to be you.',
+  faceNone: 'Enrol your face in Faces (with your consent), then pick it here. Until then, the person alone in view is taken to be you.',
 });
 const KIND_WORDS = Object.freeze({ desk: 'At the desk', away: 'Away', phone: 'On the phone', eating: 'Eating', off: 'Camera off' });
 const LIVE_MS = 5000, DAY_MS = 5 * 60 * 1000, TICK_MS = 250, SPOTS_MS = 60 * 1000, KEEP_MS = 15 * 60 * 1000;
 const ALL_DAY = ['water']; // kept every 15 minutes too (plan 4.4)
-const S = { host: null, P: null, listing: null, target: null, loop: 0, dayAt: 0, targetAt: 0, run: null, el: {}, gen: 0 };
+const S = { host: null, P: null, listing: null, target: null, loop: 0, dayAt: 0, targetAt: 0, run: null, el: {}, gen: 0,
+  reading: false, readGen: 0, card: null };
 
 function mk(tag, cls, text) { return M ? M.mk(tag, cls, text) : document.createElement(tag); }
 function api(path, opts) { return M ? M.api(path, opts) : Promise.reject(new Error('The console is still starting.')); }
@@ -142,9 +157,46 @@ function build(host) {
     r.append(t); home.append(r);
     el.homeRows[id] = c;
   });
+  home.append(faceRow());
   sess.append(el.live, el.state, mk('p', 'sfine', WORDS.safety));
-  host.replaceChildren(el.promise, mk('p', 'sfine', WORDS.intro), post.sec, day.sec, sess, home);
+  el.bpHost = mk('div', 'r8-bp-host');
+  host.replaceChildren(el.promise, mk('p', 'sfine', WORDS.intro), post.sec, day.sec, sess, home, el.bpHost);
   paintPromise();
+  mountBp(el.bpHost);
+}
+function faceRow() { // R8 review (G36): which enrolled face is his (GET / PUT /v1/coach/me); names as text only
+  const el = S.el, r = mk('div', 'hp-row r8-face'), t = mk('div', 'hp-txt'), a = mk('div', 'hp-acts');
+  el.faceNote = mk('small', '', WORDS.faceNone);
+  el.faceSel = mk('select', 'minput');
+  el.faceSel.setAttribute('aria-label', WORDS.faceAsk);
+  el.faceSel.hidden = true;
+  el.faceSel.addEventListener('change', () => pickFace(el.faceSel.value));
+  t.append(mk('b', '', WORDS.face), el.faceNote); a.append(el.faceSel); r.append(t, a);
+  r.hidden = true;
+  el.faceRow = r;
+  return r;
+}
+function paintFace(v) {
+  const el = S.el;
+  if (!el.faceRow) return;
+  if (!v) { el.faceRow.hidden = true; return; }
+  const names = Array.isArray(v.choices) ? v.choices.filter((n) => typeof n === 'string').slice(0, 30) : [];
+  const opts = [['', WORDS.faceUnset], ...names.map((n) => [n, n])].map(([value, text]) => { const o = mk('option', '', text); o.value = value; return o; });
+  el.faceSel.replaceChildren(...opts);
+  el.faceSel.value = v.me && typeof v.name === 'string' && names.includes(v.name) ? v.name : '';
+  el.faceSel.hidden = !names.length;
+  el.faceNote.textContent = !names.length ? WORDS.faceNone : el.faceSel.value ? WORDS.faceSet : WORDS.faceFallback;
+  el.faceRow.hidden = false;
+}
+async function loadFace() {
+  if (!signedIn()) return;
+  try { paintFace(await api(P + '/me')); } catch (_) { paintFace(null); }
+}
+async function pickFace(name) {
+  try {
+    await api(P + '/me', { method: 'PUT', body: { name: name || null } });
+    await loadFace();
+  } catch (e) { S.el.faceNote.textContent = said(e); }
 }
 function tile(value, label) { const box = mk('div', 'tile'), b = mk('b', '', value); box.append(b, mk('span', '', label)); return { box, b }; }
 
@@ -167,6 +219,7 @@ async function loadTarget() {
   if (!signedIn()) return;
   try { const v = await api(P + '/target'); S.target = v && v.target ? v.target : null; } catch (_) { S.target = null; }
   paintPromise();
+  loadFace();
 }
 
 // ---- Posture: the home laptop's newest view --------------------------------------------------------------------------
@@ -304,6 +357,7 @@ function paintRows() {
 async function start_(id) { // only from the Start button's tap: the camera's door checks the tap itself
   const el = S.el, c = cam(), V = vis();
   if (S.run || !signedIn()) return;
+  if (S.reading) { el.state.textContent = WORDS.readingNow; return; } // the monitor's reading has the camera
   if (S.target && S.target.kind === 'person') { el.state.textContent = WORDS.onePerson; return; } // no face matching here (D6)
   el.state.textContent = WORDS.starting;
   const gen = ++S.gen;
@@ -380,6 +434,58 @@ async function end(why, err) {
   paintRows();
 }
 
+// ---- the blood-pressure reading (K): the monitor, read on this laptop's camera -----------------------------------------
+const READ_MS = 8000, READ_EVERY_MS = 300, AGREE = 2; // two reads in a row propose the same numbers, or none is proposed
+const STOPPED = 'The camera was stopped.';
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+async function readMonitor() { // only from the card's Read / Retake tap: the camera's door checks the tap itself
+  const c = cam(), V = vis();
+  if (!c || !V || !signedIn()) throw new Error(WORDS.failed);
+  const started = c.start({ facing: 'user' }); // inside the tap, before anything else waits
+  const my = ++S.readGen;
+  S.reading = true;
+  try {
+    const [view, rule] = await Promise.all([started, BP()]);
+    if (!(await spotsAllow())) throw new Error(WORDS.switchedOff);
+    return await agreed(c, V, view, rule, my);
+  } catch (e) {
+    throw new Error(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? WORDS.blocked : (e && e.message) || WORDS.failed);
+  } finally {
+    if (my === S.readGen) { S.reading = false; if (c.live()) c.stop('panel'); }
+  }
+}
+async function agreed(c, V, view, rule, my) { // the task's lines once AGREE reads in a row propose the same reading
+  const until = Date.now() + READ_MS;
+  let last = '', same = 0;
+  while (Date.now() < until) {
+    if (my !== S.readGen || !c.live()) throw new Error(STOPPED);
+    const f = view.frame();
+    if (f) {
+      const r = await V.run('digits', f), lines = r && r.ok && r.data && Array.isArray(r.data.lines) ? r.data.lines : [];
+      const p = rule.proposal(lines), seen = p ? [p.systolic, p.diastolic, p.pulse].join('/') : '';
+      same = seen && seen === last ? same + 1 : seen ? 1 : 0;
+      last = seen;
+      if (same >= AGREE) return lines;
+    }
+    await pause(READ_EVERY_MS);
+  }
+  return []; // never sure: the card says D's CANT_READ
+}
+function cancelRead() { S.readGen += 1; S.reading = false; const c = cam(); if (c && c.live() && !S.run) c.stop('panel'); }
+async function saveReading(body) { // the card's Confirm: the one place a reading is sent
+  try { return await api(P + '/bp/readings', { method: 'POST', body }); } catch (e) {
+    throw new Error(e && e.status === 404 ? WORDS.coachOff : e && e.code === 'not_sealed' ? WORDS.noKey : said(e));
+  }
+}
+async function readings() { const v = await api(P + '/results?days=30&who=me'); return v && Array.isArray(v.results) ? v.results : null; }
+function mountBp(host) {
+  BPCARD().then((m) => {
+    if (S.el.bpHost !== host) return;
+    S.card = m.mountCard(host, { read: readMonitor, cancel: cancelRead, save: saveReading, history: readings,
+      busy: () => (S.run ? WORDS.busy : ''), session: sessionId, button });
+  }).catch(() => { host.replaceChildren(mk('p', 'sfine', WORDS.failed)); });
+}
+
 // ---- the small window (D10, ADR-52) --------------------------------------------------------------------------------------
 async function pip() {
   const run = S.run, dpip = window.documentPictureInPicture, el = S.el;
@@ -429,7 +535,7 @@ function mount(el, helpers) {
   S.loop = setInterval(() => refresh(false), LIVE_MS);
   new MutationObserver(() => { if (!el.hidden) setTimeout(() => refresh(false), 0); }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
 }
-function stop() { end('panel'); } // the Camera panel closed, hidden, or another pixel tab chosen
+function stop() { end('panel'); if (S.card) S.card.cancel(); } // the Camera panel closed, hidden, or another pixel tab chosen
 document.addEventListener('jarvis:ready', () => { if (S.host) { S.dayAt = 0; S.targetAt = 0; refresh(false); } });
 document.addEventListener('jarvis:panel', (e) => { const d = (e && e.detail) || {}; if (d.id === 'camera' && d.open) setTimeout(() => refresh(false), 0); });
 document.addEventListener('jarvis:camera', (e) => { const d = (e && e.detail) || {}; if (S.run && !d.live && !S.run.ended) end('camera'); });

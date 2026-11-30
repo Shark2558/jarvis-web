@@ -1,15 +1,16 @@
 ---
 chapter: module_console
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
-  "pg_module_console": "0e35e40e9a4da2bf"
-  "pg_card_c01": "f73461620e64d4ab"
-  "pg_card_c02": "d18f1b7b46b1e73a"
+  "pg_module_console": "eb182e3ab3428c9b"
+  "pg_card_c01": "131c1db66abf0a18"
+  "pg_card_c02": "b4315f9f90f59aa0"
   "pg_card_c03": "773a566ba7590934"
   "pg_card_c41": "9cd53fc6bf0dfa5f"
+  "pg_card_c90": "0fbe164141a8b21e"
   "pg_screen_construct": "199bad85a6e6ff3a"
-  "pg_service_firestore": "7b2ab2641ad4a4ce"
+  "pg_service_firestore": "2635eb14e1487439"
   "pg_service_google_sign_in": "fde5db99cea41a26"
   "pg_service_redis": "fb4824e2028bff31"
 ---
@@ -19,6 +20,7 @@ pages:
 - Otherwise you open Calls from More while More shows, from Vitals' calls line, from a call card in the chat, or from its own link.
 - Behind it sits JARVIS's server, which lets in only the Google accounts you listed as owners, and limits how fast anyone may call it.
 - It keeps your conversations, approvals and audit trail in Google's Firestore database, and engineers have a terminal client too.
+- The bar is yours to arrange: move its items, take some off into More, or hide it, and that layout stays in your browser.
 - [show:overview] Here is the whole path, from signing in to a reply on your screen.
 - [node:you] It starts with you, opening the console in your browser.
 - [edge:you>google] The console sends you to Google to sign in.
@@ -34,7 +36,8 @@ pages:
 - [edge:routes>store] Whatever must be kept travels to Firestore: your conversations, the waiting cards and the audit chain.
 - [node:store] Every store speaks through one small, shared doorway, so only one part of JARVIS ever talks to Firestore.
 - [edge:routes>page] [node:page] The reply travels back to the page, where it is shown as plain text, never run as code.
-- Under a reply whose model has no known price, the console says price unknown, never free, and so does the deck's conversation cost.
+- [node:bar] [edge:bar>page] Your own layout of the bar, kept in this browser, decides how the page draws the dock.
+- Under a reply whose model has no known price, the console says price unknown, never free.
 - [show:example] In the made-up example, Asha opens JARVIS on her phone at the bus stop, and signs in with Google.
 - Her address is on the owner list, so the console opens on the chat, with Chat, Brief, Approvals and a More button in the dock.
 - She asks for today's plan, and later, at her desk, the same conversation is waiting on her laptop, because it lives on the server.
@@ -50,6 +53,8 @@ pages:
 - Chat, Brief and Approvals never fold for lack of room, and if Approvals folds on a mid-size laptop, More carries its waiting count.
 - Calls never takes another button's place: the others are fitted as if it weren't there, and it joins the bar only when none of them folds for lack of room.
 - It waits in the More sheet while More shows, and otherwise it opens from Vitals' calls line, a call card in the chat, or its own link.
+- Once you arrange the bar yourself, the console draws your order, keeps the items you took off in More, and hides the bar if you asked.
+- With nothing saved, it draws the shipped bar exactly.
 - Under each reply the console shows the model, the time and the rupees, or price unknown when JARVIS has no price for that model.
 - [show:example] In the example, you open JARVIS on your phone one morning, tap More, choose Things, and ask where Rohan left the spare car key.
 - That evening your laptop's screen shows every button but Calls, each where it always was, so you open Calls from the calls line in Vitals.
@@ -63,9 +68,10 @@ pages:
 - Your address is checked against the owner list on every request, so taking an address off the list signs that browser out at once.
 - Your user id is a short hash of your address, made from the sign-in, and a user id sent by a client is never read.
 - [count:{{fact:src/jarvis/api/auth.py:FRESH_SIGN_IN_S}}] A sensitive step, such as opening the Build Book, asks you to sign in again, and that counts as fresh for {{fact:src/jarvis/api/auth.py:FRESH_SIGN_IN_S}} seconds.
-- The full book's own page holds no data: it reads the book with your session's token, kept in that tab alone.
+- The full book's own page holds no data of its own.
 - A call's live listening opens only with the terminal's token, your sign-in from JARVIS's own page, or a one-use ticket.
 - And the call desk on your laptop must sign its connection before it opens.
+- The camera coaches' routes and the camera setup's need the same sign-in, and while they are switched off they answer status 404.
 - [count:{{fact:src/jarvis/api/body.py:MAX_BODY_BYTES}}] A request over {{fact:src/jarvis/api/body.py:MAX_BODY_BYTES}} bytes is refused before it is read, with larger caps only for uploads.
 - Errors become a short answer with an error code, and an AI vendor's own words stay in the log.
 - [show:example] In the example, a script on a stranger's computer floods the server; after {{fact:settings.rate_limit_per_minute}} requests in that minute it must wait, while your chat carries on.
@@ -92,6 +98,22 @@ pages:
 - [show:costs] It costs nothing inside Firestore's free daily allowance, whose size is Google's and Unverified here; no expiry rule deletes anything, because those deletes are billed.
 - [show:fails] [count:{{fact:src/jarvis/storage/sessions.py:LIST_FALLBACK_SCAN}}] While Firestore still lacks an index, the list of conversations is sorted inside JARVIS, from up to {{fact:src/jarvis/storage/sessions.py:LIST_FALLBACK_SCAN}} of them.
 - If another window changed the same conversation, the save writes nothing, and you see a plain line saying so.
+- [page:pg_card_c90] [show:title] The fifth part is new in this release: your bar, your way.
+- [show:plain] The console's bar is yours to arrange: move any item, take the ones you rarely use off into More, or hide the bar altogether.
+- Chat always stays on the bar, because it is how you talk to JARVIS.
+- The layout is kept in this browser only, so your laptop and your phone each keep their own bar, and nothing about it goes to JARVIS's server.
+- [show:how] You open the editor with a right-click on the bar, a long-press on a touch screen, a keyboard shortcut, or the line called The bar in the Appearance menu.
+- On a laptop you edit the bar where it is: drag an item, or click it for Move left, Move right and Move to More.
+- The toolbar holds Hide the bar, Reset to default with an Undo, and Done.
+- On a phone the same editor opens as a list in a sheet, with the top of the list as the left of the bar.
+- A line under the toolbar says each change in plain words, such as where an item now sits, and which items moved into More for lack of room.
+- An item the console no longer has is dropped, and a tab a later release brings joins at the end of the bar, so nothing is lost.
+- A hidden bar leaves a slim handle, and a click or a shortcut brings it back.
+- Until you change something, the bar stays exactly the one JARVIS ships, and the tests check that it does.
+- [show:example] In the example, you drag Camera next to Brief on your laptop, and take Media off the bar into More.
+- A week later you press Put back beside Media in More, and it returns to the place it shipped in; your phone's bar never changed.
+- [show:costs] It costs nothing: no rupees and no AI, and the editor asks the server nothing at all.
+- [show:fails] A layout this browser can't read gives the shipped bar, and if the browser won't keep a change, the editor says so in plain words.
 - [page:pg_screen_construct] [show:title] Next, a screen with no work to do: Construct, the console's hologram.
 - [show:plain] Wireframe shapes, nested inside each other, turn slowly above a projector base, while a glowing plane sweeps up and down through them.
 - [show:fails] Your own browser draws it, with no server call, and without 3D the flat picture stays; nothing else depends on this panel.
@@ -99,11 +121,11 @@ pages:
 - [show:plain] It holds what must outlast a restart: conversations, approval cards, the audit trail, memories, the vault, settings, and the Build Book's sealed copies.
 - JARVIS locks private content, such as your vault files, with its own keys before it goes there, so the database never holds them in clear.
 - [show:how] Once you run the one-time backup setup, Google keeps a copy every day, and each month JARVIS restores the newest one into a throw-away database to check it.
-- Billing's month records live there too: the rupees spent and, kept apart, the replies whose price JARVIS doesn't know.
 - [count:{{fact:src/jarvis/storage/firestore_admin.py:CALL_S}}] Each call to those copies has a deadline of {{fact:src/jarvis/storage/firestore_admin.py:CALL_S}} seconds, and one aimed at any database but the throw-away one is refused.
 - Phone calls keep their cards, settings and records there as well, with the numbers and each call's recording, transcript and summary sealed by JARVIS's own key.
 - Without that key, calls are not built at all.
 - Your voice profile and your voice sessions live there too, but never any audio.
+- The camera coaches' results, the people you enrolled and your routines go there as well, sealed by JARVIS's own key, and without it they stay off.
 - [show:costs] [count:₹{{fact:settings.backup_drill_max_inr}}] It is ₹0 inside the free allowance, whose size is Unverified here, and a drill is refused when its restore would cost more than ₹{{fact:settings.backup_drill_max_inr}}.
 - [show:fails] If Firestore is down, a request that needs it fails, and the systems check shows the database as not answering.
 - [page:pg_service_google_sign_in] [show:title] Next, Google sign-in: how you prove to JARVIS that you are you.

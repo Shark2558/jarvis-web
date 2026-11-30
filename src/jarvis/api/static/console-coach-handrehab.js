@@ -12,7 +12,7 @@
 // the tapping finger; touches: the thumb's bend at its first knuckle). The exercise: a Result's `setup.exercise` if the
 // pane passes one, else the one with the most reps. "Stop if anything hurts." is shown before and during.
 // A use case, held to the guard (tests/r7_jsguard.py); its tally is HandRehabTally. View: big, line, bar, paused.
-import { reps as repCounter } from './console-coach-geom.js';
+import { aspectOf, reps as repCounter } from './console-coach-geom.js';
 
 const EXERCISES = Object.freeze(['open_close', 'finger_tap', 'thumb_to_finger']);
 const FINGERS = Object.freeze([[5, 8], [9, 12], [13, 16], [17, 20]]); // index, middle, ring, little: knuckle, tip
@@ -50,8 +50,11 @@ function between(u, v) { // degrees between two 3D vectors (NaN when one is noth
 const median = (vs) => { const s = vs.slice().sort((a, b) => a - b); return s.length ? (s.at((s.length - 1) >> 1) + s.at(s.length >> 1)) / 2 : 0; };
 const mean = (vs) => (vs.length ? vs.reduce((n, v) => n + v, 0) / vs.length : 0);
 
-function measure(ps) { // one hand's bends (four fingers and the thumb), palm length and thumb gaps
-  const w = ps[0], palm = dist3(w, ps[9]);
+// R8 review: a hand's points in the frame's height units: x, and z (MediaPipe gives it on x's scale), times the aspect
+const scaled = (ps, k) => ps.map((p) => ({ x: p.x * k, y: p.y, z: (Number(p.z) || 0) * k }));
+
+function measure(raw, k) { // one hand's bends (four fingers and the thumb), palm length and thumb gaps
+  const ps = scaled(raw, k), w = ps[0], palm = dist3(w, ps[9]);
   if (!(palm > 0.01)) return null;
   const bends = FINGERS.map(([k, tip]) => between(sub(ps.at(k), w), sub(ps.at(tip), ps.at(k))));
   if (!bends.every(Number.isFinite)) return null;
@@ -112,7 +115,7 @@ function onResult(r, state) {
   const s0 = state || begin(t, at, r);
   const s = Object.assign({}, s0, { t, at: Math.max(s0.at, at) });
   const h = pick(r.ok && r.data && Array.isArray(r.data.hands) ? r.data.hands : [], s.side);
-  const m = h ? measure(h.points) : null;
+  const m = h ? measure(h.points, aspectOf(r)) : null;
   if (!m) return Object.assign({}, s, { m: null });
   const touch = thumbTouch(s.touch, m);
   const touching = touch.on ? touch.finger : -1;

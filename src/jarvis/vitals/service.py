@@ -9,7 +9,8 @@ Manual records that can't be read never hide the rest (`manual_unavailable`).
 `vitals_warn`; -> red: `vitals_critical`); the last status is kept per provider in
 `jarvis_vitals_status`. "unknown" never alerts and never overwrites the last status; a send that
 fails is not recorded, so the next tick tries again. Items another system already rings for
-(`Own.quiet_ids`: Google, Telegram, home and the DEFAULT brain) never alert from here.
+(`Own.is_quiet`: Google, Telegram, home, the DEFAULT brain and, R8 review, every camera's line)
+never alert from here.
 """
 
 from __future__ import annotations
@@ -201,12 +202,12 @@ class VitalsService:
         providers. Calls for one owner are serialised."""
         async with self._locks.setdefault(uid, asyncio.Lock()):
             now = self._clock()
-            quiet = self._own.quiet_ids() if self._own is not None else frozenset()
+            own = self._own
             items = [
                 v
                 for v in (await self.board(uid, now)).items
                 if v.status != "unknown"
-                and v.provider.id not in quiet  # rung elsewhere
+                and not (own is not None and own.is_quiet(v.provider.id))  # rung elsewhere
                 and not (v.provider.source == "manual" and reserved(v.provider.id))
             ]
             lasts = await asyncio.gather(

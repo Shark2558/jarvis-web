@@ -1,12 +1,12 @@
 ---
 chapter: module_approvals
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
   "pg_module_approvals": "37fc50a9574728ce"
   "pg_card_c18": "21a00a9000fa2fc7"
-  "pg_card_c28": "3bbaf5446ea9dd7b"
-  "pg_card_c51": "1d9c01b7bdf49831"
+  "pg_card_c28": "7389696917f82c98"
+  "pg_card_c51": "8db6448a8dabe8f5"
   "pg_card_c52": "1d94e343328a1fef"
   "pg_screen_approvals": "dda38ef437489da7"
 ---
@@ -59,6 +59,7 @@ pages:
 - [edge:args>policy] [node:policy] By default a read is allowed, an undoable change too, and an irreversible one asks.
 - There is never a standing allow for sending, paying or deleting for good.
 - Every part's tools sit behind this one gate, the phone calls' among them, and placing a call is irreversible.
+- The camera coaches' one tool sits there too, and it only reads their kept results.
 - [edge:policy>deny] [node:deny] A refusal always wins, and the brain is told in plain words when you switched something off.
 - [edge:policy>card] An ask goes straight to an approval card.
 - [edge:policy>taint] [node:taint] An allowed call meets one more question: was the turn spoken, or did other people's text reach the brain?
@@ -77,7 +78,7 @@ pages:
 - Those kinds now include the numbers on your call cards.
 - The keys are never stored anywhere; they live only in the server's memory while it runs.
 - [show:how] [count:{{fact:src/jarvis/integrations/vault.py:KEY_BYTES}}] It starts from one master key of exactly {{fact:src/jarvis/integrations/vault.py:KEY_BYTES}} bytes, and with no master key, the sealed features stay off.
-- A separate key is worked out for each purpose on a fixed list, phone calls among them, and an unknown purpose is an error, never a fresh key.
+- A separate key is worked out for each purpose on a fixed list, phone calls and the camera coaches' results among them, and an unknown purpose is an error, never a fresh key.
 - [count:{{fact:src/jarvis/integrations/vault.py:NONCE_BYTES}}] Every seal uses AES-256-GCM, a fresh random value of {{fact:src/jarvis/integrations/vault.py:NONCE_BYTES}} bytes, and the record's own label.
 - So a sealed value moved onto another record fails to open.
 - The references that tell JARVIS a number was called before use a keyed hash, whose key comes from a separate label, never from a sealing key.

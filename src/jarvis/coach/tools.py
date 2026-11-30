@@ -7,6 +7,11 @@ returns kept tallies only when he asks: the coach, when, whose (his own, a perso
 name, or "Guest N") and its numbers. Never a frame, a point or a box (none is kept); never an
 interpretation: the numbers as kept, and a blood-pressure reading only with the published
 category and its source (`jarvis.coach.bp`). `who` "" means everyone's.
+
+R8 review: each blood-pressure reading carries `shown`, the same words the pane shows
+(`bp.reading_view`): above 180/120 the American Heart Association's own steps first, then the
+category line with its source, and the not-medical note. A reading that doesn't parse goes
+without them (its numbers only, as kept).
 """
 
 from __future__ import annotations
@@ -14,6 +19,9 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
+from pydantic import ValidationError
+
+from jarvis.coach.bp import BpReading, reading_view
 from jarvis.coach.people import CoachOff, is_who
 from jarvis.coach.store import BP_USE, KEEP_DAYS, CoachStore
 from jarvis.coach.usecases import BY_ID
@@ -48,6 +56,23 @@ def _check(args: dict[str, Any]) -> None:
         raise ValueError("who must be me, an enrolled person's id or a guest's id")
 
 
+def _shown(item: Mapping[str, Any]) -> dict[str, Any]:
+    """A kept result for the brain; a blood-pressure reading with its steps, category, source."""
+    out = {
+        "use": item.get("use"),
+        "at": item.get("kept_at"),
+        "who": item.get("who"),
+        "tally": item.get("tally"),
+    }
+    if item.get("use") != BP_USE:
+        return out
+    try:
+        view = reading_view(BpReading.model_validate(item.get("tally")), [])
+    except ValidationError:
+        return out
+    return {**out, "shown": {k: view[k] for k in ("steps", "category", "note")}}
+
+
 def message(count: int, days: int, honorific: str) -> str:
     span = "today" if days == 1 else f"in the last {days} days"
     if count == 0:
@@ -67,12 +92,7 @@ def results_tool(store: CoachStore, names: Names, *, honorific: str = "Sir") -> 
             return {"count": 0, "results": [], "message": str(exc)}
         known = await names(uid)
         picked = [
-            {
-                "use": i.get("use"),
-                "at": i.get("kept_at"),
-                "who": known.get(str(i.get("who")), "Guest"),
-                "tally": i.get("tally"),
-            }  # fmt: skip
+            {**_shown(i), "who": known.get(str(i.get("who")), "Guest")}
             for i in items
             if use in (None, i.get("use"))
         ]

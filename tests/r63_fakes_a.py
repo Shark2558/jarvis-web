@@ -218,14 +218,14 @@ TOUR = {
     "release.version": "v8.1.0",  # R8.1 (v8.0.0 at R8, v5.2.0 at R5.2, v18.0.0 at R18)
     # R8 and R8.1: their one plan (R8.1 has none of its own: own_label); R5.2's was "Your voice"
     "release.new": "Vision core, your desk camera and your workout spot: the plan",
-    "cards.count": 83,  # R18: C74-C78; R5.2: C79-C83 (in Voice)
-    "modules.count": 19,  # R18: Phone calls
-    "modules.else_count": 12,
+    "cards.count": 90,  # R18: C74-C78; R5.2: C79-C83 (in Voice); R8: C84-C90
+    "modules.count": 20,  # R18: Phone calls; R8: Camera coaches and vision
+    "modules.else_count": 13,
     "layers.count": 8,
     "brain.balanced_model": "Claude Sonnet 5.5",
     "undo.keep_days": 30,
     "keys.purposes": 28,  # R18 + 1 (calls), R8 + 1 (coach)
-    "services.count": 35,  # R18: Microsoft Azure Speech, Sarvam, Bhashini, Hugging Face
+    "services.count": 36,  # R18: Microsoft Azure Speech, Sarvam, Bhashini, Hugging Face; R8: GCS
     "approvals.max_new_cards": 5,
     "memory.facts_per_turn": 12,
     "memory.learn_a_day": 20,
@@ -241,9 +241,9 @@ TOUR = {
     "seeme.month_cap_inr": "₹300",
     "costs.rate": 95.24,
     # the guide's roadmap after this release (R6.3.1's row went at R6.3.1, R6.4's at R6.4,
-    # "Phone calls" at R18 and "R5.2 Voice" at R5.2: built; the R8.1 row has no title)
-    "roadmap.next": "R8, Home cameras",
-    "roadmap.after": "R8.1",
+    # "Phone calls" at R18, "R5.2 Voice" at R5.2 and "R8 Home cameras" at R8: built)
+    "roadmap.next": "R8.1, Fitness coach at your workout spot",
+    "roadmap.after": "R9, Kitchen",
 }
 
 

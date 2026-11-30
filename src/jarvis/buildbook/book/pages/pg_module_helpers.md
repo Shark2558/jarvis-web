@@ -1,7 +1,7 @@
 ---
 page: pg_module_helpers
-written_by: Workshop · Mark XXIV
-written_on: 2026-11-24
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
   "deploy/cloudrun.sh": "76721925b3aca87c"
   "scripts/kitchen_fdc_subset.py": "62953434b4fe4ce4"
@@ -17,7 +17,7 @@ sources:
   "src/jarvis/api/helpers_nudges.py": "456eb205a715f0b6"
   "src/jarvis/api/helpers_today.py": "706db24ddb5a160b"
   "src/jarvis/api/r11_1_wiring.py": "eec364a88aebca98"
-  "src/jarvis/api/r11_wiring.py": "4cfa5b25282b147c"
+  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
   "src/jarvis/api/scheduler_auth.py": "346bb43278c2d8f2"
   "src/jarvis/api/static/console-brief-sections.js": "e11e4eafe28cf198"
   "src/jarvis/api/static/console-brief.js": "11856702dcd2439c"
@@ -45,7 +45,7 @@ sources:
   "src/jarvis/fixes/ports.py": "19c609bda735565b"
   "src/jarvis/helpers/brief.py": "50156137d9ae6c17"
   "src/jarvis/helpers/clock.py": "4e86225ff4e45a86"
-  "src/jarvis/helpers/gate.py": "a59ec5e20df351a1"
+  "src/jarvis/helpers/gate.py": "bcb3913de2ff82ed"
   "src/jarvis/helpers/house/breach.py": "ad5d78e54f943bb1"
   "src/jarvis/helpers/house/cap.py": "72ebb41fe2657764"
   "src/jarvis/helpers/house/chores.py": "722a784d27ce5886"
@@ -54,7 +54,7 @@ sources:
   "src/jarvis/helpers/house/upkeep.py": "eccf14456467670c"
   "src/jarvis/helpers/house/weather.py": "0f9b4c568e5e8d91"
   "src/jarvis/helpers/house/xmlsafe.py": "c42b5cd391f8c8e3"
-  "src/jarvis/helpers/kinds.py": "a02b3028819c911a"
+  "src/jarvis/helpers/kinds.py": "454db8bbd90cbee3"
   "src/jarvis/helpers/kitchen/blocks.py": "3113370d19f65142"
   "src/jarvis/helpers/kitchen/data/fdc_subset.json": "8425fb005dde139c"
   "src/jarvis/helpers/kitchen/diet.py": "b737b7954210aa9b"
@@ -95,13 +95,13 @@ sources:
   "src/jarvis/tools/gmail_digest.py": "4f0089a3d92bebcd"
 ---
 ## In plain words
-This module is the set of everyday helpers that look ahead for you, nearly all of them free and plain code. The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, what the home camera noted and what needs you. The Helpers panel has tabs for Today (bills with a UPI payment made ready for your PIN, birthdays, your top priority), Home (chores, upkeep, weather, official disaster warnings, breach notices), Nudges (stand up, drink water, ideas for free time, each off until you switch it on) and Kitchen (recipe ideas that keep to your diet, rough nutrition, grocery spend). Groceries on your to-do list, family calendars and parcel tracking round it off.
+This module is the set of everyday helpers that look ahead for you, nearly all of them free and plain code. The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, what the home camera noted and what needs you. The Helpers panel has tabs for Today (bills with a UPI payment made ready for your PIN, birthdays, your top priority), Home (chores, upkeep, weather, official disaster warnings, breach notices), Nudges (stand up, drink water, ideas for free time, sit up straight when the posture coach sees a slouch, each off until you switch it on) and Kitchen (recipe ideas that keep to your diet, rough nutrition, grocery spend). Groceries on your to-do list, family calendars and parcel tracking round it off.
 
 ## Example (made up)
 At 06:30 Lata's brief says: 2 meetings, 1 parcel out for delivery, and the electricity bill due on Friday. At 09:00 the Today tab reminds her of the bill; she taps Pay, approves the card with her fingerprint, and her UPI app opens with ₹1,240 filled in for her PIN. At 15:10 an official heavy-rain warning for her district rings on her phone. In the evening the Kitchen tab suggests a dal from what is in her pantry that fits her low-salt diet.
 
 ## How it works
-Cloud Scheduler wakes JARVIS through `POST /internal/brief/tick`, which makes your brief when it is due and then runs the background jobs (`src/jarvis/api/brief.py`); `require_scheduler` accepts only the scheduler's own Google-signed token. `src/jarvis/helpers/clock.py` runs the helpers' frequent jobs on the existing home watchdog clock and their daily jobs on the morning tick, so no new scheduler job is needed. Each helper message goes through `HelperSender`, which applies your nudge settings and caps, at most {{fact:settings.nudges_max_per_hour}} nudges an hour and {{fact:settings.nudges_max_per_day}} a day, then the alert policy's quiet hours. The brief's facts are written by code: parcels come from your order e-mails through `src/jarvis/brief/deliveries.py`, with no model at all. A background read of your Google data asks the gateway first, and only a permission row set to Allow reads (`src/jarvis/tools/background.py`). `src/jarvis/helpers/today/upi.py` writes a UPI payment link for your own app to open; JARVIS never pays, and the amount is capped at ₹{{fact:settings.bill_pay_cap_inr}}. `src/jarvis/helpers/house/weather.py` reads Open-Meteo for a rounded point near you, and `src/jarvis/helpers/house/sachet.py` checks NDMA SACHET's official warnings every {{fact:settings.disaster_poll_minutes}} minutes. `src/jarvis/helpers/house/breach.py` looks in your Gmail for breach notices from the services you signed up to, sending your address nowhere. `src/jarvis/helpers/kitchen/recipes.py` is the only kitchen part that calls a model, and only a brain that doesn't learn from what it reads; with the AI off it ranks your saved recipes instead. Nutrition comes from a bundled subset of public food data (`src/jarvis/helpers/kitchen/data/fdc_subset.json`). A family member's calendar is checked with Google before it is added (`src/jarvis/api/family.py`). A long list of new events goes on one card that lists them all (`src/jarvis/tools/calendar_batch.py`), and a plan you follow checks in after each session (`src/jarvis/api/fix_plan.py`).
+Cloud Scheduler wakes JARVIS through `POST /internal/brief/tick`, which makes your brief when it is due and then runs the background jobs (`src/jarvis/api/brief.py`); `require_scheduler` accepts only the scheduler's own Google-signed token. `src/jarvis/helpers/clock.py` runs the helpers' frequent jobs on the existing home watchdog clock and their daily jobs on the morning tick, so no new scheduler job is needed. Each helper message goes through `HelperSender`, which applies your nudge settings and caps, at most {{fact:settings.nudges_max_per_hour}} nudges an hour and {{fact:settings.nudges_max_per_day}} a day, then the alert policy's quiet hours. The brief's facts are written by code: parcels come from your order e-mails through `src/jarvis/brief/deliveries.py`, with no model at all, and since {{fact:release.label}} one line gives yesterday's desk time from the camera's day strip (`src/jarvis/api/r11_wiring.py`). A background read of your Google data asks the gateway first, and only a permission row set to Allow reads (`src/jarvis/tools/background.py`). `src/jarvis/helpers/today/upi.py` writes a UPI payment link for your own app to open; JARVIS never pays, and the amount is capped at ₹{{fact:settings.bill_pay_cap_inr}}. `src/jarvis/helpers/house/weather.py` reads Open-Meteo for a rounded point near you, and `src/jarvis/helpers/house/sachet.py` checks NDMA SACHET's official warnings every {{fact:settings.disaster_poll_minutes}} minutes. `src/jarvis/helpers/house/breach.py` looks in your Gmail for breach notices from the services you signed up to, sending your address nowhere. `src/jarvis/helpers/kitchen/recipes.py` is the only kitchen part that calls a model, and only a brain that doesn't learn from what it reads; with the AI off it ranks your saved recipes instead. Nutrition comes from a bundled subset of public food data (`src/jarvis/helpers/kitchen/data/fdc_subset.json`). A family member's calendar is checked with Google before it is added (`src/jarvis/api/family.py`). A long list of new events goes on one card that lists them all (`src/jarvis/tools/calendar_batch.py`), and a plan you follow checks in after each session (`src/jarvis/api/fix_plan.py`).
 
 ## What it costs
 The helpers cost nothing: Open-Meteo and SACHET need no key, the scheduler's jobs sit inside its free allowance, and nearly everything is plain code (`src/jarvis/helpers/sources.py`). A recipe idea and the brief's optional AI summary are ordinary model calls, counted against your monthly limit (`src/jarvis/helpers/kitchen/recipes.py`).

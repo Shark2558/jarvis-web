@@ -34,7 +34,7 @@ from fastapi import FastAPI
 
 from jarvis.api.camera_spots import CameraSetupApp, build_camera_setup
 from jarvis.api.camera_spots import router as camera_router
-from jarvis.api.coach import CoachApp
+from jarvis.api.coach import CoachApp, WriteLimited, limited_answer
 from jarvis.api.coach import router as coach_router
 from jarvis.api.coach_day import router as day_router
 from jarvis.camera.health import camera_setup_privacy
@@ -67,6 +67,7 @@ ROUTERS = (coach_router, day_router, camera_router)
 DESK_HOME_USES: tuple[str, ...] = tuple(
     u.id for u in USE_CASES if u.source == "home" and u.spot == "desk"
 )
+SWITCHES_TTL_S = 10.0  # R8 review: one read of the switches serves the reports of 10 seconds
 SWEEP_JOB = "coach_sweep"
 SWEEP_BUDGET_S = 20.0
 Names = Callable[[str], Awaitable[Mapping[str, str]]]
@@ -75,6 +76,7 @@ Names = Callable[[str], Awaitable[Mapping[str, str]]]
 def install_r8_routes(app: FastAPI) -> None:
     for router in ROUTERS:
         app.include_router(router)
+    app.add_exception_handler(WriteLimited, limited_answer)  # R8 review: 429 {error, detail}
 
 
 def wire_r8(
@@ -100,50 +102,83 @@ def wire_r8(
 
 # ---- the coach part of the bridge's state (J), from B's switches and the target --------------
 class PushedTarget(TargetStore):
-    """The target store; each change is pushed to the home laptop (`HomeLive.push`), best effort."""
+    """The target store; each change (the target, or which face is his) is pushed to the home
+    laptop (`HomeLive.push`), best effort."""
 
     on_change: Callable[[str], Awaitable[None]] | None = None
 
     async def set(self, uid: str, target: TrackTarget) -> TrackTarget:
         saved = await super().set(uid, target)
+        await self._pushed(uid)
+        return saved
+
+    async def set_me(self, uid: str, person: str | None) -> str | None:
+        saved = await super().set_me(uid, person)
+        await self._pushed(uid)
+        return saved
+
+    async def _pushed(self, uid: str) -> None:
         if self.on_change is not None:
             try:
                 await self.on_change(uid)
             except Exception as exc:  # noqa: BLE001 - saved; the next heartbeat catches up
                 log.warning("tracking target not pushed", extra={"error": type(exc).__name__})
-        return saved
 
 
-def wanted_of(spots: Spots, target: TrackTarget) -> Wanted:
+def wanted_of(spots: Spots, target: TrackTarget, me: str | None = None) -> Wanted:
     """What runs on which home camera: the desk coaches on each home camera set for the desk
-    that may look now (B's `home_uses`: none after "cameras off"), the target, "cameras off"."""
+    that may look now (B's `home_uses`: none after "cameras off"), the target, "cameras off",
+    and which enrolled face is his (R8 review, G36)."""
     desk = {c.id: DESK_HOME_USES for c in spots.cameras if c.kind == "home" and c.spot == "desk"}
-    return Wanted.of(home_uses(spots, desk), target, spots.all_off)
+    return Wanted.of(home_uses(spots, desk), target, spots.all_off, me)
 
 
 class CoachSwitches:
-    """HomeLive's reader and push: B's sealed switches and the target store, read each time."""
+    """HomeLive's reader and push: B's sealed switches and the target store. R8 review: a read
+    serves the reports of `SWITCHES_TTL_S` (each report read them twice: up to ~58k Firestore
+    reads a day at the laptop's view cap); every change on this server is pushed through `push`,
+    which reads afresh and refreshes it at once."""
 
-    def __init__(self, setup: CameraSetupApp, target: TargetStore) -> None:
+    def __init__(
+        self,
+        setup: CameraSetupApp,
+        target: TargetStore,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._setup, self._target = setup, target
         self.live: HomeLive | None = None
+        self.clock = clock
+        self._last: dict[str, tuple[float, Wanted]] = {}
 
     async def read(self, uid: str) -> Wanted | None:
+        last = self._last.get(uid)
+        if last is not None and 0 <= self.clock() - last[0] < SWITCHES_TTL_S:
+            return last[1]
+        return await self._fresh(uid)
+
+    async def _fresh(self, uid: str, spots: Spots | None = None) -> Wanted | None:
         try:
-            return wanted_of(await self._setup.spots.get(uid), await self._target.get(uid))
+            target, me = await self._target.read(uid)
+            found = spots if spots is not None else await self._setup.spots.get(uid)
+            wanted = wanted_of(found, target, me)
         except Exception as exc:  # noqa: BLE001 - unreadable: HomeLive uses the last push
             log.warning("coach switches unreadable", extra={"error": type(exc).__name__})
+            self._last.pop(uid, None)
             return None
+        self._last[uid] = (self.clock(), wanted)
+        return wanted
 
     async def push(self, uid: str, spots: Spots | None = None) -> None:
         if self.live is None:
             return
-        found = wanted_of(spots, await self._target.get(uid)) if spots is not None else None
-        wanted = found or await self.read(uid)
+        wanted = await self._fresh(uid, spots)
         if wanted is None:
             return
         target = TrackTarget(kind=wanted.target, person=wanted.person)  # type: ignore[arg-type]
-        await self.live.push(uid, uses=dict(wanted.uses), target=target, all_off=wanted.all_off)
+        await self.live.push(
+            uid, uses=dict(wanted.uses), target=target, all_off=wanted.all_off, me=wanted.me
+        )
 
 
 class CoachReports:
@@ -157,10 +192,11 @@ class CoachReports:
 
     async def handle(self, uid: str, event: Any) -> None:
         await self._live.handle(uid, event)
-        if self._nudger is None or not isinstance(event, CoachReport) or event.who != ME:
+        if self._nudger is None or not isinstance(event, CoachReport):
             return
         wanted = await self._read.read(uid)
-        if wanted is not None and not wanted.on(event.camera, event.use):
+        event = wanted.as_me(event) if wanted is not None else event  # G36: his face is "me"
+        if event.who != ME or (wanted is not None and not wanted.on(event.camera, event.use)):
             return
         try:
             await on_report(self._nudger, uid, event)
@@ -176,15 +212,26 @@ class FacesLookup:
     def __init__(self, faces: Any) -> None:
         self._faces = faces
 
-    async def find(self, uid: str, name: str) -> str | None:
-        want = " ".join(str(name).split()).casefold()
+    async def _named(self, uid: str) -> list[Any]:
         try:
             state = await self._faces.state(uid)
         except Exception as exc:  # noqa: BLE001 - unreadable: nobody is found
             log.warning("faces unreadable for a name", extra={"error": type(exc).__name__})
-            return None
-        found = [p.id for p in state.people if p.naming and p.name.casefold() == want]
+            return []
+        return [p for p in state.people if p.naming]
+
+    async def find(self, uid: str, name: str) -> str | None:
+        want = " ".join(str(name).split()).casefold()
+        found = [p.id for p in await self._named(uid) if p.name.casefold() == want]
         return found[0] if len(found) == 1 else None
+
+    async def name_of(self, uid: str, person: str) -> str | None:
+        """R8 review (G36): the name an enrolled, consented person is known by, else None."""
+        return next((p.name for p in await self._named(uid) if p.id == person), None)
+
+    async def choices(self, uid: str) -> list[str]:
+        """R8 review (G36): the names he may pick as his own face (enrolled with consent)."""
+        return sorted({p.name for p in await self._named(uid)}, key=str.casefold)
 
 
 def tool_names(app: FastAPI) -> Names:

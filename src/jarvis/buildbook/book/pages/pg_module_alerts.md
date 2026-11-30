@@ -3,9 +3,9 @@ page: pg_module_alerts
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/alerts.py": "567a607a4b13ddc2"
+  "src/jarvis/alerts.py": "5534b5c1d61e9e1c"
   "src/jarvis/api/notify.py": "d9e0d5160b289278"
-  "src/jarvis/api/static/console-alerts.js": "64aaa00169c0410b"
+  "src/jarvis/api/static/console-alerts.js": "7dbafa090d8c52a8"
   "src/jarvis/api/static/console-sw.js": "8998e220b800ebcc"
   "src/jarvis/telegram/alerts.py": "4dd37fab0cde0151"
 ---

@@ -1,21 +1,21 @@
 ---
 page: pg_card_c46
-written_by: Workshop · Mark XXIV
-written_on: 2026-11-24
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
   "src/jarvis/api/notify.py": "d9e0d5160b289278"
-  "src/jarvis/api/static/console-alerts.js": "64aaa00169c0410b"
+  "src/jarvis/api/static/console-alerts.js": "7dbafa090d8c52a8"
   "src/jarvis/notify/__init__.py": "5049b7ae5c33b9b6"
   "src/jarvis/notify/held.py": "34791b705596ae81"
   "src/jarvis/notify/models.py": "5670a8b715bd616d"
-  "src/jarvis/notify/policy.py": "eadcd8a5a5ae474c"
-  "src/jarvis/notify/ports.py": "1395334284106e9a"
+  "src/jarvis/notify/policy.py": "e6afd0f851f9a70f"
+  "src/jarvis/notify/ports.py": "c3724e9cee73fa9f"
   "src/jarvis/notify/privacy.py": "80e53bf2627ef2f1"
   "src/jarvis/notify/quiet.py": "18a4db9f43b67131"
   "src/jarvis/notify/service.py": "49bed4fc6715565a"
   "src/jarvis/notify/sink.py": "ec66dc6e513106c3"
   "src/jarvis/notify/store.py": "77f02227065631cd"
-  "src/jarvis/notify/storm.py": "d68a67d678a08784"
+  "src/jarvis/notify/storm.py": "11a3c36ed2a6d765"
   "src/jarvis/notify/telegram_out.py": "b716c4ea72837feb"
   "src/jarvis/notify/terms.py": "6a1117e706e94b6b"
 ---
@@ -29,7 +29,7 @@ Your quiet hours run from 11 pm to 6:30 am. At 1:40 am the nightly backup check 
 Every feature calls `PolicyAlerts`, which hands the alert to `NotifyService` and turns the outcome into the plain answer the alerts port promises (`src/jarvis/notify/sink.py`). `NotifyService` reads your settings, falling back to the defaults if they can't be read, and honours the per-kind Telegram switches you set earlier.
 `decide` then applies fixed rules in order, first match wins (`src/jarvis/notify/policy.py`): a test rings; a kind you switched off is dropped or kept for the console feed; a hazard or an emergency word rings; an urgent kind such as a burglar rings; a nudge at night is dropped; a VIP rings; in quiet hours an important alert is held and an info one dropped; otherwise important rings and info arrives silently.
 Emergency words are known in English, Hindi, Malayalam and Odia, and a doubtful match errs on the side of ringing (`emergency`). Quiet hours follow your time zone and may cross midnight (`in_quiet`, `user_timezone`). By default only urgent alerts ring (`NotifySettings`), but a short list of important ones, such as a laptop gone quiet, a red Vitals line or JARVIS's own health, still ring in waking hours (`src/jarvis/notify/policy.py`).
-`Storm` then limits bursts: burglar rings stop at {{fact:src/jarvis/notify/storm.py:MAX_URGENT_IN_WINDOW}} in a short window, {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_HOUR}} an hour and {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_DAY}} a day, the rest becoming one summary; nudges stop at {{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}} an hour, self-health rings at {{fact:src/jarvis/notify/storm.py:MAX_SELF_PER_HOUR}}, and a hazard is never capped.
+`Storm` then limits bursts: burglar rings stop at {{fact:src/jarvis/notify/storm.py:MAX_URGENT_IN_WINDOW}} in a short window, {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_HOUR}} an hour and {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_DAY}} a day, the rest becoming one summary; nudges, the posture coach's among them, stop at {{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}} an hour, self-health rings at {{fact:src/jarvis/notify/storm.py:MAX_SELF_PER_HOUR}}, and a hazard is never capped.
 Telegram and Web Push are tried side by side, normal alerts sharing {{fact:src/jarvis/notify/service.py:PUSH_PER_HOUR}} pushes an hour (`NotifyService`). `TelegramHomeAlerts` gives urgent kinds their own bucket of {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_HOUR}} an hour and {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_DAY}} a day.
 Held alerts are kept as kind and time only, at most {{fact:src/jarvis/notify/store.py:MAX_HELD}} (`notify_held`), and `summary` sends them as one message when quiet hours end. Each decision writes one `audit` line with kinds and counts, never words.
 

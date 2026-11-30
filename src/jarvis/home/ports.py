@@ -418,13 +418,16 @@ UseId = Annotated[StrictStr, StringConstraints(pattern=USE_ID)]
 class CoachState(_Wire):
     """R8 (D3, D6, D11): the coach part of the state push. Which use cases run on which home camera,
     the tracking target, and "cameras off". It never carries or changes the alarm's arm state, and
-    the bridge never switches Frigate for it."""
+    the bridge never switches Frigate for it. R8 review (G36): `me` is the consented fp_ id of HIS
+    own enrolled face (an id, never a name): the laptop reports that face as "me"; while it is None
+    a body that came into view alone and is nobody else is "me" (the fallback)."""
 
     rev: Rev
     uses: dict[CameraId, tuple[UseId, ...]] = Field(default_factory=dict, max_length=MAX_CAMERAS)
     target: Literal["all", "me", "person"] = "all"
     person: PersonId | None = None
     all_off: StrictBool = False
+    me: PersonId | None = None
 
     @model_validator(mode="after")
     def _check(self) -> CoachState:

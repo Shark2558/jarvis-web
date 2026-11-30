@@ -187,6 +187,12 @@ def _pack_words(facts: FactPack) -> tuple[str, ...]:
     return tuple(sorted({w for w in keep if any(c.isdigit() for c in w)}, key=len, reverse=True))
 
 
+def _whole(word: str) -> re.Pattern[str]:
+    """The pack word as a whole token (R8 review): never inside a longer word or number, so the
+    release id "R8" leaves "R8.1" (a label of its own) and "R80" (a typed number) alone."""
+    return re.compile(rf"(?<![A-Za-z0-9.]){re.escape(word)}(?![A-Za-z0-9]|[.,]\d)")
+
+
 def _statuses_out(text: str) -> str:
     def swap(m: re.Match[str]) -> str:
         before = text[max(0, m.start() - STATUS_NEAR) : m.start()]
@@ -201,8 +207,10 @@ def _numbers_ok(text: str, facts: FactPack) -> bool:
         return False
     t = _statuses_out(FACT_PLACEHOLDER.sub(" ", text))
     t = _TICK.sub(" ", t)
-    for word in (*STANDARD_NAMES, *_pack_words(facts)):
+    for word in STANDARD_NAMES:
         t = t.replace(word, " ")
+    for word in _pack_words(facts):
+        t = _whole(word).sub(" ", t)
     for pattern in (_CID, _LABEL, _VERSION, _RUPEE_ZERO):
         t = pattern.sub(" ", t)
     return not any(c.isdigit() for c in t)

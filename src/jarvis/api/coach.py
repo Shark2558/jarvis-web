@@ -17,11 +17,18 @@ Owner-only (`require_auth` + `current_user`), `no-store`, JSON object bodies of 
     GET    /v1/coach/target              the tracking target (D6)
     PUT    /v1/coach/target              {kind, person} or {name} (a name through Faces' consent
                                          registry; "I don't know <name> yet" when nobody's)
+    GET    /v1/coach/me                  which enrolled face is his {me, name, choices} (R8 review,
+                                         G36: the home camera's "me"; choices: enrolled, consented)
+    PUT    /v1/coach/me                  {name} (through the same registry) or {name: null} (unset)
     POST   /v1/coach/bp/readings         a confirmed reading only (D7: `BpConfirm`, who)
     GET    /v1/coach/live?use=           the home laptop's newest views (memory only; 501 until J)
 
 `app.state.coach` is a `CoachApp` (wired by `api/r8_wiring.py`); without it every route but the
 registry answers 404 `coach_off`.
+
+R8 review: every write spends from a per-owner bucket (`write_limit`: the coaches' writes
+`WRITES_PER_MINUTE`; camera setup's own two buckets use the same helper); past it, 429
+`rate_limited` with Retry-After. Reads are left to the app-wide limit.
 """
 
 from __future__ import annotations
@@ -31,13 +38,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from jarvis.api.auth import require_auth
 from jarvis.api.body import BodyTooLarge, read_capped
 from jarvis.api.identity import current_user
+from jarvis.api.ratelimit import RateLimiter
 from jarvis.coach import usecases
 from jarvis.coach.bp import BpConfirm, BpReading, reading_view
 from jarvis.coach.people import GUEST, CoachOff, PeopleRefused, PeopleStore, is_who
@@ -62,7 +70,52 @@ NO_STORE = {"Cache-Control": "no-store"}
 OFF = {"error": "coach_off", "detail": "The coaches aren't set up on this server."}
 UNAVAILABLE = "Your coach results couldn't be read just now, Sir."
 NOT_BUILT = "That isn't built yet."
-router = APIRouter(prefix="/v1/coach", dependencies=[Depends(require_auth)])
+WRITES_PER_MINUTE = 60  # a session's tally, the 15-minute keeps, a reading, the target, a routine
+TOO_MANY = "Too many changes at once; wait a moment, Sir."
+SAFE = frozenset({"GET", "HEAD", "OPTIONS"})
+Limit = Callable[[Request, str], Awaitable[None]]
+
+
+class WriteLimited(HTTPException):
+    """429; `install_r8_routes` answers it as `{error: rate_limited, detail}` (`limited_answer`)."""
+
+    def __init__(self, wait_s: float) -> None:
+        headers = {"Retry-After": str(max(1, int(wait_s) + 1)), **NO_STORE}
+        super().__init__(429, detail=TOO_MANY, headers=headers)
+
+
+async def limited_answer(request: Request, exc: Exception) -> JSONResponse:
+    headers = dict(exc.headers or {}) if isinstance(exc, HTTPException) else dict(NO_STORE)
+    return JSONResponse(
+        status_code=429, content={"error": "rate_limited", "detail": TOO_MANY}, headers=headers
+    )
+
+
+def write_limit(name: str, per_minute: int, *, only: str = "", but: str = "") -> Limit:
+    """A dependency: a write spends one from the owner's bucket `name` on `app.state.r8_limits`
+    (with `only`, just a write to a path ending so; with `but`, every write but those); past it,
+    `WriteLimited` (429)."""
+
+    async def spend(request: Request, uid: str = Depends(current_user)) -> None:
+        path = request.url.path
+        if request.method in SAFE or (only and not path.endswith(only)):
+            return
+        if but and path.endswith(but):
+            return
+        limits = getattr(request.app.state, "r8_limits", None)
+        if limits is None:
+            limits = request.app.state.r8_limits = {}
+        allowed, wait = limits.setdefault(name, RateLimiter(per_minute)).allow(uid)
+        if not allowed:
+            raise WriteLimited(wait)
+
+    return spend
+
+
+router = APIRouter(
+    prefix="/v1/coach",
+    dependencies=[Depends(require_auth), Depends(write_limit("coach", WRITES_PER_MINUTE))],
+)
 
 
 @dataclass
@@ -271,6 +324,39 @@ async def coach_target_put(request: Request, uid: str = Depends(current_user)) -
     return await _do(request, work)
 
 
+@router.get("/me", response_model=None)
+async def coach_me(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
+    async def work(a: CoachApp) -> JSONResponse:
+        me = await a.target.me(uid)
+        if a.lookup is None:
+            return _answer(200, {"me": me, "name": None, "choices": []})
+        name = await a.lookup.name_of(uid, me) if me else None
+        return _answer(200, {"me": me, "name": name, "choices": await a.lookup.choices(uid)})
+
+    return await _do(request, work)
+
+
+@router.put("/me", response_model=None)
+async def coach_me_put(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
+    async def work(a: CoachApp) -> JSONResponse:
+        body = await _body(request)
+        if set(body) != {"name"} or not isinstance(body["name"], str | None):
+            raise ValueError("his face is set by its enrolled name, or unset with null")
+        if a.lookup is None:
+            return _answer(501, {"error": "not_built", "detail": NOT_BUILT})
+        if body["name"] is None:
+            await a.target.set_me(uid, None)
+            return _answer(200, {"me": {"person": None, "name": None}})
+        found = await resolve_name(uid, body["name"], a.lookup)
+        if isinstance(found, str):
+            return _answer(404, {"error": "not_enrolled", "detail": found})
+        person = await a.target.set_me(uid, found.person)
+        name = await a.lookup.name_of(uid, person) if person else None
+        return _answer(200, {"me": {"person": person, "name": name}})
+
+    return await _do(request, work)
+
+
 @router.post("/bp/readings", response_model=None)
 async def coach_bp(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
     async def work(a: CoachApp) -> JSONResponse:
@@ -302,4 +388,12 @@ async def coach_live(
     return await _do(request, work)
 
 
-__all__ = ["BODY_MAX", "CoachApp", "router"]
+__all__ = [
+    "BODY_MAX",
+    "WRITES_PER_MINUTE",
+    "CoachApp",
+    "WriteLimited",
+    "limited_answer",
+    "router",
+    "write_limit",
+]

@@ -16,6 +16,10 @@ laptop's `CoachState`). A name is turned into an id only through R3's consent re
 (`PeopleLookup.find`): a name nobody enrolled answers `NOT_ENROLLED` ("I don't know Shruti yet:
 enrol their face first.") and the target is unchanged. Identifying a named person works on the
 home camera (the face library lives on the laptop); on a device camera `not_here` says so.
+
+R8 review (G36): the same document keeps `me`, the fp_ id of HIS own enrolled, consented face
+(`set_me`, by name through the same registry: `PUT /v1/coach/me`). The home laptop reports that
+face as "me"; until he sets it, a body that came into view alone and is nobody else is "me".
 """
 
 from __future__ import annotations
@@ -76,9 +80,14 @@ EVERYONE = TrackTarget()
 
 
 class PeopleLookup(Protocol):
-    """R3's consent registry: the fp_ id of an enrolled person by the name he says, else None."""
+    """R3's consent registry: the fp_ id of an enrolled person by the name he says, else None;
+    (R8 review, G36) the name of an enrolled person's id, and the names he may pick as his own."""
 
     async def find(self, uid: str, name: str) -> str | None: ...
+
+    async def name_of(self, uid: str, person: str) -> str | None: ...
+
+    async def choices(self, uid: str) -> list[str]: ...
 
 
 def said(text: str) -> str:
@@ -112,8 +121,8 @@ async def resolve_name(uid: str, name: str, people: PeopleLookup) -> TrackTarget
 
 
 class TargetStore:
-    """`{prefix}coach_target/{uid}`: {kind, person, rev, updated_at}; a bad document reads as
-    everyone (the default), never as someone else."""
+    """`{prefix}coach_target/{uid}`: {kind, person, me, uid, updated_at}; a bad document reads as
+    everyone (the default), never as someone else; a bad `me` reads as not set."""
 
     def __init__(self, docs: Docs, *, prefix: str = "jarvis_", now: Callable[[], datetime]) -> None:
         self._docs, self._prefix, self._now = docs, prefix, now
@@ -124,21 +133,42 @@ class TargetStore:
         return f"{self._prefix}{COLLECTION}/{uid}"
 
     async def get(self, uid: str) -> TrackTarget:
+        return (await self.read(uid))[0]
+
+    async def read(self, uid: str) -> tuple[TrackTarget, str | None]:
+        """The target and his face's id (`me`) from one read of the document."""
         doc = await self._docs.get(self._path(uid))
         if not doc:
-            return EVERYONE
+            return EVERYONE, None
+        found = doc.get("me")
+        me = found if isinstance(found, str) and re.fullmatch(PERSON_ID, found) else None
         try:
-            return TrackTarget.model_validate(
+            target = TrackTarget.model_validate(
                 {"kind": doc.get("kind"), "person": doc.get("person")}
             )
         except ValidationError:
-            return EVERYONE
+            return EVERYONE, me
+        return target, me
 
     async def set(self, uid: str, target: TrackTarget) -> TrackTarget:
-        path = self._path(uid)
-        doc = {**target.model_dump(), "uid": uid, "updated_at": self._now().isoformat()}
-        await self._docs.write([Set(path, doc)])
+        await self._write(uid, target, await self.me(uid))
         return target
+
+    async def me(self, uid: str) -> str | None:
+        """R8 review (G36): his own enrolled face's fp_ id, or None while he hasn't said."""
+        return (await self.read(uid))[1]
+
+    async def set_me(self, uid: str, person: str | None) -> str | None:
+        if person is not None and (
+            not isinstance(person, str) or not re.fullmatch(PERSON_ID, person)
+        ):
+            raise ValueError("his face is one enrolled person's id")
+        await self._write(uid, await self.get(uid), person)
+        return person
+
+    async def _write(self, uid: str, target: TrackTarget, me: str | None) -> None:
+        doc = {**target.model_dump(), "me": me, "uid": uid, "updated_at": self._now().isoformat()}
+        await self._docs.write([Set(self._path(uid), doc)])
 
 
 __all__ = [

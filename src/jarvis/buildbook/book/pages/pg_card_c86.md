@@ -7,7 +7,7 @@ sources:
   "evals/r8/desk.py": "68de99d5a59e127c"
   "src/jarvis/api/coach_day.py": "33854fe0b4f1094e"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
-  "src/jarvis/api/static/console-coach.css": "a9aae4eb24e2cab1"
+  "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
   "src/jarvis/coach/brief.py": "c3336362ef72420e"
   "src/jarvis/coach/day.py": "c4dcbf968fa06436"
   "src/jarvis/coach/home/activity.py": "d967b398a9425c9f"

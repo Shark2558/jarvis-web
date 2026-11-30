@@ -3,7 +3,7 @@ page: pg_chapter_costs
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
-  "src/jarvis/__init__.py": "ee819e5f3dc23c2a"
+  "src/jarvis/__init__.py": "a288908a895cfa02"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/static/console-usage.js": "1595a84e680dde87"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"

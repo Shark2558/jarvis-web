@@ -6,36 +6,15 @@ sources:
   "evals/r8/coaches.py": "b0f0131b88cd04a2"
   "evals/r8/run.py": "4ea9797c47b94ad8"
   "src/jarvis/api/console_r8_assets.py": "63096d1917294523"
-  "src/jarvis/api/static/console-coach-agility.js": "2930170485f0fd83"
-  "src/jarvis/api/static/console-coach-balance.js": "abd94a6499f29899"
-  "src/jarvis/api/static/console-coach-band.js": "74b6a0e137bb497b"
-  "src/jarvis/api/static/console-coach-boxing.js": "910fb8f5911ebc4b"
   "src/jarvis/api/static/console-coach-bp.js": "2ad5e965dc231739"
   "src/jarvis/api/static/console-coach-bpcard.js": "b792ef66b4e456dc"
   "src/jarvis/api/static/console-coach-breath.js": "9877d92fc81a5c1e"
-  "src/jarvis/api/static/console-coach-dance.js": "dc7b6f088dba7b98"
-  "src/jarvis/api/static/console-coach-form.js": "d28b37ab7a8aa2f6"
   "src/jarvis/api/static/console-coach-geom.js": "e746713af0eb7c7b"
   "src/jarvis/api/static/console-coach-handrehab.js": "4254d87afca9d912"
-  "src/jarvis/api/static/console-coach-handstand.js": "9a258fe18013135c"
-  "src/jarvis/api/static/console-coach-jump.js": "59a107439ea46179"
-  "src/jarvis/api/static/console-coach-kettlebell.js": "dcc142781012e507"
-  "src/jarvis/api/static/console-coach-meal.js": "b377f977974ae3e3"
-  "src/jarvis/api/static/console-coach-partner.js": "3e0d6f0d1cc0ddca"
-  "src/jarvis/api/static/console-coach-pilates.js": "dcb43ac3400bb39b"
-  "src/jarvis/api/static/console-coach-plank.js": "d13bc158c10fe34e"
   "src/jarvis/api/static/console-coach-reach.js": "169a174a617e6947"
   "src/jarvis/api/static/console-coach-reaction.js": "5977c64621bae836"
-  "src/jarvis/api/static/console-coach-reps.js": "858111e3b313f496"
-  "src/jarvis/api/static/console-coach-sitstand.js": "c4ec296351af6736"
-  "src/jarvis/api/static/console-coach-space.js": "b943145fd1607333"
-  "src/jarvis/api/static/console-coach-taichi.js": "07e12aa33c2b91b3"
   "src/jarvis/api/static/console-coach-view.js": "574c885abc7d52bc"
-  "src/jarvis/api/static/console-coach-walk.js": "4841ce81e35322a6"
-  "src/jarvis/api/static/console-coach-warmup.js": "60b28a362790f4b9"
   "src/jarvis/api/static/console-coach-water.js": "46fd79492f94422b"
-  "src/jarvis/api/static/console-coach-workout.js": "020c3b3a974a2279"
-  "src/jarvis/api/static/console-coach-yoga.js": "58ef65110d1015d6"
   "src/jarvis/coach/__init__.py": "1f6ef7e76d970bf2"
   "src/jarvis/coach/bp.py": "c3d01242c12c1db2"
   "src/jarvis/coach/brief.py": "c3336362ef72420e"
@@ -67,7 +46,7 @@ sources:
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words
-These are the short exercises JARVIS runs at your desk, and the way it takes your blood-pressure reading. On the laptop's webcam, in Camera, Desk, there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice; on the home camera, seated movement and a checklist for sitting right before a reading (`src/jarvis/coach/usecases.py`). For your blood pressure you hold your monitor up to the webcam: JARVIS reads its top, bottom and pulse numbers and asks "Is this right?", and you confirm, correct or retake. Nothing is kept until you press Confirm (`src/jarvis/coach/bp.py:BpConfirm`). Every coach says only fixed sentences, practice only, never a diagnosis or a dose (`src/jarvis/coach/words.py`).
+These are the short exercises JARVIS runs at your desk, and the way it takes your blood-pressure reading. On the laptop's webcam, in Camera, Desk, there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice; on the home camera, seated movement and a checklist for sitting right before a reading (`src/jarvis/coach/usecases.py`). For your blood pressure you hold your monitor up to the webcam: JARVIS reads its top, bottom and pulse numbers and asks "Is this right?", and you confirm, correct or retake. Nothing is kept until you press Confirm (`src/jarvis/coach/bp.py:BpConfirm`). Every coach says only fixed sentences, practice only, never a diagnosis or a dose (`src/jarvis/coach/words.py`). The same registry lists the workout coaches for a phone on a tripod, which have pages of their own (`src/jarvis/coach/usecases.py`).
 
 ## Example (made up)
 At 8:10 you have rested 5 minutes at the desk and taken your reading. You tap Read my monitor and hold it up to the webcam; two reads in a row agree, the camera stops, and the card shows 128, 82 and 72 with "Is this right?". The pulse was really 74, so you tap Correct, type 74 and press Confirm; only now is it sent and kept. The card names its category from the American Heart Association's 2025 chart, says your last 5 readings averaged 131/84, and draws your last 30 days. Had it shown 186/104, the Association's steps would have come first: wait 5 minutes and measure again, contact your doctor right away if it is still that high, and with chest pain or the other warning signs call 112.
@@ -80,4 +59,3 @@ Nothing: every coach runs on your laptop or the home laptop with fixed rules and
 
 ## When it fails
 A screen the reader isn't sure of is never guessed: the card says so and asks you to type the numbers, or hold the monitor up and retake (`src/jarvis/coach/bp.py`). Numbers outside the monitor's ranges, or a bottom number that isn't below the top, are refused (`BpReading`). Without the server's token key nothing is kept, never in clear (`src/jarvis/coach/store.py`). A tally that doesn't fit its coach is dropped (`parse_tally`). Until the pose and hands models are pinned, the coaches that need them don't start; the monitor reading uses only the digits task (`src/jarvis/api/static/console-coach-bp.js`). A glass the water coach counts stays in its tally and doesn't reach the Helpers water log, which no route joins (`src/jarvis/coach/water.py`).
-Planned: the workout coaches for a phone on a tripod, stubs today (`src/jarvis/api/static/console-coach-workout.js`).

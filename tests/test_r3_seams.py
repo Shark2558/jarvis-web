@@ -162,8 +162,9 @@ def test_r3_alert_kinds_join_the_older_ones() -> None:
     # R6 added book_sealed/book_seal_failed/book_session_closed (20 -> 23)
     # R11 added the thirteen helper kinds (23 -> 36; tests/test_r11_seams.py) and R11.1 two more
     # (36 -> 38; tests/test_r11_1_seams.py), R7 five (38 -> 43; tests/test_r7_seams.py), R14
-    # nine (43 -> 52; tests/test_r14_seams.py), R13 four (52 -> 56; tests/test_r13_seams.py)
-    assert "test" in kinds and len(kinds) == len(set(kinds)) == 56
+    # nine (43 -> 52; tests/test_r14_seams.py), R13 four (52 -> 56; tests/test_r13_seams.py),
+    # R8 one (56 -> 57; tests/test_r8_seams.py)
+    assert "test" in kinds and len(kinds) == len(set(kinds)) == 57
 
 
 async def test_the_sink_takes_silent_and_photo_keywords() -> None:
@@ -664,6 +665,9 @@ def test_bridge_routes_are_the_fixed_list() -> None:
             # R11.1 C (D15, D21-C): the unnamed groups, and forgetting them
             ("GET", "/bridge/v1/faces/groups"),
             ("POST", "/bridge/v1/faces/groups/forget"),
+            # R8 I0 (S14): screen time (C) and the no-cloud camera check (B)
+            ("GET", "/bridge/v1/screentime"),
+            ("POST", "/bridge/v1/camera-check"),
         }
     )
     assert route_allowed("GET", "/bridge/v1/health")
@@ -778,11 +782,15 @@ class _Plugin:
 def test_the_registry_lists_the_camera_and_faces_plugins_and_plugins_satisfy_the_port() -> None:
     # I1: the core plugin is built by the bridge itself; the registry adds B's and C's (and, since
     # R11.1 C, the face groups' plugin, whose factory is also called `create_plugin`)
-    assert [f.__name__ for f in PLUGINS] == ["camera_plugin", "create_plugin", "create_plugin"]
+    # R8 I0 (S14, S24): the home camera's vision, screen time and the camera check, after them
+    assert [f.__name__ for f in PLUGINS] == ["camera_plugin", *["create_plugin"] * 5]
     assert [f.__module__ for f in PLUGINS] == [
         "jarvis.homebridge.camera",
         "jarvis.homebridge.faces",
         "jarvis.homebridge.face_groups",
+        "jarvis.homebridge.homevision",
+        "jarvis.homebridge.activitywatch",
+        "jarvis.homebridge.camcheck",
     ]
     assert isinstance(_Plugin("camera"), BridgePlugin)
     ctx = BridgeContext(env={}, data_dir=ROOT, events=None)  # type: ignore[arg-type]
@@ -875,6 +883,7 @@ def test_r3_cipher_purposes_are_pinned() -> None:
         "tryon_photos",
         # R18: the numbers on call cards and records, sealed, and their keyed references
         "calls",
+        "coach",  # R8: the coaches' kept results, guests, routines (tests/test_r8_seams.py)
     }
     ring = Keyring(KEY)
     for purpose in ("home", "home_feed", "faces", "webpush"):

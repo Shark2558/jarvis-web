@@ -3,7 +3,7 @@ chapter: module_voice
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_module_voice": "d7f75fd0ef844d97"
+  "pg_module_voice": "9f3fde1d8de0b729"
   "pg_card_c05": "a4b3efc3b7afacce"
   "pg_card_c06": "d97c7b4c4b44e3c2"
   "pg_card_c79": "a393a229fd1fb629"

@@ -1,11 +1,11 @@
 ---
 chapter: module_alerts
-written_by: Workshop · Mark XXIV
-written_on: 2026-11-25
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
   "pg_module_alerts": "c4de2f0d49fd9474"
-  "pg_card_c45": "acfb6b5bd948298a"
-  "pg_card_c46": "81d0198d69d77a2a"
+  "pg_card_c45": "699f6085c906507d"
+  "pg_card_c46": "3b53f1aafeea7a93"
   "pg_card_c47": "dbf64a48366605fd"
   "pg_service_web_push": "18d33fd4669f3e8f"
 ---
@@ -77,7 +77,7 @@ pages:
 - By default only urgent alerts ring, but a few important ones, such as a laptop gone quiet, still ring in waking hours.
 - [edge:rules>storm] [node:storm] An alert that rings, or arrives silently, passes storm control next.
 - [count:{{fact:src/jarvis/notify/storm.py:MAX_URGENT_IN_WINDOW}}] Burglar rings stop at {{fact:src/jarvis/notify/storm.py:MAX_URGENT_IN_WINDOW}} in a short window, {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_HOUR}} an hour and {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_DAY}} a day, and the rest become one summary.
-- [count:{{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}}] Nudges stop at {{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}} an hour, JARVIS's own health rings at {{fact:src/jarvis/notify/storm.py:MAX_SELF_PER_HOUR}}, and a hazard is never capped.
+- [count:{{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}}] Nudges, the posture coach's among them, stop at {{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}} an hour, JARVIS's own health rings at {{fact:src/jarvis/notify/storm.py:MAX_SELF_PER_HOUR}}, and a hazard is never capped.
 - [edge:storm>telegram] [edge:storm>push] [node:telegram] [node:push] Then Telegram and Web Push are tried side by side.
 - [count:{{fact:src/jarvis/notify/service.py:PUSH_PER_HOUR}}] Normal alerts share {{fact:src/jarvis/notify/service.py:PUSH_PER_HOUR}} pushes an hour.
 - [count:{{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_HOUR}}] Urgent kinds get their own Telegram bucket: {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_HOUR}} an hour and {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_DAY}} a day.

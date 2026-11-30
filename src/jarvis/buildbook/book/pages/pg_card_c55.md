@@ -1,9 +1,9 @@
 ---
 page: pg_card_c55
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
-  "src/jarvis/__init__.py": "5f3e13571a1966bf"
+  "src/jarvis/__init__.py": "ee819e5f3dc23c2a"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"
   "src/jarvis/vitals/INTEGRATION-r51.md": "d438580f7e609bae"
@@ -15,19 +15,19 @@ sources:
   "src/jarvis/vitals/guard.py": "6be1e7ffba9ddbde"
   "src/jarvis/vitals/job.py": "e11a30374de29c48"
   "src/jarvis/vitals/models.py": "d0e8b6bb2f24ef6a"
-  "src/jarvis/vitals/own.py": "9f8aef630fa0d168"
+  "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "src/jarvis/vitals/own_cache.py": "16af887474ab0a93"
-  "src/jarvis/vitals/service.py": "275d00127bb256c2"
+  "src/jarvis/vitals/service.py": "f76784042ef32ab3"
   "src/jarvis/vitals/status.py": "7af9cf93daefc3b6"
   "src/jarvis/vitals/store.py": "fa0a38e3e078e8e8"
   "src/jarvis/vitals/tools.py": "2c2b4ab52172b52b"
-  "src/jarvis/vitals/words.py": "ea17cbb15bd165ae"
+  "src/jarvis/vitals/words.py": "7c2a4d6158218b19"
 ---
 ## In plain words
 Vitals is one board for everything that has a limit or a renewal date: JARVIS's own keys and connections, the free allowances it lives on, your AI spending, and any bills or subscriptions you add yourself. Each line is green, amber or red, and JARVIS tells you once when a line gets worse. You only ever type a key's name, limit and expiry, never the key itself. At the foot of the panel, an About line says which version of JARVIS is running and the day it was built.
 
 ## Example (made up)
-You add a line "Domain renewal", expiring on 15 December. On 16 November it turns amber, because it is now within the warning days, and your phone gets one alert. Nothing more arrives until 15 December, when the line turns red and you get one more. Meanwhile the web search line reads "612 of 900 this month" in green, and the foot of the panel reads "About JARVIS · v5.2.0 · built 27 Nov 2026".
+You add a line "Domain renewal", expiring on 15 December. On 16 November it turns amber, because it is now within the warning days, and your phone gets one alert. Nothing more arrives until 15 December, when the line turns red and you get one more. Meanwhile the web search line reads "612 of 900 this month" in green, and the foot of the panel reads "About JARVIS · v8.0.0 · built 30 Nov 2026". Your desk camera's line says "Seen 3 min ago, 1 frame a second."
 
 ## How it works
 `VitalsService` builds the board from three sources: the lines you add, the meters other parts keep (spending, Google allowances, web credits), and JARVIS's own keys and connections from `Own` (`src/jarvis/vitals/service.py`).
@@ -37,9 +37,10 @@ The AI spend line uses what your limit counts, the priced rupees plus any "price
 Your own lines are a `Provider` each, at most {{fact:src/jarvis/vitals/models.py:MAX_MANUAL}}, kept in `vitals_providers` with their names in `vitals_index` (`VitalsStore`).
 `looks_like_a_key` refuses any label or note that looks like a credential, on every way in, so a key's value never gets stored (`src/jarvis/vitals/guard.py`).
 `VitalsJob` rides the scheduler's tick, polls each owner at most every {{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}} seconds, and alerts only when a line crosses upwards, remembering the last colour in `vitals_status` (`src/jarvis/vitals/job.py`).
-Lines another part already rings for, like the Google link or the home laptop, stay quiet here (`src/jarvis/vitals/own.py`).
-The laptop speech kit's line shows only once the kit is set up, with which engine heard and spoke last and what the laptop costs a minute (`voice_note`); it never alerts, because a laptop asleep is normal and voice falls back to Google by itself (`src/jarvis/vitals/own.py`).
-The morning brief names at most {{fact:src/jarvis/vitals/brief.py:MAX_LINES}} amber or red lines from `vitals_lines`, and you can ask by voice with the Vitals tools (`src/jarvis/vitals/tools.py`).
+Lines another part rings for, like the Google link, stay quiet here (`src/jarvis/vitals/own.py`).
+The laptop speech kit's line shows once the kit is set up, with the engines heard and spoken by last (`voice_note`); it never alerts, as a laptop asleep is normal (`src/jarvis/vitals/own.py`).
+Since {{fact:release.label}}, `camera_item` adds one line for each camera you registered, amber when a switched-on camera is unseen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds but never alerting, and a quiet screen-time line says if ActivityWatch on the laptop can be read (`src/jarvis/vitals/own.py`).
+The morning brief names at most {{fact:src/jarvis/vitals/brief.py:MAX_LINES}} amber or red lines (`vitals_lines`), and the Vitals tools answer by voice (`src/jarvis/vitals/tools.py`).
 `version` and `build_date` give the About line: the version from `src/jarvis/__init__.py`, the date stamped when the image was built, in your time zone (`src/jarvis/about.py`).
 `src/jarvis/api/static/console-vitals.js` draws the board from `GET /v1/vitals`, and you add or remove a line with `PUT /v1/vitals/keys` and `DELETE /v1/vitals/keys/{pid}`.
 

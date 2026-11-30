@@ -9,14 +9,37 @@
 //                                             check(data) -> bool}   (its schema: numbers in ranges, labels from its own
 //                                             list, text <= 2,000 characters; the server's jarvis.vision.results)
 //   JarvisVision.use(usecase)                 a use case = {id, tasks: [...], onResult(result, state), summary(state)}
-//   Result = {task, v, at, ms, device: 'phone'|'browser'|'home', ok, data, quality: {light, sharp}}
+//   JarvisVision.live(taskIds, {uses, rate, target, setup, onError}) -> {end(), tracks()}   R8 (INTEGRATION-B section 3)
+//                                             the driver: frames from JarvisCamera while a tap-started look is live, only
+//                                             to the use cases named in `uses`, ONE BODY AT A TIME (a use case keeps a state
+//                                             per body); target {kind: 'all' (default) | 'me' | 'person', person: 'fp_...'}
+//                                             picks the bodies (the owner's D6). Here no face is matched: a body is 'me'
+//                                             only while it is the only one in view of this device. R8 I1: `setup` (plain
+//                                             data, e.g. a recorded routine) rides on every Result the look hands its use
+//                                             cases as `r.setup` (frozen once, the same object each time)
+//   JarvisVision.tally(id, track?) -> {view, tally, who}   frozen plain data from summary(state); view: fixed widgets only
+//   JarvisVision.tracks(id) -> [{track, who}]  the bodies a use case holds a state for; reset(id) clears them all
+//   Result = {task, v, at, ms, device: 'phone'|'browser'|'home', ok, data, quality: {light, sharp}, aspect}
+//            R8 I1: `aspect` is the frame's width / height (null when unknown): points are 0..1 of each side, so an
+//            angle is true only with x scaled by it (console-coach-geom.js angle(a, b, c, aspect))
 // A Result is a frozen copy of plain data: a task's answer that fails its own check is dropped (ok: false, data {}),
-// and a use case receives Results only, never a frame, never the task, never the source. This file holds no frame
-// after run() returns. A use case's module may not read pixels or send bytes (Part B's static test lists the APIs).
+// and a use case receives Results only, never a frame, never the task, never the source, and only during a live() that
+// names it (R8: run() and stream() tell no use case). This file holds no frame after run() returns. A use case's module
+// may not read pixels or send bytes (Part B's static test lists the APIs).
 const M = window.JarvisMobile;
 const TASK_ID = /^[a-z][a-z-]{1,20}$/;
 const INPUTS = ['photo', 'live', 'both'];
 const LIVE_MAX_PER_S = 15; // D13: pose at most 15 a second, objects 5; a slow device slows itself
+const VIEW_KINDS = Object.freeze(['big', 'line', 'tip', 'timer', 'pacer', 'targets', 'checklist', 'bar', 'paused']); // R8 4.3
+const VIEW_MAX = 8;
+const TARGETS = ['all', 'me', 'person'];
+const PERSON = /^fp_[0-9a-f]{12}$/;
+const LIVE_TASKS_MAX = 4;
+const BODIES_MAX = 4;
+const ONE = '-'; // the state key of a use case that asked for no pose: hands and things belong to no body
+const NOT_THERE = 'That vision task is not installed.';
+const CAMERA_TAP = 'The camera starts only from a tap.';
+const CAMERA_STOPPED = 'The camera was stopped.';
 const tasks = new Map();
 const uses = new Map();
 let sealed = false; // v7.0.2: after the five built-in tasks nobody adds one (a use case never reaches a frame)
@@ -24,23 +47,30 @@ let sealed = false; // v7.0.2: after the five built-in tasks nobody adds one (a 
 const device = () => (/Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'phone' : 'browser');
 const unit = (v) => (Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0);
 
-function plain(v, depth) { // a deep, frozen copy of JSON-shaped data only (no objects with prototypes, no buffers)
+function plain(v, depth, items) { // a deep, frozen copy of JSON-shaped data only (no objects with prototypes, no buffers)
+  const n = items || 100;
   if (depth > 6) return null;
   if (v === null || typeof v === 'boolean' || typeof v === 'string') return typeof v === 'string' ? v.slice(0, 2000) : v;
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-  if (Array.isArray(v)) return Object.freeze(v.slice(0, 100).map((x) => plain(x, depth + 1)));
+  if (Array.isArray(v)) return Object.freeze(v.slice(0, n).map((x) => plain(x, depth + 1, n)));
   if (Object.prototype.toString.call(v) !== '[object Object]') return null;
   const out = {};
-  Object.keys(v).slice(0, 50).forEach((k) => { out[k] = plain(v[k], depth + 1); });
+  Object.keys(v).slice(0, 50).forEach((k) => { out[k] = plain(v[k], depth + 1, n); });
   return Object.freeze(out);
 }
+const SETUP_ITEMS = 2000; // R8 I1: a recorded routine's rows (R8.1's tai-chi and dance compare against one)
+const aspectOf = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0.2 && v <= 5 ? Math.round(v * 1000) / 1000 : null);
+function ratioOf(src) { // the frame's width / height, from what the camera handed (a canvas, a bitmap, a video)
+  try { const w = src && (src.videoWidth || src.width), h = src && (src.videoHeight || src.height); return w > 0 && h > 0 ? w / h : null; } catch (_) { return null; }
+}
 
-function result(task, data, ms, quality) {
+function result(task, data, ms, quality, aspect) {
   const ok = !!data && typeof task.check === 'function' && task.check(data) === true;
   return Object.freeze({
     task: task.id, v: task.v, at: Math.floor(Date.now() / 1000), ms: Math.max(0, Math.round(ms)), device: device(), ok,
     data: ok ? plain(data, 0) : Object.freeze({}),
     quality: Object.freeze({ light: unit(quality && quality.light), sharp: unit(quality && quality.sharp) }),
+    aspect: aspectOf(aspect),
   });
 }
 
@@ -66,22 +96,30 @@ function list() {
   return [...tasks.values()].map((t) => Object.freeze({ id: t.id, v: t.v, input: t.input, ready: t.ready, why: t.why }));
 }
 
-function tell(r) { // every use case that asked for this task gets the Result, nothing else
-  uses.forEach((u) => {
-    if (!u.tasks.includes(r.task)) return;
-    try { u.state = u.onResult(r, u.state); } catch (_) {}
+function feed(u, key, r, who) { // one body's state (or the one state) of one use case
+  const s = u.states.get(key) || { state: undefined, who: '' };
+  try { s.state = u.onResult(r, s.state); } catch (_) {}
+  s.who = who;
+  if (!u.states.has(key) && u.states.size < BODIES_MAX + 1) u.states.set(key, s);
+}
+function tell(r, names, bodies) { // R8: only the use cases a live look names, and only for a task each asked for
+  names.forEach((id) => {
+    const u = uses.get(id);
+    if (!u || !u.tasks.includes(r.task)) return;
+    if (!u.tasks.includes('pose')) { feed(u, ONE, r, ''); return; }
+    if (r.task === 'pose') { bodies.forEach((b) => feed(u, b.track, b.r, b.who)); return; }
+    u.states.forEach((s, key) => feed(u, key, r, s.who)); // a thing in view belongs to every body's session
   });
 }
 
 async function run(id, source, opts) {
   const t = tasks.get(id);
-  if (!t) throw new Error('That vision task is not installed.');
-  if (!(await ready(t))) throw new Error(t.why || 'That vision task is not installed.');
+  if (!t) throw new Error(NOT_THERE);
+  if (!(await ready(t))) throw new Error(t.why || NOT_THERE);
   const start = performance.now();
   const out = await t.run(source, opts || {});
-  const r = result(t, out && out.data, performance.now() - start, out && out.quality);
-  tell(r);
-  return r;
+  const aspect = aspectOf(out && out.aspect) || ratioOf(source); // R8 I1: the task's own decoded size first
+  return result(t, out && out.data, performance.now() - start, out && out.quality, aspect); // R8: tells no use case
 }
 
 const NO_PICTURE = 'There is no picture to look at.';
@@ -91,7 +129,8 @@ function stream(id, opts, onResult) {
   let on = !!t && t.input !== 'photo', timer = 0, misses = 0;
   const stop = () => { on = false; clearTimeout(timer); };
   const fail = (e) => { stop(); if (opts && typeof opts.onError === 'function') { try { opts.onError(e); } catch (_) {} } };
-  if (!on) { if (opts && typeof opts.onError === 'function') fail(new Error('That vision task is not installed.')); return { stop }; }
+  if (!on) { if (opts && typeof opts.onError === 'function') fail(new Error(NOT_THERE)); return { stop }; }
+  const asked = opts && Number(opts.rate) > 0 ? Number(opts.rate) : t.rate, rate = Math.min(t.rate, asked); // R8: opts.rate
   const source = opts && typeof opts.frame === 'function' ? opts.frame : null; // the camera hands a frame per call
   const loop = async () => {
     if (!on || !source) return;
@@ -105,7 +144,7 @@ function stream(id, opts, onResult) {
       misses += 1; // a frame that is not there yet (the camera is warming up) is skipped
       if (misses > MISSES_MAX) { fail(e); return; }
     }
-    const took = performance.now() - start, gap = Math.max(1000 / t.rate, took * 2); // slows itself when slow
+    const took = performance.now() - start, gap = Math.max(1000 / rate, took * 2); // slows itself when slow
     if (on) timer = setTimeout(loop, gap);
   };
   loop();
@@ -115,11 +154,60 @@ function stream(id, opts, onResult) {
 function use(usecase) {
   if (!usecase || !TASK_ID.test(usecase.id || '') || uses.has(usecase.id) || typeof usecase.onResult !== 'function') return false;
   const wanted = Array.isArray(usecase.tasks) ? usecase.tasks.filter((x) => typeof x === 'string').slice(0, 8) : [];
-  uses.set(usecase.id, { id: usecase.id, tasks: wanted, onResult: usecase.onResult, summary: usecase.summary, state: undefined });
+  uses.set(usecase.id, { id: usecase.id, tasks: wanted, onResult: usecase.onResult, summary: usecase.summary, states: new Map() });
   return true;
 }
 
-const api = Object.freeze({ tasks: list, run, stream, register, use });
+// ---- R8: the live driver (docs/plans/r8-vision.md 4.3; R7 INTEGRATION-B section 7a) -----------------------------------
+function bodiesOf(r, look) { // the bodies of a pose Result the target asks for, each as its own one-body Result
+  if (!r.ok || r.task !== 'pose') return [];
+  const raw = r.data.bodies && r.data.bodies.length ? r.data.bodies : (r.data.points && r.data.points.length ? [{ track: 0, who: '', points: r.data.points }] : []);
+  const all = raw.slice(0, BODIES_MAX).map((b) => ({ track: b.track, who: b.who || (raw.length === 1 ? 'me' : ''), points: b.points })); // no face matched here
+  const t = look.target;
+  const picked = all.filter((b) => t.kind === 'all' || (t.kind === 'me' ? b.who === 'me' : b.who === t.person));
+  look.seen = Object.freeze(all.map((b) => Object.freeze({ track: b.track, who: b.who })));
+  return picked.map((b) => ({ track: b.track, who: b.who, r: Object.freeze(Object.assign({}, r, { data: Object.freeze({ points: b.points }), track: b.track, who: b.who })) }));
+}
+function targetOf(t) {
+  const kind = t && TARGETS.includes(t.kind) ? t.kind : 'all';
+  if (kind === 'person') return PERSON.test((t && t.person) || '') ? { kind, person: t.person } : null; // a person nobody enrolled: nobody
+  return { kind, person: '' };
+}
+function live(taskIds, opts) {
+  const o = opts || {}, cam = window.JarvisCamera;
+  const fail = (e) => { if (typeof o.onError === 'function') { try { o.onError(e); } catch (_) {} } };
+  const ids = Array.isArray(taskIds) ? [...new Set(taskIds.filter((x) => typeof x === 'string' && tasks.has(x)))].slice(0, LIVE_TASKS_MAX) : [];
+  const names = Array.isArray(o.uses) ? [...new Set(o.uses.filter((x) => typeof x === 'string' && uses.has(x)))].slice(0, 8) : [];
+  const look = { names, target: targetOf(o.target), on: true, streams: [], off: null, seen: Object.freeze([]) };
+  const setup = o.setup === undefined || o.setup === null ? undefined : plain(o.setup, 0, SETUP_ITEMS); // R8 I1, once
+  const withSetup = (r) => (setup === undefined ? r : Object.freeze(Object.assign({}, r, { setup })));
+  const end = () => { look.on = false; look.streams.splice(0).forEach((x) => x.stop()); if (look.off) { try { look.off(); } catch (_) {} } look.off = null; };
+  const handle = Object.freeze({ end, tracks: () => look.seen });
+  if (!ids.length || !names.length || !look.target) { look.on = false; fail(new Error(NOT_THERE)); return handle; }
+  if (!cam || typeof cam.live !== 'function' || typeof cam.frame !== 'function' || !cam.live()) { look.on = false; fail(new Error(CAMERA_TAP)); return handle; }
+  const stopped = (e) => { if (!look.on) return; end(); fail(e); };
+  if (typeof cam.onChange === 'function') look.off = cam.onChange((d) => { if (!d || !d.live) stopped(new Error(CAMERA_STOPPED)); });
+  const frame = () => (look.on && cam.live() ? cam.frame() : null);
+  ids.forEach((id) => { look.streams.push(stream(id, { frame, rate: o.rate, onError: stopped }, (raw) => { if (!look.on) return; const r = withSetup(raw); tell(r, look.names, bodiesOf(r, look)); })); });
+  return handle;
+}
+function tally(id, track) { // the panes' only way to a use case's state: frozen plain data, the fixed widget kinds only
+  const u = uses.get(id);
+  const s = u ? (u.states.get(track === undefined ? [...u.states.keys()][0] : track) || null) : null;
+  let out = null;
+  if (u && typeof u.summary === 'function') { try { out = u.summary(s ? s.state : undefined); } catch (_) { out = null; } }
+  const o = out && typeof out === 'object' && !Array.isArray(out) ? out : {};
+  const view = Array.isArray(o.view) ? o.view.filter((w) => !!w && typeof w === 'object' && VIEW_KINDS.includes(w.kind)).slice(0, VIEW_MAX) : [];
+  const kept = o.tally === undefined || o.tally === null ? null : plain(o.tally, 0);
+  return Object.freeze({ view: plain(view, 0), tally: kept && typeof kept === 'object' && !Array.isArray(kept) ? kept : null, who: s ? s.who : '' });
+}
+function tracks(id) {
+  const u = uses.get(id);
+  return Object.freeze(u ? [...u.states.entries()].filter(([k]) => k !== ONE).map(([track, s]) => Object.freeze({ track, who: s.who })) : []);
+}
+function reset(id) { const u = uses.get(id); if (u) u.states.clear(); return !!u; }
+
+const api = Object.freeze({ tasks: list, run, stream, register, use, live, tally, tracks, reset });
 window.JarvisVision = api;
 if (M) M.part('vision', api);
 
@@ -134,6 +222,8 @@ if (M) M.part('vision', api);
 //   objects  MediaPipe Object Detector (80 everyday things)   } "not installed" until their model files arrive
 //   pose     MediaPipe Pose Landmarker (33 body points)       } (D14; the model card's limits are the panel's words)
 //   quality  light and sharpness: plain arithmetic, no model
+// R8 I0: `pose` is v2 (one body and `others`) and `hands` v1 is added; both are shells here, their bodies in
+// console-vision-r8.js (the R8 section below).
 const BASE = '/static/vendor/vision/r7-1/';
 const NOT_INSTALLED = 'not installed';
 const NO_LOAD = 'The vision tools could not load. Check the connection and try again.';
@@ -164,6 +254,9 @@ const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= l
 const inUnit = (v) => num(v, 0, 1);
 const clamp = (v, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
 const text = (s) => typeof s === 'string' && s.length <= TEXT_MAX;
+const WHO = /^(?:|me|fp_[0-9a-f]{12})$/; // unknown, the owner, or a consented person (R3's id): never a name
+const bodyPoints = (ps) => Array.isArray(ps) && ps.length <= 33 && ps.every((p) => only(p, ['x', 'y', 'z', 'visibility'])
+  && num(p.x, -1, 2) && num(p.y, -1, 2) && num(p.z, -10, 10) && inUnit(p.visibility));
 const CHECKS = {
   text: (d) => only(d, ['text', 'confidence']) && text(d.text) && (d.confidence === undefined || d.confidence === null || inUnit(d.confidence)),
   code: (d) => only(d, ['codes']) && Array.isArray(d.codes) && d.codes.length <= 20
@@ -171,10 +264,20 @@ const CHECKS = {
   objects: (d) => only(d, ['objects']) && Array.isArray(d.objects) && d.objects.length <= 50
     && d.objects.every((o) => only(o, ['label', 'score', 'box']) && OBJECT_LABELS.includes(o.label) && inUnit(o.score)
       && only(o.box, ['x', 'y', 'w', 'h']) && ['x', 'y', 'w', 'h'].every((k) => inUnit(o.box[k]))),
-  pose: (d) => only(d, ['points']) && Array.isArray(d.points) && d.points.length <= 33
-    && d.points.every((p) => only(p, ['x', 'y', 'z', 'visibility']) && num(p.x, -1, 2) && num(p.y, -1, 2)
-      && num(p.z, -10, 10) && inUnit(p.visibility)),
+  pose: (d) => only(d, ['points', 'bodies']) && (d.points === undefined || bodyPoints(d.points))
+    && (d.bodies === undefined || (Array.isArray(d.bodies) && d.bodies.length <= 4 && d.bodies.every((b) => only(b, ['track', 'who', 'points'])
+      && Number.isInteger(b.track) && b.track >= 0 && b.track <= 63 && typeof b.who === 'string' && WHO.test(b.who) && bodyPoints(b.points))
+      && new Set(d.bodies.map((b) => b.track)).size === d.bodies.length))
+    && !(d.points && d.points.length && d.bodies && d.bodies.length), // R8 v2 (D6): bodies, each a track and who
   quality: (d) => only(d, ['light', 'sharp']) && inUnit(d.light) && inUnit(d.sharp),
+  // R8 I0: at most 2 hands, each all 21 points (the server's HandsData)
+  hands: (d) => only(d, ['hands']) && Array.isArray(d.hands) && d.hands.length <= 2
+    && d.hands.every((h) => only(h, ['side', 'score', 'points']) && ['left', 'right'].includes(h.side) && inUnit(h.score)
+      && Array.isArray(h.points) && h.points.length === 21
+      && h.points.every((p) => only(p, ['x', 'y', 'z']) && num(p.x, -1, 2) && num(p.y, -1, 2) && num(p.z, -10, 10))),
+  // R8 I0 (D7): a seven-segment display's lines, top to bottom (the server's DigitsData)
+  digits: (d) => only(d, ['lines']) && Array.isArray(d.lines) && d.lines.length <= 4
+    && d.lines.every((l) => only(l, ['value', 'score']) && Number.isInteger(l.value) && l.value >= 0 && l.value <= 999 && inUnit(l.score)),
 };
 
 // ---- frames: whatever the camera or a photo gives, drawn into this run's own canvases ---------------------------------
@@ -227,7 +330,10 @@ function qualityOf(src) {
 }
 async function look(frame, fn) { // one run on one frame; every copy drawn for it is emptied after it
   const src = Object.assign(await drawable(frame), { pads: [] });
-  try { return await fn(src); } finally { src.done(); src.pads.forEach(empty); }
+  try { // R8 I1: the decoded frame's width / height rides on the Result (`aspect`), whatever the source was
+    const out = await fn(src);
+    return out && typeof out === 'object' && out.aspect === undefined && src.w > 0 && src.h > 0 ? Object.assign({}, out, { aspect: src.w / src.h }) : out;
+  } finally { src.done(); src.pads.forEach(empty); }
 }
 
 // ---- loading a task's own files, from JARVIS only ----------------------------------------------------------------------
@@ -304,32 +410,33 @@ const codeTask = {
   check: CHECKS.code,
 };
 
-let poser = null, finder = null;
-const poseTask = {
-  id: 'pose', v: 1, input: 'both', rate: 15,
-  load: guard(async () => {
-    const bytes = await model(POSE_MODEL);
-    const V = await mp();
-    poser = await V.PoseLandmarker.createFromOptions(MP_FILES, { baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 1 });
-  }),
-  run: (frame) => look(frame, async (src) => {
-    const quality = qualityOf(src);
-    const r = poser.detectForVideo(src.img, performance.now());
-    const points = ((r && r.landmarks && r.landmarks[0]) || []).slice(0, 33).map((p) => ({
-      x: clamp(p.x, -1, 2), y: clamp(p.y, -1, 2), z: clamp(p.z, -10, 10), visibility: clamp(Number(p.visibility) || 0, 0, 1) }));
-    return { data: { points }, quality };
-  }),
-  check: CHECKS.pose,
-};
+let finder = null, coco = null;
+// R8 I1 (D9, ADR-50): EfficientDet-Lite0 serves `objects` only once its file has arrived with its licence read; while
+// it is "not installed", R13's vendored SSD-MobileNet v1 (r13-1, the `person` task's file and self-check) serves it,
+// its COCO ids mapped to OBJECT_LABELS by console-vision-r8.js cocoObjects (tests/test_r8_i1_engine.py)
+const OBJECT_MIN = 0.5, OBJECTS_MAX = 50;
+async function loadCoco() {
+  await r8();
+  await open13('objects', PERSON_MODEL, CHECKS_AT_LOAD.person);
+  coco = sessions.objects;
+}
 const objectsTask = {
   id: 'objects', v: 1, input: 'both', rate: 5,
   load: guard(async () => {
-    const bytes = await model(OBJECT_MODEL);
+    let bytes = null;
+    try { bytes = await model(OBJECT_MODEL); } catch (e) { if (!e || e.message !== NOT_INSTALLED) throw e; }
+    if (!bytes) { await loadCoco(); return; } // D9's fallback
     const V = await mp();
-    finder = await V.ObjectDetector.createFromOptions(MP_FILES, { baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' }, runningMode: 'VIDEO', scoreThreshold: 0.5, maxResults: 20 });
+    finder = await V.ObjectDetector.createFromOptions(MP_FILES, { baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' }, runningMode: 'VIDEO', scoreThreshold: OBJECT_MIN, maxResults: 20 });
   }),
   run: (frame) => look(frame, async (src) => {
     const quality = qualityOf(src);
+    if (!finder && coco) {
+      const { o, s } = coco;
+      const out = await s.run({ inputs: new o.Tensor('uint8', R.rgb(sized(src, 300, 300), 300 * 300), [1, 300, 300, 3]) });
+      const found = R8.cocoObjects(out.detection_classes.data, out.detection_scores.data, out.detection_boxes.data, out.num_detections.data[0], OBJECT_MIN, OBJECTS_MAX);
+      return { data: { objects: found.filter((x) => OBJECT_LABELS.includes(x.label)) }, quality };
+    }
     const r = finder.detectForVideo(src.img, performance.now());
     const objects = ((r && r.detections) || []).map((d) => {
       const c = (d.categories && d.categories[0]) || {}, b = d.boundingBox || {};
@@ -514,15 +621,68 @@ function unload13() { // the page left: the three sessions go; the next use load
 }
 window.addEventListener('pagehide', unload13);
 
+// ==== R8 I0: pose v2 and hands (docs/plans/r8-vision.md 4.2, seams S2 and S3; INTEGRATION-B section 3) =================
+// Their shells (id, v, input, rate, check) are here and registered before the seal; their bodies live in
+// console-vision-r8.js (R8 builder A), imported on first use like R13's arithmetic: a failed import is not kept (the
+// next use tries again) and is "could not load" for these two only. That module's API, called only from here:
+//   loadPose(kit), runPose(frame, opts, kit) -> {data, quality}, loadHands(kit), runHands(frame, opts, kit),
+//   loadDigits(kit), runDigits(frame, opts, kit), unload()
+// `pose` v2 runs the landmarker with up to 4 poses and gives each body a `track` that follows it (who: '' here, no
+// face is matched in a browser); `hands` gives at most 2 hands of 21 points; `digits` reads a seven-segment display
+// (D7: a blood-pressure monitor's) from one photo or frame, on a tap. Its kit is the engine's
+// own helpers (KIT8); a use case never sees it. BASE8 is the r8-1 release (jarvis.vision.assets.R8_RELEASE): the hand
+// model and the full pose model; R7's lite pose model stays in BASE.
+const BASE8 = '/static/vendor/vision/r8-1/';
+const HAND_MODEL = 'hand_landmarker.task';
+const POSE_FULL_MODEL = 'pose_landmarker_full.task';
+let R8 = null, r8Load = null;
+const r8 = () => {
+  if (!r8Load) r8Load = import('./console-vision-r8.js').then((m) => { R8 = m; return m; }, () => { r8Load = null; throw new Error(NO_LOAD); });
+  return r8Load;
+};
+async function model8(name) { // 404: the model file has not arrived (D8); the route serves only what its manifest lists
+  const r = await fetch(BASE8 + name, { credentials: 'same-origin' });
+  if (r.status === 404) throw new Error(NOT_INSTALLED);
+  if (!r.ok) throw new Error(NO_LOAD);
+  return new Uint8Array(await r.arrayBuffer());
+}
+const KIT8 = Object.freeze({ NOT_INSTALLED, NO_PICTURE, POSE_MODEL, POSE_FULL_MODEL, HAND_MODEL, MP_FILES, look, qualityOf, clamp,
+  drawn, model, model8, mp, sha256hex });
+const poseTask = {
+  id: 'pose', v: 2, input: 'both', rate: 15,
+  load: guard(async () => { await r8(); await R8.loadPose(KIT8); }),
+  run: (frame, opts) => R8.runPose(frame, opts || {}, KIT8),
+  check: CHECKS.pose,
+};
+const handsTask = {
+  id: 'hands', v: 1, input: 'both', rate: 15,
+  load: guard(async () => { await r8(); await R8.loadHands(KIT8); }),
+  run: (frame, opts) => R8.runHands(frame, opts || {}, KIT8),
+  check: CHECKS.hands,
+};
+const digitsTask = {
+  id: 'digits', v: 1, input: 'both',
+  load: guard(async () => { await r8(); await R8.loadDigits(KIT8); }),
+  run: (frame, opts) => R8.runDigits(frame, opts || {}, KIT8),
+  check: CHECKS.digits,
+};
+function unload8() { // the page left: A's landmarkers go; the next use loads them again
+  ['pose', 'hands', 'digits'].forEach((id) => { const t = tasks.get(id); if (t) { t.ready = false; t.loading = null; } });
+  if (R8 && typeof R8.unload === 'function') { try { R8.unload(); } catch (_) {} }
+}
+window.addEventListener('pagehide', unload8);
+
 [textTask, codeTask, objectsTask, poseTask, qualityTask].forEach((t) => register(t));
 [embedTask, colourTask, personTask, faceTask].forEach((t) => register(t)); // R13 D: before the seal
+[handsTask, digitsTask].forEach((t) => register(t)); // R8 I0: before the seal
 sealRegistry();
 
 // When the page is left, the worker and the landmarkers are let go (a phone keeps no 100 MB it no longer needs); the
 // next look loads them again.
 function unload() {
-  const gone = [[ocr, 'text', (o) => o.terminate()], [poser, 'pose', (o) => o.close()], [finder, 'objects', (o) => o.close()]];
-  ocr = null; poser = null; finder = null;
+  const gone = [[ocr, 'text', (o) => o.terminate()], [finder, 'objects', (o) => o.close()]]; // pose: unload8 (R8)
+  if (coco) { gone.push([coco.s, 'objects', (o) => o.release()]); delete sessions.objects; } // R8 I1: D9's fallback
+  ocr = null; finder = null; coco = null;
   gone.forEach(([o, id, close]) => {
     const t = tasks.get(id);
     if (t) t.ready = false;

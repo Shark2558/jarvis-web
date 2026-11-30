@@ -3,7 +3,7 @@ chapter: story_technology
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_chapter_technology": "53b6be2a78bde189"
+  "pg_chapter_technology": "b51e79f9eefe78ac"
 ---
 - [show:title] This chapter lists what JARVIS is built from: the pieces of other people's work it stands on, and where each one runs.
 - [show:plain] The server is written in Python, with the FastAPI web framework.

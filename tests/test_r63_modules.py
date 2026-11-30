@@ -19,13 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs" / "architecture" / "JARVIS-Architecture.md"
 
 
-def test_nineteen_modules_with_wardrobe_then_phone_calls_last() -> None:
-    assert len(modules.MODULES) == 19 and len({m.id for m in modules.MODULES}) == 19
-    wardrobe, calls = modules.MODULES[-2:]
+def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> None:
+    assert len(modules.MODULES) == 20 and len({m.id for m in modules.MODULES}) == 20
+    wardrobe, calls, coach = modules.MODULES[-3:]
     assert (wardrobe.id, wardrobe.title) == ("wardrobe", "Wardrobe & Try-on")
     assert wardrobe.cards == ("C69", "C70", "C71", "C72", "C73")
     assert (calls.id, calls.title) == ("calls", "Phone calls")  # R18
     assert calls.cards == ("C74", "C75", "C76", "C77", "C78")
+    assert (coach.id, coach.title) == ("coach", "Camera coaches and vision")  # R8
+    assert coach.cards == ("C84", "C85", "C86", "C87", "C88", "C89")
     # R5.2 extends Voice (its laptop parts sit with their domain, as C17, C39 and C77 do)
     voice = next(m for m in modules.MODULES if m.id == "voice")
     assert voice.title == "Voice"
@@ -35,15 +37,16 @@ def test_nineteen_modules_with_wardrobe_then_phone_calls_last() -> None:
 
 def test_every_card_of_the_real_guide_is_in_exactly_one_module() -> None:
     cards = modules.guide_cards(GUIDE.read_text(encoding="utf-8"))
-    assert len(cards) == 83 and cards[0] == "C01" and cards[-1] == "C83"  # R5.2: C79-C83
+    assert len(cards) == 90 and cards[0] == "C01" and cards[-1] == "C90"  # R8: C84-C90
     modules.check(cards)  # no GenError
     assert modules.module_of("C16") == "brain" and modules.module_of("C57") == "book"
     assert modules.module_of("C76") == "calls" and modules.module_of("C81") == "voice"
+    assert modules.module_of("C87") == "coach" and modules.module_of("C90") == "console"  # R8"
 
 
 def test_a_card_in_no_module_fails_the_generator() -> None:
-    with pytest.raises(GenError, match="C84"):  # R5.2 placed C79-C83
-        modules.check(("C01", "C84"))
+    with pytest.raises(GenError, match="C91"):  # R8 placed C84-C90
+        modules.check(("C01", "C91"))
 
 
 def test_a_card_in_two_modules_fails_the_generator() -> None:
@@ -57,7 +60,7 @@ def test_a_module_naming_a_card_the_guide_lacks_fails_too() -> None:
         modules.check(("C01",), table=(modules.Module("console", "Console", ("C01", "C02")),))
 
 
-def test_the_tours_seven_highlights_and_the_twelve_others() -> None:
+def test_the_tours_seven_highlights_and_the_thirteen_others() -> None:
     assert len(modules.TOUR_HIGHLIGHTS) == len(HIGHLIGHTS) == 7
     assert modules.TOUR_HIGHLIGHTS == (
         "voice",
@@ -69,8 +72,8 @@ def test_the_tours_seven_highlights_and_the_twelve_others() -> None:
         "wardrobe",
     )
     others = modules.others()
-    assert len(others) == 12 and not set(others) & set(modules.TOUR_HIGHLIGHTS)
-    assert others[-1] == "calls"  # R18: Phone calls is not one of his seven highlights
+    assert len(others) == 13 and not set(others) & set(modules.TOUR_HIGHLIGHTS)
+    assert others[-2:] == ("calls", "coach")  # R18, R8: neither is one of his seven highlights
     assert [m.id for m in modules.MODULES if m.id in others] == list(others)  # the map's order
 
 

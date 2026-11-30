@@ -57,9 +57,9 @@ def real() -> FactPack:
     return pack
 
 
-def test_the_real_book_has_27_chapters_covering_every_page_once(real: FactPack) -> None:
+def test_the_real_book_has_28_chapters_covering_every_page_once(real: FactPack) -> None:
     got = ch.chapters(real.pages)
-    assert len(got) == 27  # 8 stories and 19 modules (R18: Phone calls)
+    assert len(got) == 28  # 8 stories and 20 modules (R18: Phone calls; R8: the coaches)
     assert [c.id for c in got[:8]] == [f"story_{cid}" for cid, _ in CHAPTERS]
     assert [c.id for c in got[8:]] == [f"module_{m.id}" for m in MODULES]
     every = [p for c in got for p in c.pages]

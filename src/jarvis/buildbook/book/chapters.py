@@ -8,7 +8,8 @@ A chapter is what the chapter player tells in one go:
   (the index's own order, `gen/modules.MODULES`: a card page's `chapter` is its module), then the
   screens and outside services `HOMES` gives that module, in the index's order. Id `module_<id>`.
 
-The title is the lead page's title. 8 + 19 = 27 chapters on this tree (R18: Phone calls). Every
+The title is the lead page's title. 8 + 20 = 28 chapters on this tree (R18: Phone calls; R8:
+Camera coaches and vision). Every
 page is in at most one chapter; a page `HOMES` doesn't place stays readable in the reader, just not
 narrated. Pure: the same pages give the same chapters, from an `IndexedPage` index (the
 generator) or a compiled `Page` list (a release sealed before narration, `writer/chapters.py`).
@@ -68,6 +69,7 @@ HOMES: dict[str, str] = {
     "pg_service_google_agent_platform": "wardrobe",
     "pg_service_google_calendar": "integrations",
     "pg_service_google_cloud_speech_to_text": "voice",
+    "pg_service_google_cloud_storage": "coach",  # R8: the model files' host (C84)
     "pg_service_google_cloud_text_to_speech": "voice",
     "pg_service_google_contacts": "integrations",
     "pg_service_google_drive": "integrations",

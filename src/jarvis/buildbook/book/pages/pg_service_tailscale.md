@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
-  "src/jarvis/config.py": "965b3658da16361e"
+  "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/config_voice.py": "cc7af41e22be3757"
   "src/jarvis/voice/laptop.py": "c05c622c3b08fee0"
   "src/jarvis/voice/session_api.py": "e4f51093cb23971d"

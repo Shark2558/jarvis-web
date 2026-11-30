@@ -108,7 +108,7 @@ def _text(path: Path) -> str:
 # ---- 1, 2 · the version and the build book's release name --------------------------------------
 def test_the_version_is_seven() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 7.0.0 at R7 I0); nothing compares
-    assert jarvis.__version__ == "5.2.0"
+    assert jarvis.__version__ == "8.0.0"  # R8 (5.2.0 at R5.2)
 
 
 def _repo(tmp_path: Path, version: str | None) -> Repo:
@@ -157,8 +157,8 @@ def test_the_fallback_label_reads_the_checkouts_version_file(tmp_path: Path) -> 
 
 def test_the_real_repository_is_r7_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R5.2"  # R18 at R18, R13.1 at R13.1, R14 to hotfix 2
-    assert plans.plan_paths(repo)[0] == "docs/plans/r5-2-voice.md"  # R18: r18-calls.md
+    assert plans.release_label(repo) == "R8"  # R5.2 at R5.2, R18 at R18, R14 to hotfix 2
+    assert plans.plan_paths(repo)[0] == "docs/plans/r8-vision.md"  # R5.2: r5-2-voice.md
     assert "docs/plans/r7-mobile.md" in plans.plan_paths(repo)
 
 
@@ -230,7 +230,7 @@ def test_five_kinds_make_forty_three() -> None:
         "phone_unlinked",
         "watch_stale",
     )
-    assert len(every) == len(set(every)) == 56 and set(DEFAULT_URGENCY) == set(every)  # R13: 56
+    assert len(every) == len(set(every)) == 57 and set(DEFAULT_URGENCY) == set(every)  # R8: 57
     assert DEFAULT_URGENCY["sos_sent"] == DEFAULT_URGENCY["phone_linked"] == "urgent"
     assert DEFAULT_URGENCY["sos_contact_left"] == "important"
     assert DEFAULT_URGENCY["phone_unlinked"] == DEFAULT_URGENCY["watch_stale"] == "info"
@@ -292,8 +292,8 @@ def test_no_row_lets_a_tool_send_an_sos() -> None:
 # ---- 7 · key purposes ---------------------------------------------------------------------------
 def test_three_key_purposes_make_twenty_one() -> None:
     # R14 + 1, R13 + 2, R13.1 + 2, R18 + 1
-    assert keyring.PURPOSES[-9:-6] == ("watch", "sos", "vision")
-    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 27
+    assert keyring.PURPOSES[-10:-7] == ("watch", "sos", "vision")  # R8 appended "coach"
+    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 28
 
 
 # ---- 8, 20 · the parts' contract and wiring -----------------------------------------------------
@@ -308,7 +308,7 @@ def test_the_four_server_parts_and_what_each_owns() -> None:
     assert COLLECTIONS["phone"] == ("phone_link", "phone_devices")
     assert COLLECTIONS["vision"] == ("vision_results",) and COLLECTIONS["shell"] == ()
     assert PACKAGE == "io.github.shark2558.jarvis"
-    assert LAUNCH_WORDS == ("talk", "look", "sos", "shared")
+    assert LAUNCH_WORDS == ("talk", "look", "sos", "shared", "desk", "workout", "cameras")  # R8
     for name in PARTS:
         assert callable(importlib.import_module(wiring.PART_MODULES[name]).build), name
 
@@ -658,7 +658,7 @@ def test_new_css_stays_small() -> None:
 
 def test_the_line_budgets_hold() -> None:
     assert _lines(SRC / "tools" / "gateway.py") <= 760
-    assert _lines(SRC / "api" / "app.py") <= 739  # R18 I1 +4; R5.2 I1 +1 (r52_wiring)
+    assert _lines(SRC / "api" / "app.py") <= 741  # R18 I1 +4; R5.2 I1 +1; R8 I0 +2 (routes)
     for path in STATIC.glob("console*.js"):
         assert _lines(path) <= 800, path.name
 
@@ -1003,7 +1003,7 @@ def test_two_passkey_purposes_join_with_their_exact_targets() -> None:
 
 # ---- the guide-coverage cards and the result schema (seams 8, 17) -------------------------------
 def test_a_result_outside_its_schema_is_dropped() -> None:
-    assert TASKS == ("text", "code", "objects", "pose", "quality")
+    assert TASKS == ("text", "code", "objects", "pose", "quality", "hands", "digits")  # R8 I0
     base = {"v": 1, "at": 1763000000, "ms": 40, "device": "phone", "ok": True}
     base["quality"] = {"light": 0.5, "sharp": 0.7}
     good = parse_result({**base, "task": "text", "data": {"text": "MRP 40"}})

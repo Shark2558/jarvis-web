@@ -3,7 +3,7 @@ chapter: story_data
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_chapter_data": "6e55e3027364f0f4"
+  "pg_chapter_data": "a4eeaa8311d05c57"
 ---
 - [show:title] This chapter is about where your data lives, how it is kept safe, and how it comes back if something goes wrong.
 - [show:plain] JARVIS runs on Google Cloud Run, and keeps its records in Google's Firestore database, in the Mumbai region.

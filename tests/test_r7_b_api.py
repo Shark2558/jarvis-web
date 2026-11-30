@@ -58,7 +58,8 @@ async def test_the_status_says_which_tasks_are_installed(settings: Settings) -> 
         got = r.json()
         assert got["part"] == "vision" and got["ready"] == "ready" and got["sealed"] is True
         assert got["release"] == assets.RELEASE and got["keep_days"] == 90
-        assert got["tasks"]["pose"] == {"installed": False, "why": "not installed"}
+        # R8: the pose model is pinned and vendored (ADR-50); the object model is not (D9)
+        assert got["tasks"]["pose"] == {"installed": True, "why": ""}
         assert got["tasks"]["objects"] == {"installed": False, "why": "not installed"}
         for task in ("text", "code", "quality"):
             assert got["tasks"][task] == {"installed": True, "why": ""}, task

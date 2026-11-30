@@ -167,10 +167,17 @@ function sandbox(input) {
     JarvisDeck: { open: () => {} },
   };
   s.window = s; s.self = s; s.globalThis = s;
+  s.__importR8 = () => import(require('url').pathToFileURL(R8_FILE).href);
   vm.createContext(s);
   return { s, win, signed };
 }
-function load(ctx, name, src) { vm.runInContext("'use strict';(function(){\n" + src + '\n})();', ctx, { filename: name }); }
+// R8 I0: the engine imports console-vision-r8.js on first use; here that import is the real file, loaded by Node
+const R8_FILE = path.join(__dirname, '..', '..', '..', 'src', 'jarvis', 'api', 'static', 'console-vision-r8.js');
+const R8_IMPORT = "import('./console-vision-r8.js')";
+function load(ctx, name, src) {
+  const code = src.split(R8_IMPORT).join('__importR8()');
+  vm.runInContext("'use strict';(function(){\n" + code + '\n})();', ctx, { filename: name });
+}
 function voice() { return fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'jarvis', 'api', 'static', 'console-voice-commands.js'), 'utf8'); }
 function boot(input, names) {
   const box = sandbox(input);
@@ -186,13 +193,20 @@ function camState(s) {
 }
 
 // ---- scenarios -------------------------------------------------------------------------------------------------------------
+function smallWindow() { // R8 I1: a Document Picture-in-Picture window's shape (closed, its document, its events)
+  const on = (map) => (t, f) => { (map[t] = map[t] || []).push(f); };
+  const fire = (map) => (t) => (map[t] || []).splice(0).forEach((f) => f());
+  const W1 = {}, D1 = {};
+  const d = { hidden: false, addEventListener: on(D1), fire: fire(D1) };
+  return { closed: false, document: d, addEventListener: on(W1), fire: fire(W1) };
+}
 async function camera(input) { // steps: [{op, ...}] -> the state after each
   const { s, win } = boot(input, ['console-camera.js']);
   const C = s.JarvisCamera, out = [];
   // the camera's own button (inside #p-camera) and one elsewhere: a tap counts only on the first
   const panel = doc.body.appendChild(new El('section')); panel.id = 'p-camera';
   const own = panel.appendChild(new El('button')), elsewhere = doc.body.appendChild(new El('button'));
-  let job = null;
+  let job = null, pip = null;
   [own, elsewhere].forEach((b) => b.addEventListener('click', () => { if (job) { const j = job; job = null; j(); } }));
   const tapped = (st, fn) => { // tap: true = on the camera's button, 'elsewhere' = a real tap on another part of the page
     if (!st.tap) return fn();
@@ -208,6 +222,13 @@ async function camera(input) { // steps: [{op, ...}] -> the state after each
       else if (st.op === 'wake') { cam.wake.splice(0).forEach((f) => f()); }
       else if (st.op === 'stop') C.stop('panel');
       else if (st.op === 'hide') { doc.hidden = true; doc.dispatchEvent(new Ev('visibilitychange')); doc.hidden = false; }
+      // R8 I1: keepWhile(win), the small window on top (a fake Window with its own document)
+      else if (st.op === 'pip') { pip = smallWindow(); ok = typeof C.keepWhile(pip) === 'function'; }
+      else if (st.op === 'hideStay') { doc.hidden = true; doc.dispatchEvent(new Ev('visibilitychange')); }
+      else if (st.op === 'show') { doc.hidden = false; doc.dispatchEvent(new Ev('visibilitychange')); }
+      else if (st.op === 'pipHide') { pip.document.hidden = true; pip.document.fire('visibilitychange'); }
+      else if (st.op === 'pipClose') { pip.closed = true; pip.fire('pagehide'); }
+      else if (st.op === 'keepSelf') ok = typeof C.keepWhile(s.window || win) === 'function';
       else if (st.op === 'chipStop') doc.all().find((n) => String(n.className).includes('cam-chip')).click();
       else if (st.op === 'voice') { const r = await s.JarvisVoiceCommands.handle(st.text, { source: 'voice', state: 'listening' }); ok = r.handled; code = (r.result && r.result.say) || r.id || ''; }
       else if (st.op === 'storage') { store.set('jarvis_cam_off_v1', st.value); if (st.value === null) store.delete('jarvis_cam_off_v1'); win.dispatchEvent(new Ev('storage', { trusted: st.trusted, key: 'jarvis_cam_off_v1', storageArea: localStorage })); }
@@ -242,7 +263,65 @@ async function engine(input) {
   const canvas = new El('canvas'); canvas.width = W; canvas.height = H; canvas.px = pattern(W, H);
   const results = [];
   for (const id of ['probe', 'quality']) results.push(JSON.parse(JSON.stringify(await V.run(id, canvas))));
-  return { tasks: V.tasks(), results, got };
+  const told = got.length; // R8: run() tells no use case; a live look that names it does (the first Result of each task)
+  s.JarvisCamera = { live: () => true, frame: () => canvas, onChange: () => () => {} };
+  const h = V.live(['probe', 'quality'], { uses: ['watcher'], people: 'partner' });
+  for (let i = 0; i < 40 && !['probe', 'quality'].every((t) => got.some((g) => g.r.task === t)); i += 1) await wait(10);
+  h.end();
+  const first = ['probe', 'quality'].map((t) => got.find((g) => g.r.task === t)).filter(Boolean);
+  return { tasks: V.tasks(), results, got: first, told };
+}
+
+// ---- R8 I0 (docs/plans/r8-vision.md 4.3): the live driver, tally and reset; the R8 task shells ----------------------
+async function driver(input) { // steps: [{op, ...}] on a fake camera and two probe tasks ('probe', and 'pose' with bodies)
+  let src = input.files['console-vision.js'].replace(/\nsealRegistry\(\);\n?/, '\n');
+  src = src.replace("id: 'pose', v: 2,", "id: 'pose-shell', v: 2,"); // this scenario's own pose says who is in view
+  input.files['console-vision.js'] = src;
+  const { s } = boot(input, ['console-vision.js']);
+  const V = s.JarvisVision;
+  const fake = { on: input.camera !== false, frames: 0, subs: new Set(), bodies: [''], poseRuns: 0 };
+  const canvas = new El('canvas'); canvas.width = W; canvas.height = H;
+  s.JarvisCamera = { live: () => fake.on, frame: () => { if (!fake.on) return null; fake.frames += 1; return canvas; },
+    onChange: (fn) => { fake.subs.add(fn); return () => fake.subs.delete(fn); } };
+  const picture = (f) => { if (!f) throw new Error('There is no picture to look at.'); };
+  V.register({ id: 'probe', v: 1, input: 'both', rate: 15, run: (f) => { picture(f); return { data: { n: 1 } }; }, check: (d) => !!d && d.n === 1 });
+  const point = { x: 0.5, y: 0.4, z: 0, visibility: 0.9 };
+  V.register({ id: 'pose', v: 2, input: 'both', rate: 15, run: (f) => { picture(f); fake.poseRuns += 1;
+    return { data: { bodies: fake.bodies.map((who, track) => ({ track, who, points: [point] })) } }; },
+  check: (d) => !!d && Array.isArray(d.bodies) });
+  const got = {}, errors = [], tallies = [], resets = [], tracks = [], seen = [], whos = {}, res = {}; // res: R8 I1
+  let handle = null, sh = null, ran = 0, streamed = 0, marked = null;
+  const summary = (st) => ({ view: [{ kind: 'big', n: (st && st.count) || 0, word: 'counted' }, { kind: 'evil', x: 1 },
+    { kind: 'paused', why: 'others', fn: () => 1 }, 'text'], tally: { count: (st && st.count) || 0 } });
+  for (const st of input.steps || []) {
+    if (st.op === 'use') { got[st.id] = 0; whos[st.id] = []; res[st.id] = []; V.use({ id: st.id, tasks: st.tasks, summary, onResult: (r, state) => { got[st.id] += 1;
+      if (res[st.id].length < 3) res[st.id].push({ setup: r.setup === undefined ? null : JSON.parse(JSON.stringify(r.setup)), frozen: r.setup === undefined || Object.isFrozen(r.setup), aspect: r.aspect, has: 'setup' in r });
+      if (r.task === 'pose' && !whos[st.id].includes(r.track + ':' + r.who)) whos[st.id].push(r.track + ':' + r.who); return { count: ((state && state.count) || 0) + 1 }; } }); }
+    else if (st.op === 'live') handle = V.live(st.tasks, { uses: st.uses, rate: st.rate, target: st.target, setup: st.setup, onError: (e) => errors.push(String(e && e.message)) });
+    else if (st.op === 'end') handle.end();
+    else if (st.op === 'run') { await V.run(st.task, canvas); ran += 1; }
+    else if (st.op === 'stream') sh = V.stream(st.task, { frame: () => canvas }, () => { streamed += 1; });
+    else if (st.op === 'stopstream') sh.stop();
+    else if (st.op === 'tally') { const t = V.tally(st.id, st.track); tallies.push({ view: JSON.parse(JSON.stringify(t.view)), tally: JSON.parse(JSON.stringify(t.tally)), who: t.who, frozen: Object.isFrozen(t) && Object.isFrozen(t.view) && (t.tally === null || Object.isFrozen(t.tally)) }); }
+    else if (st.op === 'tracks') { tracks.push(JSON.parse(JSON.stringify(V.tracks(st.id)))); seen.push(JSON.parse(JSON.stringify(handle.tracks()))); }
+    else if (st.op === 'bodies') fake.bodies = st.value;
+    else if (st.op === 'reset') resets.push(V.reset(st.id));
+    else if (st.op === 'camera') { fake.on = !!st.on; fake.subs.forEach((fn) => fn({ locked: false, live: fake.on, by: 'panel' })); }
+    else if (st.op === 'mark') marked = Object.assign({}, got);
+    else if (st.op === 'wait') await wait(st.ms || 50);
+    await settle();
+  }
+  if (handle) handle.end();
+  return { got, errors, frames: fake.frames, ran, streamed, tallies, resets, tracks, seen, whos, marked, pose_runs: fake.poseRuns, res };
+}
+
+async function r8tasks(input) { // the engine as shipped: pose v2 and hands, their load through console-vision-r8.js
+  const { s } = boot(input, ['console-vision.js']);
+  const V = s.JarvisVision, errors = {};
+  const canvas = new El('canvas'); canvas.width = W; canvas.height = H; canvas.px = pattern(W, H);
+  for (const id of ['pose', 'hands', 'digits']) { try { await V.run(id, canvas); errors[id] = 'ran'; } catch (e) { errors[id] = String(e && e.message); } }
+  const added = V.register({ id: 'mine', v: 1, input: 'both', run: () => ({ data: {} }), check: () => true });
+  return { tasks: V.tasks(), errors, sealed: added === false };
 }
 
 async function look(input) { // the Camera panel end to end, with the spy
@@ -295,7 +374,7 @@ async function look(input) { // the Camera panel end to end, with the spy
 
 async function main() {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const run = { camera, engine, look, sealed }[input.script];
+  const run = { camera, engine, look, sealed, driver, r8tasks }[input.script];
   if (!run) throw new Error('unknown scenario ' + input.script);
   const res = await run(input);
   res.plant = { ascii: 'R7PLANT', base64: Buffer.from(PLANT.concat(PLANT)).toString('base64').slice(0, 10), numbers: PLANT.slice(0, 7).join(',') };

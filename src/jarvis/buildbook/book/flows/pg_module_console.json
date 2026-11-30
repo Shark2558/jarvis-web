@@ -18,7 +18,9 @@
     {"id": "store", "label": "Firestore: chats, cards", "kind": "store", "rank": 5, "col": 1,
      "ref": "src/jarvis/storage/docs.py"},
     {"id": "page", "label": "Shown as plain text", "kind": "step", "rank": 6, "col": 0,
-     "ref": "src/jarvis/api/static/console.js"}
+     "ref": "src/jarvis/api/static/console.js"},
+    {"id": "bar", "label": "Your bar, this browser", "kind": "store", "rank": 6, "col": 1,
+     "ref": "src/jarvis/api/static/console-dock-edit.js"}
   ],
   "edges": [
     {"from": "you", "to": "google"},
@@ -29,6 +31,7 @@
     {"from": "cli", "to": "limits", "style": "side"},
     {"from": "limits", "to": "routes"},
     {"from": "routes", "to": "store", "label": "kept", "style": "side"},
-    {"from": "routes", "to": "page"}
+    {"from": "routes", "to": "page"},
+    {"from": "bar", "to": "page", "label": "your layout", "style": "side"}
   ]
 }

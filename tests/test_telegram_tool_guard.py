@@ -205,7 +205,20 @@ async def linked_gateway(undo: UndoBin | None = None) -> Gateway:
         r14=r14_tools(google, docs),  # R14 I0 seam 4: backups' and the register's tools (C4)
         r13=r13_tools(docs),  # R13 I0 seam 6: the wardrobe's tools, as the app builds them
         r18=r18_tools(docs, ring),  # R18 I1: calls_place (R3) and calls_answer_mode
+        r8=r8_tools(docs, ring),  # R8 review (G44): the coaches' coach_results (R1)
     )
+
+
+def r8_tools(docs: Any, ring: Keyring) -> tuple[Any, ...]:
+    """R8's one tool as the app registers it (`api/r8_wiring.wire_r8` then `coach_tools`), so the
+    register's `coach_*` pattern and the Telegram guards see `coach_results`."""
+    from fastapi import FastAPI
+
+    from jarvis.api.r8_wiring import coach_tools, wire_r8
+
+    app = FastAPI()
+    wire_r8(app, get_settings(), docs, ring, lambda: datetime(2026, 11, 30, 6, 30, tzinfo=UTC))
+    return tuple(coach_tools(app))
 
 
 def r4_parts(google: Any, docs: Any, ring: Keyring) -> R4Parts:

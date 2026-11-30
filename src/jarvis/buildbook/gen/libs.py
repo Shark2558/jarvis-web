@@ -76,7 +76,7 @@ VENDORED: dict[str, tuple[str, str, str, str]] = {
         "vision",
     ),
     "vendor/vision/LICENSE-mediapipe-models.txt": (
-        "MediaPipe pose and object models",
+        "MediaPipe pose and hand models",
         "",
         "model",
         "vision",

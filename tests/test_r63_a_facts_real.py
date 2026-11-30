@@ -64,7 +64,7 @@ def test_row379_facts_index_holds_every_path_symbol_constant_setting_collection_
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
     assert set(ix.symbols) == tops
-    assert len(ix.settings) == len(pack.settings) == 204  # R18 + 18, R5.2 + 7 (`config_*.py`)
+    assert len(ix.settings) == len(pack.settings) == 206  # R18 + 18, R5.2 + 7, R8 + 2 (config_*)
     assert ix.collections == pack.collections and len(pack.collections) == _checker().collections
     assert ix.routes == tuple(sorted({f"{r.method} {r.path}" for r in pack.routes}))
     for field in ("paths", "symbols", "constants", "settings", "collections", "routes"):
@@ -99,7 +99,7 @@ def test_h6_paths_are_scrubbed_and_android_pages_still_resolve(pack: FactPack, r
 
 def test_m7_the_services_are_the_coverage_checker_s(pack: FactPack, repo: Repo) -> None:
     assert pack.services == services_mod.inventory(repo.root).names
-    assert len(pack.services) == pack.value("services.count") == 35  # R18: +4
+    assert len(pack.services) == pack.value("services.count") == 36  # R18: +4, R8: +1
     assert {p.id for p in pack.pages if p.kind == "service"} == {
         f"pg_service_{pages_index.slug(s)}" for s in pack.services
     }
@@ -109,13 +109,14 @@ def test_d3_every_page_from_the_guide_and_the_code(pack: FactPack) -> None:
     kinds = [p.kind for p in pack.pages]
     # R18: the Phone calls module, cards C74-C78, the Calls screen, four services; R5.2: C79-C83
     # in Voice (no new module, screen or service: the voice session is in the Voice panel)
-    assert kinds.count("chapter") == 8 and kinds.count("module") == 19
-    assert kinds.count("card") == 83 and kinds.count("screen") == 24
-    assert kinds.count("service") == 35 and len(pack.pages) == 169
+    # R8: the Camera coaches and vision module, cards C84-C90, Google Cloud Storage
+    assert kinds.count("chapter") == 8 and kinds.count("module") == 20
+    assert kinds.count("card") == 90 and kinds.count("screen") == 24
+    assert kinds.count("service") == 36 and len(pack.pages) == 178
     assert all(p.refs for p in pack.pages if p.kind in ("card", "module", "screen"))
     assert all(set(p.refs) <= set(pack.index.paths) for p in pack.pages)
     every_card = [c for m in pack.modules for c in m.cards]
-    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 83
+    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 90
     for cid, (_, files) in pages_index.CHAPTER_SOURCES.items():
         assert all(f in pack.index.paths for f in files), cid  # the fixed lists still exist
 

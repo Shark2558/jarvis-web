@@ -38,7 +38,9 @@ def test_the_vision_libraries_carry_the_versions_their_manifest_records() -> Non
     # zxing-cpp is inside zxing-wasm's reader: the manifest names no version of its own
     assert found["zxing-cpp"].version == "" and found["zxing-cpp"].licence == "Apache-2.0"
     assert found["MediaPipe Tasks Vision"].licence == "Apache-2.0"
-    assert "MediaPipe pose and object models" not in found  # their licence has not arrived
+    # the pinned pose and hand model files arrived with their licence (R8, ADR-50): Apache-2.0
+    models = found["MediaPipe pose and hand models"]
+    assert models.kind == "model" and models.role == "vision" and models.licence == "Apache-2.0"
 
 
 def test_third_party_names_each_vision_files_licence_from_its_manifest() -> None:

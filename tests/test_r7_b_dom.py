@@ -133,8 +133,9 @@ def test_another_tab_counts_only_through_the_browsers_own_storage_event() -> Non
 
 def test_a_use_case_receives_frozen_plain_results_only() -> None:
     out = run_dom("engine", probe={"n": 1})
-    assert [g["keys"] for g in out["got"]] == [
-        ["at", "data", "device", "ms", "ok", "quality", "task", "v"]
+    assert out["told"] == 0  # R8 I0: run() tells no use case; a live look that names it does
+    assert [g["keys"] for g in out["got"]] == [  # R8 I1: + the frame's `aspect`
+        ["aspect", "at", "data", "device", "ms", "ok", "quality", "task", "v"]
     ] * 2
     for got in out["got"]:
         for kind in got["kinds"]:
@@ -158,16 +159,18 @@ def test_an_answer_outside_its_schema_is_dropped() -> None:
     assert out["got"][0]["r"]["data"] == {}
 
 
-def test_the_engine_lists_the_nine_tasks() -> None:
-    # R7's five, and R13 Part D's four wardrobe tasks, photo-only (INTEGRATION-D.md)
+def test_the_engine_lists_the_eleven_tasks() -> None:
+    # R7's five, R13 Part D's four wardrobe tasks, photo-only (INTEGRATION-D.md), R8's two
     tasks = {t["id"]: t for t in run_dom("engine", probe={"n": 1})["tasks"]}
-    assert set(tasks) - {"probe"} == {"text", "code", "objects", "pose", "quality"} | {
+    r8 = {"hands", "digits"}
+    assert set(tasks) - {"probe"} == {"text", "code", "objects", "pose", "quality"} | r8 | {
         "embed",
         "colour",
         "person",
         "face",
     }
-    assert {tasks[t]["input"] for t in ("text", "code", "objects", "pose", "quality")} == {"both"}
+    both = ("text", "code", "objects", "pose", "quality", "hands", "digits")
+    assert {tasks[t]["input"] for t in both} == {"both"}
     assert {tasks[t]["input"] for t in ("embed", "colour", "person", "face")} == {"photo"}
 
 
@@ -317,7 +320,10 @@ def test_changing_the_task_during_a_look_drops_the_old_answer() -> None:
         {"op": "wait", "ms": 700},
     ])  # fmt: skip
     assert out["boxHidden"] is True and not out["out"].startswith("Light")
-    assert "not installed" in out["state"].lower()
+    # R8 I1 (D9): with EfficientDet not installed, `objects` tries R13's SSD-MobileNet, whose
+    # runtime this harness doesn't serve: "could not load" (a missing SSD file: "not installed")
+    state = out["state"].lower()
+    assert "not installed" in state or "could not load" in state
 
 
 def test_a_look_that_cannot_load_says_so_and_does_not_keep_the_old_result() -> None:

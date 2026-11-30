@@ -12,7 +12,7 @@ sources:
   "src/jarvis/core/approve_all.py": "59f16ea07d5207c5"
   "src/jarvis/core/brain_decisions.py": "01cc210182d5e7a3"
   "src/jarvis/integrations/vault.py": "b766226c56672432"
-  "src/jarvis/keyring.py": "092c625e649b4b88"
+  "src/jarvis/keyring.py": "e8889b6e959bdfc3"
   "src/jarvis/storage/approvals.py": "093f10af05d87010"
   "src/jarvis/storage/audit.py": "d268e84d6aa87ab5"
   "src/jarvis/tools/audit.py": "adc1ede80eab2146"
@@ -29,7 +29,7 @@ sources:
   "src/jarvis/tools/r1_tools.py": "4d7f8f07d7292b33"
   "src/jarvis/tools/registry.py": "41c4ea0f5dade1a6"
   "src/jarvis/tools/reply_cards.py": "97b29df16f9aceb2"
-  "src/jarvis/tools/setup.py": "ed7411bf67783b50"
+  "src/jarvis/tools/setup.py": "295c68bc91ecceb4"
   "src/jarvis/tools/tasks_cards.py": "18cb6c64d784d443"
 ---
 ## In plain words

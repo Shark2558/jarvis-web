@@ -65,7 +65,8 @@
     "sachet.ndma.gov.in": "NDMA SACHET",
     "api.sarvam.ai": "Sarvam",
     "meity-auth.ulcacontrib.org": "Bhashini",
-    "datasets-server.huggingface.co": "Hugging Face"
+    "datasets-server.huggingface.co": "Hugging Face",
+    "storage.googleapis.com": "Google Cloud Storage"
   },
   "not_services": {
     "www.googleapis.com": "shared by Calendar, Drive, YouTube and sign-in; each is covered by its setting",

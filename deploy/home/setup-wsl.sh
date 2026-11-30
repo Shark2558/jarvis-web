@@ -8,12 +8,12 @@
 #              here, kept here; the camera address only in frigate.env), the Mosquitto users
 #              (frigate writes, bridge only reads; the file is the broker's own), Frigate's
 #              settings, and lets the bridge clean up Frigate's face pictures
-#   up         pulls the images, records each image's digest in images.env, gets the two face
-#              model files, starts everything, prints the laptop Faces page's code
+#   up         pulls the images, records each image's digest in images.env, gets the model
+#              files (two face, two pose), starts everything, prints the laptop Faces page's code
 #   update     a newer kit was extracted over the old one: copies it in (this laptop's own
-#              bridge.env, frigate.env and images.env are kept), gets the face model files and
+#              bridge.env, frigate.env and images.env are kept), gets the model files and
 #              rebuilds and restarts only the bridge (setup-windows.ps1 -Update)
-#   models     downloads the two face model files listed in models/MODELS.txt and keeps each
+#   models     downloads the model files listed in models/MODELS.txt (two face, two pose) and keeps each
 #              only if its SHA-256 is the listed one
 #   photos-dir FOLDER   the photo folder the bridge may READ to find faces (never changed);
 #              photos-dir off switches it off (setup-windows.ps1 -PhotosDir)
@@ -174,10 +174,10 @@ pin_digest() { # VARIABLE image : records image@sha256 in images.env after a pul
   if [ -n "$digest" ]; then set_env images.env "$var" "$digest"; fi
 }
 
-# ---- the two face model files (R11.1) ---------------------------------------------------------
+# ---- the model files: two face models (R11.1), two pose models (R8) ----------------------------
 # models/MODELS.txt lists each one: sha256, size, licence, file name, address. A file is kept
 # only when its SHA-256 is the listed one; the bridge checks it again before it loads it.
-MODELS_LATER="Photos and face groups wait for the face model files. Later run:  bash ~/jarvis-home/setup-wsl.sh models"
+MODELS_LATER="Photos, face groups and the home coaches wait for the model files. Later run:  bash ~/jarvis-home/setup-wsl.sh models"
 
 fetch_model() { # sha256 file address
   local sha="$1" file="models/$2" url="$3"
@@ -206,16 +206,16 @@ step_models() {
   mkdir -p models
   local list="${MODELS_FILE:-models/MODELS.txt}" sha file url failed=0
   if [ ! -f "$list" ]; then  # only warns: the camera and the rest go on without the models
-    echo "The list of face model files is missing. Download the home kit again." >&2
+    echo "The list of model files is missing. Download the home kit again." >&2
     return 1
   fi
-  say "Getting the two face model files (about 40 MB, once)"
+  say "Getting the model files: two face models and two pose models (about 55 MB, once)"
   while read -r sha _ _ file url; do
     case "$sha" in ''|'#'*) continue ;; esac
     fetch_model "$sha" "$file" "$url" || failed=1
   done < "$list"
   if [ "$failed" -ne 0 ]; then return 1; fi
-  echo "The face model files are ready."
+  echo "The model files are ready."
 }
 
 # ---- update: a newer kit, the same laptop -------------------------------------------------------

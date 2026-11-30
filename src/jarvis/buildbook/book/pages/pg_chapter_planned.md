@@ -3,12 +3,12 @@ page: pg_chapter_planned
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "docs/architecture/JARVIS-Architecture.md": "3763b407de4522df"
+  "docs/architecture/JARVIS-Architecture.md": "3fc1b740f23d544e"
   "docs/plans/r8-vision.md": "8c9bdf946441a11a"
 ---
 ## In plain words
 This chapter lists what isn't part of JARVIS yet, so you know which parts you use today and which exist only on paper; every other page describes the code as it runs now. This release, {{fact:release.label}}, "Fitness coach at your workout spot", is built and has left the list: the Workout pane on a phone on a tripod, with strength and form, flow and balance, dynamic moves, a partner stretch, a walk, sit to stand and your meal pace. It follows R8, "Vision core and your desk camera", built just before it.
-Planned: next the kitchen vision uses, R9. Later: care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing. Waiting from R8 and this release: the model files' pins, the object model's licence, and a try on the real home camera and a real upright phone. None of it is built, and plans change.
+Planned: next the kitchen vision uses, R9. Later: care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing. Waiting from R8 and this release: the object model's licence, and a try on the real home camera and a real upright phone. None of it is built, and plans change.
 
 ## Example (made up)
 Priya opens the Book on her phone one evening and wonders whether JARVIS counts her squats yet. She opens this chapter and finds the workout coach is no longer on the list: it was built in this release, and the kitchen is now at the top. So she turns to the Camera coaches chapter, which tells her how to set the phone up on its tripod and what each session counts, presses Play to hear it, and makes a note to look here again after the next release.

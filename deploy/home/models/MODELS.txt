@@ -1,7 +1,8 @@
-# JARVIS home kit: the two face model files the bridge uses to find and compare faces in
-# still pictures (R11.1). They are NOT in the kit: setup-wsl.sh downloads each one from the
-# address below, keeps it only if its SHA-256 is the one on its line, and the bridge checks
-# the same SHA-256 again before it loads the file (src: jarvis/homebridge/face_engine.py).
+# JARVIS home kit: the model files the bridge uses on this laptop: the two face models that find
+# and compare faces in still pictures (R11.1) and, below them, the two pose models (R8). They are
+# NOT in the kit: setup-wsl.sh downloads each one from the address on its line, keeps it only if
+# its SHA-256 is the one on that line, and the bridge checks the same SHA-256 again before it
+# loads the file (src: jarvis/homebridge/face_engine.py, jarvis/coach/home/engines.py).
 #
 # Source: github.com/opencv/opencv_zoo at commit
 #   48b10fa505aeb51fbd127fc60a5c660040e823b7
@@ -14,8 +15,9 @@ ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0  229738  MIT  f
 0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79  38696353  Apache-2.0  face_recognition_sface_2021dec.onnx  https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
 #
 # R8 (the home camera's pose on this laptop, docs/plans/r8-vision.md 4.5a, D4): MediaPipe's pose
-# landmarker, full and lite (Apache-2.0), the same files as the browser's. Their lines are added
-# with their SHA-256 when the vision-models workflow has pinned them (ADR-50); the bridge loads
-# only a file whose SHA-256 is pinned in jarvis/coach/home/engines.py (POSE_MODELS) as well.
-#   pending  Apache-2.0  pose_landmarker_full.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
-#   pending  Apache-2.0  pose_landmarker_lite.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+# landmarker, full and lite (Apache-2.0, the licence of LICENSE-sface-Apache-2.0.txt beside this
+# file), the same files as the browser's. Pinned on 30 Nov 2026 by the vision-models workflow on GitHub's machines from two
+# fresh fetches that agreed byte for byte (ADR-50); the bridge loads only a file whose SHA-256 and
+# size are also pinned in jarvis/coach/home/engines.py (POSE_MODELS).
+5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1  9398198  Apache-2.0  pose_landmarker_full.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a  5777746  Apache-2.0  pose_landmarker_lite.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task

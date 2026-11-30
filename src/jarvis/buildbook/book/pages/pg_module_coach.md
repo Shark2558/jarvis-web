@@ -3,15 +3,15 @@ page: pg_module_coach
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-28
 sources:
-  ".github/workflows/vision-models.yml": "485b67b87407035e"
+  ".github/workflows/vision-models.yml": "95fbbc8eb8b7b379"
   "deploy/home/bridge-requirements.txt": "e55a55318266a503"
   "deploy/home/bridge.env.example": "98a3d831c0edc8fc"
-  "deploy/home/models/MODELS.txt": "5f95fe81a8f35239"
+  "deploy/home/models/MODELS.txt": "27b5c853912ca2b4"
   "evals/r8/cameras.py": "89d86ddd03bd79c5"
   "evals/r8/coaches.py": "b0f0131b88cd04a2"
   "evals/r8/desk.py": "68de99d5a59e127c"
   "evals/r8/engine.py": "4d1ee9d30b983681"
-  "evals/r8/home.py": "4e50af7ffa8c6275"
+  "evals/r8/home.py": "e8cbb3a6e93d73ff"
   "evals/r8/run.py": "4ea9797c47b94ad8"
   "evals/r8_1/care.py": "e21b5f0c8a837d65"
   "evals/r8_1/dynamic.py": "51e1d648c44b4167"
@@ -59,9 +59,9 @@ sources:
   "src/jarvis/api/static/console-coach-yoga.js": "7be54dc902d7e24a"
   "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
   "src/jarvis/api/static/console-vision-check.js": "65dcccea6f5e593b"
-  "src/jarvis/api/static/console-vision-r8.js": "fa9c18ebe44e1683"
+  "src/jarvis/api/static/console-vision-r8.js": "66d8f3495c14112e"
   "src/jarvis/api/static/console-vision.js": "463a46bc9eeb15ba"
-  "src/jarvis/api/static/vendor/vision/r8-1/MANIFEST.json": "e474c416d836630f"
+  "src/jarvis/api/static/vendor/vision/r8-1/MANIFEST.json": "1afccf0959b0d8ed"
   "src/jarvis/api/vision.py": "2ba23f44bee2d67d"
   "src/jarvis/camera/health.py": "2035c9f7e47e44f3"
   "src/jarvis/camera/spots.py": "3b7b28104f1b9275"
@@ -71,7 +71,7 @@ sources:
   "src/jarvis/coach/home/__init__.py": "9cf6c9c6cf5db79c"
   "src/jarvis/coach/home/activity.py": "d967b398a9425c9f"
   "src/jarvis/coach/home/bp_posture.py": "e598d26f644b8fec"
-  "src/jarvis/coach/home/engines.py": "3fbc931198644f60"
+  "src/jarvis/coach/home/engines.py": "1f9188e136e88705"
   "src/jarvis/coach/home/identify.py": "ba145afe1f5ed7db"
   "src/jarvis/coach/home/posture.py": "ad2b212edb141370"
   "src/jarvis/coach/home/runtime.py": "039788443682bc9f"
@@ -97,7 +97,7 @@ sources:
   "src/jarvis/homebridge/homevision.py": "47a89c9459aecfd4"
   "src/jarvis/homebridge/r8_stub.py": "795d7293410a3c0c"
   "src/jarvis/keyring.py": "e8889b6e959bdfc3"
-  "src/jarvis/vision/assets.py": "c396b13fc6fad88e"
+  "src/jarvis/vision/assets.py": "6e5e2226c55b0fb9"
   "src/jarvis/vision/results.py": "258be760ea1d91f9"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "tests/browser/test_r81_workout_pane.py": "fb13c5ad8860f886"
@@ -113,7 +113,7 @@ sources:
   "tests/test_r81_g_coaches.py": "3252b1807fa16d68"
   "tests/test_r81_h_coaches.py": "6b64f5c74562b90b"
   "tests/test_r81_i1_join.py": "161d7a034f07faab"
-  "tests/test_r8_a_assets.py": "d89a46d7956c765b"
+  "tests/test_r8_a_assets.py": "17e15144251134e9"
   "tests/test_r8_a_engine.py": "8f1dca597a6c53c4"
   "tests/test_r8_b_camcheck.py": "e8a703b7d1265002"
   "tests/test_r8_b_health.py": "948477c04a1d7972"
@@ -127,11 +127,11 @@ sources:
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
   "tests/test_r8_i1_track.py": "06a257317f9c9b71"
   "tests/test_r8_i1_wiring.py": "5564213cd371874a"
-  "tests/test_r8_j_homevision.py": "7def484a44086e7f"
+  "tests/test_r8_j_homevision.py": "8cc93f536009a1b0"
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
   "tests/test_r8_not_medical.py": "a2a835f59bf105ff"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
-  "tests/test_r8_seams.py": "0b085142a0423af7"
+  "tests/test_r8_seams.py": "cb03cd6f39275959"
 ---
 ## In plain words
 This module turns JARVIS's cameras into a quiet coach at your desk and at your workout spot, all on your own devices. The home camera you ordered sees the whole of you at the desk, and its pictures are looked at on the home laptop only; the laptop's webcam is for short face-and-hands sessions; a phone on a tripod is your trainer for strength, flow, dynamic moves and gentler practice measures (`src/jarvis/api/static/console-coach-workout.js`). Posture notes, a strip of your day, screen time, a few short exercises, a checklist for a blood-pressure reading and the reading itself, which you confirm, come from fixed rules, never from an AI. Nothing is recorded: only counts, times and scores are kept, sealed, for you and for everyone the camera follows, and you can export or delete them in the Privacy panel (`src/jarvis/coach/privacy.py`).
@@ -140,11 +140,11 @@ This module turns JARVIS's cameras into a quiet coach at your desk and at your w
 You sit down at 9:30 and the home camera spends its first 10 seconds learning how you sit upright. At 11:05 you lean towards the screen for a whole minute, and one quiet note asks you to sit back. You go out for lunch for 40 minutes, and the strip shows them as away. In the afternoon a friend sits beside you; the camera doesn't know them, so their minutes are kept as Guest 1 of that session. At 4:00 you start a breathing session on the webcam and keep it in a small window on top while you read your mail; its rhythm, its length and your breaths a minute are kept when you press Stop. Next morning the brief says you were at the desk for 6 h 10 min.
 
 ## How it works
-The engine in the browser now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands and reads a monitor's digits, and it hands each result only to the coach your tap started (`src/jarvis/api/static/console-vision.js`). A model file is loaded only once pinned by its SHA-256 (`src/jarvis/vision/assets.py`). Camera, Cameras names each camera with its spot and room, a switch for each camera and each room, and a never rule for a room; cameras off stops every camera's looking but never disarms the burglar alarm (`src/jarvis/camera/spots.py`). Before a home camera is used, the home laptop checks it still answers on your home network with its internet blocked (`src/jarvis/homebridge/camcheck.py`). On the home laptop, the home vision plugin reads the camera's smaller stream, looks at each frame and drops it, and sends up only views and tallies (`src/jarvis/coach/home/runtime.py`). Who a body is comes only from faces enrolled with consent; anyone else is that session's guest (`src/jarvis/coach/home/identify.py`). Your face, picked in Camera, Desk, is "me"; until then the body alone in view is (`HomeRuntime`). Posture takes your upright from the first {{fact:src/jarvis/coach/home/posture.py:CALIB_S}} seconds and marks a slouch held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds (`src/jarvis/coach/home/posture.py`). The posture note stays off until you switch it on, and it goes only to you (`src/jarvis/helpers/nudges/posture.py`). Your day joins the activity coach's minutes into one strip, and screen time comes from ActivityWatch on your laptop, never a window title (`src/jarvis/coach/day.py`, `src/jarvis/homebridge/activitywatch.py`). The webcam's short sessions run in Camera, Desk (`src/jarvis/api/static/console-coach-desk.js`). In Camera, Workout the tripod phone runs a session full screen from your tap, draws body lines on the phone only, and times a handstand only with a wall or a spotter (`src/jarvis/api/static/console-coach-workout.js`). Tai chi and dance follow your own recording, kept as joint angles in `coach_routines` (`src/jarvis/api/static/console-coach-taichi.js`). For your blood pressure, the webcam reads your monitor and only a reading you confirm is kept, with its published category and source (`src/jarvis/coach/bp.py`). The coaches follow everyone, only you, or one enrolled person, set by voice or on screen (`src/jarvis/coach/target.py`). Kept results are sealed under their own key and swept after {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days (`src/jarvis/coach/store.py`).
+The engine in the browser now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands and reads a monitor's digits, and it hands each result only to the coach your tap started (`src/jarvis/api/static/console-vision.js`). Model files are pinned by SHA-256; a changed one is never loaded (`src/jarvis/vision/assets.py`). Camera, Cameras names each camera with its spot and room, a switch for each camera and each room, and a never rule for a room; cameras off stops every camera's looking but never disarms the burglar alarm (`src/jarvis/camera/spots.py`). Before a home camera is used, the home laptop checks it still answers on your home network with its internet blocked (`src/jarvis/homebridge/camcheck.py`). On the home laptop, the home vision plugin reads the camera's smaller stream, looks at each frame and drops it, and sends up only views and tallies (`src/jarvis/coach/home/runtime.py`). Who a body is comes only from faces enrolled with consent; anyone else is that session's guest (`src/jarvis/coach/home/identify.py`). Your face, picked in Camera, Desk, is "me"; until then the body alone in view is (`HomeRuntime`). Posture takes your upright from the first {{fact:src/jarvis/coach/home/posture.py:CALIB_S}} seconds and marks a slouch held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds (`src/jarvis/coach/home/posture.py`). The posture note stays off until you switch it on, and it goes only to you (`src/jarvis/helpers/nudges/posture.py`). Your day joins the activity coach's minutes into one strip, and screen time comes from ActivityWatch on your laptop, never a window title (`src/jarvis/coach/day.py`, `src/jarvis/homebridge/activitywatch.py`). The webcam's short sessions run in Camera, Desk (`src/jarvis/api/static/console-coach-desk.js`). In Camera, Workout the tripod phone runs a session full screen from your tap, draws body lines on the phone only, and times a handstand only with a wall or a spotter (`src/jarvis/api/static/console-coach-workout.js`). Tai chi and dance follow your own recording, kept as joint angles in `coach_routines` (`src/jarvis/api/static/console-coach-taichi.js`). For your blood pressure, the webcam reads your monitor and only a reading you confirm is kept, with its published category and source (`src/jarvis/coach/bp.py`). The coaches follow everyone, only you, or one enrolled person, set by voice or on screen (`src/jarvis/coach/target.py`). Kept results are sealed under their own key and swept after {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days (`src/jarvis/coach/store.py`).
 
 ## What it costs
 Nothing: the coaches run on your own laptop and phone, with no AI call (`src/jarvis/coach/home/engines.py`, `src/jarvis/api/static/console-vision.js`). The model files are free downloads (`scripts/vision_assets.py`). ActivityWatch is free, and you install it yourself (`src/jarvis/homebridge/activitywatch.py`). Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} items a day, inside the database's free use (`src/jarvis/coach/store.py`).
 
 ## When it fails
-Until the model files are pinned, the pose and hands tasks say not installed and the coaches that need them don't start (`src/jarvis/vision/assets.py`). Without a home camera set for the desk, posture, your day, seated movement and the checklist don't run (`src/jarvis/api/static/console-coach-desk.js`). The home laptop's object model isn't installed, so your day has no phone or eating minutes yet (`src/jarvis/coach/home/engines.py`). Without the server's token key nothing is kept, and nothing is ever kept in clear (`src/jarvis/coach/store.py`). A tally that doesn't fit its coach's shape is dropped, never repaired (`src/jarvis/coach/usecases.py`).
+A model file whose bytes differ from its pin is never loaded: its task says not installed and the coaches that need it don't start (`src/jarvis/vision/assets.py`). Without a home camera set for the desk, posture, your day, seated movement and the checklist don't run (`src/jarvis/api/static/console-coach-desk.js`). The home laptop's object model isn't installed, so your day has no phone or eating minutes yet (`src/jarvis/coach/home/engines.py`). Without the server's token key nothing is kept, and nothing is ever kept in clear (`src/jarvis/coach/store.py`). A tally that doesn't fit its coach's shape is dropped, never repaired (`src/jarvis/coach/usecases.py`).
 On an upright phone the workout coaches' angles skew, as they don't pass the frame's shape to the shared geometry (`src/jarvis/api/static/console-coach-geom.js`).

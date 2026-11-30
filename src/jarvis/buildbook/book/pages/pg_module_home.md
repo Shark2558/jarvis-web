@@ -28,7 +28,7 @@ sources:
   "src/jarvis/home/tools.py": "cfbe1c5b4edaeda8"
   "src/jarvis/home/watchdog.py": "5ed83e7a835b50e2"
   "src/jarvis/home/webhook.py": "57c061ba39b4abfa"
-  "src/jarvis/vision/assets.py": "c396b13fc6fad88e"
+  "src/jarvis/vision/assets.py": "6e5e2226c55b0fb9"
   "src/jarvis/vision/part.py": "092b1fb37d1a192d"
   "src/jarvis/vision/privacy.py": "1fd90827889acb01"
   "src/jarvis/vision/results.py": "258be760ea1d91f9"
@@ -48,4 +48,4 @@ You link the laptop with a one-time code of {{fact:src/jarvis/home/link.py:CODE_
 Nothing in software: the bridge, Home Assistant, Frigate and Mosquitto run on your own laptop, and the vision engine runs in your browser (`src/jarvis/home/kit.py`, `src/jarvis/api/static/console-vision.js`). Asking the AI about a photo is the one paid step, and only when you press it (`src/jarvis/api/static/console-r7-send.js`).
 
 ## When it fails
-With the laptop off, home tools say so plainly, the watchdog tells you once, and you hear when it is back (`src/jarvis/home/watchdog.py`). An unsigned or replayed message is refused without a word (`src/jarvis/home/webhook.py`). An arm the laptop doesn't confirm in time sends one alert that it couldn't arm. If the disarm's audit entry can't be written, nothing is switched off (`src/jarvis/api/camera.py`). A vision result outside its task's shape is dropped, and the pose, hands and object tasks say "not installed" until their model files arrive (`src/jarvis/api/vision.py`).
+With the laptop off, home tools say so plainly, the watchdog tells you once, and you hear when it is back (`src/jarvis/home/watchdog.py`). An unsigned or replayed message is refused without a word (`src/jarvis/home/webhook.py`). An arm the laptop doesn't confirm in time sends one alert that it couldn't arm. If the disarm's audit entry can't be written, nothing is switched off (`src/jarvis/api/camera.py`). A vision result outside its task's shape is dropped, and a task whose model file isn't served says "not installed", as the object task does while its model's licence is unread (`src/jarvis/api/vision.py`).

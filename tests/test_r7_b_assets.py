@@ -1,10 +1,12 @@
 # tests/test_r7_b_assets.py -- R7 Part B (docs/plans/r7-mobile.md D14): the vision tools JARVIS
 # serves itself. Every vendored file matches the SHA-256 its MANIFEST.json records (the route
 # serves nothing else); only the files a task really loads are vendored; every one has an Apache
-# or MIT licence beside the release folder and nothing is AGPL; the two MediaPipe model files are
-# absent here (storage.googleapis.com is refused), so `pose` and `objects` say "not installed"
-# while `text`, `code` and `quality` are installed; and scripts/vision_assets.py pins every
-# source (an npm integrity, a tag or commit address, or a model whose sum is still to be pinned).
+# or MIT licence beside the release folder and nothing is AGPL; the pose model is pinned (CI's two
+# fresh fetches agreed, ADR-50) and served, so `pose`, `text`, `code` and `quality` are installed,
+# while the object model (its licence unread) is absent and `objects` says "not installed"; a
+# model with no pin or a wrong one is never served (a copy with the pins taken out or changed);
+# and scripts/vision_assets.py pins every source (an npm integrity, a tag or commit address, or a
+# model pinned by its first fetch and held to that sum after).
 from __future__ import annotations
 
 import base64
@@ -20,6 +22,7 @@ from types import ModuleType
 
 import pytest
 from httpx import AsyncClient
+from r8_fakes import unpinned_vision
 
 from jarvis.api import console
 from jarvis.buildbook.gen.libs import VENDORED, licence_from_text
@@ -30,7 +33,8 @@ STATIC = ROOT / "src" / "jarvis" / "api" / "static"
 VISION = STATIC / "vendor" / "vision"
 RELEASE = VISION / assets.RELEASE
 MB = 1024 * 1024
-BUDGET_BYTES = 25 * MB  # D14: about 35 MB with the two models; without them under 25 MB
+BUDGET_BYTES = 25 * MB  # D14: the libraries alone stay under 25 MB
+WITH_MODELS_BYTES = 35 * MB  # D14: about 35 MB with the models, if every task is used
 
 
 def _script() -> ModuleType:
@@ -55,6 +59,23 @@ def _files() -> dict[str, dict[str, object]]:
     return files
 
 
+def _unpinned(tmp_path: Path) -> tuple[ModuleType, Path]:
+    """The script and a copy of the vision folder from before the model pins (ADR-50)."""
+    va = _script()
+    return va, unpinned_vision(va, VISION, tmp_path / "vision")
+
+
+def _repinned(tmp_path: Path, name: str, sha256: str) -> Path:
+    """A copy of the vision folder whose r7-1 manifest gives `name` the pin `sha256`."""
+    copy = tmp_path / "vision"
+    shutil.copytree(VISION, copy)
+    path = copy / assets.RELEASE / "MANIFEST.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["files"][name]["sha256"] = sha256
+    path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    return copy
+
+
 def test_every_vendored_file_matches_its_recorded_sum_and_size() -> None:
     files = _files()
     assert files, "the manifest lists nothing"
@@ -75,19 +96,27 @@ def test_only_the_files_a_task_loads_are_vendored() -> None:
     needed = {f for files in assets.TASK_FILES.values() for f in files}
     vendored = set(_files())
     assert vendored <= needed
-    assert needed - vendored == {assets.POSE_MODEL, assets.OBJECT_MODEL}  # refused here (D14)
+    assert needed - vendored == {assets.OBJECT_MODEL}  # its licence is unread (D9)
+    assert assets.POSE_MODEL in vendored  # pinned by CI's two agreeing fetches (ADR-50)
     for name in vendored:
         assert not name.endswith((".map", ".cjs", ".d.ts")), name
         assert "module_internal" not in name and "nosimd" not in name, name
-    total = sum(int(str(e["bytes"])) for e in _files().values())
-    assert total < BUDGET_BYTES, total / MB
+    sizes = {n: int(str(e["bytes"])) for n, e in _files().items()}
+    libraries = sum(b for n, b in sizes.items() if n != assets.POSE_MODEL)
+    assert libraries < BUDGET_BYTES, libraries / MB
+    assert sum(sizes.values()) < WITH_MODELS_BYTES, sum(sizes.values()) / MB
 
 
 def test_each_file_names_its_source_and_a_licence_beside_the_release() -> None:
+    models = {s.name: s for s in _script().SOURCES if s.kind == "model"}
     for name, entry in _files().items():
         licence = VISION / str(entry["licence"])
         assert licence.is_file(), (name, licence.name)
         assert licence_from_text(licence.read_text(encoding="utf-8")) in ("Apache-2.0", "MIT")
+        if name in models:  # a model: the address it was fetched from, its read licence's file
+            assert entry["source"] in (models[name].url, models[name].mirror), name
+            assert entry["licence"] == "LICENSE-mediapipe-models.txt", name
+            continue
         assert str(entry["source"]).startswith(("npm:", "https://raw.githubusercontent.com/"))
 
 
@@ -112,14 +141,32 @@ def test_the_licence_sums_are_recorded_too() -> None:
         assert hashlib.sha256((VISION / name).read_bytes()).hexdigest() == digest, name
 
 
-def test_without_the_models_pose_and_objects_are_not_installed() -> None:
+def test_the_pinned_pose_model_is_installed_and_objects_is_not() -> None:
     console.vision_files.cache_clear()
     served = console.vision_files(assets.RELEASE)
     assert set(served) == set(_files())  # every listed file matches: all are served
     got = assets.installed(served)
-    assert got == {"text": True, "code": True, "objects": False, "pose": False, "quality": True}
-    assert assets.why("pose", served) == assets.NOT_INSTALLED == "not installed"
-    assert assets.why("text", served) == ""
+    assert got == {"text": True, "code": True, "objects": False, "pose": True, "quality": True}
+    assert assets.why("objects", served) == assets.NOT_INSTALLED == "not installed"
+    assert assets.why("pose", served) == assets.why("text", served) == ""
+
+
+def test_without_a_pin_or_with_a_wrong_one_pose_is_not_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, before = _unpinned(tmp_path / "unpinned")  # no pin: the model is neither listed nor kept
+    wrong = _repinned(tmp_path / "wrong", assets.POSE_MODEL, "0" * 64)  # its bytes kept, pin wrong
+    try:
+        for folder in (before, wrong):
+            monkeypatch.setattr(console, "_VISION", folder)
+            console.vision_files.cache_clear()
+            served = console.vision_files(assets.RELEASE)
+            assert assets.POSE_MODEL not in served and "vision_bundle.mjs" in served
+            assert assets.installed(served)["pose"] is False
+            assert assets.why("pose", served) == assets.NOT_INSTALLED
+            assert assets.installed(served)["text"] is True  # the rest still works
+    finally:
+        console.vision_files.cache_clear()
 
 
 async def test_the_route_serves_every_file_and_never_the_manifest(client: AsyncClient) -> None:
@@ -133,7 +180,22 @@ async def test_the_route_serves_every_file_and_never_the_manifest(client: AsyncC
         if entry["type"] == "application/javascript":
             assert r.headers["content-security-policy"] == console.CONSOLE_CSP, name
     assert (await client.get(f"{base}/MANIFEST.json")).status_code == 404
-    assert (await client.get(f"{base}/{assets.POSE_MODEL}")).status_code == 404
+    assert (await client.get(f"{base}/{assets.OBJECT_MODEL}")).status_code == 404  # not vendored
+
+
+async def test_the_route_never_serves_a_model_whose_pin_is_wrong(
+    client: AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = f"/static/vendor/vision/{assets.RELEASE}"
+    console.vision_files.cache_clear()
+    assert (await client.get(f"{base}/{assets.POSE_MODEL}")).status_code == 200  # the control
+    monkeypatch.setattr(console, "_VISION", _repinned(tmp_path, assets.POSE_MODEL, "0" * 64))
+    console.vision_files.cache_clear()
+    try:
+        assert (await client.get(f"{base}/{assets.POSE_MODEL}")).status_code == 404
+        assert (await client.get(f"{base}/vision_bundle.mjs")).status_code == 200
+    finally:
+        console.vision_files.cache_clear()
 
 
 def test_a_changed_byte_is_never_served(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -201,10 +263,12 @@ def test_the_object_model_is_refused_until_its_licence_is_read() -> None:
 def test_the_models_fetched_later_are_pinned_and_then_held_to_their_sum(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # CI or the owner's laptop (storage.googleapis.com is refused here): a fake download stands in
-    va = _script()
-    copy = tmp_path / "vision"
-    shutil.copytree(VISION, copy)
+    # CI or the owner's laptop (storage.googleapis.com is refused here): a fake download stands in,
+    # on a copy from before the pins
+    va, copy = _unpinned(tmp_path)
+    doc = json.loads((copy / assets.RELEASE / "MANIFEST.json").read_text())
+    assert assets.POSE_MODEL not in doc["files"]
+    assert doc["models"][assets.POSE_MODEL]["state"] == "not installed"
     bytes_of = {assets.POSE_MODEL: b"pose model v1", assets.OBJECT_MODEL: b"object model v1"}
 
     def fake(url: str) -> bytes:
@@ -233,9 +297,23 @@ def test_the_models_fetched_later_are_pinned_and_then_held_to_their_sum(
         va.fetch_models(copy, assets.RELEASE, "Apache-2.0", fetch=fake)
 
 
+def test_a_fetch_that_differs_from_the_shipped_pin_is_refused_and_writes_nothing(
+    tmp_path: Path,
+) -> None:
+    va = _script()
+    copy = tmp_path / "vision"
+    shutil.copytree(VISION, copy)
+    before = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit, match=f"{assets.POSE_MODEL} does not match the sum pinned"):
+        va.fetch_models(copy, assets.RELEASE, None, fetch=lambda url: b"not the reviewed model")
+    after = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
+    assert after == before
+
+
 def test_the_script_says_ok_with_its_size(capsys: pytest.CaptureFixture[str]) -> None:
     assert _script().main(["check"]) == 0
-    assert f"{assets.RELEASE}: OK (22." in capsys.readouterr().out
+    total = sum(p.stat().st_size for p in RELEASE.iterdir() if p.is_file())  # with the pose model
+    assert f"{assets.RELEASE}: OK ({total / MB:.1f} MB)" in capsys.readouterr().out
 
 
 # ---- review follow-ups: atomic writes, plain errors, an offline downloader, licences -----
@@ -328,9 +406,7 @@ def test_files_are_written_through_a_temporary_name_then_replaced(tmp_path: Path
 
 
 def test_a_later_models_fetch_keeps_the_object_models_licence_line(tmp_path: Path) -> None:
-    va = _script()
-    copy = tmp_path / "vision"
-    shutil.copytree(VISION, copy)
+    va, copy = _unpinned(tmp_path)
     data = {assets.POSE_MODEL: b"pose", assets.OBJECT_MODEL: b"object"}
 
     def fake(url: str) -> bytes:
@@ -348,9 +424,7 @@ def test_a_later_models_fetch_keeps_the_object_models_licence_line(tmp_path: Pat
 def test_models_pinned_on_first_fetch_carry_a_note_to_check_the_vendors_hashes(
     tmp_path: Path,
 ) -> None:
-    va = _script()
-    copy = tmp_path / "vision"
-    shutil.copytree(VISION, copy)
+    va, copy = _unpinned(tmp_path)
     va.fetch_models(copy, assets.RELEASE, None, fetch=lambda url: b"pose")
     words = (copy / va.MODELS_LICENCE).read_text(encoding="utf-8")
     assert "first fetch" in words and "published" in words and "hash" in words

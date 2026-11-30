@@ -4,8 +4,11 @@
 The route (`api/console.py`, I0 seam 11) serves only what that folder's MANIFEST.json lists with
 a matching SHA-256; `scripts/vision_assets.py` fetches, verifies and records them. A task is
 installed when every file it needs is served; `quality` is plain arithmetic and needs none. The
-two MediaPipe model files sit on a Google storage host this workspace cannot reach, so until CI
-or the owner's laptop fetches and pins them, `pose` and `objects` say "not installed".
+MediaPipe model files sit on a Google storage host this workspace cannot reach, so CI fetches and
+pins them (ADR-50's fallback, 30 Nov 2026: two fresh fetches on GitHub's machines agreed): the
+lite pose model is served, so `pose` is installed; the object model's licence is still unread, so
+`objects` says "not installed" here (D9's fallback in r13-1 answers it). A model whose bytes
+differ from its pin, or that has no pin, is never served.
 
 R13 I0 (docs/plans/r13-wardrobe.md D8, plan review M7): the wardrobe's own release `r13-1`
 (`WARDROBE_RELEASE`, `WARDROBE_FILES`): the MobileNet v2 int8 cut for `embed` (or its fp32 cut, the

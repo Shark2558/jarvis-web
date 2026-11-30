@@ -4,10 +4,10 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "deploy/home/bridge-requirements.txt": "e55a55318266a503"
-  "deploy/home/models/MODELS.txt": "5f95fe81a8f35239"
-  "evals/r8/home.py": "4e50af7ffa8c6275"
+  "deploy/home/models/MODELS.txt": "27b5c853912ca2b4"
+  "evals/r8/home.py": "e8cbb3a6e93d73ff"
   "src/jarvis/coach/home/__init__.py": "9cf6c9c6cf5db79c"
-  "src/jarvis/coach/home/engines.py": "3fbc931198644f60"
+  "src/jarvis/coach/home/engines.py": "1f9188e136e88705"
   "src/jarvis/coach/home/identify.py": "ba145afe1f5ed7db"
   "src/jarvis/coach/home/runtime.py": "039788443682bc9f"
   "src/jarvis/coach/live.py": "5dd2afb51348be8a"
@@ -15,10 +15,10 @@ sources:
   "src/jarvis/homebridge/config.py": "79280f66d3b06b21"
   "src/jarvis/homebridge/homevision.py": "47a89c9459aecfd4"
   "src/jarvis/homebridge/r8_stub.py": "795d7293410a3c0c"
-  "tests/test_r8_j_homevision.py": "7def484a44086e7f"
+  "tests/test_r8_j_homevision.py": "8cc93f536009a1b0"
 ---
 ## In plain words
-This part lets the home camera at your desk coach you while its pictures stay on your home laptop. A plugin in the home bridge reads the camera's smaller video stream, looks at one frame at a time and throws each frame away at once (`src/jarvis/homebridge/homevision.py`). It runs the home coaches, posture, your day, seated movement and the blood-pressure checklist, on one person at a time (`src/jarvis/coach/home/runtime.py`). Only short views and tallies, words and numbers, go up to JARVIS, never a frame, a face or a body's points (`src/jarvis/coach/home/runtime.py`). Who a person is comes only from faces you enrolled with their consent; anyone else is a guest (`src/jarvis/coach/home/identify.py`). Today the pose model isn't pinned yet, so these coaches don't run until it is (`src/jarvis/coach/home/engines.py`).
+This part lets the home camera at your desk coach you while its pictures stay on your home laptop. A plugin in the home bridge reads the camera's smaller video stream, looks at one frame at a time and throws each frame away at once (`src/jarvis/homebridge/homevision.py`). It runs the home coaches, posture, your day, seated movement and the blood-pressure checklist, on one person at a time (`src/jarvis/coach/home/runtime.py`). Only short views and tallies, words and numbers, go up to JARVIS, never a frame, a face or a body's points (`src/jarvis/coach/home/runtime.py`). Who a person is comes only from faces you enrolled with their consent; anyone else is a guest (`src/jarvis/coach/home/identify.py`). The pose models are pinned, the same files as the browser's, and the laptop loads one only when its bytes match its pin (`src/jarvis/coach/home/engines.py`).
 
 ## Example (made up)
 Your camera is set for the desk and posture is on. At 10:00 the laptop reads about one frame a second, knows your face, the one you picked as yours in the Desk pane, and calls you "me". At 10:20 your brother pulls up a chair; his face isn't enrolled, so his body is a guest of that session. You go out for 25 minutes; the laptop remembers you, so your upright is kept and the minutes count as away. Every 15 minutes a tally of counts and times goes up, and the Desk pane shows your newest view.
@@ -30,4 +30,4 @@ Your camera is set for the desk and posture is on. At 10:00 the laptop reads abo
 Nothing: it runs on your home laptop with free software, MediaPipe and OpenCV, and makes no AI call (`deploy/home/bridge-requirements.txt`). Its reports travel over the bridge's existing signed link (`src/jarvis/home/ports.py`).
 
 ## When it fails
-Not set up, or set up wrong: no coach runs, the heartbeat says so, and the bridge keeps running (`settings_problem`). The pose files are not pinned yet, so nothing loads (`deploy/home/models/MODELS.txt`). The laptop's object model isn't installed, so the coaches get poses only and your day has no phone or eating minutes (`MediaPipeObjects`). A stream that gives nothing for a while counts as down (`SourceDown`). A report that fails a check is counted and dropped (`HomeRuntime`). With the cloud's store down the event is handed back and the bridge sends it again (`HomeLive`). The laptop off: no home coach runs.
+Not set up, or set up wrong: no coach runs, the heartbeat says so, and the bridge keeps running (`settings_problem`). Until the kit's setup has fetched the pose files, or with a file that isn't the one its pin names, no pose model loads and the coaches don't run (`deploy/home/models/MODELS.txt`, `MediaPipePose`). The laptop's object model isn't installed, so the coaches get poses only and your day has no phone or eating minutes (`MediaPipeObjects`). A stream that gives nothing for a while counts as down (`SourceDown`). A report that fails a check is counted and dropped (`HomeRuntime`). With the cloud's store down the event is handed back and the bridge sends it again (`HomeLive`). The laptop off: no home coach runs.

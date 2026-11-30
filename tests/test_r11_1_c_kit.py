@@ -17,6 +17,7 @@ import pytest
 import yaml
 from test_deploy_home import HOME, PUBLIC, _pins, make_stubs
 
+from jarvis.coach.home.engines import POSE_MODELS
 from jarvis.home import kit
 from jarvis.homebridge.face_engine import MODELS, RUNTIME_PACKAGES, ZOO_COMMIT
 
@@ -86,8 +87,9 @@ def _manifest() -> list[list[str]]:
 
 def test_the_kit_lists_each_model_as_the_bridge_pins_it() -> None:
     rows = {r[3]: r for r in _manifest()}
-    assert set(rows) == {m.name for m in MODELS}
-    for m in MODELS:
+    pose = tuple(POSE_MODELS.values())  # R8: the home camera's pose models, pinned (ADR-50)
+    assert set(rows) == {m.name for m in (*MODELS, *pose)}
+    for m in (*MODELS, *pose):
         sha, size, licence, name, url = rows[m.name]
         assert (sha, int(size), licence, name, url) == (
             m.sha256,
@@ -96,7 +98,13 @@ def test_the_kit_lists_each_model_as_the_bridge_pins_it() -> None:
             m.name,
             m.source,
         )
-        assert ZOO_COMMIT in url and url.startswith("https://media.githubusercontent.com/")
+        assert len(sha) == 64 and int(size) > 0, name  # never an empty pin
+    for m in MODELS:
+        assert ZOO_COMMIT in m.source and m.source.startswith(
+            "https://media.githubusercontent.com/"
+        )
+    for m in pose:
+        assert m.source.startswith("https://storage.googleapis.com/mediapipe-models/"), m.name
 
 
 def test_the_models_licences_ship_with_the_kit_and_no_model_file_is_in_the_repository() -> None:
@@ -109,12 +117,13 @@ def test_the_models_licences_ship_with_the_kit_and_no_model_file_is_in_the_repos
         "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     )
     assert b"MIT License" in mit and b"Shiqi Yu" in mit and b"Apache License" in apache
-    assert not list(MODELS_DIR.glob("*.onnx"))  # downloaded on the laptop, never committed
-    assert "*.onnx" in (MODELS_DIR / ".gitignore").read_text()
+    assert not list(MODELS_DIR.glob("*.onnx")) and not list(MODELS_DIR.glob("*.task"))
+    ignored = (MODELS_DIR / ".gitignore").read_text()  # downloaded on the laptop, never committed
+    assert "*.onnx" in ignored and "*.task" in ignored
     names = zipfile.ZipFile(io.BytesIO(kit.build(PUBLIC))).namelist()
     for need in ("models/MODELS.txt", "models/LICENSE-yunet-MIT.txt"):
         assert f"{kit.ROOT_DIR}/{need}" in names
-    assert not any(n.endswith(".onnx") for n in names)
+    assert not any(n.endswith((".onnx", ".task")) for n in names)
 
 
 # ---- the setup script, run with stubs -----------------------------------------------------------

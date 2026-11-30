@@ -3,11 +3,11 @@ chapter: module_home
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_module_home": "d59e30d90edea4b9"
+  "pg_module_home": "fa63017004bff55e"
   "pg_card_c38": "71fd1bc7bf43fb20"
-  "pg_card_c39": "15801d2e0f703270"
+  "pg_card_c39": "611c619cdc3f9092"
   "pg_card_c40": "b8a8f56fd4f45bc5"
-  "pg_card_c63": "97aaaf7c8fad73fe"
+  "pg_card_c63": "db3be521d7e2876f"
   "pg_screen_home": "c5657891cbd889b1"
   "pg_screen_camera": "a0f5a124e05b657b"
   "pg_service_frigate": "6ae656a399dd6aaf"

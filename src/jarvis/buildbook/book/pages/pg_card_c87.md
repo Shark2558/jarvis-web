@@ -22,7 +22,7 @@ sources:
   "src/jarvis/coach/home/__init__.py": "9cf6c9c6cf5db79c"
   "src/jarvis/coach/home/activity.py": "d967b398a9425c9f"
   "src/jarvis/coach/home/bp_posture.py": "e598d26f644b8fec"
-  "src/jarvis/coach/home/engines.py": "3fbc931198644f60"
+  "src/jarvis/coach/home/engines.py": "1f9188e136e88705"
   "src/jarvis/coach/home/identify.py": "ba145afe1f5ed7db"
   "src/jarvis/coach/home/posture.py": "ad2b212edb141370"
   "src/jarvis/coach/home/runtime.py": "039788443682bc9f"
@@ -58,4 +58,4 @@ At 8:10 you have rested 5 minutes at the desk and taken your reading. You tap Re
 Nothing: every coach runs on your laptop or the home laptop with fixed rules and no AI call (`src/jarvis/coach/usecases.py`), and the monitor is read in your browser (`src/jarvis/api/static/console-coach-bp.js`). A kept reading is one small sealed write, within the limit of {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} kept results a day (`src/jarvis/coach/store.py`).
 
 ## When it fails
-A screen the reader isn't sure of is never guessed: the card says so and asks you to type the numbers, or hold the monitor up and retake (`src/jarvis/coach/bp.py`). Numbers outside the monitor's ranges, or a bottom number that isn't below the top, are refused (`BpReading`). Without the server's token key nothing is kept, never in clear (`src/jarvis/coach/store.py`). A tally that doesn't fit its coach is dropped (`parse_tally`). Until the pose and hands models are pinned, the coaches that need them don't start; the monitor reading uses only the digits task (`src/jarvis/api/static/console-coach-bp.js`). A glass the water coach counts stays in its tally and doesn't reach the Helpers water log, which no route joins (`src/jarvis/coach/water.py`).
+A screen the reader isn't sure of is never guessed: the card says so and asks you to type the numbers, or hold the monitor up and retake (`src/jarvis/coach/bp.py`). Numbers outside the monitor's ranges, or a bottom number that isn't below the top, are refused (`BpReading`). Without the server's token key nothing is kept, never in clear (`src/jarvis/coach/store.py`). A tally that doesn't fit its coach is dropped (`parse_tally`). A pose or hands model whose bytes differ from its pin is never loaded, so the coaches that need it don't start; the monitor reading uses only the digits task (`src/jarvis/api/static/console-coach-bp.js`). A glass the water coach counts stays in its tally and doesn't reach the Helpers water log, which no route joins (`src/jarvis/coach/water.py`).

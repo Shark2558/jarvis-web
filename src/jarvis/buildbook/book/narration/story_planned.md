@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_chapter_planned": "67f2e355d7ea9f2d"
+  "pg_chapter_planned": "42b7dd93d68de576"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
@@ -14,7 +14,7 @@ pages:
 - It follows R8, the vision core and your desk camera, built just before it.
 - Next comes the kitchen vision uses, in R9.
 - Later come care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
-- A few things still wait: the model files' pins, the object model's licence, and a try on the real home camera and a real upright phone.
+- A few things still wait: the object model's licence, and a try on the real home camera and a real upright phone.
 - And before any public launch, your own wake-word model, with freely licensed parts under it.
 - None of it is built yet, and plans change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
@@ -27,8 +27,8 @@ pages:
 - The guide's cards for its parts, and for the desk camera's, call them built and joined, though not yet deployed, so this book describes them as built.
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
+- So the pose and hands models are pinned from two downloads that agreed, with no fingerprint from their maker to compare them with.
 - The guide adds that on an upright phone the workout coaches' angles skew, and that your tai chi and dance recordings have no delete yet.
-- So today the pose and hands models say not installed, and the coaches that need them wait.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.

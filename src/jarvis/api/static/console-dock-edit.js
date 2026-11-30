@@ -437,7 +437,8 @@ function boot(D) {
       commit(next, { words: placeWords(next.order, d.id, names()), focus: d.id });
     } else sayBase();
   }
-  /** The click that ends a drag (same task as its pointerup) is not a press; any later one is. */
+  /** The click that ends a drag (same task as its pointerup) is not a press; any later one is. A busy page
+   *  runs input before this timer, so a key (or a pointerdown) clears it first (below). */
   function swallowNextClick() { S.dragged = true; setTimeout(() => { S.dragged = false; }, 0); }
   function cleanDrag(d) {
     if (d.ghost) d.ghost.remove();
@@ -527,6 +528,7 @@ function boot(D) {
   });
   window.addEventListener('pointerup', () => { clearPress(); if (S.drag) dragEnd(); if (S.ldrag) listDragEnd(); });
   window.addEventListener('pointercancel', () => { clearPress(); cancelDrag(); });
+  window.addEventListener('keydown', () => { S.dragged = false; }, true); // a key's click is a press, never a drop's
   dock.addEventListener('click', (e) => { // capture: while editing, a press on an item never opens its panel
     if (S.swallow) { S.swallow = false; stop(e); return; }
     const t = e.target.closest('.dk[data-open]');

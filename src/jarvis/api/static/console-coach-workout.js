@@ -33,7 +33,8 @@
 //                 the first body seen, so a spotter seen first hid his "Come down now."
 //   the voice     a new pause reason ("Come down now.", "I cannot see you. Come down safely.", someone else at the
 //                 table) is said aloud, after any count or tip, so it is the one heard: upside down he can't read
-//   his own only  a partner stretch keeps one tally as `me`: the body taken as his first (`hisOnly`)
+//   his own only  a partner stretch keeps one tally as `me`: the body taken as his first (`hisOnly`); a recording
+//                 keeps the body recorded longest (`longestRecord`), never simply the first track's
 // Never a picture, a point or a box leaves this phone. ASCII; textContent only.
 const M = window.JarvisMobile;
 const P = '/v1/coach';
@@ -683,15 +684,25 @@ export function hisOnly(found) {
   const mine = (Array.isArray(found) ? found : []).filter((f) => f && f.tally && Number.isFinite(f.tally.started_at));
   return mine.length ? [mine.reduce((a, b) => (b.tally.started_at < a.tally.started_at ? b : a))] : [];
 }
+/** R8.1 review: of [{tally}] the one whose recording (`tally.record`) has the most rows, else null: a passer-by seen
+ *  first (everyone in view is followed, D6) never becomes his routine. Pure: tested in test_r81_workout_pane.py. */
+export function longestRecord(found) {
+  const rows = (x) => (x && x.tally && x.tally.record && Array.isArray(x.tally.record.chunks)
+    ? x.tally.record.chunks.reduce((n, c) => n + (Array.isArray(c) ? c.length : 0), 0) : -1);
+  const best = (Array.isArray(found) ? found : []).reduce((a, b) => (rows(b) > rows(a) ? b : a), null);
+  return rows(best) >= 0 ? best : null;
+}
 async function keep(run) { // each body's tally of each use case: counts, times and scores only
   const V = vis();
   let kept = 0;
   for (const id of run.sess.uses) {
     const bodies = V.tracks(id), list = bodies.length ? bodies : [{ track: 0, who: 'me' }];
     const all = list.slice(0, 4).map((b) => { const t = V.tally(id, bodies.length ? b.track : undefined); return { b, t, tally: t ? t.tally : null }; });
-    for (const { b, t } of run.sess.own ? hisOnly(all) : all) {
+    const his = longestRecord(all); // a recording session: his routine is the body recorded longest
+    for (const x of run.sess.own ? hisOnly(all) : all) {
+      const { b, t } = x;
       if (!t || !t.tally) continue;
-      if (t.tally.record) { if (await keepRoutine(run, t.tally.record)) kept += 1; continue; }
+      if (t.tally.record) { if (x === his && await keepRoutine(run, t.tally.record)) kept += 1; continue; }
       const tally = id === 'band' ? Object.assign({}, t.tally, { prompts: Math.min(500, (t.tally.prompts || 0) + run.anchorPrompts) }) : t.tally;
       const who = run.sess.own ? 'me' : t.who || b.who || ''; // the partner stretch keeps only his own (H), as `me`
       try { await api(P + '/results', { method: 'POST', body: { use: id, session: run.sid, track: b.track, who, tally } }); kept += 1; } catch (_) { /* dropped or unreachable: never repaired */ }

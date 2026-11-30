@@ -706,3 +706,21 @@ def test_review_dance_says_a_recording_stops_at_5_minutes_before_it_records(
         assert "A recording stops at 5 minutes." in r.text() and r.live() is False
     finally:
         r.c.close()
+
+
+def test_review_a_recording_keeps_the_body_recorded_longest_only(
+    browser: Any, server_url: str, token: str
+) -> None:
+    # everyone in view is followed (D6), so a passer-by seen first also "records": his routine is the
+    # body recorded longest, never the first track's
+    r = rig(browser, server_url, token)
+    try:
+        r.workout()
+        out = r.page.evaluate("""async () => { const m = await import('/static/console-coach-workout.js');
+          const rec = (track, rows) => ({ track, tally: { record: { rid: 'dance-1', kind: 'dance',
+            chunks: [Array.from({ length: rows }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9])] } } });
+          return { passerFirst: m.longestRecord([rec(0, 30), rec(1, 90), { track: 2, tally: { n: 3 } }]).track,
+                   alone: m.longestRecord([rec(4, 25)]).track, none: m.longestRecord([{ track: 0, tally: null }]) }; }""")
+        assert out == {"passerFirst": 1, "alone": 4, "none": None}
+    finally:
+        r.c.close()

@@ -167,3 +167,13 @@ async def test_review_a_recording_that_wont_open_is_still_counted_and_deleted() 
 
 async def _set(tx: Any, path: str, doc: dict[str, Any]) -> None:
     tx.set(path, doc)
+
+
+@pytest.mark.parametrize(
+    ("rid", "kind"), [("dance-1", "tai-chi"), ("tai-chi-2", "dance"), ("posture", "dance")]
+)
+async def test_review_a_recording_is_kept_only_under_an_id_of_its_kind(rid: str, kind: str) -> None:
+    _, _, _, routines = _stores()
+    with pytest.raises(ValueError, match="kind"):
+        await routines.put("u1", rid, {**DANCE, "kind": kind})
+    assert await routines.listing("u1") == []

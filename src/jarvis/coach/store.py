@@ -313,6 +313,8 @@ class RoutineStore:
 
     async def put(self, uid: str, rid: str, raw: object) -> Routine:
         routine = Routine.model_validate(raw)
+        if not _kind_fits(str(rid), routine.kind):  # R8.1 review: a dance under dance-N only
+            raise ValueError("a routine's kind matches its id")
         aad = f"{ROUTINES}/{uid}/{rid}/v1"
         blob = self._cipher().cipher(PURPOSE).encrypt(routine.model_dump_json().encode(), aad=aad)
         doc = {
@@ -405,6 +407,10 @@ class RoutineStore:
         if rows:
             await self._docs.write([Delete(self._path(uid, rid)) for rid, _ in rows])
         return len(rows)
+
+
+def _kind_fits(rid: str, kind: str) -> bool:
+    return rid == kind if kind == "posture" else rid.startswith(f"{kind}-")
 
 
 async def _set(tx: DocTx, path: str, doc: Doc) -> None:

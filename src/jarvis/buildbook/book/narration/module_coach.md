@@ -1,0 +1,150 @@
+---
+chapter: module_coach
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
+pages:
+  "pg_module_coach": "673454098460b150"
+  "pg_card_c84": "db5c135865ecbe70"
+  "pg_card_c85": "2863d59d4eb27c1d"
+  "pg_card_c86": "e49d309a38ad827e"
+  "pg_card_c87": "1bd89052737d2597"
+  "pg_card_c88": "4cc07dcc46858db5"
+  "pg_card_c89": "4bf59711b9e3c78d"
+  "pg_service_google_cloud_storage": "ccfcdb42514bcad4"
+---
+- [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, all on your own devices.
+- [show:plain] The home camera sees the whole of you at the desk, and its pictures are looked at on the home laptop only.
+- The laptop's webcam is for short sessions with your face and hands, and for reading your blood-pressure monitor.
+- Posture notes, a strip of your day, screen time, short exercises and that reading all come from fixed rules, never from an AI.
+- Nothing is recorded: only counts, times and scores are kept, sealed, and you can export or delete them in the Privacy panel.
+- [show:overview] Here is the whole path, from a camera to a kept result.
+- [node:tap] It starts with you, switching a coach on.
+- [node:switches] First the camera and room switches are checked; cameras off stops every camera's looking, but never the burglar alarm.
+- [edge:check>home] A home camera is used only once the home laptop has checked that it still answers with its internet blocked.
+- [edge:switches>webcam] On the webcam, the engine in your browser does the looking, and hands each result only to the coach your tap started.
+- [count:{{fact:src/jarvis/vision/results.py:BODIES_MAX}}] It now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands, and reads a monitor's digits.
+- [edge:switches>home] On the home camera, the home laptop reads the smaller stream, looks at each frame and drops it.
+- [node:faces] Who a body is comes only from faces enrolled with consent; anyone else is a guest of that session.
+- [node:rules] Fixed rules then turn what was seen into short views and tallies, never a picture.
+- [edge:rules>nudge] A slouch held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds brings one quiet posture note, if you switched it on, and it goes only to you.
+- [node:target] The coaches follow everyone, only you, or one enrolled person, set by voice or on screen.
+- [edge:confirm>store] A blood-pressure reading is kept only once you have confirmed it.
+- [node:store] [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] Kept results are sealed under their own key, and swept after {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days.
+- [edge:store>day] From them comes your day, a strip of your hours, and a line in the next morning's brief.
+- [show:example] In the made-up example, the home camera learns how you sit upright, and a quiet note asks you to sit back after you lean in.
+- A friend who sits beside you is kept as a guest, and a breathing session runs in a small window on top while you read your mail.
+- [show:costs] It all costs nothing: the coaches run on your own laptop and phone with no AI call, and the model files are free downloads.
+- [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}, inside the database's free use.
+- [show:fails] Until the model files are pinned, the coaches that need the pose and hands tasks don't start.
+- Without the server's token key nothing is kept, and nothing is ever kept in clear.
+- The workout coaches, for a phone on a tripod, are planned for the next release.
+- [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
+- [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
+- [show:how] The live driver runs only during a look you started with a tap, and hands each result, one body at a time, to the coaches that look named.
+- On a laptop or a phone no face is matched, so a body counts as you only while it is alone in view.
+- [count:{{fact:src/jarvis/vision/results.py:HAND_POINTS}}] The hands task gives each hand its side and {{fact:src/jarvis/vision/results.py:HAND_POINTS}} points.
+- [count:{{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}}] The digits task reads up to {{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}} lines from a monitor with plain arithmetic and no model.
+- A line read with any doubt scores too low to be proposed.
+- Before its first use, it reads a known display through the device's own canvas, so a browser that changes pixels is found, never trusted.
+- The model files are fetched twice by an automatic check on GitHub, and a file is served only when its bytes match its recorded fingerprint.
+- A setup test measures frames a second, and keeps the full pose model only where pose still runs at its full rate with it.
+- [show:example] In the example, the setup test finds the laptop too slow for the full model, so it keeps the lighter one.
+- Later a second person's breaths are counted apart from yours, and neither of you is named on the laptop.
+- [show:costs] It costs nothing: no cloud vision service and no AI call, and the model files are free under Apache's open-source licence.
+- Whether the check on GitHub stays inside its free minutes is Unverified.
+- [show:fails] Until a model file is pinned, pose and hands say not installed, while text, codes, quality, digits and objects still work.
+- A file whose bytes differ from its pinned fingerprint is never loaded.
+- [page:pg_card_c85] [show:title] The second part is camera setup, and the check that a camera needs no cloud.
+- [show:plain] In Camera, Cameras you name each camera, give it a spot such as the desk and a room, and switch it off or allow it.
+- A room can be switched off, or marked never to be watched.
+- Saying "Jarvis, cameras off" stops every camera's looking on every device and on the home laptop, and it never disarms the burglar alarm.
+- [show:how] [count:{{fact:src/jarvis/camera/spots.py:CAMERAS_MAX}}] Your cameras, rooms and switches are kept in one sealed record, at most {{fact:src/jarvis/camera/spots.py:CAMERAS_MAX}} cameras and {{fact:src/jarvis/camera/spots.py:ROOMS_MAX}} rooms.
+- One rule decides on every device and on the home laptop: every camera off, that camera off, its room off or never, or a camera that isn't yours.
+- A change made meanwhile on another device wins, and is shown to you instead.
+- [count:{{fact:src/jarvis/camera/spots.py:RECHECK_S}}] A looking device reads the switches when it starts, and every {{fact:src/jarvis/camera/spots.py:RECHECK_S}} seconds after that.
+- Vitals shows each camera as fine, amber when a switched-on camera hasn't been seen for a day, or switched off.
+- The check takes only an address on your home network, and the laptop talks to that camera alone.
+- [count:{{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}}] With the camera's internet blocked, the second stage passes only when everything answers in all {{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}} rounds, {{fact:src/jarvis/homebridge/camcheck.py:GAP_S}} seconds apart.
+- The camera's login stays on the laptop, and the answer names only which pieces worked.
+- [show:example] In the example, a new camera passes on your Wi-Fi, then again with its internet blocked, and is added for the desk.
+- [show:costs] It costs nothing: a few small sealed writes, and a check that talks only to the camera on your own network.
+- [show:fails] A change read at an old version is refused, and without the token key camera setup stays off rather than keep anything in clear.
+- The laptop can't see your router, so blocking the internet and restarting the camera are your steps.
+- [page:pg_card_c86] [show:title] The third part is posture, your day and screen time.
+- [show:plain] These are quiet helpers for long days at your desk, shown in Camera, Desk.
+- [show:how] [count:{{fact:src/jarvis/coach/home/posture.py:CALIB_S}}] Posture runs on the home laptop, and its first {{fact:src/jarvis/coach/home/posture.py:CALIB_S}} seconds learn how you sit upright.
+- A slouch is the torso leaning or the head pushed forward past that, and it ends only after some good posture.
+- [count:{{fact:src/jarvis/coach/home/posture.py:PER_HOUR}}] Held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds it asks for one nudge, at most {{fact:src/jarvis/coach/home/posture.py:PER_HOUR}} an hour, and the nudge stays off until you switch it on.
+- A guest's slouch nudges nobody, and no count, angle or time goes into a message.
+- The activity coach labels each minute: at the desk, on the phone, eating, or away.
+- [count:{{fact:src/jarvis/coach/day.py:BREAK_S}}] Your day joins those minutes into one strip with your longest sitting stretch, broken only by {{fact:src/jarvis/coach/day.py:BREAK_S}} seconds or more away.
+- Screen time comes from ActivityWatch on your laptop, per program, and every window title is dropped as it is read.
+- [count:{{fact:src/jarvis/coach/screentime.py:CACHE_S}}] The laptop's answer for a day is kept {{fact:src/jarvis/coach/screentime.py:CACHE_S}} seconds, so the strip and Vitals ask only once.
+- The morning brief gets one line about yesterday: desk time, the longest stretch and screen time, never a program's name.
+- [show:example] In the example, a lunch break shows as away, and a short walk for water doesn't break your sitting stretch.
+- [show:costs] It costs nothing, and ActivityWatch is free software you install yourself.
+- [show:fails] Without a home camera set for the desk, the pane says the coach starts once the camera is checked and set.
+- [count:{{fact:src/jarvis/coach/brief.py:MIN_DESK_S}}] And with under {{fact:src/jarvis/coach/brief.py:MIN_DESK_S}} seconds at the desk, the brief gets no line.
+- [page:pg_card_c87] [show:title] The fourth part is the desk coaches, and the way JARVIS takes your blood-pressure reading.
+- [show:plain] On the webcam there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice.
+- On the home camera there is seated movement, and a checklist for sitting right before a reading.
+- Every coach says only fixed sentences: practice only, never a diagnosis or a dose.
+- [show:how] One list holds every coach, its camera, its tasks, and the one shape its kept numbers must fit; a tally that doesn't fit is dropped.
+- The reaction game times each touch of a lit circle, and the breathing pacer estimates your breaths a minute from your shoulders, as practice only.
+- The water counter counts a sip when a cup in your hand reaches your lips and comes down again.
+- Hand exercises count each move with its range, and reach and grasp times each reach to a cup, the same moves always scoring the same.
+- [count:{{fact:src/jarvis/coach/home/seated.py:TARGET0}}] Seated movement starts each set's target at {{fact:src/jarvis/coach/home/seated.py:TARGET0}}, lowers it after an unfinished set, and raises it after easy sets in a row.
+- [count:{{fact:src/jarvis/coach/home/bp_posture.py:REST_S}}] The checklist looks at your back, feet, legs, arm and stillness, and {{fact:src/jarvis/coach/home/bp_posture.py:REST_S}} seconds of rest.
+- [show:overview] Here is how a reading travels, from your monitor to your trend.
+- [node:hold] You tap Read my monitor, and hold it up to the webcam.
+- [edge:hold>read] The webcam reads the monitor's screen in your browser, until two reads in a row agree.
+- [node:rule] [count:{{fact:src/jarvis/coach/bp.py:READ_MIN_SCORE}}] Each line must be read with a score of at least {{fact:src/jarvis/coach/bp.py:READ_MIN_SCORE}}, and the top number must be the larger.
+- [edge:rule>ask] A sure reading shows its top, bottom and pulse numbers large, with the question: is this right?
+- [edge:rule>refused] When the reader isn't sure, it never guesses: it asks you to type the numbers, or hold the monitor up and retake.
+- [edge:ask>edit] You may correct what the camera read, and only numbers in the monitor's ranges are taken.
+- [edge:ask>confirm] When it is right, you press Confirm.
+- [edge:confirm>kept] Only now is anything sent: the numbers, when they were taken, and whether they were read or typed.
+- [node:kept] The server keeps only that confirmed reading, sealed.
+- [edge:kept>severe] [count:{{fact:src/jarvis/coach/bp.py:SEVERE_SYSTOLIC}}] Above {{fact:src/jarvis/coach/bp.py:SEVERE_SYSTOLIC}} over {{fact:src/jarvis/coach/bp.py:SEVERE_DIASTOLIC}}, the American Heart Association's own steps come first, with India's emergency number.
+- [node:view] Then comes the category, with the Association's chart named as its source, and the practice note.
+- [count:{{fact:src/jarvis/coach/bp.py:TREND_N}}] The trend averages your last {{fact:src/jarvis/coach/bp.py:TREND_N}} readings, and says how far that moved from the ones before, in numbers only.
+- [edge:view>chart] And the card draws your readings of the last month as a small chart, with a table of every one.
+- [show:example] In the made-up example, the pulse was misread, so you correct it before you confirm, and only then is the reading kept.
+- Had the monitor shown a very high reading, the Association's steps would have come first: wait, measure again, and call for help with warning signs.
+- [show:costs] It costs nothing: every coach runs with fixed rules and no AI call, and a reading is one small sealed write.
+- [show:fails] Without the server's token key nothing is kept, and a glass the water counter counts doesn't reach the Helpers water log.
+- [page:pg_card_c88] [show:title] The fifth part is home vision on the laptop.
+- [show:plain] A plugin in the home bridge reads the home camera's smaller stream, looks at one frame at a time and throws each frame away at once.
+- It runs the home coaches on one person at a time, and only short views and tallies go up to JARVIS, never a frame, a face or a body's points.
+- [show:how] It runs only when the bridge's settings name a camera on your home network, and the camera's login is never logged.
+- [count:{{fact:src/jarvis/coach/home/engines.py:BODIES_MAX}}] Between looks every frame is dropped undecoded, and the pose model follows up to {{fact:src/jarvis/coach/home/engines.py:BODIES_MAX}} bodies.
+- [count:{{fact:src/jarvis/coach/home/engines.py:FULL_FPS}}] The full model is loaded only while the laptop keeps {{fact:src/jarvis/coach/home/engines.py:FULL_FPS}} frames a second with it.
+- A face is compared only with the people enrolled with consent, and the crop lives inside a single check.
+- A view or tally leaves only after its checks: fixed widget kinds, its coach's own shape, and no point or box.
+- [count:{{fact:src/jarvis/coach/home/runtime.py:VIEW_EVERY_S}}] A view goes up at most every {{fact:src/jarvis/coach/home/runtime.py:VIEW_EVERY_S}} seconds, and an all-day coach's tally every {{fact:src/jarvis/coach/home/runtime.py:TALLY_EVERY_S}} seconds.
+- [count:{{fact:src/jarvis/coach/home/runtime.py:AWAY_KEEP_S}}] A known body keeps its state for up to {{fact:src/jarvis/coach/home/runtime.py:AWAY_KEEP_S}} seconds out of view.
+- [count:{{fact:src/jarvis/coach/live.py:LIVE_TTL_S}}] In the cloud, each body's newest view is held in memory for {{fact:src/jarvis/coach/live.py:LIVE_TTL_S}} seconds, and never stored.
+- Cameras off closes the stream and the models at once, and the plugin reads its own copy of the stream, never touching Frigate.
+- [show:example] In the example, a visitor at the desk is a guest of that session, and your upright is remembered while you step out.
+- [show:costs] It costs nothing: free software, MediaPipe and OpenCV, on your home laptop, with no AI call.
+- [show:fails] Until the pose files are pinned nothing loads, and a report that fails a check is counted and dropped.
+- [page:pg_card_c89] [show:title] The sixth part decides whom the coaches follow.
+- [show:plain] By default they follow everyone in view, and keep everyone's results: yours, enrolled people's, and numbered guests'.
+- Say "track me" and only you are followed; say "track" and a name, and that enrolled person is followed, on the home camera.
+- [show:how] The choice is kept as a kind and a Faces id, never a name.
+- A name becomes a person only through the Faces consent registry, and only when exactly one enrolled person has it.
+- [count:{{fact:src/jarvis/coach/people.py:GUESTS_MAX}}] A body JARVIS didn't know gets a guest id, at most {{fact:src/jarvis/coach/people.py:GUESTS_MAX}} guests, and you may rename a guest or merge it later.
+- [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Each tally must fit its coach's shape, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} a day, sealed with JARVIS's own key.
+- [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] They stay {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days by default, and the Privacy panel counts, exports and deletes them with your passkey.
+- [count:{{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}}] When you ask, the brain reads your kept results, {{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}} days unless you say otherwise, and answers with counts.
+- [show:example] In the example, a neighbour becomes the first guest and you rename him, while a name nobody enrolled is politely refused.
+- [show:costs] It costs nothing in rupees: no AI and no outside service, only a few small writes.
+- [show:fails] Without the token key nothing is kept, and deleting one person's whole record from the Results tab isn't wired; Privacy deletes it instead.
+- [page:pg_service_google_cloud_storage] [show:title] Last, Google Cloud Storage, the one outside service in this chapter.
+- [show:plain] It is Google's file store, where MediaPipe publishes the model files the home laptop's coaches use.
+- Nothing of yours ever goes to it: no picture, no result and no account detail.
+- [show:how] Each pose model's pin records its name, size, fingerprint, licence and address, and a file is used only when its size and fingerprint both match.
+- The laptop loads the model from its own folder, never from the internet.
+- [show:example] In the example, a changed file, even by one byte, would be refused, and the coaches would stay off.
+- [show:costs] It costs nothing: the files are free, with no account or key.
+- [show:fails] Today no fingerprint is recorded yet, so no pose file is loaded, and the laptop says the pose model isn't pinned yet.

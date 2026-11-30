@@ -26,6 +26,7 @@ sources:
   "src/jarvis/api/static/console-coach-band.js": "74b6a0e137bb497b"
   "src/jarvis/api/static/console-coach-boxing.js": "910fb8f5911ebc4b"
   "src/jarvis/api/static/console-coach-bp.js": "2ad5e965dc231739"
+  "src/jarvis/api/static/console-coach-bpcard.js": "b792ef66b4e456dc"
   "src/jarvis/api/static/console-coach-breath.js": "9877d92fc81a5c1e"
   "src/jarvis/api/static/console-coach-dance.js": "dc7b6f088dba7b98"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
@@ -111,7 +112,9 @@ sources:
   "tests/test_r8_i1_track.py": "06a257317f9c9b71"
   "tests/test_r8_i1_wiring.py": "5564213cd371874a"
   "tests/test_r8_j_homevision.py": "7def484a44086e7f"
+  "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
   "tests/test_r8_not_medical.py": "a2a835f59bf105ff"
+  "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
   "tests/test_r8_seams.py": "097963d4d0088a16"
 ---
 ## In plain words

@@ -11,6 +11,7 @@ sources:
   "src/jarvis/api/static/console-coach-band.js": "74b6a0e137bb497b"
   "src/jarvis/api/static/console-coach-boxing.js": "910fb8f5911ebc4b"
   "src/jarvis/api/static/console-coach-bp.js": "2ad5e965dc231739"
+  "src/jarvis/api/static/console-coach-bpcard.js": "b792ef66b4e456dc"
   "src/jarvis/api/static/console-coach-breath.js": "9877d92fc81a5c1e"
   "src/jarvis/api/static/console-coach-dance.js": "dc7b6f088dba7b98"
   "src/jarvis/api/static/console-coach-form.js": "d28b37ab7a8aa2f6"
@@ -61,7 +62,9 @@ sources:
   "src/jarvis/coach/words.py": "8731876f6c2b45c6"
   "tests/test_r8_d_coaches.py": "13b03e5125ee0c84"
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
+  "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
   "tests/test_r8_not_medical.py": "a2a835f59bf105ff"
+  "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words
 These are the short exercises JARVIS runs at your desk, and the way it takes your blood-pressure reading. On the laptop's webcam, in Camera, Desk, there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice; on the home camera, seated movement and a checklist for sitting right before a reading (`src/jarvis/coach/usecases.py`). For your blood pressure you hold your monitor up to the webcam: JARVIS reads its top, bottom and pulse numbers and asks "Is this right?", and you confirm, correct or retake. Nothing is kept until you press Confirm (`src/jarvis/coach/bp.py:BpConfirm`). Every coach says only fixed sentences, practice only, never a diagnosis or a dose (`src/jarvis/coach/words.py`).

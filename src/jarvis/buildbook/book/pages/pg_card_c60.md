@@ -1,7 +1,7 @@
 ---
 page: pg_card_c60
-written_by: Workshop · Mark XXIV
-written_on: 2026-11-24
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
   "scripts/kitchen_fdc_subset.py": "62953434b4fe4ce4"
   "src/jarvis/api/helpers.py": "099ea755b96838a9"
@@ -9,7 +9,7 @@ sources:
   "src/jarvis/api/helpers_kitchen.py": "a08b1c2b1fcf5e3c"
   "src/jarvis/api/helpers_nudges.py": "456eb205a715f0b6"
   "src/jarvis/api/helpers_today.py": "706db24ddb5a160b"
-  "src/jarvis/api/r11_wiring.py": "4cfa5b25282b147c"
+  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
   "src/jarvis/api/static/console-helpers-house.js": "8ebbcafaaac2bc67"
   "src/jarvis/api/static/console-helpers-kitchen.js": "613cabb9f35a99c0"
   "src/jarvis/api/static/console-helpers-nudges.js": "357f2dc49663617b"
@@ -19,7 +19,7 @@ sources:
   "src/jarvis/helpers/__init__.py": "5691d27263678b69"
   "src/jarvis/helpers/brief.py": "50156137d9ae6c17"
   "src/jarvis/helpers/clock.py": "4e86225ff4e45a86"
-  "src/jarvis/helpers/gate.py": "a59ec5e20df351a1"
+  "src/jarvis/helpers/gate.py": "bcb3913de2ff82ed"
   "src/jarvis/helpers/house/__init__.py": "a0da1c1a8020c6dd"
   "src/jarvis/helpers/house/breach.py": "ad5d78e54f943bb1"
   "src/jarvis/helpers/house/brief.py": "140ffed7e07a69f7"
@@ -43,7 +43,7 @@ sources:
   "src/jarvis/helpers/house/weather.py": "0f9b4c568e5e8d91"
   "src/jarvis/helpers/house/words.py": "b47130a75b03a72e"
   "src/jarvis/helpers/house/xmlsafe.py": "c42b5cd391f8c8e3"
-  "src/jarvis/helpers/kinds.py": "a02b3028819c911a"
+  "src/jarvis/helpers/kinds.py": "454db8bbd90cbee3"
   "src/jarvis/helpers/kitchen/__init__.py": "6c8ec0278ab116a0"
   "src/jarvis/helpers/kitchen/blocks.py": "3113370d19f65142"
   "src/jarvis/helpers/kitchen/brief.py": "3918fb100919c72f"
@@ -71,16 +71,17 @@ sources:
   "src/jarvis/helpers/nudges/hydrate.py": "ceef8cbce201134b"
   "src/jarvis/helpers/nudges/ideas.py": "c242a0ac298b79e4"
   "src/jarvis/helpers/nudges/jobs.py": "4477e7fee9dbc4bc"
-  "src/jarvis/helpers/nudges/models.py": "c9a1756d0606b429"
+  "src/jarvis/helpers/nudges/models.py": "a7c924217759b792"
   "src/jarvis/helpers/nudges/part.py": "8ac0c6d1e80a6714"
   "src/jarvis/helpers/nudges/phrases.py": "8ff0b3bed5c5094e"
+  "src/jarvis/helpers/nudges/posture.py": "3507e8a14e5e4df6"
   "src/jarvis/helpers/nudges/privacy.py": "56a30373ba1abd2f"
   "src/jarvis/helpers/nudges/schedule.py": "a1fc85f5ef72bd69"
   "src/jarvis/helpers/nudges/service.py": "5a2ed317f5fa09a2"
   "src/jarvis/helpers/nudges/standup.py": "4bc6e669f9213165"
   "src/jarvis/helpers/nudges/store.py": "b16c7972f066620b"
-  "src/jarvis/helpers/nudges/tools.py": "38c5ebfdcdeb4cb4"
-  "src/jarvis/helpers/nudges/words.py": "be756dd15c961e49"
+  "src/jarvis/helpers/nudges/tools.py": "61377f1b7de208d8"
+  "src/jarvis/helpers/nudges/words.py": "fe46345f98453d78"
   "src/jarvis/helpers/paused.py": "9527fec21b3982dd"
   "src/jarvis/helpers/ports.py": "7af488a33ed280c9"
   "src/jarvis/helpers/privacy.py": "15c7fb23fe3fc1f7"
@@ -105,7 +106,7 @@ sources:
   "src/jarvis/tools/background.py": "c4d540d4ab2f2eb3"
 ---
 ## In plain words
-Helpers are small, free jobs that look ahead for you, in the tabs of the Helpers panel. Today: your bills with reminders before each due date, birthdays from Google Contacts and your top priority. Home: the chores rota, home upkeep, the weather for your place and official disaster warnings for your district. Nudges: stand up, drink water, a walk you missed, an idea for free time. Kitchen: recipe ideas from your pantry that keep to your diet, rough nutrition and your grocery spend from e-mailed receipts. Nearly all of it is plain code, so it keeps working with the AI off; only new recipe ideas ask an AI (`src/jarvis/helpers/kitchen/recipes.py`).
+Helpers are small, free jobs that look ahead for you, in the tabs of the Helpers panel. Today: your bills with reminders before each due date, birthdays from Google Contacts and your top priority. Home: the chores rota, home upkeep, the weather for your place and official disaster warnings for your district. Nudges: stand up, drink water, a walk you missed, an idea for free time, and sit up straight when the home camera's posture coach sees you slouch. Kitchen: recipe ideas from your pantry that keep to your diet, rough nutrition and your grocery spend from e-mailed receipts. Nearly all of it is plain code, so it keeps working with the AI off; only new recipe ideas ask an AI (`src/jarvis/helpers/kitchen/recipes.py`).
 
 ## Example (made up)
 Vikram adds his electricity bill: about ₹2,350, due on the 12th. JARVIS reminds him at 09:00 on the 9th, the 11th and the 12th. On the 12th he taps Pay; a card shows the payee and the amount, he approves it with his passkey, and a UPI link and QR code appear once, for his own UPI app, where he types his PIN. At 02:10 that night an official heavy-rain warning for his district rings his phone despite quiet hours. At 16:00 the next day, with no rain expected, a nudge suggests a short walk.
@@ -116,6 +117,7 @@ The jobs ride the existing clocks: `Composite` runs the regular ones on the watc
 `reminders_due` works out which bill reminders are owed today, and Pay only builds a UPI link from your saved bill after you approve its card, up to ₹{{fact:settings.bill_pay_cap_inr}}; the link is shown once, never kept, and JARVIS never pays (`src/jarvis/helpers/today/upi.py`).
 A job that reads your Google data, such as birthdays, breach notices, the calendar, to-dos or receipts, asks the tool gateway first through `BackgroundReads`, reads only on Allow and leaves one audit line.
 When a permission row stops a helper you switched on, `PauseCheck` shows one fixed line naming the row.
+`PostureNudger` sends the posture nudge, off until you switch it on, once for each slouch the home camera reports about you, never about a guest or someone you enrolled, and at most {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}} an hour and {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_DAY}} a day whatever your caps (`src/jarvis/helpers/nudges/posture.py`).
 `WeatherJob` reads Open-Meteo about every {{fact:settings.weather_poll_minutes}} minutes for your rounded location, and `DisasterJob` reads NDMA SACHET's official warnings every {{fact:settings.disaster_poll_minutes}} minutes, keeping only those for your district.
 At night `CapTeller` lets at most {{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}} different disaster warnings ring and folds the rest into one morning summary.
 A recipe idea is one AI call to a brain that doesn't learn from what it is told, after a check of your monthly limit; then the code check `allows` has the last word, so meat is never shown to a vegetarian kitchen (`src/jarvis/helpers/kitchen/diet.py`).

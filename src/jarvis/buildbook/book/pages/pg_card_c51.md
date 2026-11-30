@@ -1,10 +1,10 @@
 ---
 page: pg_card_c51
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
   "src/jarvis/integrations/vault.py": "b766226c56672432"
-  "src/jarvis/keyring.py": "092c625e649b4b88"
+  "src/jarvis/keyring.py": "e8889b6e959bdfc3"
 ---
 ## In plain words
 JARVIS keeps many kinds of your private data sealed: the document vault, notes, faces, bills, home links, wardrobe photos, the numbers on your call cards and more. The Keyring gives each kind its own lock. It starts from one master key and turns it into a separate key for every purpose, so the key for your notes can't open your vault (`src/jarvis/keyring.py`). The keys are never stored anywhere; they live only in the server's memory while it runs. If anything looks wrong, a key that doesn't fit or a sealed record that was tampered with, it refuses and reports an error rather than guessing.
@@ -16,7 +16,7 @@ At 10:05 JARVIS files Ravi's scanned rent agreement in the vault. It makes a fre
 `Keyring` starts from one root key, the token key in the settings, and refuses it unless it is exactly {{fact:src/jarvis/integrations/vault.py:KEY_BYTES}} bytes with at least {{fact:src/jarvis/integrations/vault.py:MIN_DISTINCT_KEY_BYTES}} different byte values, which turns away a typed or placeholder key (`src/jarvis/keyring.py`).
 `decode_key` reads that key from its encoded text and rejects one that is empty, the wrong length, all zeros or not random enough.
 With no token key at all, `Keyring` is never built, so the sealed features stay off instead of storing anything in clear.
-For each purpose, such as the vault, notes, faces, bills, the wardrobe or phone calls, `Keyring` derives a separate key from the root with HKDF and SHA-256 and a label that names the purpose, and keeps it in memory only.
+For each purpose, such as the vault, notes, faces, bills, the wardrobe, phone calls or the camera coaches' kept results, `Keyring` derives a separate key from the root with HKDF and SHA-256 and a label that names the purpose, and keeps it in memory only.
 A purpose that isn't on its fixed list is an error, never a fresh key (`src/jarvis/keyring.py`).
 All sealing goes through `TokenCipher`: AES-256-GCM with a fresh random {{fact:src/jarvis/integrations/vault.py:NONCE_BYTES}}-byte nonce each time and the record's own label bound into the seal, so a sealed value moved onto another record fails to open.
 For one vault file, `Keyring` hands out a fresh random data key and seals that data key under the vault key with the file's label.

@@ -62,6 +62,7 @@ VOICE_QUIET = frozenset({"voice_laptop"})
 # (`camera_<its id>`, its label his words) and the screen-time line; shown, never alerted (a
 # camera nobody used today is normal)
 CAMERA_PREFIX = "camera_"
+QUIET_PREFIXES = (CAMERA_PREFIX,)  # R8 review: ids made per camera, quiet by their prefix
 CAMERA_UNSEEN_S = 24 * 3600.0  # a switched-on camera unseen this long is amber
 CAMERA_STATES = {
     "ok": ("ok", ""),
@@ -389,6 +390,11 @@ class Own:
         quiet = QUIET_IDS | VITALS_QUIET | VOICE_QUIET | R8_IDS  # R8: screen time is quiet too
         return quiet | ({brain} if brain else frozenset())
 
+    def is_quiet(self, pid: str) -> bool:
+        """Shown, never alerted: the quiet ids, and (R8 review) every camera's own item: a
+        camera unseen for a day is an amber line in Vitals, not a warning (row 217)."""
+        return pid in self.quiet_ids() or pid.startswith(QUIET_PREFIXES)
+
     async def items(self, uid: str, now: datetime, tz: ZoneInfo) -> list[OwnItem]:
         s = self._s
         jobs: list[tuple[str, Callable[[], Awaitable[OwnItem | None]]]] = [
@@ -573,6 +579,7 @@ class Own:
 
 __all__ = [
     "CAMERA_PREFIX",
+    "QUIET_PREFIXES",
     "CameraLineLike",
     "CameraLineReader",
     "LABELS",

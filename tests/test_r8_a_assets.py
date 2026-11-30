@@ -207,7 +207,27 @@ def test_the_workflow_fills_sums8_on_a_copy_checks_it_and_ships_it() -> None:
         "vision_assets.py check --folder /tmp/vision-one --js /tmp/vision-one/console-vision-r8.js"
     )
     assert wf.index("for run in one two; do") < sums < check
-    assert wf.rstrip().endswith("/tmp/vision-one/console-vision-r8.js")  # in the 7-day artifact
+    artifact = wf[wf.index("actions/upload-artifact@") : wf.index("pin-to-branch:")]
+    assert "/tmp/vision-one/console-vision-r8.js" in artifact  # in the 7-day artifact
     assert re.search(r"^permissions:\n  contents: read$", wf, re.M) and "secrets." not in wf
     for use in re.findall(r"uses: (\S+)", wf):
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", use), use
+
+
+def test_the_pin_fallback_commits_agreeing_files_only_to_its_own_r8_branch() -> None:
+    """ADR-50's fallback: the sandbox can't fetch the artifact, so CI pins on the PR's branch."""
+    wf = (ROOT / ".github" / "workflows" / "vision-models.yml").read_text(encoding="utf-8")
+    job = wf[wf.index("  pin-to-branch:") :]
+    head = wf[: wf.index("jobs:")]
+    assert re.search(r"^permissions:\n  contents: read$", head, re.M)  # read-only by default
+    assert "    permissions:\n      contents: write" in job  # write only in this job
+    assert "needs: fetch-and-hash" in job
+    same_repo = "github.event.pull_request.head.repo.full_name == github.repository"
+    assert same_repo in job  # never a fork
+    assert "startsWith(github.head_ref, 'r8')" in job and "github.head_ref != 'main'" in job
+    assert "ref: ${{ github.head_ref }}" in job
+    assert 'git push origin "HEAD:${HEAD_REF}"' in job and "main" not in job.split("git push", 1)[1]
+    differ, sums = job.index("the two fetches differ"), job.index("vision_assets.py sums")
+    assert differ < sums < job.index("git commit")
+    assert job.index("vision_assets.py check --release r8-1") < job.index("git commit")
+    assert "secrets." not in job

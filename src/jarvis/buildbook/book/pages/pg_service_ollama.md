@@ -3,7 +3,7 @@ page: pg_service_ollama
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/config.py": "965b3658da16361e"
+  "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/offline/service.py": "d8859988abef45c7"
 ---
 ## In plain words

@@ -1,15 +1,15 @@
 ---
 chapter: module_home
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
-  "pg_module_home": "84ab717f3a1d6615"
-  "pg_card_c38": "878bdff01668da4f"
-  "pg_card_c39": "53e88c1daacfcdbb"
-  "pg_card_c40": "92ceecbea281d688"
-  "pg_card_c63": "1ec495ec172f1e84"
+  "pg_module_home": "d59e30d90edea4b9"
+  "pg_card_c38": "71fd1bc7bf43fb20"
+  "pg_card_c39": "15801d2e0f703270"
+  "pg_card_c40": "b8a8f56fd4f45bc5"
+  "pg_card_c63": "97aaaf7c8fad73fe"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "a0ff692ea924168c"
+  "pg_screen_camera": "dae74c8b541bb4e9"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"
@@ -79,7 +79,7 @@ pages:
 - [page:pg_card_c63] [show:title] The fourth part is the vision engine on your own device.
 - [show:plain] It reads text, scans a QR code or barcode, checks if a picture is sharp, and, once their files are installed, spots objects or a pose.
 - The picture never leaves the device unless you press a button that sends it, and JARVIS never keeps a frame.
-- [show:how] Only one part of the console ever asks for the camera, only on your tap, and it stops when the page is hidden.
+- [show:how] Only one part of the console ever asks for the camera, only on your tap, and it stops when the page is hidden, unless a session's small window on top is open.
 - [count:{{fact:src/jarvis/vision/results.py:TEXT_MAX}}] A kept result is checked against its task's shape, with text of at most {{fact:src/jarvis/vision/results.py:TEXT_MAX}} characters, and anything else is dropped.
 - [count:{{fact:src/jarvis/vision/store.py:PER_DAY_MAX}}] Results are sealed, at most {{fact:src/jarvis/vision/store.py:PER_DAY_MAX}} a day, for {{fact:settings.vision_keep_days}} days, and the brain reads them fenced off as outside text.
 - [show:example] In the example, you scan the QR code on a gas bill and keep its link, and later JARVIS lists it, marked as text other people wrote.
@@ -102,7 +102,8 @@ pages:
 - [page:pg_screen_camera] [show:title] Next, the Camera screen.
 - [show:plain] It looks through this device's camera, or at a photo you choose, and that camera has its own off switch.
 - [show:how] In Look you pick what to look for; Keep saves only the result, and Results lists what you kept, each with Delete.
-- [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, and on the way out you say "Jarvis, cameras off".
+- In Cameras you give each camera a spot and a room, switch any of them off, and check that a home camera works with no cloud service.
+- [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, you set up your desk webcam, and later "Jarvis, cameras off" stops every camera while the alarm stays armed.
 - [show:costs] Looking is free, and asking the AI about a photo shows its rough price in rupees first.
 - [show:fails] If the camera is blocked, busy in another app or missing, the panel says so in plain words.
 - [page:pg_service_frigate] [show:title] Now the programs at home, starting with Frigate.

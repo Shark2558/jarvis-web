@@ -3,7 +3,7 @@ page: pg_service_cloud_run
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
-  "src/jarvis/api/app.py": "a739af3f1d029daa"
+  "src/jarvis/api/app.py": "a594ed1200f7745a"
   "src/jarvis/api/auth.py": "02a9e121c2585fd8"
   "src/jarvis/api/calldesk_kit.py": "ecfbe8177c5f2a46"
   "src/jarvis/api/calls_routes.py": "4afdecf7fe9949c6"
@@ -11,7 +11,7 @@ sources:
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
   "src/jarvis/api/integrations.py": "849076061558773f"
   "src/jarvis/api/permissions.py": "42dc725d201a9c43"
-  "src/jarvis/config.py": "965b3658da16361e"
+  "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/drive/token.py": "9e3f8f673ac390aa"
 ---
 ## In plain words

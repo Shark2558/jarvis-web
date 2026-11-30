@@ -3,14 +3,14 @@ page: pg_service_google_drive
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/api/app.py": "a739af3f1d029daa"
+  "src/jarvis/api/app.py": "a594ed1200f7745a"
   "src/jarvis/api/drive.py": "aab977fe9441f939"
   "src/jarvis/api/feature_wiring.py": "473760847cb35d03"
   "src/jarvis/api/integrations.py": "849076061558773f"
-  "src/jarvis/api/personal.py": "4613f76e7db113c9"
+  "src/jarvis/api/personal.py": "e0e1484202db28dd"
   "src/jarvis/api/startup_log.py": "4ba9e18096e253e1"
   "src/jarvis/api/vault_inbox.py": "26546b663f03b975"
-  "src/jarvis/config.py": "965b3658da16361e"
+  "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/drive/client.py": "766e2385d779a833"
   "src/jarvis/drive/guard.py": "89a1025585b08521"
   "src/jarvis/drive/kinds.py": "64732723fb4aeeed"
@@ -23,7 +23,7 @@ sources:
   "src/jarvis/privacy/existing.py": "021f304566e63a19"
   "src/jarvis/privacy/sources.py": "312d6572b6dd061e"
   "src/jarvis/tools/budget.py": "bb2f9659efef5175"
-  "src/jarvis/tools/setup.py": "ed7411bf67783b50"
+  "src/jarvis/tools/setup.py": "295c68bc91ecceb4"
   "src/jarvis/vault_inbox/service.py": "28d7d4fda9011c06"
   "src/jarvis/vault_inbox/store.py": "bfcd12486df55c2d"
 ---

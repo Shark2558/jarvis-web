@@ -64,6 +64,13 @@ const WORDS = Object.freeze({
   busy: 'End the session first: the reading uses the same camera.',
   readingNow: 'The monitor is being read. Wait for it, or tap Cancel.',
   onePerson: 'I can recognise one person only on the home camera, Sir; here I follow everyone or you. Say \u201ctrack everyone\u201d or \u201ctrack me\u201d.',
+  // R8 review (G36): on the home camera "you" is your enrolled face; the person alone in view only until you pick it
+  face: 'Your face',
+  faceAsk: 'Which enrolled face is yours',
+  faceUnset: 'Not picked yet',
+  faceSet: 'The home camera follows you by your face.',
+  faceFallback: 'Pick your face so the home camera follows you by it. Until then, the person alone in view is taken to be you.',
+  faceNone: 'Enrol your face in Faces (with your consent), then pick it here. Until then, the person alone in view is taken to be you.',
 });
 const KIND_WORDS = Object.freeze({ desk: 'At the desk', away: 'Away', phone: 'On the phone', eating: 'Eating', off: 'Camera off' });
 const LIVE_MS = 5000, DAY_MS = 5 * 60 * 1000, TICK_MS = 250, SPOTS_MS = 60 * 1000, KEEP_MS = 15 * 60 * 1000;
@@ -150,11 +157,46 @@ function build(host) {
     r.append(t); home.append(r);
     el.homeRows[id] = c;
   });
+  home.append(faceRow());
   sess.append(el.live, el.state, mk('p', 'sfine', WORDS.safety));
   el.bpHost = mk('div', 'r8-bp-host');
   host.replaceChildren(el.promise, mk('p', 'sfine', WORDS.intro), post.sec, day.sec, sess, home, el.bpHost);
   paintPromise();
   mountBp(el.bpHost);
+}
+function faceRow() { // R8 review (G36): which enrolled face is his (GET / PUT /v1/coach/me); names as text only
+  const el = S.el, r = mk('div', 'hp-row r8-face'), t = mk('div', 'hp-txt'), a = mk('div', 'hp-acts');
+  el.faceNote = mk('small', '', WORDS.faceNone);
+  el.faceSel = mk('select', 'minput');
+  el.faceSel.setAttribute('aria-label', WORDS.faceAsk);
+  el.faceSel.hidden = true;
+  el.faceSel.addEventListener('change', () => pickFace(el.faceSel.value));
+  t.append(mk('b', '', WORDS.face), el.faceNote); a.append(el.faceSel); r.append(t, a);
+  r.hidden = true;
+  el.faceRow = r;
+  return r;
+}
+function paintFace(v) {
+  const el = S.el;
+  if (!el.faceRow) return;
+  if (!v) { el.faceRow.hidden = true; return; }
+  const names = Array.isArray(v.choices) ? v.choices.filter((n) => typeof n === 'string').slice(0, 30) : [];
+  const opts = [['', WORDS.faceUnset], ...names.map((n) => [n, n])].map(([value, text]) => { const o = mk('option', '', text); o.value = value; return o; });
+  el.faceSel.replaceChildren(...opts);
+  el.faceSel.value = v.me && typeof v.name === 'string' && names.includes(v.name) ? v.name : '';
+  el.faceSel.hidden = !names.length;
+  el.faceNote.textContent = !names.length ? WORDS.faceNone : el.faceSel.value ? WORDS.faceSet : WORDS.faceFallback;
+  el.faceRow.hidden = false;
+}
+async function loadFace() {
+  if (!signedIn()) return;
+  try { paintFace(await api(P + '/me')); } catch (_) { paintFace(null); }
+}
+async function pickFace(name) {
+  try {
+    await api(P + '/me', { method: 'PUT', body: { name: name || null } });
+    await loadFace();
+  } catch (e) { S.el.faceNote.textContent = said(e); }
 }
 function tile(value, label) { const box = mk('div', 'tile'), b = mk('b', '', value); box.append(b, mk('span', '', label)); return { box, b }; }
 
@@ -177,6 +219,7 @@ async function loadTarget() {
   if (!signedIn()) return;
   try { const v = await api(P + '/target'); S.target = v && v.target ? v.target : null; } catch (_) { S.target = null; }
   paintPromise();
+  loadFace();
 }
 
 // ---- Posture: the home laptop's newest view --------------------------------------------------------------------------

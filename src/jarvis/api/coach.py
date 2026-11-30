@@ -17,6 +17,9 @@ Owner-only (`require_auth` + `current_user`), `no-store`, JSON object bodies of 
     GET    /v1/coach/target              the tracking target (D6)
     PUT    /v1/coach/target              {kind, person} or {name} (a name through Faces' consent
                                          registry; "I don't know <name> yet" when nobody's)
+    GET    /v1/coach/me                  which enrolled face is his {me, name, choices} (R8 review,
+                                         G36: the home camera's "me"; choices: enrolled, consented)
+    PUT    /v1/coach/me                  {name} (through the same registry) or {name: null} (unset)
     POST   /v1/coach/bp/readings         a confirmed reading only (D7: `BpConfirm`, who)
     GET    /v1/coach/live?use=           the home laptop's newest views (memory only; 501 until J)
 
@@ -267,6 +270,39 @@ async def coach_target_put(request: Request, uid: str = Depends(current_user)) -
         else:
             target = TrackTarget.model_validate(body)
         return _answer(200, {"target": (await a.target.set(uid, target)).model_dump()})
+
+    return await _do(request, work)
+
+
+@router.get("/me", response_model=None)
+async def coach_me(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
+    async def work(a: CoachApp) -> JSONResponse:
+        me = await a.target.me(uid)
+        if a.lookup is None:
+            return _answer(200, {"me": me, "name": None, "choices": []})
+        name = await a.lookup.name_of(uid, me) if me else None
+        return _answer(200, {"me": me, "name": name, "choices": await a.lookup.choices(uid)})
+
+    return await _do(request, work)
+
+
+@router.put("/me", response_model=None)
+async def coach_me_put(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
+    async def work(a: CoachApp) -> JSONResponse:
+        body = await _body(request)
+        if set(body) != {"name"} or not isinstance(body["name"], str | None):
+            raise ValueError("his face is set by its enrolled name, or unset with null")
+        if a.lookup is None:
+            return _answer(501, {"error": "not_built", "detail": NOT_BUILT})
+        if body["name"] is None:
+            await a.target.set_me(uid, None)
+            return _answer(200, {"me": {"person": None, "name": None}})
+        found = await resolve_name(uid, body["name"], a.lookup)
+        if isinstance(found, str):
+            return _answer(404, {"error": "not_enrolled", "detail": found})
+        person = await a.target.set_me(uid, found.person)
+        name = await a.lookup.name_of(uid, person) if person else None
+        return _answer(200, {"me": {"person": person, "name": name}})
 
     return await _do(request, work)
 

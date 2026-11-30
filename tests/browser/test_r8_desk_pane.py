@@ -103,6 +103,8 @@ class Rig:
                                                 "cameras": [{"id": "desk_web", "kind": "device", "source": "browser", "label": "Desk camera",
                                                              "spot": "desk", "room": "study", "on": True}]}}  # fmt: skip
         self.target: dict[str, Any] = {"kind": "all", "person": None}
+        # R8 review (G36): which enrolled face is his; None answers 404 (the coaches off)
+        self.me: dict[str, Any] | None = {"me": None, "name": None, "choices": []}
         self.page.on("request", self._on)
 
     def _on(self, req: Any) -> None:
@@ -138,6 +140,17 @@ class Rig:
                 status=200, json=POSTURE if use == "posture" else {"use": use, "bodies": []}
             )
 
+        def me(route: Any) -> None:
+            if self.me is None:
+                route.fulfill(status=404, json={"error": "coach_off", "detail": "off"})
+            elif route.request.method == "PUT":
+                name = json.loads(route.request.post_data or "{}").get("name")
+                self.me = {**self.me, "me": "fp_0123456789ab" if name else None, "name": name}
+                route.fulfill(status=200, json={"me": {"person": self.me["me"], "name": name}})
+            else:
+                route.fulfill(status=200, json=self.me)
+
+        p.route("**/v1/coach/me", me)
         p.route("**/v1/coach/usecases", fulfil(lambda: USECASES))
         p.route("**/v1/coach/target", fulfil(lambda: {"target": self.target}))
         p.route("**/v1/coach/day*", fulfil(_day))
@@ -378,7 +391,8 @@ def test_the_desk_pane_passes_the_visual_gate(
                 "(el) => el.scrollIntoView({ block: 'center' })"
             )
             r.page.screenshot(path=str(Path(shots) / f"desk-{size}-{surface}-day.png"))
-            r.page.locator("#p-camera .r8-add").first.scroll_into_view_if_needed()
+            # R8 review: the visible pane's own list (B's hidden Cameras pane has .r8-add too)
+            r.page.locator(f"{sel} .r8-add").first.scroll_into_view_if_needed()
             r.page.screenshot(path=str(Path(shots) / f"desk-{size}-{surface}-sessions.png"))
         assert r.c.errors == [] and r.c.csp_violations() == []
     finally:
@@ -412,5 +426,75 @@ def test_track_me_everyone_or_a_name_by_voice_sets_the_target(
         assert puts == [{"kind": "me"}, {"name": "ana"}]
         assert r.page.evaluate("window.JarvisCamera.live()") is False
         assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.c.close()
+
+
+@pytest.mark.parametrize(("size", "surface"), [("wide", "night"), ("phone", "day")])
+def test_review_his_face_is_picked_by_its_enrolled_name_for_the_home_camera(
+    browser: Any, server_url: str, token: str, size: str, surface: str
+) -> None:
+    """R8 review (G36): on the home camera "you" is his enrolled face. The Desk pane's home list
+    asks which enrolled face is his (names as text only), PUT /v1/coach/me by name, and says the
+    lone-body rule holds only until he picks it; with nobody enrolled it says to enrol first.
+    With JARVIS_SHOTS_DIR set the row is saved (docs/plans/r8-integration/screens/review/)."""
+    r = rig(browser, server_url, token, WIDE if size == "wide" else PHONE)
+    try:
+        r.me = {"me": None, "name": None, "choices": ["Arun", "Ana", "<b>Bo</b>"]}
+        r.desk()
+        if surface == "day":
+            r.c.choose_day()
+        row = r.page.locator("#p-camera .hp-pane:not([hidden]) .r8-face")
+        row.wait_for()
+        shots = os.environ.get("JARVIS_SHOTS_DIR", "")
+        assert "the person alone in view is taken to be you" in row.inner_text()
+        sel = row.get_by_role("combobox", name="Which enrolled face is yours")
+        assert sel.locator("option").all_inner_texts() == [
+            "Not picked yet",
+            "Arun",
+            "Ana",
+            "<b>Bo</b>",
+        ]
+        assert row.locator("b b").count() == 0  # a name is text, never markup
+        sel.select_option("Arun")
+        until(r.page, lambda: "follows you by your face" in row.inner_text(), "his face picked")
+        if shots:
+            Path(shots).mkdir(parents=True, exist_ok=True)
+            row.evaluate("(el) => el.scrollIntoView({ block: 'center' })")
+            r.page.evaluate(FINISH_ANIMATIONS_JS)
+            r.page.screenshot(path=str(Path(shots) / f"desk-face-{size}-{surface}.png"))
+        sel.select_option("")
+        until(r.page, lambda: "Pick your face" in row.inner_text(), "his face unpicked")
+        puts = [
+            json.loads(b or b"{}")
+            for m, u, b in r.reqs
+            if m == "PUT" and u.endswith("/v1/coach/me")
+        ]
+        assert puts == [{"name": "Arun"}, {"name": None}]
+        assert r.page.evaluate("window.JarvisCamera.live()") is False
+        assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.c.close()
+
+
+def test_review_with_nobody_enrolled_or_the_coaches_off_the_face_row_says_so(
+    browser: Any, server_url: str, token: str
+) -> None:
+    r = rig(browser, server_url, token)
+    try:
+        r.desk()  # nobody enrolled with consent: enrol first, no choice to make
+        row = r.page.locator("#p-camera .hp-pane:not([hidden]) .r8-face")
+        row.wait_for()
+        assert "Enrol your face in Faces" in row.inner_text()
+        assert row.locator("select").is_hidden()
+    finally:
+        r.c.close()
+    r = rig(browser, server_url, token)
+    try:
+        r.me = None  # the coaches off on this server: no row at all
+        r.desk()
+        r.page.wait_for_timeout(300)
+        assert r.page.locator("#p-camera .hp-pane:not([hidden]) .r8-face").is_hidden()
+        assert [e for e in r.c.errors if "/v1/coach/me" not in e] == []  # its 404 is by design
     finally:
         r.c.close()

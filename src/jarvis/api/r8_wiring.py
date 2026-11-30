@@ -100,25 +100,35 @@ def wire_r8(
 
 # ---- the coach part of the bridge's state (J), from B's switches and the target --------------
 class PushedTarget(TargetStore):
-    """The target store; each change is pushed to the home laptop (`HomeLive.push`), best effort."""
+    """The target store; each change (the target, or which face is his) is pushed to the home
+    laptop (`HomeLive.push`), best effort."""
 
     on_change: Callable[[str], Awaitable[None]] | None = None
 
     async def set(self, uid: str, target: TrackTarget) -> TrackTarget:
         saved = await super().set(uid, target)
+        await self._pushed(uid)
+        return saved
+
+    async def set_me(self, uid: str, person: str | None) -> str | None:
+        saved = await super().set_me(uid, person)
+        await self._pushed(uid)
+        return saved
+
+    async def _pushed(self, uid: str) -> None:
         if self.on_change is not None:
             try:
                 await self.on_change(uid)
             except Exception as exc:  # noqa: BLE001 - saved; the next heartbeat catches up
                 log.warning("tracking target not pushed", extra={"error": type(exc).__name__})
-        return saved
 
 
-def wanted_of(spots: Spots, target: TrackTarget) -> Wanted:
+def wanted_of(spots: Spots, target: TrackTarget, me: str | None = None) -> Wanted:
     """What runs on which home camera: the desk coaches on each home camera set for the desk
-    that may look now (B's `home_uses`: none after "cameras off"), the target, "cameras off"."""
+    that may look now (B's `home_uses`: none after "cameras off"), the target, "cameras off",
+    and which enrolled face is his (R8 review, G36)."""
     desk = {c.id: DESK_HOME_USES for c in spots.cameras if c.kind == "home" and c.spot == "desk"}
-    return Wanted.of(home_uses(spots, desk), target, spots.all_off)
+    return Wanted.of(home_uses(spots, desk), target, spots.all_off, me)
 
 
 class CoachSwitches:
@@ -130,7 +140,8 @@ class CoachSwitches:
 
     async def read(self, uid: str) -> Wanted | None:
         try:
-            return wanted_of(await self._setup.spots.get(uid), await self._target.get(uid))
+            target, me = await self._target.get(uid), await self._target.me(uid)
+            return wanted_of(await self._setup.spots.get(uid), target, me)
         except Exception as exc:  # noqa: BLE001 - unreadable: HomeLive uses the last push
             log.warning("coach switches unreadable", extra={"error": type(exc).__name__})
             return None
@@ -138,12 +149,16 @@ class CoachSwitches:
     async def push(self, uid: str, spots: Spots | None = None) -> None:
         if self.live is None:
             return
-        found = wanted_of(spots, await self._target.get(uid)) if spots is not None else None
+        found = None
+        if spots is not None:
+            found = wanted_of(spots, await self._target.get(uid), await self._target.me(uid))
         wanted = found or await self.read(uid)
         if wanted is None:
             return
         target = TrackTarget(kind=wanted.target, person=wanted.person)  # type: ignore[arg-type]
-        await self.live.push(uid, uses=dict(wanted.uses), target=target, all_off=wanted.all_off)
+        await self.live.push(
+            uid, uses=dict(wanted.uses), target=target, all_off=wanted.all_off, me=wanted.me
+        )
 
 
 class CoachReports:
@@ -157,10 +172,11 @@ class CoachReports:
 
     async def handle(self, uid: str, event: Any) -> None:
         await self._live.handle(uid, event)
-        if self._nudger is None or not isinstance(event, CoachReport) or event.who != ME:
+        if self._nudger is None or not isinstance(event, CoachReport):
             return
         wanted = await self._read.read(uid)
-        if wanted is not None and not wanted.on(event.camera, event.use):
+        event = wanted.as_me(event) if wanted is not None else event  # G36: his face is "me"
+        if event.who != ME or (wanted is not None and not wanted.on(event.camera, event.use)):
             return
         try:
             await on_report(self._nudger, uid, event)
@@ -176,15 +192,26 @@ class FacesLookup:
     def __init__(self, faces: Any) -> None:
         self._faces = faces
 
-    async def find(self, uid: str, name: str) -> str | None:
-        want = " ".join(str(name).split()).casefold()
+    async def _named(self, uid: str) -> list[Any]:
         try:
             state = await self._faces.state(uid)
         except Exception as exc:  # noqa: BLE001 - unreadable: nobody is found
             log.warning("faces unreadable for a name", extra={"error": type(exc).__name__})
-            return None
-        found = [p.id for p in state.people if p.naming and p.name.casefold() == want]
+            return []
+        return [p for p in state.people if p.naming]
+
+    async def find(self, uid: str, name: str) -> str | None:
+        want = " ".join(str(name).split()).casefold()
+        found = [p.id for p in await self._named(uid) if p.name.casefold() == want]
         return found[0] if len(found) == 1 else None
+
+    async def name_of(self, uid: str, person: str) -> str | None:
+        """R8 review (G36): the name an enrolled, consented person is known by, else None."""
+        return next((p.name for p in await self._named(uid) if p.id == person), None)
+
+    async def choices(self, uid: str) -> list[str]:
+        """R8 review (G36): the names he may pick as his own face (enrolled with consent)."""
+        return sorted({p.name for p in await self._named(uid)}, key=str.casefold)
 
 
 def tool_names(app: FastAPI) -> Names:

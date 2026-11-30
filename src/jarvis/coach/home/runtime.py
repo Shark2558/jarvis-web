@@ -13,10 +13,12 @@ ADR-49; builder J): the home camera's coach loop on the home laptop. Ships in th
 - **One body at a time**, as the console's driver (`console-vision.js live()`): each body has a
   `track` that follows its torso centre from frame to frame; each use case keeps one state per
   body; a pose Result reaches it as `{..., data: {points}, track, who}`, an objects Result reaches
-  every body's state. `who` is a consented person's id from R3's face library (`identify`), else
-  "me" for a body that was alone in view and is not anyone else (as on his own devices; sticky for
-  as long as its track lasts), else "" (a guest: the cloud saves it as "Guest N", D6 final). The
-  tracking target (`CoachState.target`) picks the bodies: everyone, "me" or one person.
+  every body's state. `who` is "me" for HIS enrolled face (`CoachState.me`, R8 review G36), else a
+  consented person's id from R3's face library (`identify`), else (only while he has not said
+  which enrolled face is his) "me" for a body that was alone in view and is not anyone else (as on
+  his own devices; sticky for as long as its track lasts), else "" (a guest: the cloud saves it as
+  "Guest N", D6 final). The tracking target (`CoachState.target`) picks the bodies: everyone, "me"
+  or one person (his own face's id is "me").
 - **Only views and tallies leave**, and only after three checks: a view is the fixed widget kinds
   with scalar values (`clean_view`), a tally must fit its use case's model (`usecases.
   parse_tally`, dropped never repaired), and neither may hold a geometry key (`GEOMETRY`) or a copy
@@ -375,7 +377,7 @@ class HomeRuntime:
         self._coach: CoachState | None = None
         self._uses: dict[str, _Use] = {}
         self._tracker = Tracker()
-        self._who: dict[int, tuple[str, float]] = {}
+        self._who: dict[int, tuple[str, bool, float]] = {}  # track -> (face's id or "", alone, at)
         self._needles: frozenset[float] = frozenset()
         self._session = new_session()
         self._was_wanted = False
@@ -418,7 +420,16 @@ class HomeRuntime:
         coach = self._coach
         if coach is None or coach.target == "all":
             return True
-        return who == ("me" if coach.target == "me" else coach.person)
+        mine = coach.target == "me" or (coach.me is not None and coach.person == coach.me)
+        return who == ("me" if mine else coach.person)
+
+    def _as_who(self, face: str, alone: bool) -> str:
+        """R8 review (G36): his enrolled face is "me"; the lone-body rule only while he has not
+        said which face is his. Read now, so a change of `me` applies from the next look."""
+        me = self._coach.me if self._coach is not None else None
+        if face:
+            return "me" if face == me else face
+        return "me" if alone and me is None else ""
 
     def part(self) -> HomeVisionPart:
         now = self._mono()
@@ -582,20 +593,20 @@ class HomeRuntime:
 
     def _name(self, frame: Frame, track: int, points: Sequence[Mapping[str, float]],
               n: int) -> str:  # fmt: skip
-        """Who a body is: a consented id, else "me" for a body that came into view alone and is
-        nobody else (kept while its track lasts), else "" (a guest). A body's face is looked at
-        when it appears, then every few seconds until it is named, then once a minute."""
+        """Who a body is (`_as_who`): his face "me", another consented id, the lone-body fallback,
+        else "" (a guest). A body's face is looked at when it appears, then every few seconds until
+        it is named, then once a minute; a body that came into view alone keeps that mark."""
         entry = self._who.get(track)
         if entry is None:
-            known = self._who_of.who(frame, points) or ("me" if n == 1 else "")
-            self._who[track] = (known, frame.at)
-            return known
-        known, at = entry
-        due = WHO_RECHECK_S if known.startswith("fp_") else WHO_RETRY_S
+            face = self._who_of.who(frame, points)
+            self._who[track] = (face, n == 1, frame.at)
+            return self._as_who(face, n == 1)
+        face, alone, at = entry
+        due = WHO_RECHECK_S if face else WHO_RETRY_S
         if frame.at - at >= due:
-            known = self._who_of.who(frame, points) or known  # a turned head keeps the name
-            self._who[track] = (known, frame.at)
-        return known
+            face = self._who_of.who(frame, points) or face  # a turned head keeps the name
+            self._who[track] = (face, alone, frame.at)
+        return self._as_who(face, alone)
 
     async def _use(self, look: Look) -> None:
         now = look.at

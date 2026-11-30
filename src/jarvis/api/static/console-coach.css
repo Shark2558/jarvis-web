@@ -64,6 +64,10 @@ html[data-surface="night"] .r8-card.r8-warn{background:color-mix(in srgb,#F59E0B
 .r8-sub{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--ink-2)}
 .r8-add{margin-top:12px}
 .r8-sess .hp-acts .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+/* R8 review (G36): which enrolled face is his, in the home camera's list */
+.r8-face[hidden],.r8-face select[hidden]{display:none}
+.r8-face .hp-txt small{display:block;margin-top:2px;line-height:1.4;color:var(--ink-2)}
+.r8-face select.minput{min-width:160px;max-width:100%}
 .r8-live{margin:10px 0 0}
 .r8-live[hidden]{display:none}
 .r8-live .sacts .btn.sact{height:44px}
@@ -139,6 +143,9 @@ html[data-surface="night"] .r8-card.r8-warn{background:color-mix(in srgb,#F59E0B
 @media (max-width:899px){
   .r8-bpnum b{font-size:38px}
   .r8-sess .hp-acts .btn{min-height:44px}
+  .r8-face{flex-wrap:wrap}
+  .r8-face .hp-acts{flex:1 1 100%}
+  .r8-face select.minput{width:100%}
   .r8-card .sacts .btn.sact{height:44px}
 }
 @media (prefers-reduced-motion:reduce){

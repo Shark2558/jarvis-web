@@ -84,6 +84,7 @@ The combined review (`r8-review`, `docs/plans/r8-integration/REVIEW.md`) changed
 
 | Seam | The change | Test |
 |---|---|---|
+| S24, S25, S9 | G36: "me" on the home camera is his ENROLLED FACE. `CoachState.me` (the fp_ id of his own enrolled, consented face; an id, never a name); the laptop reports that face as "me" and uses the lone-body rule only while `me` is None; a target of his own fp_ id is "me". The target document keeps `me` (`TargetStore.me`, `set_me`; `set` keeps it); `PeopleLookup` gains `name_of`, `choices`; `GET /v1/coach/me` {me, name, choices} and `PUT /v1/coach/me` {name} or {name: null}, by name through Faces' consent registry; `Wanted.me`, `Wanted.as_me` (a report of that id is "me" in the cloud too, so his nudge comes) | `tests/test_r8_review_me_face.py`, `tests/browser/test_r8_desk_pane.py::test_review_*` |
 | S20 (frozen) | `aspectOf(r)`: a Result's own aspect (0.2 to 5, else 1), for a coach that scales its points itself (hand rehab's 3D bends: x and z). The webcam coaches pass `r.aspect` to `dist` (breath, the reaction game, reach-and-grasp; reach's cup margin too) | `tests/test_r8_review_aspect.py` |
 
 ## Left for I1 and the Book
@@ -96,7 +97,7 @@ The combined review (`r8-review`, `docs/plans/r8-integration/REVIEW.md`) changed
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v8.0.4 | 30 Nov 2026, 13:20 IST | R8 | The review's contract lines (S20's `aspectOf`) | 🛠 Mark XXVI |
+| v8.0.4 | 30 Nov 2026, 13:20 IST | R8 | The review's contract lines (S20's `aspectOf`; G36's `me` in S24, S25 and S9) | 🛠 Mark XXVI |
 | v8.0.3 | 28 Nov 2026, 09:15 IST | R8 | The I1 join's contract lines (S1, S2, S16, S20, S24, S25, S26 and the webhook's `join`), each with its test | 🛠 Mark XXVI |
 | v8.0.2 | 28 Nov 2026, 06:05 IST | R8 | The book's layers for `coach` and `config_coach`; the generator's check passes; the facts index counts R8's two settings | 🛠 Mark XXVI |
 | v8.0.1 | 28 Nov 2026, 05:55 IST | R8 | First edition: seams S1–S28 with their files, contracts and builders; the owner's answers of 28 Nov (D3, D4, D6, D7, D13) as built; the differences from the plan; what is left for I1 and the Book | 🛠 Mark XXVI |

@@ -1,27 +1,30 @@
 ---
 page: pg_module_console
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 sources:
-  "src/jarvis/api/app.py": "a739af3f1d029daa"
+  "src/jarvis/api/app.py": "a594ed1200f7745a"
   "src/jarvis/api/auth.py": "02a9e121c2585fd8"
   "src/jarvis/api/body.py": "94feeb1db871c289"
-  "src/jarvis/api/console.py": "c31a243b1ec2b6f6"
+  "src/jarvis/api/console.py": "da02800cbd82bc6e"
   "src/jarvis/api/feature_wiring.py": "473760847cb35d03"
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
   "src/jarvis/api/identity.py": "4b025a7710b59c4b"
-  "src/jarvis/api/personal.py": "4613f76e7db113c9"
-  "src/jarvis/api/r11_wiring.py": "4cfa5b25282b147c"
+  "src/jarvis/api/personal.py": "e0e1484202db28dd"
+  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
   "src/jarvis/api/r4_wiring.py": "379192618b74836f"
   "src/jarvis/api/r6_wiring.py": "933facfd96a82b79"
   "src/jarvis/api/ratelimit.py": "cb57d8dab93e8640"
   "src/jarvis/api/routes.py": "4086daa780722d3f"
-  "src/jarvis/api/selfcheck_wiring.py": "1acfee7d6ea08779"
+  "src/jarvis/api/selfcheck_wiring.py": "183373d54461ae32"
   "src/jarvis/api/startup_log.py": "4ba9e18096e253e1"
   "src/jarvis/api/static/console-3d-scenes.js": "80d2691e8bb110de"
   "src/jarvis/api/static/console-3d.js": "b590fd5947ccb313"
   "src/jarvis/api/static/console-deck.js": "9068fb0d30f872de"
-  "src/jarvis/api/static/console-dock.js": "7172e71a34e29998"
+  "src/jarvis/api/static/console-dock-edit.css": "a36392b0171bd5b8"
+  "src/jarvis/api/static/console-dock-edit.js": "3da71d0031f4b3cf"
+  "src/jarvis/api/static/console-dock-layout.js": "7f9a91bea0f39aab"
+  "src/jarvis/api/static/console-dock.js": "f5738a58b6190dad"
   "src/jarvis/api/static/console-fx.js": "bb9dd7f373411a5f"
   "src/jarvis/api/static/console-helpers.js": "38c9179fa5cd2d23"
   "src/jarvis/api/static/console-text.js": "be5a5239bbffae37"
@@ -34,15 +37,18 @@ sources:
   "src/jarvis/storage/docs.py": "561064f51e6e084f"
   "src/jarvis/storage/firestore_docs.py": "7077a22c0b20173d"
   "src/jarvis/storage/sessions.py": "c9a8ec12966d54db"
+  "tests/browser/test_dock_fit.py": "17bb768fc1ae0d15"
+  "tests/browser/test_r8_dock_edit.py": "c7bcce1f1148eed4"
+  "tests/test_r8_i_dock.py": "78c69cf9e8f5bf43"
 ---
 ## In plain words
-The console is the web page you use JARVIS from, on a laptop or a phone: the chat, a dock of panels such as Brief, Approvals, Activity, Memory, Vault, Home and Vitals, the brain picker, and the Night and Day looks. The Calls button never takes another button's place in the dock: it joins the bar only where it fits beside all the others, and otherwise you open Calls from More while More shows, from Vitals' calls line, a call card in the chat or its own link (`src/jarvis/api/static/console-dock.js`). Behind it sits JARVIS's server, which lets in only the Google accounts you listed as owners, limits how fast anyone may call it, and keeps conversations, approvals and the audit trail in Google's Firestore database. Engineers have a terminal client too, for talking to the brain without the page.
+The console is the web page you use JARVIS from, on a laptop or a phone: the chat, a dock of panels such as Brief, Approvals, Activity, Memory, Vault, Home and Vitals, the brain picker, and the Night and Day looks. The Calls button never takes another button's place in the dock: where it doesn't fit, you open Calls from More, Vitals' calls line, a call card or its own link (`src/jarvis/api/static/console-dock.js`). Behind it sits JARVIS's server, which lets in only the Google accounts you listed as owners, limits how fast anyone may call it, and keeps conversations, approvals and the audit trail in Google's Firestore database. The bar is yours to arrange: move its items, take some off into More or hide it, kept in that browser only (`src/jarvis/api/static/console-dock-edit.js`). Engineers have a terminal client too, for talking to the brain without the page.
 
 ## Example (made up)
 Asha opens JARVIS on her phone at the bus stop and signs in with Google. Her address is on the owner list, so the console opens on the chat, with Chat, Brief, Approvals and a More button in the dock. She asks for today's plan and closes the browser. At 9:30 at her desk she opens the laptop and the same conversation is waiting, because it lives on the server, not on the phone. That evening her cousin tries the same link with his own Google account and sees "This JARVIS belongs to someone else."
 
 ## How it works
-`console` in `src/jarvis/api/console.py` serves one page, `src/jarvis/api/static/console.html`, under a strict content security policy: scripts come only from JARVIS itself, and every library and font is served by JARVIS, never fetched from another site. `src/jarvis/api/static/console.js` runs the chat, the brain picker, approvals and conversations, and what the server sends reaches the page as plain text, never as code. A reply whose model has no known price says "price unknown", never ₹0, as does the deck's conversation cost (`src/jarvis/api/static/console-deck.js`). `src/jarvis/api/static/console-deck.js` draws the panels, and `src/jarvis/api/static/console-dock.js` fits the dock to the screen: buttons that don't fit move behind More, in their order. `src/jarvis/api/static/console-fx.js` gives the Night and Day looks, and `src/jarvis/api/static/console-3d.js` adds three.js scenes where the browser draws them. `create_app` builds the server in named steps: the core, each release's wiring such as `wire_features`, `wire_personal`, `wire_home` and `wire_r11`, then the middleware, error mapping and routes. `login` sends you to Google, and `callback` accepts only a verified address on `owner_emails`, then sets a signed session cookie that lasts {{fact:settings.session_cookie_max_age_s}} seconds (`src/jarvis/api/auth.py`). `require_auth` lets in that cookie or the terminal's bearer token, and a browser's writes must carry a JARVIS header that another website is unable to add (`CSRFRejected`). `current_user` works out who you are from the sign-in, and a user id sent by a client is never read (`src/jarvis/api/identity.py`). `RateLimiter` allows each client {{fact:settings.rate_limit_per_minute}} requests a minute, and `BodySizeLimit` refuses an oversized request before reading it. `chat` and `chat_stream` pass your message to the brain, and `approve`, `decline` and `approve_all` decide waiting cards (`src/jarvis/api/routes.py`). Every store speaks one small port, `Docs`; `FirestoreDocs` is the only file that talks to Firestore, and `MemoryDocs` is its twin for tests. `DocSessionStore` keeps conversations, `DocApprovalStore` the waiting cards and `DocAuditLog` the audit chain, all under the `firestore_prefix` name prefix. `main` in `src/jarvis/cli.py` gives the terminal its chat and serve commands, its chat line says "price unknown" the same way (`reply_meta`), and `log_up` writes one "jarvis up" line when the server is ready.
+`console` in `src/jarvis/api/console.py` serves one page, `src/jarvis/api/static/console.html`, under a strict content security policy: scripts come only from JARVIS itself, and every library and font is served by JARVIS, never fetched from another site. `src/jarvis/api/static/console.js` runs the chat, the brain picker, approvals and conversations, and what the server sends reaches the page as plain text, never as code. A reply from a model with no known price says "price unknown", never ₹0 (`src/jarvis/api/static/console-deck.js`). `src/jarvis/api/static/console-deck.js` draws the panels, and `src/jarvis/api/static/console-dock.js` fits the dock to the screen: buttons that don't fit move behind More, in their order, and once you edit the bar it draws the layout that `src/jarvis/api/static/console-dock-edit.js` keeps in your browser. `src/jarvis/api/static/console-fx.js` gives the Night and Day looks, and `src/jarvis/api/static/console-3d.js` adds three.js scenes where the browser draws them. `create_app` builds the server in named steps: the core, each release's wiring such as `wire_features` and `wire_r11`, then the middleware, error mapping and routes. `login` sends you to Google, and `callback` accepts only a verified address on `owner_emails`, then sets a signed session cookie that lasts {{fact:settings.session_cookie_max_age_s}} seconds (`src/jarvis/api/auth.py`). `require_auth` lets in that cookie or the terminal's bearer token, and a browser's writes must carry a JARVIS header that another website is unable to add (`CSRFRejected`). `current_user` works out who you are from the sign-in, and a user id sent by a client is never read (`src/jarvis/api/identity.py`). `RateLimiter` allows each client {{fact:settings.rate_limit_per_minute}} requests a minute, and `BodySizeLimit` refuses an oversized request before reading it. `chat` and `chat_stream` pass your message to the brain, and `approve`, `decline` and `approve_all` decide waiting cards (`src/jarvis/api/routes.py`). Every store speaks one small port, `Docs`; `FirestoreDocs` is the only file that talks to Firestore, and `MemoryDocs` is its twin for tests. `DocSessionStore` keeps conversations, `DocApprovalStore` the waiting cards and `DocAuditLog` the audit chain, all under the `firestore_prefix` name prefix. `main` in `src/jarvis/cli.py` gives the terminal its chat and serve commands, and `log_up` writes one "jarvis up" line when the server is ready.
 
 ## What it costs
 Nothing: the console is served by JARVIS itself, and the server and its database are set up to run inside Cloud Run's and Firestore's free tiers (`src/jarvis/storage/firestore_docs.py`).

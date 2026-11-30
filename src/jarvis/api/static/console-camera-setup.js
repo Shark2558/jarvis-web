@@ -77,17 +77,17 @@ const clean = (t) => String(t || '').replace(/[<>\u0000-\u001f]/g, ' ').replace(
 
 // ---- reading and changing the set ------------------------------------------------------------------------------------
 /** Read the set again. `fresh`: ask even while an older read is out (after a refused change, after "cameras off").
- *  v8.1.1: an answer is used only if it is the newest read asked and no change started since it was asked; a change's
- *  own answer is newer, so a late read (the tab's re-read, answered before a save) is dropped, never drawn over it. */
+ *  v8.1.1: an answer is used only if it is the newest read asked and no change was out or started while it was asked;
+ *  a change's own answer is newer, so a late read (the tab's re-read, answered before a save) is dropped, never drawn. */
 async function load(fresh) {
   if (!S.box || !signedIn() || (S.loading && !fresh)) return;
-  const read = ++S.reads, saves = S.saves;
+  const read = ++S.reads, saves = S.saves, during = S.busy; // asked while a change was out: its answer is newer
   S.loading = true;
   let view = null, error = null;
   try { view = await api(SPOTS); } catch (e) { error = e; }
   if (read !== S.reads) return; // a newer read is out: its answer is the one that counts
   S.loading = false;
-  if (S.busy || S.saves !== saves) return; // a change started after this read was asked: its answer is newer
+  if (during || S.busy || S.saves !== saves) return; // a change was out or started since: its answer is newer
   if (error) { S.view = null; S.note = failed(error); S.noteKind = 'bad'; } else { S.view = view; S.note = ''; }
   render();
 }

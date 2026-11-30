@@ -165,7 +165,10 @@ def test_until_he_edits_it_the_1920_bar_is_byte_identical(
         html = "() => document.getElementById('dock').outerHTML"
         assert now.page.evaluate(BAR_JS) == before.page.evaluate(BAR_JS)
         assert now.page.evaluate(html) == before.page.evaluate(html)
-        assert now.page.locator("#dockMore").is_hidden()  # More keeps today's behaviour
+        # More keeps today's behaviour: shown exactly when today's bar shows it (GitHub's fonts fold
+        # a label behind More at 1920 even before R8), so compare with the stub, not "hidden"
+        more_now = now.page.locator("#dockMore").is_visible()
+        assert more_now == before.page.locator("#dockMore").is_visible()
         _tab(now, "vitals").click(
             button="right"
         )  # opening the bar's menu and leaving it changes nothing

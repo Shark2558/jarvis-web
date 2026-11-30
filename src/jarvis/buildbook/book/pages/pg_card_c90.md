@@ -4,11 +4,11 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "src/jarvis/api/static/console-dock-edit.css": "a36392b0171bd5b8"
-  "src/jarvis/api/static/console-dock-edit.js": "3da71d0031f4b3cf"
+  "src/jarvis/api/static/console-dock-edit.js": "449731e4b8cb873d"
   "src/jarvis/api/static/console-dock-layout.js": "7f9a91bea0f39aab"
   "src/jarvis/api/static/console-dock.js": "f5738a58b6190dad"
   "tests/browser/test_dock_fit.py": "17bb768fc1ae0d15"
-  "tests/browser/test_r8_dock_edit.py": "cf37a84cc5f465ac"
+  "tests/browser/test_r8_dock_edit.py": "b2a210c88cd031cd"
   "tests/test_r8_i_dock.py": "78c69cf9e8f5bf43"
 ---
 ## In plain words

@@ -95,7 +95,7 @@ sources:
   "src/jarvis/vision/assets.py": "6e5e2226c55b0fb9"
   "src/jarvis/vision/results.py": "258be760ea1d91f9"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
-  "tests/browser/test_r8_camera_setup.py": "da1a2bb917e77dbe"
+  "tests/browser/test_r8_camera_setup.py": "c294379102196fe0"
   "tests/browser/test_r8_desk_pane.py": "25c040b7e5f7b2c5"
   "tests/test_r8_a_assets.py": "17e15144251134e9"
   "tests/test_r8_a_engine.py": "8f1dca597a6c53c4"
@@ -115,7 +115,7 @@ sources:
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
   "tests/test_r8_not_medical.py": "a2a835f59bf105ff"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
-  "tests/test_r8_seams.py": "c8153ea5a2e6f813"
+  "tests/test_r8_seams.py": "4e58cf1b7e8c03ff"
 ---
 ## In plain words
 This module turns JARVIS's cameras into a quiet coach at your desk, all on your own devices. The home camera you ordered sees the whole of you at the desk, and its pictures are looked at on the home laptop only; the laptop's webcam is for short face-and-hands sessions. Posture notes, a strip of your day, screen time, a few short exercises, a checklist for a blood-pressure reading and the reading itself, which you confirm, come from fixed rules, never from an AI. Nothing is recorded: only counts, times and scores are kept, sealed, for you and for everyone the camera follows, and you can export or delete them in the Privacy panel (`src/jarvis/coach/privacy.py`).

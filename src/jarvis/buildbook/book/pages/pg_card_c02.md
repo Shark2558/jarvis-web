@@ -195,7 +195,7 @@ sources:
   "src/jarvis/api/static/console-deleted.css": "733308fb8ebfe770"
   "src/jarvis/api/static/console-deleted.js": "e39bd9b80826f35f"
   "src/jarvis/api/static/console-dock-edit.css": "a36392b0171bd5b8"
-  "src/jarvis/api/static/console-dock-edit.js": "3da71d0031f4b3cf"
+  "src/jarvis/api/static/console-dock-edit.js": "449731e4b8cb873d"
   "src/jarvis/api/static/console-dock-layout.js": "7f9a91bea0f39aab"
   "src/jarvis/api/static/console-dock.js": "f5738a58b6190dad"
   "src/jarvis/api/static/console-drive.css": "26555146f2ed6d85"

@@ -1,0 +1,34 @@
+---
+page: pg_card_c84
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
+sources:
+  ".github/workflows/vision-models.yml": "485b67b87407035e"
+  "evals/r8/engine.py": "4d1ee9d30b983681"
+  "scripts/vision_assets.py": "e8420e012b066755"
+  "src/jarvis/api/static/console-vision-check.js": "65dcccea6f5e593b"
+  "src/jarvis/api/static/console-vision-r8.js": "fa9c18ebe44e1683"
+  "src/jarvis/api/static/console-vision.js": "463a46bc9eeb15ba"
+  "src/jarvis/api/static/vendor/vision/r8-1/MANIFEST.json": "e474c416d836630f"
+  "src/jarvis/api/vision.py": "2ba23f44bee2d67d"
+  "src/jarvis/vision/assets.py": "c396b13fc6fad88e"
+  "src/jarvis/vision/results.py": "258be760ea1d91f9"
+  "tests/test_r8_a_assets.py": "d89a46d7956c765b"
+  "tests/test_r8_a_engine.py": "8f1dca597a6c53c4"
+  "tests/test_r8_console_seams.py": "05fae7021166627e"
+  "tests/test_r8_i1_engine.py": "95c44b9ed41c5d1e"
+---
+## In plain words
+This is the second version of JARVIS's eyes on your own devices, the engine every camera coach uses. It now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} people in view at once, sees hands, and reads the numbers on a blood-pressure monitor's screen (`src/jarvis/vision/results.py`). The looking still happens in your browser, and a coach is handed only plain results, numbers and short labels, never a picture (`src/jarvis/api/static/console-vision.js`). The model files it needs are free downloads, and the engine uses one only once its fingerprint has been recorded; until then the people and hands tasks say "not installed" and the coaches that need them don't start (`src/jarvis/api/static/vendor/vision/r8-1/MANIFEST.json`).
+
+## Example (made up)
+You open Camera, Cameras on your laptop and tap Run the setup test. For 20 seconds the engine looks for a body through the webcam and then says: 11 frames a second, 38 ms a look, 42 % of one core. That is under 15 frames a second, so the laptop keeps the lighter pose model. Later your sister sits beside you during a breathing session: the engine gives her body its own number, so her breaths are counted apart from yours, and neither of you is named on the laptop.
+
+## How it works
+The live driver runs only during a look you started with a tap: it takes frames from the camera's one door and hands each result, one body at a time, only to the coaches that look named (`src/jarvis/api/static/console-vision.js`). It picks the bodies by the tracking target, everyone, only you or one person, and on a device no face is matched, so a body counts as "me" only while it is alone in view (`src/jarvis/api/static/console-vision.js`). A coach gets frozen plain data and draws its view from a fixed set of widgets; it can't start the camera, run a task or touch the page (`src/jarvis/api/static/console-vision.js`). Pose gives each body a track number that follows its torso from frame to frame, and hands gives each hand its side and {{fact:src/jarvis/vision/results.py:HAND_POINTS}} points (`src/jarvis/api/static/console-vision-r8.js`). Digits reads up to {{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}} lines from one frame with plain segment arithmetic and no model, and a line read with any doubt scores too low to be proposed (`src/jarvis/api/static/console-vision-r8.js`). Before its first use, digits reads a known display through this device's own canvas, so a browser that changes pixels is found, never trusted (`src/jarvis/api/static/console-vision-r8.js`). Every result now carries the frame's shape, so angles stay true on a phone held upright (`src/jarvis/vision/results.py:Result`). While the object model's licence is unread, R13's smaller object model answers the objects task (`src/jarvis/api/static/console-vision.js`). The setup test measures frames a second, one look's time and the share of one core, and keeps the full pose model only where pose still runs at its full rate with it (`src/jarvis/api/static/console-vision-check.js`). CI's workflow fetches each model twice from fresh downloads, fails if the two differ, and lists each file's size and SHA-256 (`.github/workflows/vision-models.yml`). A file is served only when its bytes match its manifest, and the browser checks them again before use (`src/jarvis/vision/assets.py`). `GET /v1/vision` says which tasks are installed and which pose model this device may use (`pose_model`).
+
+## What it costs
+Nothing: every task runs in your own browser, with no cloud vision service and no AI call (`src/jarvis/api/static/console-vision.js`). The model files are free downloads under Apache's open-source licence (`src/jarvis/api/static/vendor/vision/r8-1/MANIFEST.json`). The workflow that fetches them runs on GitHub's own machines; whether that stays inside GitHub's free minutes is Unverified.
+
+## When it fails
+No model file is pinned yet, so pose and hands say "not installed" and the coaches that need them can't start, while text, codes, quality, digits and objects still work (`installed`). A model file whose bytes differ from its pinned sum is never loaded (`src/jarvis/api/static/console-vision-r8.js`). A result outside its task's shape is dropped, never repaired (`parse_result`). A device that can't keep pose at its full rate with the full model stays on the lighter one (`src/jarvis/api/static/console-vision-check.js`). When the camera stops, a live look ends with "The camera was stopped." (`src/jarvis/api/static/console-vision.js`).

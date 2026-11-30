@@ -26,7 +26,7 @@
 
 const R7 = 'r7-1', R8 = 'r8-1';
 // the pinned model files' SHA-256, by release/name (tests/test_r8_a_assets.py keeps them equal to the manifests)
-const SUMS8 = Object.freeze(/*SUMS8-BEGIN*/{}/*SUMS8-END*/);
+const SUMS8 = Object.freeze(/*SUMS8-BEGIN*/{"r7-1/pose_landmarker_lite.task": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a", "r8-1/hand_landmarker.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1", "r8-1/pose_landmarker_full.task": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1"}/*SUMS8-END*/);
 const POSES_MAX = 4, POINTS = 33, HANDS_MAX = 2, HAND_POINTS = 21, TRACK_MAX = 63;
 const MISSED_MAX = 15; // frames a body may be unseen (about a second at 15 a second) and keep its track
 const FOLLOW_MAX = 0.75; // a body keeps its track if its torso centre moved at most this many torso lengths

@@ -1,15 +1,15 @@
 ---
 chapter: module_helpers
-written_by: Workshop · Mark XXIV
-written_on: 2026-11-25
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
-  "pg_module_helpers": "436d6936e4704d27"
+  "pg_module_helpers": "26f7398d5f8eed2d"
   "pg_card_c11": "c363f6aaf81452c8"
   "pg_card_c19": "a0a2ca2c74371c24"
   "pg_card_c25": "3b3602091ba6a386"
   "pg_card_c26": "3fbb57daabb8a34e"
   "pg_card_c27": "a359e0092bd4311d"
-  "pg_card_c60": "8937509eb0e9f775"
+  "pg_card_c60": "5aea218862507f73"
   "pg_card_c61": "19c50f91a3140994"
   "pg_screen_brief": "fbee37aa8b7acb8d"
   "pg_screen_helpers": "e440d95ad0fb2fe5"
@@ -19,7 +19,7 @@ pages:
 - [page:pg_module_helpers] [show:title] This chapter is about the everyday helpers that look ahead for you, nearly all of them free and plain code.
 - [show:plain] The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, and what needs you.
 - The Helpers panel has tabs: Today for bills, birthdays and your top priority, and Home for chores, upkeep, weather and official disaster warnings.
-- Nudges holds gentle reminders, each off until you switch it on, and Kitchen gives recipe ideas that keep to your diet; groceries, family calendars and parcels round it off.
+- Nudges holds gentle reminders, sitting up straight among them, each off until you switch it on, and Kitchen gives recipe ideas that keep to your diet; groceries, family calendars and parcels round it off.
 - [show:overview] Here is a helper reminder's journey, from the clock to your phone.
 - [node:scheduler] It starts with Cloud Scheduler, which wakes JARVIS; only the scheduler's own signed token is accepted.
 - [edge:scheduler>brief] [node:brief] When your brief is due, the morning wake-up makes it first.
@@ -86,6 +86,7 @@ pages:
 - [count:{{fact:settings.weather_poll_minutes}}] Weather is read about every {{fact:settings.weather_poll_minutes}} minutes for your rounded location, and SACHET's warnings every {{fact:settings.disaster_poll_minutes}}, keeping only your district's.
 - [count:{{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}}] At night, at most {{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}} different disaster warnings ring, and the rest fold into one morning summary.
 - After a recipe idea, a code check has the last word, so meat is never shown to a vegetarian kitchen.
+- [count:{{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}}] The posture nudge goes only to you, once for each slouch the home camera sees, at most {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}} an hour and {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_DAY}} a day.
 - [show:example] In the example, Vikram taps Pay on his electricity bill, approves with his passkey, and a UPI link and QR code appear once, for his own app and his PIN.
 - [show:costs] [count:{{fact:src/jarvis/helpers/kitchen/recipes.py:MAX_TOKENS}}] The one exception to free is a new recipe idea: a single AI call of at most {{fact:src/jarvis/helpers/kitchen/recipes.py:MAX_TOKENS}} tokens, counted against your limit.
 - [show:fails] A warning no channel took is tried again on the next run, and with no private brain, recipe ideas fall back to your saved recipes.

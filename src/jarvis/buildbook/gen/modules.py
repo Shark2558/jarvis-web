@@ -4,7 +4,8 @@ the guide (`docs/architecture/JARVIS-Architecture.md`, `#### Cnn · …`) belong
 the 20 modules below, Phase A's 17 plus Wardrobe & Try-on (C69-C73, R13 and R13.1), Phone calls
 (C74-C78, R18) and Camera coaches and vision (C84-C89, R8); R5.2's C79-C83 extend Voice, as R13.1
 extended Wardrobe (a laptop part sits with its domain: C17 in brain, C39 in home, C77 in calls, C88
-in coach), and R8's C90, the bar's editor, extends the console. The full book has a chapter page
+in coach), R8's C90, the bar's editor, extends the console, and R8.1's C91-C95 (the Workout pane on
+the tripod phone and its coaches) extend the camera coaches. The full book has a chapter page
 for each module (`pg_module_<id>`) with its cards' pages under it; the tour's "what else" scene
 (T14) lists the modules that are not one of his seven highlights.
 
@@ -64,7 +65,12 @@ MODULES: tuple[Module, ...] = (
     _m("book", "The Build Book", 57),
     _m("wardrobe", "Wardrobe & Try-on", 69, 70, 71, 72, 73),
     _m("calls", "Phone calls", 74, 75, 76, 77, 78),
-    _m("coach", "Camera coaches and vision", 84, 85, 86, 87, 88, 89),  # R8: vision core, the desk
+    _m(
+        "coach",
+        "Camera coaches and vision",
+        *(84, 85, 86, 87, 88, 89),  # R8: vision core, the desk
+        *(91, 92, 93, 94, 95),  # R8.1: the Workout pane on the tripod phone and its coaches
+    ),
 )
 # his seven highlights (the tour's T07-T13), as modules, in his order
 TOUR_HIGHLIGHTS: tuple[str, ...] = (

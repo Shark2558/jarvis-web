@@ -19,7 +19,9 @@ under the use case `bp-reading`, only once he confirmed it (`jarvis.coach.bp.BpR
 
 A routine is his own reference (`dance`, `tai-chi`) or his posture calibration (`posture`):
 joint angles only (degrees, at most `ANGLES_MAX` rows of `JOINTS_MAX` angles), never a point or
-a picture. Logs carry class names and counts only.
+a picture. R8.1 review: his routines are listed (ids, kinds and sizes), exported (the angles) and
+deleted all at once for Privacy's "Your recorded routines" row (`jarvis.coach.privacy`, passkey);
+they are kept until he deletes them or records one again. Logs carry class names and counts only.
 """
 
 from __future__ import annotations
@@ -311,6 +313,8 @@ class RoutineStore:
 
     async def put(self, uid: str, rid: str, raw: object) -> Routine:
         routine = Routine.model_validate(raw)
+        if not _kind_fits(str(rid), routine.kind):  # R8.1 review: a dance under dance-N only
+            raise ValueError("a routine's kind matches its id")
         aad = f"{ROUTINES}/{uid}/{rid}/v1"
         blob = self._cipher().cipher(PURPOSE).encrypt(routine.model_dump_json().encode(), aad=aad)
         doc = {
@@ -325,10 +329,11 @@ class RoutineStore:
         await self._docs.transaction(lambda tx: _set(tx, path, doc))
         return routine
 
-    async def get(self, uid: str, rid: str) -> Routine | None:
-        doc = await self._docs.get(self._path(uid, rid))
-        if not doc:
-            return None
+    @property
+    def sealed(self) -> bool:
+        return self._ring is not None
+
+    def _open(self, uid: str, rid: str, doc: Doc) -> Routine:
         try:
             raw = (
                 self._cipher()
@@ -340,12 +345,72 @@ class RoutineStore:
             log.error("a coach routine did not open", extra={"error": type(exc).__name__})
             raise CoachUnavailable() from None
 
+    async def get(self, uid: str, rid: str) -> Routine | None:
+        doc = await self._docs.get(self._path(uid, rid))
+        return self._open(uid, rid, doc) if doc else None
+
+    async def _rows(self, uid: str) -> list[tuple[str, Doc]]:
+        """His routines' documents (a valid id only), sorted by id."""
+        try:
+            rows = await self._docs.query(
+                Query(f"{self._prefix}{ROUTINES}", where=("uid", _uid(uid)))
+            )
+        except ValueError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - the store: plain words, the class in the log
+            log.warning("coach routines unreadable", extra={"error": type(exc).__name__})
+            raise CoachUnavailable() from None
+        mine = [(str(d.get("rid", "")), d) for _, d in rows]
+        return sorted(((rid, d) for rid, d in mine if ROUTINE_ID.match(rid)), key=lambda x: x[0])
+
+    async def listing(self, uid: str) -> list[dict[str, Any]]:
+        """R8.1 review: his routines by id, each {rid, kind, rows, updated_at}: never the angles."""
+        out: list[dict[str, Any]] = []
+        for rid, doc in await self._rows(uid):
+            got = self._open(uid, rid, doc)
+            out.append({"rid": rid, "kind": got.kind, "rows": len(got.angles),
+                        "updated_at": str(doc.get("updated_at", ""))})  # fmt: skip
+        return out
+
+    async def ids(self, uid: str) -> list[tuple[str, str]]:
+        """R8.1 review: (rid, updated_at) of each routine of his, nothing opened: one that won't
+        open is still counted, and Privacy can still delete it."""
+        return [(rid, str(doc.get("updated_at", ""))) for rid, doc in await self._rows(uid)]
+
+    async def export(self, uid: str) -> dict[str, Any]:
+        """R8.1 review: his own data: each routine's id, kind, when and its joint angles; one that
+        won't open is named under `unreadable`, never the others' reason to fail."""
+        if not self.sealed:
+            return {"routines": []}
+        out: list[dict[str, Any]] = []
+        bad: list[str] = []
+        for rid, doc in await self._rows(uid):
+            try:
+                got = self._open(uid, rid, doc)
+            except CoachUnavailable:
+                bad.append(rid)
+                continue
+            out.append({"rid": rid, "kind": got.kind, "updated_at": str(doc.get("updated_at", "")),
+                        "angles": [list(row) for row in got.angles]})  # fmt: skip
+        return {"routines": out, **({"unreadable": bad} if bad else {})}
+
     async def delete(self, uid: str, rid: str) -> bool:
         path = self._path(uid, rid)
         if not await self._docs.get(path):
             return False
         await self._docs.write([Delete(path)])
         return True
+
+    async def delete_all(self, uid: str) -> int:
+        """R8.1 review: every routine of his (Privacy's row, after the passkey); the number gone."""
+        rows = await self._rows(uid)
+        if rows:
+            await self._docs.write([Delete(self._path(uid, rid)) for rid, _ in rows])
+        return len(rows)
+
+
+def _kind_fits(rid: str, kind: str) -> bool:
+    return rid == kind if kind == "posture" else rid.startswith(f"{kind}-")
 
 
 async def _set(tx: DocTx, path: str, doc: Doc) -> None:

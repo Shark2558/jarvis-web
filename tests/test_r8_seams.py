@@ -712,10 +712,11 @@ def test_the_version_is_eight_and_the_book_names_r8() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "8.0.0"  # the exact number: test_about.py
+    assert jarvis.__version__ == "8.1.0"  # R8.1 I1 (8.0.0 at R8); the exact number: test_about.py
     repo = Repo.from_git(ROOT)
     assert (
-        plans.release_label(repo) == "R8" and plans.plan_paths(repo)[0] == "docs/plans/r8-vision.md"
+        plans.release_label(repo) == "R8.1"
+        and plans.plan_paths(repo)[0] == "docs/plans/r8-vision.md"
     )
 
 
@@ -758,7 +759,12 @@ def test_the_wiring_mounts_the_routes_and_builds_the_coach_only_when_enabled() -
     async def names(uid: str) -> dict[str, str]:
         return {}
 
-    assert [r.id for r in r8_privacy_sources(app)] == ["coach_me", "coach_people", "coach_guests"]
+    assert [r.id for r in r8_privacy_sources(app)] == [
+        "coach_me",
+        "coach_people",
+        "coach_guests",
+        "coach_routines",  # R8.1 review: his recordings
+    ]
     assert [t.name for t in r8_tools(app, names)] == ["coach_results"]
     off = Settings(_env_file=None, coach_enabled=False)  # type: ignore[call-arg]
     assert wire_r8(app, off, MemoryDocs(), None, _clock()) is None and app.state.coach is None

@@ -12,7 +12,7 @@ sources:
   "src/jarvis/home/ports.py": "4b538204b4122b00"
   "src/jarvis/homebridge/camcheck.py": "88170e62a73afcd4"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
-  "tests/browser/test_r8_camera_setup.py": "da1a2bb917e77dbe"
+  "tests/browser/test_r8_camera_setup.py": "c294379102196fe0"
   "tests/test_r8_b_camcheck.py": "e8a703b7d1265002"
   "tests/test_r8_b_health.py": "948477c04a1d7972"
   "tests/test_r8_b_spots.py": "1a0c23488c2aa559"

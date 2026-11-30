@@ -7,7 +7,7 @@ sources:
   "evals/r8/desk.py": "68de99d5a59e127c"
   "src/jarvis/api/coach_day.py": "33854fe0b4f1094e"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
-  "src/jarvis/api/static/console-coach.css": "a9aae4eb24e2cab1"
+  "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
   "src/jarvis/coach/brief.py": "c3336362ef72420e"
   "src/jarvis/coach/day.py": "c4dcbf968fa06436"
   "src/jarvis/coach/home/activity.py": "d967b398a9425c9f"
@@ -22,7 +22,7 @@ sources:
   "tests/test_r8_c_posture.py": "3dca034851faeb70"
 ---
 ## In plain words
-These are three quiet helpers for long days at your desk, shown in Camera, Desk (`src/jarvis/api/static/console-coach-desk.js`). Posture learns how you sit upright and notices when you lean towards the screen for a whole minute; if you switch its nudge on, one short line asks you to sit back (`src/jarvis/helpers/nudges/posture.py`). Your day is a strip of your hours: at the desk, away, on the phone or eating, with your longest sitting stretch (`src/jarvis/coach/day.py`). Screen time comes from ActivityWatch, a free program you install on your laptop, as minutes per program; window titles never leave the laptop (`src/jarvis/homebridge/activitywatch.py`). The pictures are looked at only on the home laptop, and only kinds, times and counts are kept. Today the pose model isn't pinned yet, so posture and your day can't look until it is (`src/jarvis/coach/home/posture.py`).
+These are three quiet helpers for long days at your desk, shown in Camera, Desk (`src/jarvis/api/static/console-coach-desk.js`). Posture learns how you sit upright and notices when you lean towards the screen for a whole minute; if you switch its nudge on, one short line asks you to sit back (`src/jarvis/helpers/nudges/posture.py`). Your day is a strip of your hours: at the desk, away, on the phone or eating, with your longest sitting stretch (`src/jarvis/coach/day.py`). Screen time comes from ActivityWatch, a free program you install on your laptop, as minutes per program; window titles never leave the laptop (`src/jarvis/homebridge/activitywatch.py`). The pictures are looked at only on the home laptop, and only kinds, times and counts are kept.
 
 ## Example (made up)
 On Monday you sit down at 9:30 and the first 10 seconds teach the coach your upright. At 11:05 you lean in for a whole minute; your nudge is on, so one line asks you to sit back. You step out for 40 minutes at lunch and the strip shows them as away. At 3:00 you get up for two minutes for water, which doesn't break your sitting stretch. On Tuesday the brief says: "Yesterday at your desk: 6 h 10 min; longest sitting stretch 2 h 05 min; screen time 5 h 30 min."

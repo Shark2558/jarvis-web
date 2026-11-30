@@ -1,0 +1,37 @@
+{
+  "title": "One workout session on the tripod phone",
+  "dir": "down",
+  "nodes": [
+    {"id": "tap", "label": "You tap a session", "kind": "person", "rank": 0, "col": 0,
+     "ref": "src/jarvis/api/static/console-coach-workout.js"},
+    {"id": "setup", "label": "Its setup: wall, marks", "kind": "guard", "rank": 1, "col": 1,
+     "ref": "src/jarvis/api/static/console-coach-workout.js"},
+    {"id": "switches", "label": "This phone's switches", "kind": "guard", "rank": 1, "col": 0,
+     "ref": "src/jarvis/api/static/console-coach-workout.js"},
+    {"id": "camera", "label": "Front camera, full screen", "kind": "step", "rank": 2, "col": 0,
+     "ref": "src/jarvis/api/static/console-camera-panel.js"},
+    {"id": "coaches", "label": "The session's coaches", "kind": "step", "rank": 3, "col": 0,
+     "ref": "src/jarvis/api/static/console-vision.js"},
+    {"id": "lines", "label": "Body lines, phone only", "kind": "step", "rank": 3, "col": 1,
+     "ref": "src/jarvis/api/static/console-coach-workout.js"},
+    {"id": "view", "label": "Counts, tips and voice", "kind": "step", "rank": 4, "col": 0,
+     "ref": "src/jarvis/api/static/console-coach-workout.js"},
+    {"id": "pause", "label": "Pause keeps the counts", "kind": "person", "rank": 4, "col": 1},
+    {"id": "keep", "label": "Tallies, numbers only", "kind": "store", "rank": 5, "col": 0,
+     "ref": "src/jarvis/api/coach.py"},
+    {"id": "routine", "label": "Your recording, angles", "kind": "store", "rank": 5, "col": 1,
+     "ref": "src/jarvis/api/coach.py"}
+  ],
+  "edges": [
+    {"from": "tap", "to": "switches"},
+    {"from": "tap", "to": "setup", "label": "if it needs one", "style": "side"},
+    {"from": "setup", "to": "switches", "style": "side"},
+    {"from": "switches", "to": "camera", "label": "allowed"},
+    {"from": "camera", "to": "coaches"},
+    {"from": "coaches", "to": "lines", "label": "newest points", "style": "side"},
+    {"from": "coaches", "to": "view"},
+    {"from": "view", "to": "pause", "style": "side"},
+    {"from": "view", "to": "keep", "label": "Stop"},
+    {"from": "view", "to": "routine", "label": "a recording", "style": "side"}
+  ]
+}

@@ -9,7 +9,7 @@ pages:
   "pg_card_c40": "b8a8f56fd4f45bc5"
   "pg_card_c63": "db3be521d7e2876f"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "dae74c8b541bb4e9"
+  "pg_screen_camera": "a0f5a124e05b657b"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"
@@ -103,6 +103,7 @@ pages:
 - [show:plain] It looks through this device's camera, or at a photo you choose, and that camera has its own off switch.
 - [show:how] In Look you pick what to look for; Keep saves only the result, and Results lists what you kept, each with Delete.
 - In Cameras you give each camera a spot and a room, switch any of them off, and check that a home camera works with no cloud service.
+- The desk coaches have their own pane here, and so do the workout coaches, for a phone on a tripod.
 - [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, you set up your desk webcam, and later "Jarvis, cameras off" stops every camera while the alarm stays armed.
 - [show:costs] Looking is free, and asking the AI about a photo shows its rough price in rupees first.
 - [show:fails] If the camera is blocked, busy in another app or missing, the panel says so in plain words.

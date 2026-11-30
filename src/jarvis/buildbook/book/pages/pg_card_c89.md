@@ -4,18 +4,18 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "src/jarvis/api/coach.py": "32b204731fbaebf8"
-  "src/jarvis/api/r8_wiring.py": "e9c1fbe4c499f75a"
+  "src/jarvis/api/r8_wiring.py": "d19ac849b5021764"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
   "src/jarvis/coach/people.py": "637a362539ea50ee"
-  "src/jarvis/coach/privacy.py": "ae7e6a373c63d475"
-  "src/jarvis/coach/store.py": "529c927229f94ecf"
+  "src/jarvis/coach/privacy.py": "ee07b8d8b2715c0a"
+  "src/jarvis/coach/store.py": "57fe6103c2cb1f35"
   "src/jarvis/coach/target.py": "3f80609880634f1c"
   "src/jarvis/coach/tools.py": "7a093fc91fa0231b"
   "src/jarvis/config_coach.py": "ec5e56683a0abf3a"
   "src/jarvis/keyring.py": "e8889b6e959bdfc3"
   "tests/test_r8_i1_track.py": "06a257317f9c9b71"
-  "tests/test_r8_i1_wiring.py": "5564213cd371874a"
-  "tests/test_r8_seams.py": "c8153ea5a2e6f813"
+  "tests/test_r8_i1_wiring.py": "47674574eabdb912"
+  "tests/test_r8_seams.py": "aff38170c167aa37"
 ---
 ## In plain words
 When a camera coach counts or times something, it has to know whom to watch. By default it follows everyone in view and keeps everyone's results: yours, those of people you enrolled with consent in Faces, and those of anyone it didn't know, kept as that session's numbered guests. Say "track me" and it follows only you; say "track" and a name and it follows that one enrolled person, on the home camera. There "you" are your own enrolled face, which you pick once in Camera, Desk, Your face; until you do, the person alone in view. Only counts, times, scores and fixed labels are kept, never a picture, sealed with JARVIS's own key. The Privacy panel's Health and fitness section counts, exports and deletes them.
@@ -29,12 +29,12 @@ At 16:00 a neighbour sits at your desk for a while. JARVIS doesn't know him, so 
 The console hears the same phrases with no AI, as it hears "cameras off" (`src/jarvis/api/static/console-coach-desk.js`), and `tests/test_r8_i1_track.py` keeps both lists equal.
 `resolve_name` makes a name a person only through the Faces consent registry, and `FacesLookup` answers only when exactly one enrolled person who agreed to be named has that name (`src/jarvis/api/r8_wiring.py`).
 Following a named person works only on the home camera, where the face library is; on a laptop or phone camera the Desk pane says it follows everyone or you (`src/jarvis/api/static/console-coach-desk.js`).
-`PushedTarget` saves each change and pushes it to the home laptop, and a push that fails is caught up by the next heartbeat (`src/jarvis/api/r8_wiring.py`).
+`PushedTarget` saves each change and pushes it to the home laptop; a failed push is caught up by the next heartbeat (`src/jarvis/api/r8_wiring.py`).
 It keeps your face's id too, set by name at `PUT /v1/coach/me` (`TargetStore`).
 `PeopleStore` gives a body JARVIS didn't know a guest id when its first tally is kept, at most {{fact:src/jarvis/coach/people.py:GUESTS_MAX}} guests; you rename a guest in letters only, or merge it into yourself, an enrolled person or another guest, and later tallies follow the merge (`src/jarvis/coach/people.py`).
 `CoachStore` keeps a tally only if it fits its coach's model, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} a day in `coach_results`, sealed with JARVIS's own key (`src/jarvis/coach/store.py`).
 `coach_keep_days` ({{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days by default) sets how long they stay, and `CoachSweep` deletes older days on the morning tick (`src/jarvis/api/r8_wiring.py`).
-`coach_privacy` adds three Privacy rows, your results, people you enrolled and guests, each counted, exported and deleted with your passkey (`src/jarvis/coach/privacy.py`).
+`coach_privacy` adds four Privacy rows, yours, people you enrolled, guests and your recordings, each exported and deleted with your passkey (`src/jarvis/coach/privacy.py`).
 The brain's `results_tool` reads kept tallies only when you ask, by coach, days and whose, {{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}} days unless you say, and answers with the numbers, a blood-pressure reading with category and source (`src/jarvis/coach/tools.py`).
 The routes under `GET /v1/coach/results` and its neighbours are yours only, writes capped per owner, and answer status 404 with `coach_enabled` off (`src/jarvis/api/coach.py`).
 

@@ -27,7 +27,19 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
     assert (calls.id, calls.title) == ("calls", "Phone calls")  # R18
     assert calls.cards == ("C74", "C75", "C76", "C77", "C78")
     assert (coach.id, coach.title) == ("coach", "Camera coaches and vision")  # R8
-    assert coach.cards == ("C84", "C85", "C86", "C87", "C88", "C89")
+    assert coach.cards == (
+        "C84",
+        "C85",
+        "C86",
+        "C87",
+        "C88",
+        "C89",
+        "C91",
+        "C92",
+        "C93",
+        "C94",
+        "C95",
+    )
     # R5.2 extends Voice (its laptop parts sit with their domain, as C17, C39 and C77 do)
     voice = next(m for m in modules.MODULES if m.id == "voice")
     assert voice.title == "Voice"
@@ -37,16 +49,19 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
 
 def test_every_card_of_the_real_guide_is_in_exactly_one_module() -> None:
     cards = modules.guide_cards(GUIDE.read_text(encoding="utf-8"))
-    assert len(cards) == 90 and cards[0] == "C01" and cards[-1] == "C90"  # R8: C84-C90
+    assert (
+        len(cards) == 95 and cards[0] == "C01" and cards[-1] == "C95"
+    )  # R8: C84-C90; R8.1: C91-C95
     modules.check(cards)  # no GenError
     assert modules.module_of("C16") == "brain" and modules.module_of("C57") == "book"
     assert modules.module_of("C76") == "calls" and modules.module_of("C81") == "voice"
     assert modules.module_of("C87") == "coach" and modules.module_of("C90") == "console"  # R8"
+    assert modules.module_of("C91") == "coach" and modules.module_of("C95") == "coach"  # R8.1
 
 
 def test_a_card_in_no_module_fails_the_generator() -> None:
-    with pytest.raises(GenError, match="C91"):  # R8 placed C84-C90
-        modules.check(("C01", "C91"))
+    with pytest.raises(GenError, match="C96"):  # R8 placed C84-C90, R8.1 C91-C95
+        modules.check(("C01", "C96"))
 
 
 def test_a_card_in_two_modules_fails_the_generator() -> None:

@@ -109,14 +109,15 @@ def test_d3_every_page_from_the_guide_and_the_code(pack: FactPack) -> None:
     kinds = [p.kind for p in pack.pages]
     # R18: the Phone calls module, cards C74-C78, the Calls screen, four services; R5.2: C79-C83
     # in Voice (no new module, screen or service: the voice session is in the Voice panel)
-    # R8: the Camera coaches and vision module, cards C84-C90, Google Cloud Storage
+    # R8: the Camera coaches and vision module, cards C84-C90, Google Cloud Storage; R8.1: C91-C95
+    # in that module (no new module, screen or service: the Workout pane is in the Camera panel)
     assert kinds.count("chapter") == 8 and kinds.count("module") == 20
-    assert kinds.count("card") == 90 and kinds.count("screen") == 24
-    assert kinds.count("service") == 36 and len(pack.pages) == 178
+    assert kinds.count("card") == 95 and kinds.count("screen") == 24
+    assert kinds.count("service") == 36 and len(pack.pages) == 183
     assert all(p.refs for p in pack.pages if p.kind in ("card", "module", "screen"))
     assert all(set(p.refs) <= set(pack.index.paths) for p in pack.pages)
     every_card = [c for m in pack.modules for c in m.cards]
-    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 90
+    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 95
     for cid, (_, files) in pages_index.CHAPTER_SOURCES.items():
         assert all(f in pack.index.paths for f in files), cid  # the fixed lists still exist
 

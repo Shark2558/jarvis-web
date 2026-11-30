@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXIV
 written_on: 2026-11-25
 pages:
   "pg_module_book": "0126027ebd171eac"
-  "pg_card_c57": "c07c58ce443b201f"
+  "pg_card_c57": "c8cd1f0355438b70"
   "pg_screen_book": "a071d2cf60254aa1"
   "pg_screen_show": "fd9ff66c66749d3a"
 ---
@@ -53,6 +53,7 @@ pages:
 - [node:check] On every proposed change, the checks run against the page and the code it describes.
 - [edge:check>refused] A page that is out of date, or fails a check, is never merged.
 - [edge:check>compile] Once merged, the generator compiles the page, and fills in its numbers from this release's facts.
+- What is new in a release comes from its own plan; a follow-up release with no plan of its own, such as R8.1, is told by its parent's.
 - [edge:compile>plain] If a page is missing, its place is taken by the generator's plain text.
 - [edge:compile>release] The chapters go into the same pages file, each with the lines of its spoken script.
 - [edge:release>seal] Once the release is live, its book, code, pages and flowcharts are sealed in your vault.

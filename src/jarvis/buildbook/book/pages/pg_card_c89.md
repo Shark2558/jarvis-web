@@ -5,7 +5,7 @@ written_on: 2026-11-30
 sources:
   "src/jarvis/api/coach.py": "5ac7a145c133e675"
   "src/jarvis/api/r8_wiring.py": "4be59e9e29c5ea16"
-  "src/jarvis/api/static/console-coach-desk.js": "a764a72130ca1934"
+  "src/jarvis/api/static/console-coach-desk.js": "83daec3ff06065e0"
   "src/jarvis/coach/people.py": "637a362539ea50ee"
   "src/jarvis/coach/privacy.py": "ae7e6a373c63d475"
   "src/jarvis/coach/store.py": "529c927229f94ecf"

@@ -36,7 +36,8 @@ const palm = (ps) => {
 const touchers = (h) => (Array.isArray(h.points) && h.points.length === 21
   ? [palm(h.points), h.points[4], h.points[8], h.points[12], h.points[16], h.points[20]] : []);
 const handsOf = (r) => (r.ok && r.data && Array.isArray(r.data.hands) ? r.data.hands : []);
-const nearest = (hands, dot) => hands.reduce((best, h) => touchers(h).reduce((b, p) => Math.min(b, dist(p, dot)), best), Infinity);
+// R8 review: the distance in the frame's height units (x scaled by the Result's aspect), so a circle is round
+const nearest = (hands, dot, aspect) => hands.reduce((best, h) => touchers(h).reduce((b, p) => Math.min(b, dist(p, dot, aspect)), best), Infinity);
 const next = (seed) => (seed * 1103515245 + 12345) % 2147483648;
 
 function begin(t, at) {
@@ -44,16 +45,16 @@ function begin(t, at) {
     nextAt: t + LEAD_S, prev: null, seed: 7, last: -1, cursor: [], over: false, seen: false };
 }
 
-function light(s, t, hands) { // the next circle: never the last one, nor one a hand is already in
+function light(s, t, hands, aspect) { // the next circle: never the last one, nor one a hand is already in
   const seed = next(s.seed);
-  const free = (i) => i !== s.last && !(nearest(hands, DOTS.at(i)) <= R);
+  const free = (i) => i !== s.last && !(nearest(hands, DOTS.at(i), aspect) <= R);
   const order = DOTS.map((_, k) => (seed + k) % DOTS.length);
   const idx = order.find(free) !== undefined ? order.find(free) : order.find((i) => i !== s.last);
   return Object.assign({}, s, { seed, lit: idx, last: idx, litAt: t, armed: false, prev: null, n: s.n + 1 });
 }
 
-function round(s, hands, t) { // a lit circle: touched, missed, or still waiting
-  const d = nearest(hands, DOTS.at(s.lit));
+function round(s, hands, t, aspect) { // a lit circle: touched, missed, or still waiting
+  const d = nearest(hands, DOTS.at(s.lit), aspect);
   if (t - s.litAt >= TIMEOUT_S) return Object.assign({}, s, { misses: s.misses + 1, lit: -1, nextAt: t + GAP_S, prev: null });
   if (!s.armed && d <= R) return Object.assign({}, s, { prev: null }); // inside since it lit: leave it first
   if (d <= R) {
@@ -74,10 +75,10 @@ function onResult(r, state) {
   const cursor = hands.map((h) => palm(h.points || [])).filter((p) => Number.isFinite(p.x))
     .map((p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 }));
   s = Object.assign({}, s, { t, at: Math.max(s.at, at), cursor, seen: s.seen || hands.length > 0 });
-  if (s.lit >= 0) return round(s, hands, t);
+  if (s.lit >= 0) return round(s, hands, t, r.aspect);
   if (t < s.nextAt) return s;
   if (s.n >= ROUNDS) return Object.assign({}, s, { over: true });
-  return round(light(s, t, hands), hands, t);
+  return round(light(s, t, hands, r.aspect), hands, t, r.aspect);
 }
 
 function score(s) {

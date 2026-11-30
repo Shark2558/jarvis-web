@@ -2,13 +2,15 @@
 // needs a contract line in docs/plans/r8-integration/I0-SEAMS.md). The coaches' shared geometry, PURE: numbers in,
 // numbers out; no page, no network, no storage, no camera, no engine (tests/test_r8_console_seams.py holds it to the
 // use-case guard, `export` aside). A use case imports what it needs:
-//   import { angle, dist, ema, reps, hold, sway, sequence } from './console-coach-geom.js';
+//   import { angle, dist, ema, reps, hold, sway, sequence, aspectOf } from './console-coach-geom.js';
 // Points are the engine's {x, y, z, visibility} (pose, 0..1 of the frame) or {x, y, z} (hands). Times are seconds.
 // Every function returns a NEW object; nothing is changed in place.
 //   angle(a, b, c, aspect?)        the angle at b, in degrees 0..180 (NaN when a point is missing or two coincide)
 //   dist(a, b, aspect?)            the distance in the frame's height units (x and y only)
 //                                  R8 I1 (contract line): `aspect` is the Result's own (r.aspect, the frame's width /
 //                                  height): x is scaled by it, so a portrait phone's angles are true; 1 when not given
+//   aspectOf(r)                    R8 review (contract line): a Result's own aspect, 0.2..5, else 1 (for a coach that
+//                                  scales its points itself, such as a hand's 3D bends: x and z both by it)
 //   ema(prev, value, k)            exponential smoothing; prev undefined starts at value; k 0..1 (the new value's weight)
 //   reps(state, value, {down, up}) a rep counter on one number (an angle): a rep is a dip below `down` then a rise above
 //                                  `up` (down < up, so a value between them changes nothing); -> {phase, count, at,
@@ -20,6 +22,10 @@ const DEG = 180 / Math.PI;
 const ok = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y);
 
 const wide = (aspect) => (Number.isFinite(aspect) && aspect >= 0.2 && aspect <= 5 ? aspect : 1);
+
+export function aspectOf(r) {
+  return wide(r && typeof r === 'object' ? r.aspect : undefined);
+}
 
 export function angle(a, b, c, aspect) {
   if (!ok(a) || !ok(b) || !ok(c)) return NaN;

@@ -64,7 +64,7 @@ function sample(r) { // the shoulders' height over the hips, or null when they a
   if (ps.length < 25) return null;
   const [ls, rs, lh, rh] = [ps[11], ps[12], ps[23], ps[24]];
   if (![ls, rs, lh, rh].every(seen)) return null;
-  const sh = mid(ls, rs), hip = mid(lh, rh), torso = dist(sh, hip);
+  const sh = mid(ls, rs), hip = mid(lh, rh), torso = dist(sh, hip, r.aspect); // R8 review: in the frame's height units
   return torso > 0.05 ? { rise: hip.y - sh.y, torso } : null;
 }
 

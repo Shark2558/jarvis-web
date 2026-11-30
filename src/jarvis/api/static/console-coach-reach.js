@@ -8,7 +8,7 @@
 // the session's score is their mean. Fixed rules and nothing random: the same sequence always gives the same score.
 // Practice scores, never a clinical rating (it says so). A use case, held to the guard (tests/r7_jsguard.py); its
 // tally is ReachTally. View widgets: targets {dots: [{x, y, r, lit}], hands: [{x, y}]}, big, line, bar, paused.
-import { dist } from './console-coach-geom.js';
+import { aspectOf, dist } from './console-coach-geom.js';
 
 const ROUNDS = 10;
 const HOLD_S = 0.8; // still this long, away from the cup: "go"
@@ -36,7 +36,8 @@ const WORDS = Object.freeze({
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const mean = (vs) => (vs.length ? vs.reduce((n, v) => n + v, 0) / vs.length : 0);
 const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const grow = (b, m) => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
+// a box grown by m of the frame's height on every side (R8 review: x's margin through the aspect k)
+const grow = (b, m, k) => ({ x: b.x - m / k, y: b.y - m, w: b.w + 2 * m / k, h: b.h + 2 * m });
 const across = (a, b, level) => a.t + (b.t - a.t) * (level - a.v) / (b.v - a.v); // when a value crossed `level`
 
 function handOf(r) {
@@ -46,9 +47,9 @@ function handOf(r) {
   if (!h) return null;
   const ps = h.points, base = [ps[0], ps[5], ps[9], ps[13], ps[17]];
   const palm = { x: mean(base.map((p) => p.x)), y: mean(base.map((p) => p.y)) };
-  const size = dist(ps[0], ps[9]);
+  const k = aspectOf(r), size = dist(ps[0], ps[9], k); // R8 review: lengths in the frame's height units (k: its aspect)
   const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y), x = Math.min(...xs), y = Math.min(...ys);
-  return size > 0.01 ? { palm, gap: dist(ps[4], ps[8]) / size, box: { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y } } : null;
+  return size > 0.01 ? { palm, k, gap: dist(ps[4], ps[8], k) / size, box: { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y } } : null;
 }
 
 function cupOf(r) {
@@ -64,8 +65,8 @@ function trialScore(ms) {
 }
 
 function rest(s, h, t) { // waiting for a still hand away from the cup, then "go"
-  const away = !meets(h.box, grow(s.cup, 0.03));
-  if (!s.still || dist(h.palm, s.still.p) > STILL || !away) {
+  const away = !meets(h.box, grow(s.cup, 0.03, h.k));
+  if (!s.still || dist(h.palm, s.still.p, h.k) > STILL || !away) {
     return Object.assign({}, s, { phase: 'home', still: away ? { p: h.palm, since: t, gap: h.gap } : null });
   }
   const still = { p: s.still.p, since: s.still.since, gap: s.still.gap * 0.8 + h.gap * 0.2 };
@@ -82,18 +83,18 @@ function done(s, ms, t) {
 function step(s, h, t) {
   if (s.phase === 'home') return rest(s, h, t);
   if (s.phase === 'release') {
-    const on = meets(h.box, grow(s.cup, 0.03));
+    const on = meets(h.box, grow(s.cup, 0.03, h.k));
     if (on) return Object.assign({}, s, { offSince: t });
     return t - s.offSince >= LEFT_S ? Object.assign({}, s, { phase: 'home', still: null }) : s;
   }
   if (t - s.goAt > TIMEOUT_S) return done(s, null, t);
   if (s.phase === 'go') {
-    const d = dist(h.palm, s.from);
+    const d = dist(h.palm, s.from, h.k);
     if (d <= ONSET_D) return Object.assign({}, s, { near: { t, v: d } });
     return Object.assign({}, s, { phase: 'reach', onset: across(s.near, { t, v: d }, ONSET_D), prev: null, grip: null });
   }
   // 'reach': the grasp, on the cup, held GRIP_S
-  const ratio = h.gap / s.openGap, on = meets(h.box, grow(s.cup, 0.03));
+  const ratio = h.gap / s.openGap, on = meets(h.box, grow(s.cup, 0.03, h.k));
   const now = { t, v: ratio };
   if (s.grip) {
     if (!(ratio <= CLOSE && on)) return Object.assign({}, s, { grip: null, prev: now });

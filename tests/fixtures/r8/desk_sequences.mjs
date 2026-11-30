@@ -37,9 +37,25 @@ function freeze(v) {
   if (v && typeof v === 'object') return Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)])));
   return v;
 }
+// R8 review (aspect): `withAspect(k, scene, o)` runs a scene through a frame k times as wide as it is high: the SAME
+// scene, every x squeezed about the centre (and a hand point's z, which MediaPipe gives on x's scale), boxes too, and
+// the Result's `aspect` set to k. A coach that scales x by the Result's aspect gives the same tally as at k = 1.
+let ASPECT = 1;
+const sx = (x) => 0.5 + (x - 0.5) / ASPECT;
+const squeezePt = (p) => Object.assign({}, p, { x: sx(p.x) }, Number.isFinite(p.z) ? { z: p.z / ASPECT } : {});
+const squeezeBox = (b) => Object.assign({}, b, { x: sx(b.x), w: b.w / ASPECT });
+function squeeze(data) {
+  const out = Object.assign({}, data);
+  if (Array.isArray(data.points)) out.points = data.points.map(squeezePt);
+  if (Array.isArray(data.hands)) out.hands = data.hands.map((h) => Object.assign({}, h, { points: h.points.map(squeezePt) }));
+  if (Array.isArray(data.objects)) out.objects = data.objects.map((o) => Object.assign({}, o, { box: squeezeBox(o.box) }));
+  return out;
+}
 export function res(task, data, t, extra) {
-  return freeze(Object.assign({ task, v: 1, at: BASE_AT + Math.floor(t), ms: 20, device: 'browser', ok: true, data,
-    quality: { light: 0.8, sharp: 0.8 }, t }, extra || {}));
+  const seen = ASPECT === 1 || !data ? data : squeeze(data);
+  const more = ASPECT === 1 ? (extra || {}) : Object.assign({ aspect: ASPECT }, extra || {});
+  return freeze(Object.assign({ task, v: 1, at: BASE_AT + Math.floor(t), ms: 20, device: 'browser', ok: true, data: seen,
+    quality: { light: 0.8, sharp: 0.8 }, t }, more));
 }
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -423,4 +439,33 @@ export async function bpDisplays(o) {
 export async function emptySummary(file, base) {
   const uc = await useCase(file, base);
   return plainOut(uc.summary(undefined));
+}
+
+// ---- R8 review: the same scene through a wider frame ---------------------------------------------------------------------
+const SCENES = Object.freeze({ breathSession, rehabSession, reachSession });
+export async function withAspect(k, scene, o) {
+  if (!SCENES[scene]) throw new Error(`no scene ${scene}`);
+  ASPECT = k;
+  try { return await SCENES[scene](o); } finally { ASPECT = 1; }
+}
+
+/** The breath coach's torso length (its unit for the shoulders' rise) for one still body seen through a frame k wide. */
+export async function breathTorso(k) {
+  const uc = await useCase('console-coach-breath.js');
+  ASPECT = k;
+  try { return uc.onResult(res('pose', { points: posesFx.body({ hip: 90, knee: 90, torso: 25 }) }, 0), undefined).torso; }
+  finally { ASPECT = 1; }
+}
+
+/** The reaction game: one circle lit, then a still hand whose every point is `dx` (frame units of x) right of it, seen
+ *  through a frame k wide. -> {hits, lit}: a touch counts only within the circle's radius in the frame's height units. */
+export async function reactionNear(k, dx) {
+  const uc = await useCase('console-coach-reaction.js');
+  let state = uc.onResult(res('hands', { hands: [] }, 0, { aspect: k }), undefined);
+  state = uc.onResult(res('hands', { hands: [] }, 1.6, { aspect: k }), state);
+  const dot = uc.summary(state).view.find((w) => w.kind === 'targets').dots[state.lit];
+  const p = { x: dot.x + dx, y: dot.y, z: 0 };
+  const flat = { side: 'right', score: 0.95, points: Array.from({ length: 21 }, () => Object.assign({}, p)) };
+  state = uc.onResult(res('hands', { hands: [flat] }, 1.8, { aspect: k }), state);
+  return { hits: state.hits, lit: state.lit };
 }

@@ -1,4 +1,4 @@
-Version v8.0.3 · 28 Nov 2026, 09:15 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
+Version v8.0.4 · 30 Nov 2026, 13:20 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
 
 # R8 and R8.1 — the I0 seams (code against these)
 
@@ -78,6 +78,14 @@ The join (`r8-i1`, docs/plans/r8-integration/I1-NOTES.md) changed these seams; e
 | S26 | `SEVERE_STEPS` (the AHA's own steps above 180/120), `CANT_READ`, `severe()`; `reading_view` gives `steps` first | `tests/test_r8_i1_safety.py` |
 | S14 / S24 | `HomeWebhook.join(handler, source)`: a later part joins Home's webhook after it is wired | `tests/test_r8_i1_wiring.py` |
 
+## Contract lines from the review (30 Nov 2026)
+
+The combined review (`r8-review`, `docs/plans/r8-integration/REVIEW.md`) changed these seams; each with a test.
+
+| Seam | The change | Test |
+|---|---|---|
+| S20 (frozen) | `aspectOf(r)`: a Result's own aspect (0.2 to 5, else 1), for a coach that scales its points itself (hand rehab's 3D bends: x and z). The webcam coaches pass `r.aspect` to `dist` (breath, the reaction game, reach-and-grasp; reach's cup margin too) | `tests/test_r8_review_aspect.py` |
+
 ## Left for I1 and the Book
 
 - **I1 join:** wire `wire_r8` into the app's startup (docs, keyring, clock) and register `r8_privacy_sources` where the privacy dashboard's sources are listed and `r8_tools` with the gateway; B's `CameraHealth` and C's `ScreenTime` into `OwnSources` (Vitals); C's posture nudge on the helpers' gate; J's `CoachReport` handler on the home webhook and the coach part of the state push; the daily sweep (`coach_keep_days`); the voice router's tracking phrases (`phrase_target`) beside "cameras off"; the Faces lookup (`PeopleLookup`) for "track <name>"; the passkey path for `DELETE /v1/coach/people/{who}`; `api/vision.py` passing `served8`.
@@ -88,6 +96,7 @@ The join (`r8-i1`, docs/plans/r8-integration/I1-NOTES.md) changed these seams; e
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v8.0.4 | 30 Nov 2026, 13:20 IST | R8 | The review's contract lines (S20's `aspectOf`) | 🛠 Mark XXVI |
 | v8.0.3 | 28 Nov 2026, 09:15 IST | R8 | The I1 join's contract lines (S1, S2, S16, S20, S24, S25, S26 and the webhook's `join`), each with its test | 🛠 Mark XXVI |
 | v8.0.2 | 28 Nov 2026, 06:05 IST | R8 | The book's layers for `coach` and `config_coach`; the generator's check passes; the facts index counts R8's two settings | 🛠 Mark XXVI |
 | v8.0.1 | 28 Nov 2026, 05:55 IST | R8 | First edition: seams S1–S28 with their files, contracts and builders; the owner's answers of 28 Nov (D3, D4, D6, D7, D13) as built; the differences from the plan; what is left for I1 and the Book | 🛠 Mark XXVI |

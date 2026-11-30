@@ -40,6 +40,7 @@ import sys
 import uvicorn
 from jarvis.api import create_app
 from jarvis.api.camera_spots import build_camera_setup
+from jarvis.api.ratelimit import RateLimiter
 from jarvis.keyring import Keyring
 from jarvis.llm.mock_provider import MockProvider
 from jarvis.storage.docs import MemoryDocs
@@ -74,6 +75,9 @@ class Kit:  # the home laptop's camera check, as the bridge answers it (jarvis.h
 
 app = create_app(provider=MockProvider())
 app.state.camera_setup = build_camera_setup(MemoryDocs(), Keyring(bytes(range(71, 103))), caller=Kit())
+# One owner for the module's tests: their 8 checks can come within 20 s on a quick runner, past
+# the 6 a minute (CHECKS_PER_MINUTE, 429; pinned in tests/test_r8_review_limits.py)
+app.state.r8_limits = {"camera_checks": RateLimiter(60)}
 uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
 """
 

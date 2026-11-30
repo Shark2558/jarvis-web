@@ -52,6 +52,13 @@ SAVED_JS = f"() => localStorage.getItem('{KEY}')"
 DOCK_ALONE = (
     "body * { visibility: hidden !important } #dock, #dock * { visibility: visible !important }"
 )
+# On a busy runner Chromium runs input before a 0 ms timer, so a key pressed just after a drop can
+# come before the drop's own timer (CI run 46433640071). Held until released, the key always does.
+HOLD_TIMERS_JS = """() => {
+  const st = window.setTimeout, held = [];
+  window.setTimeout = (fn, ms, ...a) => (ms ? st(fn, ms, ...a) : (held.push(() => fn(...a)), 0));
+  window.releaseTimers = () => { window.setTimeout = st; held.splice(0).forEach((f) => f()); };
+}"""
 
 
 @pytest.fixture(scope="module")
@@ -196,6 +203,7 @@ def test_a_right_click_edits_and_a_drag_moves_an_item_kept_after_a_reload(
         expect(_tab(c, "vitals").locator(".dke-grip")).to_have_count(1)
         bx, by = _centre(_tab(c, "approvals"))
         aw = _tab(c, "approvals").bounding_box()["width"]
+        c.page.evaluate(HOLD_TIMERS_JS)  # the drop's 0 ms timer waits until the key is pressed
         _drag(c, _tab(c, "vitals"), bx - aw / 2 + 4, by)  # onto Approvals' left half
         order = _order(c)
         assert order[:4] == ["chat", "brief", "vitals", "approvals"], order
@@ -208,6 +216,7 @@ def test_a_right_click_edits_and_a_drag_moves_an_item_kept_after_a_reload(
         _tab(c, "vitals").focus()  # after a drag the next press counts: Enter, the Move panel
         c.page.keyboard.press("Enter")
         expect(c.page.locator(".dke-keys")).to_be_visible()
+        c.page.evaluate("() => window.releaseTimers()")
         c.page.keyboard.press("Escape")  # closes the panel first, editing stays
         expect(c.page.locator(".dke-keys")).to_have_count(0)
         expect(c.page.locator("#dock.dke-edit")).to_have_count(1)

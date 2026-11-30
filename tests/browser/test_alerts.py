@@ -39,6 +39,7 @@ KEYS = [
     "job_failing", "clock_stopped", "brief_missed", "errors_piling", "spend_spike",  # R14 I0
     "deploy_changed", "backup_problem", "selfwatch_ok", "backup_ok",
     "outfit_ready", "outfit_changed", "laundry_overdue", "wardrobe_review",  # R13 I0
+    "nudge_posture",  # R8 S15: the posture coach's nudge
 ]  # fmt: skip
 # no switch (notify.models.NO_SWITCH): R7 I0 added an SOS sent and a phone linked
 FIXED = {"home_intruder", "home_hazard", "home_summary", "sos_sent", "phone_linked"}

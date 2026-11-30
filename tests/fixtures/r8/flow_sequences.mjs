@@ -14,6 +14,8 @@
 //   pilatesSession(o)       row 231: the mat sequence's steps in a given order (swaps, skips)
 //   taichiSession(o)        row 232: the form recorded once, then followed (tempo, a skipped step, injected jerks)
 //   danceSession(o)         row 236: a routine recorded once, then danced in time or off by an offset, in four styles
+import * as frame from './aspect.mjs';
+
 const STATIC = new URL('../../../src/jarvis/api/static/', import.meta.url);
 const BASE_AT = 1764300000; // 28 Nov 2026, unix seconds
 const LOADED = new Map();
@@ -38,9 +40,12 @@ function freeze(v) {
   return v;
 }
 /** One body's pose Result, as the driver hands it to a use case (data {points}, track, who); `setup` rides on it. */
+let ASPECT = 1; // R8.1 review: the frame's width / height that withAspect sets for one scenario
 export function res(points, t, setup) {
-  const r = { task: 'pose', v: 2, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true, data: freeze({ points }),
+  const seen = ASPECT === 1 ? points : points.map((q) => frame.point(q, ASPECT));
+  const r = { task: 'pose', v: 2, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true, data: freeze({ points: seen }),
     quality: Object.freeze({ light: 0.8, sharp: 0.8 }), t, track: 0, who: 'me' };
+  if (ASPECT !== 1) r.aspect = ASPECT;
   if (setup) r.setup = setup; // already frozen once by the caller (the same object on every Result)
   return Object.freeze(r);
 }
@@ -356,5 +361,21 @@ export function rowsOf(out) {
 export async function recordThenFollow(fn, rec, fol) {
   const recorded = await (fn === 'dance' ? danceSession : taichiSession)(Object.assign({ mode: 'record' }, rec));
   const followed = await (fn === 'dance' ? danceSession : taichiSession)(Object.assign({ mode: 'follow', reference: rowsOf(recorded) }, fol));
+  return [recorded, followed];
+}
+
+/** R8.1 review (aspect): scenario `name` with every Result seen through a frame k times as wide as it is high (the
+ *  SAME scene: x spread about the centre; `aspect` k on each Result). `recordThenFollow` takes [fn, rec, fol, kRec,
+ *  kFol]: the recording through one frame and the following through another. */
+const SCENES = Object.freeze({ yogaSession, balanceSession, pilatesSession, taichiSession, danceSession });
+export async function withAspect(k, name, o) {
+  if (!SCENES[name]) throw new Error(`no scenario ${name}`);
+  ASPECT = k;
+  try { return await SCENES[name](o); } finally { ASPECT = 1; }
+}
+export async function recordThenFollowAt(fn, rec, fol, kRec, kFol) {
+  const session = fn === 'dance' ? 'danceSession' : 'taichiSession';
+  const recorded = await withAspect(kRec, session, Object.assign({ mode: 'record' }, rec));
+  const followed = await withAspect(kFol, session, Object.assign({ mode: 'follow', reference: rowsOf(recorded) }, fol));
   return [recorded, followed];
 }

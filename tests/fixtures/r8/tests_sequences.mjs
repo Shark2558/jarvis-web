@@ -14,6 +14,7 @@
 //   mealSession(o)     row 247: bites at a table, things that are not bites, and another person in view
 import fs from 'node:fs';
 import vm from 'node:vm';
+import * as frame from './aspect.mjs';
 import * as handsFx from './hands.mjs';
 import * as posesFx from './poses.mjs';
 
@@ -40,9 +41,11 @@ function freeze(v) {
   if (v && typeof v === 'object') return Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)])));
   return v;
 }
+let ASPECT = 1; // R8.1 review: the frame's width / height that withAspect sets for one scenario
 export function res(task, data, t, extra) {
+  const seen = ASPECT === 1 ? data : frame.data(data, ASPECT);
   return freeze(Object.assign({ task, v: task === 'pose' ? 2 : 1, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true,
-    data, quality: { light: 0.8, sharp: 0.8 }, t }, extra || {}));
+    data: seen, quality: { light: 0.8, sharp: 0.8 }, t }, ASPECT === 1 ? {} : { aspect: ASPECT }, extra || {}));
 }
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -460,3 +463,12 @@ export async function registered(file) {
   return { id: u.id, tasks: u.tasks, onResult: typeof u.onResult, summary: typeof u.summary };
 }
 export const CONSTANTS = Object.freeze({ WALK_S, HALFWAY, BASE_AT, RAD });
+
+/** R8.1 review (aspect): scenario `name` with every Result seen through a frame k times as wide as it is high (the
+ *  SAME scene: x spread about the centre, the hands too; `aspect` k on each Result). */
+const SCENES = Object.freeze({ partnerSession, walkSession, sitStandSession, mealSession });
+export async function withAspect(k, name, o) {
+  if (!SCENES[name]) throw new Error(`no scenario ${name}`);
+  ASPECT = k;
+  try { return await SCENES[name](o); } finally { ASPECT = 1; }
+}

@@ -11,7 +11,7 @@
 // (a shallow rep is still a rep, so its depth can be judged); `reps` (row 132) counts only full reps.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; no page, network, storage or
 // camera; it imports only the shared geometry. Tally: jarvis.coach.usecases' FormTally (exercise, reps, clean, tips).
-import { angle, dist } from './console-coach-geom.js';
+import { angle, dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const SEEN = 0.5;
 const TIP_S = 4; // a tip stays on screen this long after its rep
@@ -35,7 +35,9 @@ const MODES = Object.freeze({
 const get = (o, k) => { const e = Object.entries(o || {}).find((x) => x[0] === k); return e ? e[1] : undefined; };
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
-const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const mid = (a, b) => (seen(a) && seen(b) ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : (seen(a) ? a : (seen(b) ? b : null)));
 const near = (p) => ([11, 13, 15, 23, 25, 27].filter((i) => seen(p.at(i))).length >= [12, 14, 16, 24, 26, 28].filter((i) => seen(p.at(i))).length ? 0 : 1);
 

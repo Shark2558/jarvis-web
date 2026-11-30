@@ -11,7 +11,7 @@
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' AgilityTally (marks, splits timed, best_s the fastest whole run, total_s all
 // the split time, the session's start and end). View: targets {lit, dots, hands}, big {n, word}, line, paused.
-import { dist } from './console-coach-geom.js';
+import { aspectOf, dist } from './console-coach-geom.js';
 
 const SEEN = 0.5;
 const R_DEFAULT = 0.05;
@@ -52,13 +52,13 @@ function begin(t, at, su) {
     lastRun: 0, missed: 0 };
 }
 
-function toward(s, f, t) { // running: the next mark's gate entered (or the one after it, the next one skipped)
+function toward(s, f, t, k) { // running: the next mark's gate entered (or the one after it, the next one skipped)
   const want = s.marks.at(s.next), after = s.next + 1 < s.marks.length ? s.marks.at(s.next + 1) : null;
-  const dw = dist(f, want), da = after ? dist(f, after) : Infinity;
-  const apart = after && dist(after, want) >= 2 * s.r && dist(after, s.marks.at(s.next - 1)) >= 2 * s.r;
+  const dw = dist(f, want, k), da = after ? dist(f, after, k) : Infinity;
+  const apart = after && dist(after, want, k) >= 2 * s.r && dist(after, s.marks.at(s.next - 1), k) >= 2 * s.r;
   const entered = dw <= s.r ? { d: dw, skip: 0 } : (apart && da <= s.r ? { d: da, skip: 1 } : null);
   if (!entered) return t - s.from > RUN_MAX_S ? Object.assign({}, s, { phase: 'wait', legs: [] }) : s;
-  const mark = s.marks.at(s.next + entered.skip), pd = s.prev ? dist(s.prev.f, mark) : NaN;
+  const mark = s.marks.at(s.next + entered.skip), pd = s.prev ? dist(s.prev.f, mark, k) : NaN;
   const tc = s.prev && pd > s.r ? cross({ t: s.prev.t, d: pd }, { t, d: entered.d }, s.r) : t;
   const split = Math.max(0, tc - s.from), legs = s.legs.concat([split]), next = s.next + 1 + entered.skip;
   const n = Object.assign({}, s, { from: tc, legs, next, splits: s.splits + 1, total: s.total + split, last: split,
@@ -78,17 +78,17 @@ function onResult(r, state) {
   let s = state && state.phase ? state : begin(t, at, setupOf(r));
   s = Object.assign({}, s, { t, at: Math.max(s.at, at), foot: { x: Math.round(f.x * 100) / 100, y: Math.round(f.y * 100) / 100 } });
   if (!s.ok) return s;
-  const d0 = dist(f, s.marks[0]);
+  const k = aspectOf(r), d0 = dist(f, s.marks[0], k); // R8.1 review (aspect): round gates on an upright phone
   if (s.phase === 'wait' || s.phase === 'done') {
     const on = d0 <= s.r, since = on ? (s.onSince < 0 ? t : s.onSince) : -1;
     const ready = on && t - since >= READY_S;
     s = Object.assign({}, s, { onSince: since, phase: ready ? 'ready' : s.phase });
   } else if (s.phase === 'ready' && d0 > s.r) {
-    const pd = s.prev ? dist(s.prev.f, s.marks[0]) : NaN;
+    const pd = s.prev ? dist(s.prev.f, s.marks[0], k) : NaN;
     const tc = s.prev && pd <= s.r ? cross({ t: s.prev.t, d: pd }, { t, d: d0 }, s.r) : t;
     s = Object.assign({}, s, { phase: 'run', from: tc, next: 1, legs: [], runMissed: 0 });
   } else if (s.phase === 'run') {
-    s = toward(s, f, t);
+    s = toward(s, f, t, k);
   }
   return Object.assign({}, s, { prev: { t, f } });
 }

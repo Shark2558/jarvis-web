@@ -7,7 +7,7 @@
 // the picture. The working arm is the one whose elbow has moved more; until one has, either hand leaving counts.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' BandTally (reps, prompts, the session's start and end).
-import { angle, reps } from './console-coach-geom.js';
+import { angle, aspectOf, reps } from './console-coach-geom.js';
 
 const SEEN = 0.5;
 const EDGE = 0.01; // a hand this close to the picture's edge has left it
@@ -23,7 +23,9 @@ const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (N
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
 const inside = (p) => seen(p) && p.x > EDGE && p.x < 1 - EDGE && p.y > EDGE && p.y < 1 - EDGE;
 const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
-const elbowOf = (p, a) => (seen(p.at(a.sh)) && seen(p.at(a.el)) && seen(p.at(a.wr)) ? angle(p.at(a.sh), p.at(a.el), p.at(a.wr)) : NaN);
+// R8.1 review (aspect): the elbow's angle through the Result's aspect (true on an upright phone); `inside` stays in the
+// picture's own units (0..1 of each side: its edge)
+const elbowOf = (p, a, k) => (seen(p.at(a.sh)) && seen(p.at(a.el)) && seen(p.at(a.wr)) ? angle(p.at(a.sh), p.at(a.el), p.at(a.wr), k) : NaN);
 
 function begin(t, at) {
   return { began: at, at, t, arms: [{ lo: 999, hi: -1, c: undefined }, { lo: 999, hi: -1, c: undefined }], outSince: -1, out: false, prompts: 0 };
@@ -34,9 +36,9 @@ function onResult(r, state) {
   const p = pointsOf(r);
   if (!p) return state;
   const t = clock(r), at = Number.isInteger(r.at) ? r.at : 0;
-  const s = state || begin(t, at);
+  const s = state || begin(t, at), wide = aspectOf(r);
   const arms = s.arms.map((a, k) => {
-    const e = elbowOf(p, ARMS.at(k));
+    const e = elbowOf(p, ARMS.at(k), wide);
     if (!Number.isFinite(e)) return a;
     return { lo: Math.min(a.lo, e), hi: Math.max(a.hi, e), c: reps(a.c, e, { down: LIMITS.down, up: LIMITS.up, t }) };
   });

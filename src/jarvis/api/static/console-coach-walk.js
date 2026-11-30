@@ -3,7 +3,8 @@
 // the tripod phone. He walks up and down a course whose length he types (the Workout pane's setup {course_m: 1..100},
 // a contract line for I1: live(..., {setup}) puts a use case's setup on its Results); without it nothing is counted.
 // The phone sees the course side on (his hips move across the frame) or from one end (he grows and shrinks): both are
-// watched, as his hips' x (frame widths) and as the log of his torso's length, each smoothed; whichever turns first
+// watched, as his hips' x (in the frame's height units: x times the Result's aspect, R8.1 review) and as the log of
+// his torso's length, each smoothed; whichever turns first
 // over a real length is the way the phone looks. A turn is a reversal of H_X (or H_Z) after a length of at least SPAN_X
 // (SPAN_Z), and never after less than half a usual length (a step back mid-course is not a turn). The six minutes start
 // with his first step; at six minutes the count stops: laps are the lengths he finished (the length he is on counts if
@@ -11,10 +12,10 @@
 // Practice, not a clinical test: fixed words only, never a judgement of the distance.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' WalkTestTally (course_m, laps, turns, metres, the session's start and end).
-import { dist, ema } from './console-coach-geom.js';
+import { aspectOf, dist, ema, scaled } from './console-coach-geom.js';
 
 const TEST_S = 360;
-const H_X = 0.05; // a turn: back this far across the frame (side on)
+const H_X = 0.05; // a turn: back this far across the frame, in its height (side on)
 const H_Z = 0.12; // ... or this much change of size, as a log (end on)
 const SPAN_X = 0.2; // a length is at least this (side on)
 const SPAN_Z = 0.4; // ... or this (end on: about one and a half times his size)
@@ -64,7 +65,8 @@ function courseOf(r) {
 }
 
 function signals(r) { // his hips across the frame, and the log of his size: NaN when not seen
-  const p = r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null;
+  // R8.1 review (aspect): the points in the frame's height units, so his size and his steps across are true upright
+  const p = r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null;
   if (!p) return null;
   const h = mid(p.at(23), p.at(24)), s = mid(p.at(11), p.at(12));
   const torso = h && s ? dist(h, s) : NaN;

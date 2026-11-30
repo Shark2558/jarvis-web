@@ -12,7 +12,7 @@
 // rate; a rise that never gets over STAND (a partial stand) is not counted. Practice, not a clinical test.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' SitToStandTally (in_30s, five_s, the session's start and end).
-import { angle, ema } from './console-coach-geom.js';
+import { angle, aspectOf, ema, scaled } from './console-coach-geom.js';
 
 const SEAT = 115; // degrees: seated under this
 const STAND = 160; // ... fully up over this
@@ -56,7 +56,8 @@ const median = (vs) => { const o = vs.slice().sort((a, b) => a - b); return o.le
 const between = (a, b, at) => (b.at(0) > a.at(0) ? a.at(1) + (b.at(1) - a.at(1)) * (at - a.at(0)) / (b.at(0) - a.at(0)) : b.at(1));
 
 function postureOf(r) { // the lesser of the hip and knee angles, on the side seen better; NaN when hidden
-  const p = r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null;
+  // R8.1 review (aspect): the points in the frame's height units, so the angles are true on an upright phone
+  const p = r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null;
   if (!p) return NaN;
   const sides = [[11, 23, 25, 27], [12, 24, 26, 28]].map((ids) => ({ ids, vis: Math.min(...ids.map((i) => seenOf(p.at(i)))) }));
   const best = sides.at(0).vis >= sides.at(1).vis ? sides.at(0) : sides.at(1);

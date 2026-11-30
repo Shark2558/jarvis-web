@@ -13,6 +13,7 @@
 //   jumpSession(o)      row 235: counter-movement jumps of set heights; soft, stiff and knees-in landings
 //   handstandSession(o) row 237: a kick-up, a hold, a drift past the limit, coming down; with or without support
 //   kettlebellSession(o) row 239: swings, each a hip hinge or a squat
+import * as frame from './aspect.mjs';
 import { drive } from './driver.mjs';
 
 const STATIC = new URL('../../../src/jarvis/api/static/', import.meta.url);
@@ -42,10 +43,12 @@ function freeze(v) {
 export async function emptySummary(file) { return plainOut((await useCase(file)).summary(undefined)); }
 /** One body's pose Result, as the driver hands it to a use case (pose v2 cut to one body); the pane's setup, when
  *  there is one, rides on it as `setup` (the driver's own rule: none for undefined or null). */
+let ASPECT = 1; // R8.1 review: the frame's width / height that withAspect sets for one scenario
 export function res(points, t, setup) {
-  const r = { task: 'pose', v: 2, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true,
-    data: { points }, quality: { light: 0.8, sharp: 0.8 }, track: 0, who: 'me', t };
-  return freeze(setup === undefined || setup === null ? r : Object.assign(r, { setup }));
+  const k = ASPECT, seen = k === 1 ? points : points.map((q) => frame.point(q, k));
+  const r = Object.assign({ task: 'pose', v: 2, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true,
+    data: { points: seen }, quality: { light: 0.8, sharp: 0.8 }, track: 0, who: 'me', t }, k === 1 ? {} : { aspect: k });
+  return freeze(setup === undefined || setup === null ? r : Object.assign(r, { setup: frame.setup(setup, k) }));
 }
 export function rng(seed0) { let s = (seed0 >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -433,4 +436,13 @@ export async function reboundJumps(o) {
     state = uc.onResult(res(draw(frontBody({ lift, drop }), { noise: 0.002, r }), tt), state);
   }
   return plainOut({ tally: uc.summary(state).tally });
+}
+
+/** R8.1 review (aspect): scenario `name` with every Result seen through a frame k times as wide as it is high (the
+ *  SAME scene: x and z spread about the centre, the marks he taps too; `aspect` k on each Result). */
+const SCENES = Object.freeze({ jumpSession, boxingSession, agilityRun, handstandSession, kettlebellSession });
+export async function withAspect(k, name, o) {
+  if (!SCENES[name]) throw new Error(`no scenario ${name}`);
+  ASPECT = k;
+  try { return await SCENES[name](o); } finally { ASPECT = 1; }
 }

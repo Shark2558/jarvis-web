@@ -12,7 +12,7 @@
 // camera; it imports only the shared geometry. Angles live in this body's state for a few seconds (memory only).
 // Tally: jarvis.coach.usecases' RepsTally (exercise, sets, reps, down_s, up_s, the session's start and end).
 // Time: a Result's `t` (seconds) when the engine gives one, else the page's clock less the frame's own look time.
-import { angle, dist } from './console-coach-geom.js';
+import { angle, dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const L = Object.freeze({ sh: 11, el: 13, wr: 15, hip: 23, kn: 25, an: 27 });
 const R = Object.freeze({ sh: 12, el: 14, wr: 16, hip: 24, kn: 26, an: 28 });
@@ -37,7 +37,9 @@ const NAMES = Object.freeze({ squat: WORDS[7], lunge: WORDS[8], push_up: WORDS[9
 const get = (o, k) => { const e = Object.entries(o || {}).find((x) => x[0] === k); return e ? e[1] : undefined; };
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
-const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const sideScore = (p, s) => [s.sh, s.el, s.wr, s.hip, s.kn, s.an].reduce((n, i) => n + (seen(p.at(i)) ? 1 : 0), 0);
 const mid = (a, b) => (seen(a) && seen(b) ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : (seen(a) ? a : (seen(b) ? b : null)));
 const round1 = (v) => Math.round(v * 10) / 10;

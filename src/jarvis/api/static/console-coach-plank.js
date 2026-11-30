@@ -6,7 +6,7 @@
 // it for a second is one sag, above it one pike; each is said once, as a fixed tip. The longest hold is kept.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' PlankTally (hold_s, sags, pikes, the session's start and end).
-import { angle, dist } from './console-coach-geom.js';
+import { angle, dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const SEEN = 0.5;
 const BEND = 10; // degrees off the straight line before it counts
@@ -19,7 +19,9 @@ const WORDS = Object.freeze([
 
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
-const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const round1 = (v) => Math.round(v * 10) / 10;
 
 function plankOf(p) { // null when not in a plank; else the line's bend (+ hips low, - hips high)

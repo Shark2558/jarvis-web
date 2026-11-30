@@ -18,7 +18,7 @@
 // only what came before: never a partner's angle.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' PartnerStretchTally (stretches, hold_s in all, range_deg the best).
-import { angle, dist, ema, hold } from './console-coach-geom.js';
+import { angle, aspectOf, dist, ema, hold, scaled } from './console-coach-geom.js';
 
 const OWNER_FRAMES = 5; // Results in a row alone in view before a body is taken as his
 const OWNER_WINDOW_S = 20; // ... and only this soon after his consent tap
@@ -66,7 +66,9 @@ const STOP = Object.freeze(line(WORDS.hurts));
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const atOf = (r) => (Number.isInteger(r.at) ? r.at : 0);
 const round1 = (v) => Math.round(v * 10) / 10;
-const pointsOf = (r) => (r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r.ok && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const seenOf = (q) => (q && Number.isFinite(q.x) && Number.isFinite(q.y) ? (Number.isFinite(q.visibility) ? q.visibility : 1) : 0);
 const mid = (a, b) => (seenOf(a) >= SEEN && seenOf(b) >= SEEN ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null);
 const hips = (p) => mid(p.at(23), p.at(24));

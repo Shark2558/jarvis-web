@@ -9,13 +9,13 @@
 // do) the count pauses and says so; he angles the phone at himself. A bite while paused is never counted.
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' MealTally (bites, minutes, per_minute, the session's start and end).
-import { dist } from './console-coach-geom.js';
+import { aspectOf, dist, scaled } from './console-coach-geom.js';
 
 const NEAR = 0.4; // shoulder widths from his lips: a hand at his mouth
 const FAR = 0.75; // ... and gone again
 const DWELL_S = 0.2; // at his mouth this long is a bite
 const STALE_S = 0.6; // with no Result of his body for this long, the count pauses
-const MIN_WIDTH = 0.04; // frame units: shoulders closer than this are not seen side by side
+const MIN_WIDTH = 0.04; // the frame's height units: shoulders closer than this are not seen side by side
 const PACE_BITES = 5; // the recent pace: over his last few bites
 const FAST_PER_MIN = 6; // a quick recent pace: one gentle tip
 const SEEN = 0.5;
@@ -68,7 +68,9 @@ function gesture(s, d, t) { // far -> near (the hand at his lips) -> a bite afte
 }
 
 function fromPose(s, r, t) {
-  const p = r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null;
+  // R8.1 review (aspect): each Result's points in the frame's height units, so the hand-to-mouth distance and his
+  // shoulders' width are true on an upright phone (the hands' Results are scaled by their own aspect)
+  const p = r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null;
   if (!p) return s;
   const mouth = mid(p.at(9), p.at(10)) || (seen(p.at(0)) ? { x: p.at(0).x, y: p.at(0).y } : null);
   const width = widthOf(p, s.width);
@@ -80,7 +82,7 @@ function fromPose(s, r, t) {
 function fromHands(s, r, t) {
   const hands = r.data && Array.isArray(r.data.hands) ? r.data.hands : [];
   if (!s.mouth || !(s.width > 0) || s.poseT === null || t - s.poseT > STALE_S) return s;
-  const pts = hands.flatMap((h) => (h && Array.isArray(h.points) ? h.points : []));
+  const pts = scaled(hands.flatMap((h) => (h && Array.isArray(h.points) ? h.points : [])), aspectOf(r));
   return pts.length ? gesture(s, nearest(pts, s.mouth) / s.width, t) : s;
 }
 

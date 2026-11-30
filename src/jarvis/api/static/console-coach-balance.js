@@ -8,7 +8,7 @@
 // hold, after its first half second, over the torso's length, scored 0 (still) .. 100 (a lot). Tally:
 // jarvis.coach.usecases' BalanceTally -- the longest hold's standing side, seconds and sway. A use case, held to the guard
 // (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared geometry.
-import { angle, dist, ema } from './console-coach-geom.js';
+import { angle, dist, ema, aspectOf, scaled } from './console-coach-geom.js';
 
 const WORDS = Object.freeze({
   lift: 'Lift one foot and hold it off the floor.',
@@ -29,7 +29,9 @@ const LOG_MAX = 20;
 
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
-const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const round1 = (v) => Math.round(v * 10) / 10;
 

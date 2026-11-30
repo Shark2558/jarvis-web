@@ -9,7 +9,7 @@
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' KettlebellTally (swings, hinge: the share of swings that were hinges, 0..100,
 // the session's start and end). View: big {n, word}, targets {lit, dots, hands}, bar {n, word}, tip, line.
-import { angle, dist, reps } from './console-coach-geom.js';
+import { angle, aspectOf, dist, reps, scaled } from './console-coach-geom.js';
 
 const SEEN = 0.5;
 const LIMITS = Object.freeze({ down: -0.8, up: -0.55 }); // the bell's height to the shoulders, in torso lengths
@@ -33,10 +33,13 @@ function begin(t, at) {
 }
 
 function onResult(r, state) {
-  const p = pointsOf(r);
-  if (!p) return state;
+  const seenIn = pointsOf(r);
+  if (!seenIn) return state;
+  // R8.1 review (aspect): the body's lengths and angles in the frame's height units (true on an upright phone); the
+  // bell's path (`dot`) stays in the picture's own units, where the view draws it
+  const p = scaled(seenIn, aspectOf(r)), dot = mid(seenIn[15], seenIn[16]);
   const sh = mid(p[11], p[12]), hip = mid(p[23], p[24]), kn = mid(p[25], p[26]), an = mid(p[27], p[28]), bell = mid(p[15], p[16]);
-  if (!sh || !hip || !bell) return state;
+  if (!sh || !hip || !bell || !dot) return state;
   const torso = dist(sh, hip);
   if (!(torso > 0)) return state;
   const t = clock(r), at = Number.isInteger(r.at) ? r.at : 0;
@@ -45,8 +48,8 @@ function onResult(r, state) {
   const hipFlex = kn ? 180 - angle(sh, hip, kn) : NaN, kneeFlex = kn && an ? 180 - angle(hip, kn, an) : NaN;
   let bottom = s.bottom;
   if (c.phase === 'down' && Number.isFinite(hipFlex) && (!bottom || hipFlex > bottom.hip)) bottom = { hip: hipFlex, knee: kneeFlex };
-  const path = s.path.concat([{ x: round2(bell.x), y: round2(bell.y) }]).slice(-PATH_MAX);
-  const n = Object.assign({}, s, { t, at: Math.max(s.at, at), c, bottom, path, bell: { x: round2(bell.x), y: round2(bell.y) } });
+  const path = s.path.concat([{ x: round2(dot.x), y: round2(dot.y) }]).slice(-PATH_MAX);
+  const n = Object.assign({}, s, { t, at: Math.max(s.at, at), c, bottom, path, bell: { x: round2(dot.x), y: round2(dot.y) } });
   if (!s.c || c.count === s.c.count) return n;
   const hinge = !!bottom && bottom.hip >= HINGE_MIN && bottom.knee < HINGE_RATIO * bottom.hip;
   return Object.assign({}, n, { swings: s.swings + 1, hinges: s.hinges + (hinge ? 1 : 0), lastHinge: hinge, bottom: null });

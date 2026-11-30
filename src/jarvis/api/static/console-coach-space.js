@@ -4,7 +4,11 @@
 // he will exercise; the space is his width plus half his height on each side, from his knees down to the floor. A thing
 // from the fixed list below whose box reaches into that space (score 0.4 or more) is in the way; the nearest one is
 // named. The verdict waits for three looks and names a thing only when two of the last three saw it.
-// A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports nothing.
+// A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
+// geometry. R8.1 review (aspect): his space (half his HEIGHT each side) and the boxes are in the frame's height units
+// (x times each Result's aspect), so on an upright phone the space is as wide as in a square frame.
+import { aspectOf, scaled } from './console-coach-geom.js';
+
 const SEEN = 0.5;
 const SCORE = 0.4;
 const LOOKS = 3;
@@ -32,11 +36,12 @@ function spaceOf(points) { // his space: x from .. to, and the floor from his kn
   return { x0: Math.min(...xs) - h / 2, x1: Math.max(...xs) + h / 2, floor: knee, cx: (Math.min(...xs) + Math.max(...xs)) / 2 };
 }
 
-function inWay(things, sp) { // the labels in his space, nearest first
+function inWay(things, sp, k) { // the labels in his space, nearest first (a box's x and width times the aspect k)
   return things
     .filter((o) => o && get(NAMES, o.label) && o.score >= SCORE && o.box)
-    .filter((o) => o.box.x < sp.x1 && o.box.x + o.box.w > sp.x0 && o.box.y + o.box.h >= sp.floor)
-    .map((o) => ({ label: o.label, d: Math.abs(o.box.x + o.box.w / 2 - sp.cx) }))
+    .map((o) => ({ label: o.label, x: o.box.x * k, w: o.box.w * k, y: o.box.y, h: o.box.h }))
+    .filter((o) => o.x < sp.x1 && o.x + o.w > sp.x0 && o.y + o.h >= sp.floor)
+    .map((o) => ({ label: o.label, d: Math.abs(o.x + o.w / 2 - sp.cx) }))
     .sort((a, b) => a.d - b.d)
     .map((o) => o.label);
 }
@@ -44,9 +49,9 @@ function inWay(things, sp) { // the labels in his space, nearest first
 function onResult(r, state) {
   if (!r || !r.ok || !r.data) return state;
   const s = state || { space: null, looks: [] };
-  if (r.task === 'pose' && Array.isArray(r.data.points) && r.data.points.length === 33) return Object.assign({}, s, { space: spaceOf(r.data.points) || s.space });
+  if (r.task === 'pose' && Array.isArray(r.data.points) && r.data.points.length === 33) return Object.assign({}, s, { space: spaceOf(scaled(r.data.points, aspectOf(r))) || s.space });
   if (r.task !== 'objects' || !s.space || !Array.isArray(r.data.objects)) return s;
-  return Object.assign({}, s, { looks: s.looks.concat([inWay(r.data.objects, s.space)]).slice(-LOOKS) });
+  return Object.assign({}, s, { looks: s.looks.concat([inWay(r.data.objects, s.space, aspectOf(r))]).slice(-LOOKS) });
 }
 
 function verdict(looks) { // '' clear, else the nearest thing two of the last three looks saw

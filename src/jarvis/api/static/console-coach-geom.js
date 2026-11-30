@@ -2,7 +2,7 @@
 // needs a contract line in docs/plans/r8-integration/I0-SEAMS.md). The coaches' shared geometry, PURE: numbers in,
 // numbers out; no page, no network, no storage, no camera, no engine (tests/test_r8_console_seams.py holds it to the
 // use-case guard, `export` aside). A use case imports what it needs:
-//   import { angle, dist, ema, reps, hold, sway, sequence, aspectOf } from './console-coach-geom.js';
+//   import { angle, dist, ema, reps, hold, sway, sequence, aspectOf, scaled } from './console-coach-geom.js';
 // Points are the engine's {x, y, z, visibility} (pose, 0..1 of the frame) or {x, y, z} (hands). Times are seconds.
 // Every function returns a NEW object; nothing is changed in place.
 //   angle(a, b, c, aspect?)        the angle at b, in degrees 0..180 (NaN when a point is missing or two coincide)
@@ -11,6 +11,10 @@
 //                                  height): x is scaled by it, so a portrait phone's angles are true; 1 when not given
 //   aspectOf(r)                    R8 review (contract line): a Result's own aspect, 0.2..5, else 1 (for a coach that
 //                                  scales its points itself, such as a hand's 3D bends: x and z both by it)
+//   scaled(points, aspect)         R8.1 review (contract line): the points in the frame's height units, x (and z, which
+//                                  MediaPipe gives on x's scale) times the aspect (0.2..5, else 1): every angle, length and
+//                                  direction from them is then true on an upright phone. A new array of new points; a
+//                                  missing point stays missing; not an array -> []
 //   ema(prev, value, k)            exponential smoothing; prev undefined starts at value; k 0..1 (the new value's weight)
 //   reps(state, value, {down, up}) a rep counter on one number (an angle): a rep is a dip below `down` then a rise above
 //                                  `up` (down < up, so a value between them changes nothing); -> {phase, count, at,
@@ -25,6 +29,13 @@ const wide = (aspect) => (Number.isFinite(aspect) && aspect >= 0.2 && aspect <= 
 
 export function aspectOf(r) {
   return wide(r && typeof r === 'object' ? r.aspect : undefined);
+}
+
+export function scaled(points, aspect) {
+  const k = wide(aspect);
+  if (!Array.isArray(points)) return [];
+  return points.map((p) => (p && typeof p === 'object'
+    ? Object.assign({}, p, Number.isFinite(p.x) ? { x: p.x * k } : {}, Number.isFinite(p.z) ? { z: p.z * k } : {}) : p));
 }
 
 export function angle(a, b, c, aspect) {

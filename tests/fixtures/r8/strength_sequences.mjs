@@ -13,6 +13,9 @@
 //   bandSession(o)          row 219: band reps, the holding hand leaving the frame
 //   plankSession(o)         row 222: a plank held, with sags and pikes injected
 //   spaceCheck(o)           row 223: object lists in front of a body: clear, or the thing to move
+//   withAspect(k, name, o)  R8.1 review (aspect): a scenario's SAME scene through a frame k wide (aspect.mjs)
+import * as frame from './aspect.mjs';
+
 const STATIC = new URL('../../../src/jarvis/api/static/', import.meta.url);
 const BASE_AT = 1764300000; // 28 Nov 2026, unix seconds
 const LOADED = new Map();
@@ -36,9 +39,11 @@ function freeze(v) {
   if (v && typeof v === 'object') return Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)])));
   return v;
 }
+let ASPECT = 1; // R8.1 review: the frame's width / height that withAspect sets for one scenario
 export function res(task, data, t) {
-  return freeze({ task, v: task === 'pose' ? 2 : 1, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true, data,
-    quality: { light: 0.8, sharp: 0.8 }, t });
+  const seen = ASPECT === 1 ? data : frame.data(data, ASPECT);
+  return freeze(Object.assign({ task, v: task === 'pose' ? 2 : 1, at: BASE_AT + Math.floor(t), ms: 20, device: 'phone', ok: true,
+    data: seen, quality: { light: 0.8, sharp: 0.8 }, t }, ASPECT === 1 ? {} : { aspect: ASPECT }));
 }
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const plainOut = (v) => JSON.parse(JSON.stringify(v));
@@ -278,6 +283,13 @@ export async function spaceCheck(o) {
 
 
 const SESSIONS = Object.freeze({ repsSession, formSession, warmupSession, bandSession, plankSession, spaceCheck });
+/** R8.1 review (aspect): scenario `name` with every Result seen through a frame k times as wide as it is high (the
+ *  SAME scene: x spread about the centre, the boxes too; `aspect` k on each Result). */
+export async function withAspect(k, name, o) {
+  if (!SESSIONS[name]) throw new Error(`no scenario ${name}`);
+  ASPECT = k;
+  try { return await SESSIONS[name](o); } finally { ASPECT = 1; }
+}
 /** Many scenarios in one Node run: [[name, options], ...] -> their results, in order. */
 export async function many(calls) {
   const out = [];

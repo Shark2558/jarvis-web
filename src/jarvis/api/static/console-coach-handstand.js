@@ -14,7 +14,7 @@
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, {view, tally} out; it imports only the shared
 // geometry. Tally: jarvis.coach.usecases' HandstandTally (support, hold_s the best hold, drifts, the session's start and
 // end). View: timer {s, word}, line, tip, paused.
-import { dist } from './console-coach-geom.js';
+import { dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const SEEN = 0.3; // upside down, the model is less sure: a lower bar to see a point at all
 const SUPPORTS = Object.freeze(['wall', 'spotter']);
@@ -37,7 +37,9 @@ const WORDS = Object.freeze([
 const clock = (r) => (Number.isFinite(r.t) ? r.t : performance.now() / 1000 - (Number(r.ms) || 0) / 1000);
 const wall = () => performance.now() / 1000;
 const seen = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && !(p.visibility < SEEN);
-const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? r.data.points : null);
+// R8.1 review (aspect): the points come in the frame's height units (geom's `scaled` by the Result's `aspect`), so
+// every angle, length and direction below is true on an upright phone, whatever x and y are mixed.
+const pointsOf = (r) => (r && r.ok && r.task === 'pose' && r.data && Array.isArray(r.data.points) && r.data.points.length === 33 ? scaled(r.data.points, aspectOf(r)) : null);
 const mid = (a, b) => (seen(a) && seen(b) ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : (seen(a) ? a : (seen(b) ? b : null)));
 const secs = (v) => Math.round(v * 10) / 10;
 function setupOf(r) { // the support he confirmed (r.setup), else null: nothing is timed without it

@@ -400,7 +400,10 @@ def test_each_session_passes_its_setup_through_live(
         r.start("Handstand")
         lead.get_by_role("button", name="A spotter with me").click()
         until(r.page, lambda: r.live() and len(_lives(r)) == 1, "the handstand look")
-        assert _lives(r)[0]["setup"] == {"support": "spotter"} and _lives(r)[0]["uses"][0] == "handstand"
+        assert (
+            _lives(r)[0]["setup"] == {"support": "spotter"}
+            and _lives(r)[0]["uses"][0] == "handstand"
+        )
         _stop(r)
         r.start("Shadowboxing")
         until(r.page, lambda: "Which foot is in front" in r.text(), "the stance question")
@@ -418,7 +421,8 @@ def test_each_session_passes_its_setup_through_live(
         video = lead.locator(".r8-markpick video.r8-anchorpick")
         video.wait_for()
         done = lead.get_by_role("button", name="Done: start")
-        assert done.is_disabled() and len(_lives(r)) == 3  # two marks at least, and nothing looks yet
+        # two marks at least, and nothing looks yet
+        assert done.is_disabled() and len(_lives(r)) == 3
         box = video.bounding_box()
         assert box is not None
         video.click(position={"x": box["width"] * 0.25, "y": box["height"] * 0.5})
@@ -502,7 +506,11 @@ def test_a_recording_is_put_to_routines_and_a_recorded_form_is_followed(
         assert [row for c in setup["chunks"] for row in c] == body["angles"]
         _stop(r)
         until(r.page, lambda: len(r.posts) == 1, "the follow tally")
-        assert r.posts[0]["use"] == "tai-chi" and "record" not in r.posts[0]["tally"] and len(r.puts) == 1
+        assert (
+            r.posts[0]["use"] == "tai-chi"
+            and "record" not in r.posts[0]["tally"]
+            and len(r.puts) == 1
+        )
     finally:
         r.c.close()
 
@@ -518,15 +526,23 @@ def test_the_body_lines_are_drawn_here_and_no_point_leaves_the_page(
           navigator.sendBeacon = keep('beacon'); window.WebSocket = function (u) { keep('ws')(u); throw new Error('no'); }; }""")
         r.start("Squats")
         fig = r.page.locator("#p-camera .r8-view.figs svg.r8-body")
-        until(r.page, lambda: fig.count() == 1 and fig.locator("path.bone").count() == 1, "the body lines")
+        until(
+            r.page,
+            lambda: fig.count() == 1 and fig.locator("path.bone").count() == 1,
+            "the body lines",
+        )
         assert fig.locator("circle.joint").count() == 12 and fig.locator("circle.head").count() == 1
-        assert "BODY LINES ONLY" in r.text().upper() and "the picture stays on this phone" in r.text()
+        assert (
+            "BODY LINES ONLY \u00b7 THE PICTURE STAYS ON THIS PHONE" in r.text().upper()
+        )  # caption: upper case
         assert _lives(r)[0]["uses"] == ["reps", "form", "body-lines"]
         r.page.wait_for_timeout(1500)  # several looks' worth of frames
         _stop(r)
         until(r.page, lambda: len(r.posts) == 2, "the tallies")
         assert fig.count() == 0 and r.page.locator("#p-camera svg.r8-body *").count() == 0
-        sent = [b.decode("utf-8", "replace") for _, _, b in r.reqs] + list(r.page.evaluate("window.__sent"))
+        sent = [b.decode("utf-8", "replace") for _, _, b in r.reqs] + list(
+            r.page.evaluate("window.__sent")
+        )
         stored = r.page.evaluate(
             "() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])"
         )
@@ -581,7 +597,11 @@ def test_the_workout_pane_passes_the_visual_gate(
             r.start("Warm-up")
             until(r.page, lambda: "Reach overhead" in r.text(), "the checklist")
         if state == "session":
-            until(r.page, lambda: r.page.locator("#p-camera .r8-view.figs").count() == 1, "the body lines")
+            until(
+                r.page,
+                lambda: r.page.locator("#p-camera .r8-view.figs").count() == 1,
+                "the body lines",
+            )
         if state == "course":
             r.page.locator("#p-camera label.seg-opt", has_text="More").click()
             r.start("Six-minute walk")
@@ -603,6 +623,10 @@ def test_the_workout_pane_passes_the_visual_gate(
         if shots:
             Path(shots).mkdir(parents=True, exist_ok=True)
             r.page.locator("#p-camera .pbody").evaluate("(el) => { el.scrollTop = 0; }")
+            if state in ("course", "routine"):  # R8.1 I1: the question he answers before it starts
+                r.page.locator("#p-camera .r8-confirm").evaluate(
+                    "(el) => el.scrollIntoView({block: 'center'})"
+                )
             r.page.screenshot(path=str(Path(shots) / f"workout-{state}-{size}-{surface}.png"))
         assert r.c.errors == [] and r.c.csp_violations() == []
     finally:

@@ -22,10 +22,12 @@ WALL = {"support": "wall"}
 
 
 def _code(name: str) -> str:
-    return re.sub(r"//[^\n]*|/\*.*?\*/", "", (STATIC / name).read_text(encoding="utf-8"), flags=re.S)
+    return re.sub(
+        r"//[^\n]*|/\*.*?\*/", "", (STATIC / name).read_text(encoding="utf-8"), flags=re.S
+    )
 
 
-# ---- the setup channel through the real driver ----------------------------------------------------
+# ---- the setup channel through the real driver ---------------------------------------------------
 def test_a_handstand_through_the_real_driver_times_nothing_without_a_wall_or_a_spotter() -> None:
     for setup in (None, {}, {"support": "nobody"}, {"stance": "southpaw"}):
         out = run_node(DYNAMIC, "mod.handstandDriver", {"hold": 10, "setup": setup})
@@ -50,7 +52,11 @@ def test_a_handstand_through_the_real_driver_holds_once_the_pane_passes_its_supp
 
 
 def test_g_reads_the_setup_from_each_result_never_from_a_first_state() -> None:
-    for name in ("console-coach-handstand.js", "console-coach-agility.js", "console-coach-boxing.js"):
+    for name in (
+        "console-coach-handstand.js",
+        "console-coach-agility.js",
+        "console-coach-boxing.js",
+    ):
         code = _code(name)
         assert "r.setup" in code, name
         assert "state.setup" not in code, name
@@ -63,11 +69,13 @@ def test_the_partner_driver_passes_the_consent_through_the_real_live() -> None:
     assert "Object.assign({}, r, { setup })" not in body  # no pass-through stands in for the driver
 
 
-# ---- the evals ------------------------------------------------------------------------------------
+# ---- the evals -----------------------------------------------------------------------------------
 def test_the_four_r81_evals_are_gated_in_the_mock_run() -> None:
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("run_all_mock_r81", ROOT / "evals" / "run_all_mock.py")
+    spec = importlib.util.spec_from_file_location(
+        "run_all_mock_r81", ROOT / "evals" / "run_all_mock.py"
+    )
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

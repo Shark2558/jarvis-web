@@ -97,7 +97,7 @@ def test_a_follow_up_release_with_no_plan_of_its_own_is_told_by_its_parents(
     tmp_path: Path,
 ) -> None:
     # R8.1 I1: one plan, two pull requests (r8-vision.md covers R8 and R8.1): at 8.1.0 the parent's
-    # plan is this release's own, ahead of a newer number (R18); a release with its own plan keeps it
+    # plan is this release's own, ahead of a newer number (R18); a release with a plan keeps it
     d = tmp_path / "docs" / "plans"
     d.mkdir(parents=True)
     (d / "r8-vision.md").write_text("# R8 and R8.1 -- Vision: the plan\n", encoding="utf-8")
@@ -110,7 +110,10 @@ def test_a_follow_up_release_with_no_plan_of_its_own_is_told_by_its_parents(
     assert plans.plan_paths(r) == ("docs/plans/r8-vision.md", "docs/plans/r18-calls.md")
     (d / "r8-1-coach.md").write_text("# R8.1 -- its own plan\n", encoding="utf-8")
     again = Repo.from_dir(tmp_path, sha="c" * 40, committed_at=COMMIT_DATE)
-    assert plans.own_label(again) == "R8.1" and plans.plan_paths(again)[0] == "docs/plans/r8-1-coach.md"
+    assert (
+        plans.own_label(again) == "R8.1"
+        and plans.plan_paths(again)[0] == "docs/plans/r8-1-coach.md"
+    )
     init.write_text('__version__ = "18.0.0"\n', encoding="utf-8")
     r18 = Repo.from_dir(tmp_path, sha="c" * 40, committed_at=COMMIT_DATE)
     assert plans.own_label(r18) == "R18" and plans.plan_paths(r18)[0] == "docs/plans/r18-calls.md"
@@ -231,8 +234,8 @@ def test_the_real_plans_parse(tmp_path: Path) -> None:
     r = Repo.from_git(ROOT)
     read = plans.read_plans(r, default_scrubber())
     # R7 I0 seam 2: the release is named from the repository's own version (R8.1: 8.1.0 -> R8.1,
-    # told by R8's plan, own_label; 8.0.0 -> R8, 18.0.0 -> R18 at R18) and its plan comes first, then the rest
-    # newest first (by number: R18 first); R6's own decisions are still read
+    # told by R8's plan, own_label; 8.0.0 -> R8, 18.0.0 -> R18 at R18) and its plan comes first,
+    # then the rest newest first (by number: R18 first); R6's own decisions are still read
     assert read[0].path == "docs/plans/r8-vision.md" and read[0].label == "R8"
     assert [p.path for p in read[1:3]] == [
         "docs/plans/r18-calls.md",

@@ -415,11 +415,11 @@ async function draw(view, seen) {
   of('checklist').slice(0, 1).forEach((w) => mid.push(checks(w)));
   const extra = of('pacer').concat(of('targets'));
   if (extra.length) { const box = mk('div', 'r8-extra'); try { (await VIEW()).render(box, extra); } catch (_) {} mid.push(box); }
-  const figs = !mid.length && !!seen && !!S.run && !S.run.sess.noLines && L.on && fresh(performance.now()) > 0; // R8.1 I1
+  const figs = !mid.length && !!S.run && !S.run.sess.noLines && L.on && fresh(performance.now()) > 0; // R8.1 I1: a body drawn
   if (!mid.length && !figs) mid.push(mk('p', 'r8-lead', seen ? WORDS.inViewN(seen) : WORDS.nobody));
   el.mid.replaceChildren(...mid);
   el.view.classList.toggle('figs', figs);
-  if (figs) el.view.setAttribute('aria-label', WORDS.linesCap + ': ' + WORDS.inViewN(seen));
+  if (figs) el.view.setAttribute('aria-label', WORDS.linesCap + ': ' + WORDS.inViewN(Math.max(seen, L.bodies.size)));
   else el.view.removeAttribute('aria-label');
   el.cap.textContent = figs ? WORDS.linesCap : WORDS.cap;
   if (figs && !L.frame) L.frame = requestAnimationFrame(drawLines);

@@ -5,7 +5,7 @@ written_on: 2026-11-30
 sources:
   "src/jarvis/api/camera_spots.py": "56499ba36f20c415"
   "src/jarvis/api/static/console-camera-panel.js": "aa6ebd2a0f798da7"
-  "src/jarvis/api/static/console-camera-setup.js": "aac0db3fd0130535"
+  "src/jarvis/api/static/console-camera-setup.js": "ab800139ca5c37f9"
   "src/jarvis/api/static/console-camera.js": "246204617846e6f1"
   "src/jarvis/api/static/console.html": "6bf7eb0ad6bc821c"
 ---

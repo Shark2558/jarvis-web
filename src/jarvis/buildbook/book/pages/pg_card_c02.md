@@ -153,7 +153,7 @@ sources:
   "src/jarvis/api/static/console-calls.js": "5820e269aee5d868"
   "src/jarvis/api/static/console-camera-panel.js": "aa6ebd2a0f798da7"
   "src/jarvis/api/static/console-camera-setup.css": "a183498223c4ac9c"
-  "src/jarvis/api/static/console-camera-setup.js": "aac0db3fd0130535"
+  "src/jarvis/api/static/console-camera-setup.js": "ab800139ca5c37f9"
   "src/jarvis/api/static/console-camera.css": "72ea4c702c5d58d6"
   "src/jarvis/api/static/console-camera.js": "246204617846e6f1"
   "src/jarvis/api/static/console-coach-agility.js": "1dd4908560ec15ef"

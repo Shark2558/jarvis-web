@@ -2,7 +2,7 @@
 # G3, plan review H5, M7): ONE rule for the guide's references and ONE list of outside services.
 # `buildbook/gen/refs.py` is `scripts/arch_files.py`'s resolver, moved unchanged (the guide's check
 # calls it); `buildbook/gen/services.py` is `scripts/arch_inventory.py`'s services half, moved
-# unchanged (the coverage checker calls it). The real guide: every reference resolves, 35 services
+# unchanged (the coverage checker calls it). The real guide: every reference resolves, 36 services
 # (R18: the inventory reads `Settings`' jarvis base class too, as `gen/code.py` does).
 from __future__ import annotations
 
@@ -87,16 +87,16 @@ def test_every_reference_of_the_real_guide_resolves() -> None:
     cov = _script("arch_coverage")
     text = (ROOT / cov.GUIDE).read_text(encoding="utf-8")
     cards = cov.cards(cov._section(text, "Component catalogue"))
-    assert len(cards) == 83  # R18: C74-C78; R5.2: C79-C83
+    assert len(cards) == 90  # R18: C74-C78; R5.2: C79-C83; R8: C84-C90
     found = [
         (c.name, s, p) for c in cards for s, p in refs.resolve(ROOT, c.fields["Where in the code"])
     ]
     assert len(found) > 600 and [f for f in found if f[2] is None] == []
 
 
-def test_the_real_repository_has_the_coverage_checkers_35_services() -> None:
+def test_the_real_repository_has_the_coverage_checkers_36_services() -> None:
     got = services.inventory(ROOT)
-    assert len(got.names) == 35 and got.problems == ()
+    assert len(got.names) == 36 and got.problems == ()
     assert {"Anthropic", "Gemini", "Telegram", "Firestore"} <= set(got.names)
     # R18: Azure, Sarvam and Bhashini by their `config_calls.py` settings, Hugging Face by its host
     assert {"Microsoft Azure Speech", "Sarvam", "Bhashini", "Hugging Face"} <= set(got.names)

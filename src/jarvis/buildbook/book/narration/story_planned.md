@@ -1,18 +1,19 @@
 ---
 chapter: story_planned
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVI
+written_on: 2026-11-30
 pages:
-  "pg_chapter_planned": "35087db2ea05e3da"
+  "pg_chapter_planned": "8cb4f7b26c8b303f"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
 - Every other page of this book describes the code as it runs now. This one looks ahead.
-- But first, what has just left the list: this release, {{fact:release.label}}, Your voice, is built.
-- It brings a speech kit on your laptop, a voice session that tunes listening to you, your own Hey Jarvis and a speaker check.
-- Next come the home cameras with the first home vision uses, then the release after it in your order, then the kitchen vision uses.
-- Later come care, a fitness coach, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
-- A few things wait from the voice release: a voice and Indian-language engines for the laptop kit, and the speaker check's model file.
+- But first, what has just left the list: this release, {{fact:release.label}}, Vision core and your desk camera, is built.
+- It brings the vision engine on your devices, camera setup with the no-cloud check, posture and your day, and the desk coaches.
+- It also brings home vision on the laptop, tracking everyone or just one person, and a bar you arrange yourself.
+- Next comes the fitness coach at your workout spot, then the kitchen vision uses.
+- Later come care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
+- A few things wait from this release: the model files' pins, the object model's licence, and a try on the real home camera.
 - And before any public launch, your own wake-word model, with freely licensed parts under it.
 - None of it is built yet, and plans can change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
@@ -20,46 +21,42 @@ pages:
 - Its roadmap lists the next releases in the order you set, with what each one holds, and says plainly that nothing in it is built.
 - Each release also has its own plan, which says what it holds and what it leaves for later.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
-- [node:built] It starts with {{fact:release.label}}, built: your voice.
-- Its plan holds the laptop speech kit, and a voice session that compares listening engines on your voice and learns your mishearings.
-- It also holds your own Hey Jarvis, in two stages, and a speaker check on each device that never approves anything.
+- [node:built] It starts with {{fact:release.label}}, built: your desk camera.
+- Its plan holds the desk camera's coaches, camera setup with its off switches and the no-cloud check, the home laptop's vision, tracking and your own bar.
 - The guide's cards for these parts call them built and joined, though not yet deployed, so this book describes them as built.
-- [edge:built>left] The plan's change log records what the build set aside for later.
-- [node:left] The voice parts under a copyleft licence were left out, and so were the Indian-language engines that need PyTorch.
-- So JARVIS's voice stays Google's, and Indian languages use the cloud options that pass the calls' language check.
-- The guide adds that the speaker check's model slot is still empty.
-- [edge:left>launch] One of the things left out needs you.
-- [node:launch] Before any public launch, you train your own wake-word model on the laptop, and it needs a freely licensed source for the feature models it reads.
-- A speech project you name may later take the same engine slots, once its licence is checked.
+- [edge:built>left] The plan's known limits record what is still open.
+- [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
+- So today the pose and hands models say not installed, and the coaches that need them wait.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.
 - [node:tour] It reads its next and after-that lines from the top rows of the roadmap.
-- [edge:guide>cams] First on the roadmap now come the cameras.
-- [node:cams] R8 is the home cameras' setup, with the first home vision uses, on JARVIS's own on-device vision engine.
-- [node:confirm] Here you play a part: each of those vision uses starts only after you confirm its cameras.
-- [edge:confirm>cams] Your confirmation is what lets each camera use begin.
-- [edge:cams>next] After the cameras comes the next release in your order.
-- [node:next] That is R8.1.
-- [edge:next>kitchen] And then the kitchen.
-- [node:kitchen] R9 brings the kitchen vision uses.
+- [edge:guide>workout] First on the roadmap now comes your workout spot.
+- [node:workout] The next release makes the phone on a tripod a personal trainer, counting reps and timing holds from fixed rules, with no AI.
+- [node:tripod] Here you play a part: you set the phone up where you exercise and run its setup test.
+- [edge:tripod>workout] Only then do its coaches begin.
+- [edge:workout>kitchen] And then the kitchen.
+- [node:kitchen] R9 brings the kitchen vision uses, on the same engine on your devices.
 - [edge:kitchen>later] Beyond that, the list goes on.
 - [node:later] Later come R10, with care uses and a fitness coach, and R12, with smart-home extras.
 - Then the subscription releases, and a new core skill for Health and Wellbeing.
 - R19 is a trading desk, with the decision about it left for later, and there is deeper tracing with OpenTelemetry.
 - And only when you ask for them: a Simple or Technical toggle, an interactive architecture map, print views and a guest-safe full book.
+- [edge:guide>launch] One thing on the way needs you.
+- [node:launch] Before any public launch, you train your own wake-word model on the laptop, and it needs a freely licensed source for the feature models it reads.
+- The guide adds that the speaker check's model slot is still empty.
 - [show:example] In the made-up example, Priya opens the Book on her phone one evening.
-- She wonders whether JARVIS can already watch her front door.
-- She opens this chapter, and finds the home cameras at the top of the list, now that the voice release is built.
-- So she doesn't hunt for them in the console.
-- She turns instead to the Voice chapter, which tells her what the laptop speech kit needs from her today, and presses Play to hear it.
-- Then she makes a note to look again after the next releases.
+- She wonders whether JARVIS can already count her squats.
+- She opens this chapter, and finds the workout coach at the top of the list, now that the desk camera release is built.
+- So she doesn't hunt for it in the console.
+- She turns instead to the Camera coaches chapter, which tells her what the desk coaches need from her today, and presses Play to hear it.
+- Then she makes a note to look again after the next release.
 - [show:costs] Reading this list costs nothing.
 - What a release on it would cost is worked out in that release's own plan, before any work starts, and is not guessed here.
-- The voice release did exactly that: its plan priced everything at nothing a month.
-- The voice session's one comparison with Google fits inside the free minutes, or else its rupees are shown and asked first.
+- This release did exactly that: its plan priced it at nothing a month.
+- All the looking happens on your own devices, the coaches use fixed rules instead of AI calls, and there is no new account or key.
 - [show:fails] A roadmap row goes out of date when plans change.
 - The guide is updated with each release, and its change log at the end says what moved.
-- A plan's own change log says what changed in it after approval, as this release's records the parts the build left out and the one exception to its download rule.
+- A plan's own change log says what changed in it after approval, as this release's records the answers that changed its decisions.
 - The roadmap follows the order relayed from your release plan, which isn't kept with the code, so a change there reaches this chapter only when the guide is updated.
 - That is the road ahead: in your order, honestly marked, and never mistaken for what runs today.

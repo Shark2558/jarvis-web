@@ -3,11 +3,11 @@ chapter: module_delivery
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_module_delivery": "7b5891442b595767"
+  "pg_module_delivery": "50bfbeeafa067d24"
   "pg_card_c49": "08c10f4ef4b34297"
   "pg_card_c50": "8d10c4707cf79f68"
   "pg_card_c58": "6cf39816086b3a9e"
-  "pg_card_c59": "064efa9dd1ef3932"
+  "pg_card_c59": "083c4342593411e9"
   "pg_card_c66": "c86cb20aa78e3fe9"
   "pg_service_cloud_run": "4de48cc894d8aa97"
   "pg_service_cloud_scheduler": "dfd852efa753ba2d"

@@ -759,7 +759,12 @@ def test_the_wiring_mounts_the_routes_and_builds_the_coach_only_when_enabled() -
     async def names(uid: str) -> dict[str, str]:
         return {}
 
-    assert [r.id for r in r8_privacy_sources(app)] == ["coach_me", "coach_people", "coach_guests"]
+    assert [r.id for r in r8_privacy_sources(app)] == [
+        "coach_me",
+        "coach_people",
+        "coach_guests",
+        "coach_routines",  # R8.1 review: his recordings
+    ]
     assert [t.name for t in r8_tools(app, names)] == ["coach_results"]
     off = Settings(_env_file=None, coach_enabled=False)  # type: ignore[call-arg]
     assert wire_r8(app, off, MemoryDocs(), None, _clock()) is None and app.state.coach is None

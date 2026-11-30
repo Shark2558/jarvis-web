@@ -69,7 +69,7 @@ async def test_the_app_joins_every_r8_part(settings: Settings) -> None:
         assert any(isinstance(h, W.CoachReports) for h in hook._handlers)  # noqa: SLF001
         assert st.coach.home in hook._sources  # noqa: SLF001 - the coach part of the state
         ids = set(st.privacy.registry.ids())
-        assert {"coach_me", "coach_people", "coach_guests", "camera_setup"} <= ids
+        assert {"coach_me", "coach_people", "coach_guests", "coach_routines", "camera_setup"} <= ids
         assert "coach_results" in {t.name for t in st.gateway.registry.specs()}
         brief = helpers_brief(app)
         assert brief is not None

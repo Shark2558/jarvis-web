@@ -15,6 +15,11 @@ in Camera -> Results -> People (`GET /v1/coach/people`, `GET /v1/coach/export?wh
 /v1/coach/people/{who}`): the privacy dashboard takes one row per source, so a row per person
 would need the dashboard to take many rows from one source (recorded in I0-SEAMS.md, for I1).
 Each row says what is never kept: a frame, a picture, a video, a body or hand point, a box.
+
+R8.1 review (must-fix 2): a fourth row, `coach_routines` ("Your recorded routines"): his tai-chi
+and dance recordings and his posture calibration (`RoutineStore`, sealed under `coach`, joint
+angles only): counted, exported (the angles, his own data) and deleted with the passkey, all at
+once. They are kept until he deletes them here or records one again.
 """
 
 from __future__ import annotations
@@ -23,11 +28,17 @@ from collections.abc import Callable
 from typing import Any
 
 from jarvis.coach.people import GUEST, ME, PERSON, PeopleStore
-from jarvis.coach.store import CoachStore
+from jarvis.coach.store import CoachStore, RoutineStore
 from jarvis.privacy.sources import OURS_ENC, CallbackSource, Look, Spec
 
 SECTION = "Health and fitness"
 ME_ID, PEOPLE_ID, GUESTS_ID = "coach_me", "coach_people", "coach_guests"
+ROUTINES_ID = "coach_routines"
+ROUTINES_WHAT = (
+    "Your tai chi and dance recordings and your posture calibration: joint angles only, never a "
+    "point or a picture. Each is kept until you delete it here or record it again."
+)
+ROUTINES_NOTE = "Recording a routine again replaces it; deleting here removes every one."
 OFF_NOTE = "Off: JARVIS has no token key, so no coach result is kept."
 NEVER = (
     "Never kept: a camera frame, a picture, a video, a body or hand point, a box. Only counts, "
@@ -82,9 +93,32 @@ def _row(
     return CallbackSource(spec, look, export, delete)
 
 
-def coach_privacy(store: CoachStore, people: PeopleStore) -> tuple[CallbackSource, ...]:
-    """The section's three rows, in the order the dashboard shows them."""
-    return (
+def routines_row(routines: RoutineStore) -> CallbackSource:
+    """R8.1 review: his recordings (view, export, delete with the passkey)."""
+
+    async def look(uid: str) -> Look:
+        if not routines.sealed:
+            return Look(0, deletable=False, note=OFF_NOTE)
+        ids = await routines.ids(uid)  # nothing opened: a routine that won't open still counts
+        return Look(len(ids), ids, deletable=bool(ids))
+
+    async def export(uid: str) -> dict[str, Any]:
+        return await routines.export(uid)
+
+    async def delete(uid: str) -> int:
+        return await routines.delete_all(uid)
+
+    spec = Spec(ROUTINES_ID, SECTION, "Your recorded routines", ROUTINES_WHAT, "routines",
+                "Until you delete them", OURS_ENC, encrypted_by_jarvis=True, delete="passkey",
+                note=ROUTINES_NOTE)  # fmt: skip
+    return CallbackSource(spec, look, export, delete)
+
+
+def coach_privacy(
+    store: CoachStore, people: PeopleStore, routines: RoutineStore | None = None
+) -> tuple[CallbackSource, ...]:
+    """The section's rows, in the order the dashboard shows them (his recordings last)."""
+    rows = (
         _row(store, ME_ID, "Your coach results", "you", _is_me),
         _row(
             store,
@@ -95,6 +129,15 @@ def coach_privacy(store: CoachStore, people: PeopleStore) -> tuple[CallbackSourc
         ),  # fmt: skip
         _row(store, GUESTS_ID, "Coach results of guests", "guests", _is_guest, people),
     )
+    return rows if routines is None else (*rows, routines_row(routines))
 
 
-__all__ = ["GUESTS_ID", "ME_ID", "PEOPLE_ID", "SECTION", "coach_privacy"]
+__all__ = [
+    "GUESTS_ID",
+    "ME_ID",
+    "PEOPLE_ID",
+    "ROUTINES_ID",
+    "SECTION",
+    "coach_privacy",
+    "routines_row",
+]

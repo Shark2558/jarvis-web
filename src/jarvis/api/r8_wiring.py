@@ -18,7 +18,8 @@ modules; this one only builds them on `app.state` and joins them to the rest.
   the coach reports' handler (HomeLive, then C's posture nudge for "me" only) and the coach part
   of the state. A part whose inputs are off is None; nothing here makes a network call.
 - `LateCameras`, `LateScreen`: Vitals' two R8 readers (Vitals is wired at R4, before R8).
-- `r8_privacy_sources(app)`: Privacy's "Health and fitness" rows, then B's camera setup row.
+- `r8_privacy_sources(app)`: Privacy's "Health and fitness" rows (his recordings' row last: the
+  R8.1 review), then B's camera setup row.
 - `coach_tools(app)` / `r8_tools(app, names)`: the brain's `coach_results` (R1).
 - `r8_brief(app)`: C's one line in the brief's Helpers section. `r8_tick_jobs(app)`: the sweep.
 """
@@ -372,7 +373,11 @@ class LateScreen:
 # ---- privacy, the tool, the brief, the sweep ----------------------------------------------------
 def r8_privacy_sources(app: FastAPI) -> tuple[CallbackSource, ...]:
     coach = getattr(app.state, "coach", None)
-    rows = coach_privacy(coach.store, coach.people) if isinstance(coach, CoachApp) else ()
+    rows = (
+        coach_privacy(coach.store, coach.people, coach.routines)  # R8.1 review: his recordings too
+        if isinstance(coach, CoachApp)
+        else ()
+    )
     setup = getattr(app.state, "camera_setup", None)
     if isinstance(setup, CameraSetupApp):
         rows = (*rows, camera_setup_privacy(setup.spots, setup.health))

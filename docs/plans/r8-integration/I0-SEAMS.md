@@ -1,4 +1,4 @@
-Version v8.0.4 · 30 Nov 2026, 13:20 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
+Version v8.1.1 · 30 Nov 2026, 15:20 IST · Release R8.1 · Status: Current · Owner: 🛠 Mark XXVI
 
 # R8 and R8.1 — the I0 seams (code against these)
 
@@ -87,6 +87,15 @@ The combined review (`r8-review`, `docs/plans/r8-integration/REVIEW.md`) changed
 | S24, S25, S9 | G36: "me" on the home camera is his ENROLLED FACE. `CoachState.me` (the fp_ id of his own enrolled, consented face; an id, never a name); the laptop reports that face as "me" and uses the lone-body rule only while `me` is None; a target of his own fp_ id is "me". The target document keeps `me` (`TargetStore.me`, `set_me`; `set` keeps it); `PeopleLookup` gains `name_of`, `choices`; `GET /v1/coach/me` {me, name, choices} and `PUT /v1/coach/me` {name} or {name: null}, by name through Faces' consent registry; `Wanted.me`, `Wanted.as_me` (a report of that id is "me" in the cloud too, so his nudge comes) | `tests/test_r8_review_me_face.py`, `tests/browser/test_r8_desk_pane.py::test_review_*` |
 | S20 (frozen) | `aspectOf(r)`: a Result's own aspect (0.2 to 5, else 1), for a coach that scales its points itself (hand rehab's 3D bends: x and z). The webcam coaches pass `r.aspect` to `dist` (breath, the reaction game, reach-and-grasp; reach's cup margin too) | `tests/test_r8_review_aspect.py` |
 
+## Contract lines from the R8.1 review (30 Nov 2026)
+
+The R8.1 review (`r8-1-review`, `docs/plans/r8-integration/REVIEW-R81.md`) changed these seams; each with a test.
+
+| Seam | The change | Test |
+|---|---|---|
+| S20 (frozen) | `scaled(points, aspect)`: the points in the frame's height units, x (and z, on x's scale) times the aspect (0.2 to 5, else 1); a new array of new points, a missing point stays missing. Every R8.1 coach reads the Result's aspect: most take their points through `scaled`; the band's elbow and the agility gates pass it to `angle` / `dist`; the band's edge check, the agility marks and the kettlebell's drawn path stay in the picture's own units | `tests/test_r81_review_aspect.py` |
+| S7, S8 | `RoutineStore.list`, `export`, `delete_all`; Privacy's fourth "Health and fitness" row `coach_routines` ("Your recorded routines": view, export, delete with the passkey) | `tests/test_r81_review_routines.py` |
+
 ## Left for I1 and the Book
 
 - **I1 join:** wire `wire_r8` into the app's startup (docs, keyring, clock) and register `r8_privacy_sources` where the privacy dashboard's sources are listed and `r8_tools` with the gateway; B's `CameraHealth` and C's `ScreenTime` into `OwnSources` (Vitals); C's posture nudge on the helpers' gate; J's `CoachReport` handler on the home webhook and the coach part of the state push; the daily sweep (`coach_keep_days`); the voice router's tracking phrases (`phrase_target`) beside "cameras off"; the Faces lookup (`PeopleLookup`) for "track <name>"; the passkey path for `DELETE /v1/coach/people/{who}`; `api/vision.py` passing `served8`.
@@ -97,6 +106,7 @@ The combined review (`r8-review`, `docs/plans/r8-integration/REVIEW.md`) changed
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v8.1.1 | 30 Nov 2026, 15:20 IST | R8.1 | The R8.1 review's contract lines (S20's `scaled`; S7 and S8: the recordings' store reads and Privacy row) | 🛠 Mark XXVI |
 | v8.0.4 | 30 Nov 2026, 13:20 IST | R8 | The review's contract lines (S20's `aspectOf`; G36's `me` in S24, S25 and S9) | 🛠 Mark XXVI |
 | v8.0.3 | 28 Nov 2026, 09:15 IST | R8 | The I1 join's contract lines (S1, S2, S16, S20, S24, S25, S26 and the webhook's `join`), each with its test | 🛠 Mark XXVI |
 | v8.0.2 | 28 Nov 2026, 06:05 IST | R8 | The book's layers for `coach` and `config_coach`; the generator's check passes; the facts index counts R8's two settings | 🛠 Mark XXVI |

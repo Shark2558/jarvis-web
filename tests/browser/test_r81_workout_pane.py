@@ -159,7 +159,7 @@ class Rig:
 
         self.page.route("**/v1/coach/routines/*", routines)
 
-    def workout(self) -> None:
+    def workout(self, fakes: str = FAKES) -> None:
         self.c.open()
         assert self.page.evaluate(  # the R8.1 join: the pane's places are the console's own CSS now
             "() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => (r.selectorText || '').includes('.r8-wo .r8-nums')); } catch (e) { return false; } })"
@@ -168,7 +168,7 @@ class Rig:
         self.c.open_panel("camera")
         self.page.locator("#p-camera").get_by_role("tab", name="Workout").click()
         self.page.locator("#p-camera .r8-wo .r8-rows .hp-row").first.wait_for()
-        self.page.evaluate(FAKES)
+        self.page.evaluate(fakes)
 
     def start(self, name: str) -> None:
         self.page.locator("#p-camera").get_by_role("button", name="Start " + name).click()
@@ -629,5 +629,80 @@ def test_the_workout_pane_passes_the_visual_gate(
                 )
             r.page.screenshot(path=str(Path(shots) / f"workout-{state}-{size}-{surface}.png"))
         assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.c.close()
+
+
+# ---- R8.1 review (docs/plans/r8-integration/REVIEW-R81.md) ------------------------------------------------------------
+COME_DOWN = "Come down now."
+HANDSTAND_FAKE = """  V.use({ id: 'handstand', tasks: ['quality'], onResult: (r, s) => n(s, r), summary: () => ({ view: [{ kind: 'timer', s: 5, word: 'hold' }], tally: null }) });"""
+HANDSTAND_DRIFTS = """  V.use({ id: 'handstand', tasks: ['quality'], onResult: (r, s) => n(s, r), summary: (s) => ({ view: [{ kind: 'timer', s: 5, word: 'hold' }].concat(
+    s && s.n >= 3 ? [{ kind: 'paused', why: 'Come down now.' }] : [{ kind: 'tip', text: 'Hips drifting. Push tall through your shoulders.' }]),
+    tally: s ? { started_at: s.first, ended_at: s.last, support: 'wall', hold_s: 5, drifts: 1 } : null }) });"""
+
+
+def test_review_come_down_now_is_said_aloud_not_only_shown(
+    browser: Any, server_url: str, token: str
+) -> None:
+    # upside down he can't read the screen: a pause reason is spoken, after the tip, so it is heard
+    assert HANDSTAND_FAKE in FAKES
+    r = rig(browser, server_url, token)
+    try:
+        r.workout(FAKES.replace(HANDSTAND_FAKE, HANDSTAND_DRIFTS))
+        r.page.locator("#p-camera label.seg-opt", has_text="Dynamic").click()
+        r.start("Handstand")
+        r.page.locator("#p-camera").get_by_role("button", name="A wall behind me").click()
+        until(r.page, lambda: COME_DOWN in r.text(), "the cue on screen")
+        until(r.page, lambda: COME_DOWN in r.page.evaluate("window.__said"), "the cue said aloud")
+        said = r.page.evaluate("window.__said")
+        assert said.count(COME_DOWN) == 1  # once, not every paint
+        assert said.index("Hips drifting. Push tall through your shoulders.") < said.index(
+            COME_DOWN
+        )
+        _stop(r)
+        assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.c.close()
+
+
+def test_review_the_screen_shows_the_body_with_something_to_keep_and_a_partner_keeps_his_only(
+    browser: Any, server_url: str, token: str
+) -> None:
+    r = rig(browser, server_url, token)
+    try:
+        r.workout()
+        out = r.page.evaluate("""async () => { const m = await import('/static/console-coach-workout.js');
+          const spotter = { track: 0, who: '', tally: null }, him = { track: 1, who: '', tally: { hold_s: 4 } };
+          const p = (a, b, at) => ({ track: a, who: '', tally: { started_at: at, stretches: b } });
+          return {
+            spotterFirst: m.pickBody([spotter, him]), heFirst: m.pickBody([him, spotter]),
+            alone: m.pickBody([{ track: 3, who: '', tally: null }, { track: 4, who: 'me', tally: null }]),
+            none: m.pickBody([]), one: m.pickBody([spotter]),
+            his: m.hisOnly([p(5, 1, 1764300090), p(2, 3, 1764300010), { track: 7, tally: null }]).map((x) => x.track),
+            nobody: m.hisOnly([{ track: 0, tally: null }]).length,
+          }; }""")
+        assert out == {
+            "spotterFirst": 1,
+            "heFirst": 0,
+            "alone": 1,
+            "none": 0,
+            "one": 0,
+            "his": [2],
+            "nobody": 0,
+        }
+    finally:
+        r.c.close()
+
+
+def test_review_dance_says_a_recording_stops_at_5_minutes_before_it_records(
+    browser: Any, server_url: str, token: str
+) -> None:
+    r = rig(browser, server_url, token)
+    try:
+        r.workout()
+        r.page.locator("#p-camera label.seg-opt", has_text="Flow").click()
+        r.start("Dance")
+        until(r.page, lambda: "First record your routine" in r.text(), "the record line")
+        assert "A recording stops at 5 minutes." in r.text() and r.live() is False
     finally:
         r.c.close()

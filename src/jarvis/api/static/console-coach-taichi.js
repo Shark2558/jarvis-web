@@ -16,7 +16,7 @@
 import { dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const WORDS = Object.freeze({
-  record: 'Recording your form: move through it once, then press Stop.', limit: 'Your form is at its five-minute limit.',
+  record: 'Recording your form: move through it once, then press Stop. It stops at 5 minutes.', limit: 'Your form is at its five-minute limit.',
   recorded: 'recorded', steps: 'steps of', smooth: 'Smoothness', next: 'Next: step', complete: 'Form complete.',
   flick: 'Keep it slow and even.', place: 'Stand where the phone sees all of you.', hurts: 'Stop if anything hurts.',
 });

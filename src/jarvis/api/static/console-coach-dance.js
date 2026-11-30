@@ -17,7 +17,7 @@
 import { dist, aspectOf, scaled } from './console-coach-geom.js';
 
 const WORDS = Object.freeze({
-  record: 'Recording your routine: dance it once, then press Stop.', limit: 'Your routine is at its five-minute limit.',
+  record: 'Recording your routine: dance it once, then press Stop. It stops at 5 minutes.', limit: 'Your routine is at its five-minute limit.',
   recorded: 'recorded', danced: 'danced', sync: 'In time', ended: 'Your routine has ended.', behind: 'behind the routine',
   ahead: 'ahead of the routine', inTime: 'In time with your routine.', about: 'About', place: 'Stand where the phone sees all of you.',
   hurts: 'Stop if anything hurts.',

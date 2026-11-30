@@ -27,6 +27,13 @@
 //   body lines    the approved mockup's "Body lines only": the pane names its own reader, `body-lines`, in each look;
 //                 the driver hands it the bodies the tracking target picks and it keeps only the newest points of each
 //                 in this page's memory to draw them as SVG strokes. Never kept, never sent, never in a tally.
+// R8.1 review (docs/plans/r8-integration/REVIEW-R81.md):
+//   whose view    with more than one body in view (a spotter, a partner, D6's everyone) the screen shows the body that
+//                 has something to keep, else the one alone in view, else the first (`pickBody`): before, it was always
+//                 the first body seen, so a spotter seen first hid his "Come down now."
+//   the voice     a new pause reason ("Come down now.", "I cannot see you. Come down safely.", someone else at the
+//                 table) is said aloud, after any count or tip, so it is the one heard: upside down he can't read
+//   his own only  a partner stretch keeps one tally as `me`: the body taken as his first (`hisOnly`)
 // Never a picture, a point or a box leaves this phone. ASCII; textContent only.
 const M = window.JarvisMobile;
 const P = '/v1/coach';
@@ -509,7 +516,7 @@ async function start(sess, setup) { // only from a tap; `setup` is the session's
     vis().reset(LINES_ID);
     S.run = { sess, setup: setup && typeof setup === 'object' ? Object.freeze(Object.assign({}, setup)) : null, sid: sessionId(),
       view: got.view, tasks: got.tasks, rate: got.rate, look: null, tick: 0, spots: 0, paused: false, ended: false,
-      said: { n: -1, tip: '' }, anchor: null, anchorTick: 0, anchorPrompts: 0, anchorOut: false, nobodySince: 0, routine: '' };
+      said: { n: -1, tip: '', why: '' }, anchor: null, anchorTick: 0, anchorPrompts: 0, anchorOut: false, nobodySince: 0, routine: '' };
     el.title.textContent = sess.name;
     el.state.textContent = '';
     full(true);
@@ -584,21 +591,37 @@ function askMarks(run) { // agility (G): he taps 2 to 12 marks on the picture; t
 function watchAnchor(run) {
   if (S.run !== run || run.paused || !run.anchorPrint) return;
   const now = grab(run.view, run.anchor), out = !now || anchorMoved(run.anchorPrint, now);
-  if (out && !run.anchorOut) { run.anchorPrompts += 1; speak(WORDS.anchorGone); }
+  if (out && !run.anchorOut) { run.anchorPrompts += 1; speak(WORDS.anchorGone); run.said.why = WORDS.anchorGone; }
   run.anchorOut = out;
+}
+/** R8.1 review: whose view the screen shows, of [{track, who, tally}]: the first body with something to keep (his hold,
+ *  his reps), else the one alone in view ('me'), else the first. Pure: tested in test_r81_workout_pane.py. */
+export function pickBody(bodies) {
+  const list = Array.isArray(bodies) ? bodies : [];
+  const kept = list.findIndex((b) => !!b && !!b.tally), alone = list.findIndex((b) => !!b && b.who === 'me');
+  return kept >= 0 ? kept : Math.max(0, alone);
+}
+function viewOf(V, id) { // the chosen body's tally of one use case (the one state when it follows no body)
+  const bodies = V.tracks(id);
+  if (!bodies.length) return V.tally(id);
+  const all = bodies.map((b) => Object.assign({ track: b.track, who: b.who }, V.tally(id, b.track)));
+  return all[pickBody(all)];
 }
 function paint(run) {
   if (S.run !== run || run.ended || run.paused) return;
   const V = vis(), view = [];
-  run.sess.uses.forEach((id, k) => { const t = V.tally(id); (t && Array.isArray(t.view) ? t.view : []).forEach((w) => { if (k === 0 || ['tip', 'line', 'paused'].includes(w.kind)) view.push(w); }); });
+  run.sess.uses.forEach((id, k) => { const t = viewOf(V, id); (t && Array.isArray(t.view) ? t.view : []).forEach((w) => { if (k === 0 || ['tip', 'line', 'paused'].includes(w.kind)) view.push(w); }); });
   if (run.anchorOut) view.unshift({ kind: 'paused', why: WORDS.anchorGone });
   const seen = run.look ? run.look.tracks().length : 0;
   draw(view, seen);
-  const big = view.find((w) => w.kind === 'big'), tip = view.find((w) => w.kind === 'tip');
+  const big = view.find((w) => w.kind === 'big'), tip = view.find((w) => w.kind === 'tip'), stop = view.find((w) => w.kind === 'paused');
+  const why = stop ? String(stop.why || '') : '';
   if (big && Number.isFinite(big.n) && big.n > run.said.n && run.said.n >= 0) speak(String(big.n));
   if (big && Number.isFinite(big.n)) run.said.n = big.n;
   if (tip && tip.text !== run.said.tip) speak(tip.text);
   run.said.tip = tip ? tip.text : '';
+  if (why && why !== run.said.why) speak(why); // last: a safety pause is the one heard
+  run.said.why = why;
 }
 function quiet(run) {
   clearInterval(run.tick); clearInterval(run.spots); clearInterval(run.anchorTick);
@@ -653,13 +676,20 @@ async function keepRoutine(run, rec) { // his routine: PUT to coach_routines (jo
   run.routine = 'failed';
   try { await api(P + '/routines/' + got.rid, { method: 'PUT', body: got.body }); run.routine = 'kept'; return true; } catch (_) { return false; }
 }
+/** R8.1 review: a partner stretch keeps ONE tally, his: of [{tally, ...}] the one taken as his first (the earliest
+ *  start), so a second body taken alone inside the consent window (the partner, after he stepped out) is never kept as
+ *  him. Pure: tested in test_r81_workout_pane.py. */
+export function hisOnly(found) {
+  const mine = (Array.isArray(found) ? found : []).filter((f) => f && f.tally && Number.isFinite(f.tally.started_at));
+  return mine.length ? [mine.reduce((a, b) => (b.tally.started_at < a.tally.started_at ? b : a))] : [];
+}
 async function keep(run) { // each body's tally of each use case: counts, times and scores only
   const V = vis();
   let kept = 0;
   for (const id of run.sess.uses) {
     const bodies = V.tracks(id), list = bodies.length ? bodies : [{ track: 0, who: 'me' }];
-    for (const b of list.slice(0, 4)) {
-      const t = V.tally(id, bodies.length ? b.track : undefined);
+    const all = list.slice(0, 4).map((b) => { const t = V.tally(id, bodies.length ? b.track : undefined); return { b, t, tally: t ? t.tally : null }; });
+    for (const { b, t } of run.sess.own ? hisOnly(all) : all) {
       if (!t || !t.tally) continue;
       if (t.tally.record) { if (await keepRoutine(run, t.tally.record)) kept += 1; continue; }
       const tally = id === 'band' ? Object.assign({}, t.tally, { prompts: Math.min(500, (t.tally.prompts || 0) + run.anchorPrompts) }) : t.tally;

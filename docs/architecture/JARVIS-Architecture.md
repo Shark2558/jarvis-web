@@ -1105,10 +1105,10 @@ Firestore collection is missing here, or if a card or technology row is incomple
 | Skill | Health & Wellbeing |
 | Where in the code | The console's `console-coach-yoga.js`, `console-coach-balance.js`, `console-coach-pilates.js`, `console-coach-taichi.js` and `console-coach-dance.js` (each held to the engine's guard, importing only `console-coach-geom.js`); their registry entries in `src/jarvis/coach/usecases.py`; the recordings' store `src/jarvis/coach/store.py` (`RoutineStore`, `Routine`); tests `tests/test_r81_f_coaches.py`, `tests/fixtures/r8/flow_sequences.mjs`; eval `evals/r8_1/flow.py` |
 | Depends on | C91 The Workout pane (the session, the recording's setup, saving a recording); C84 Vision engine v2 (the driver, `pose`); C87 (the registry and the shared geometry); C89 Tracking everyone or one person (whose results are kept) |
-| Data it keeps | In `coach_results` (C89, sealed with `coach`), one tally a body: yoga (the longest hold's pose and seconds, the number of holds), balance (the longest hold's side, seconds and sway), Pilates (steps done, out of order), tai chi (steps done, smoothness), dance (the routine's number, the sync score). `coach_routines/{uid}_{rid}` (sealed with `coach`): his recordings `tai-chi-1` and `dance-1` (the store allows `tai-chi-1` to `-9` and `dance-1` to `-20`), each up to 3,000 rows of up to 16 angles, until he records again or deletes it. |
+| Data it keeps | In `coach_results` (C89, sealed with `coach`), one tally a body: yoga (the longest hold's pose and seconds, the number of holds), balance (the longest hold's side, seconds and sway), Pilates (steps done, out of order), tai chi (steps done, smoothness), dance (the routine's number, the sync score). `coach_routines/{uid}_{rid}` (sealed with `coach`): his recordings `tai-chi-1` and `dance-1` (the store allows `tai-chi-1` to `-9` and `dance-1` to `-20`), each up to 3,000 rows of up to 16 angles, until he records it again: no screen, route or Privacy row deletes a recording yet. |
 | Outside services | None |
 | Cost (₹ a month) | ₹0 |
-| When it fails | No recording yet → the pane offers to record one (the store answers "not found" by design); a recording under two seconds gives nothing to keep; a recording stops at five minutes (split a longer form); one that can't be saved must be recorded again; a routine too still to time is scored on its shape alone; the pose model not pinned yet (C84) → nothing starts. On an upright phone the angles skew (these coaches don't pass the frame's aspect to `console-coach-geom.js`), so poses and holds can misjudge. |
+| When it fails | No recording yet → the pane offers to record one (the store answers "not found" by design); a recording can't be deleted from the console or Privacy yet (recording again replaces it); a recording under two seconds gives nothing to keep; a recording stops at five minutes (split a longer form); one that can't be saved must be recorded again; a routine too still to time is scored on its shape alone; the pose model not pinned yet (C84) → nothing starts. On an upright phone the angles skew (these coaches don't pass the frame's aspect to `console-coach-geom.js`), so poses and holds can misjudge. |
 | Since | R8.1 (v8.1.0): builder F; I1 the join (a recording saved by the pane, the routine passed as its setup) |
 
 #### C94 · Dynamic moves on the tripod phone (R8.1)
@@ -2139,7 +2139,7 @@ its own key (AES-256-GCM) before it reaches Google, so a reader of the database 
 | `call_lang_check`, `call_check_sentences`, `call_lines`, `call_line_audio` (R18) | The language check's results (no audio, no transcript) and its translated sentences; the pre-made lines' cache (not written in v18.0.0) | No | Until the next check | C76 |
 | `voice_profile`, `voice_session` (R5.2) | Your voice profile (each listening engine's score on your voice, the chosen one, the corrections and their switch); the voice session in progress (its prompts, which are recorded, what the browser and Google heard for the comparison lines, your ₹ answer). Never audio: the recordings are on your laptop, encrypted (C79) | No | The profile until you delete it or record a new session; the session until you delete the recordings | C81 |
 | `camera_spots`, `camera_health` (R8) | Your cameras, their spots and rooms and the off switches; each camera's last-seen time, frames a second and look time (never a picture) | Yes (`vision`) | Until you change them or delete them in Privacy | C85 |
-| `coach_results`, `coach_people`, `coach_target`, `coach_routines` (R8) | The camera coaches' kept tallies for you, people you enrolled and guests (counts, times, scores, fixed labels; confirmed blood-pressure readings); the guests' labels and merges; the tracking target (a kind and a Faces id, never a name); reference routines as joint angles (R8.1: his tai-chi and dance recordings, C93) | Yes (`coach`), all but the target | Results 90 days (`coach_keep_days`, 7 to 365), swept each morning; the rest until deleted | C89, C87, C93 |
+| `coach_results`, `coach_people`, `coach_target`, `coach_routines` (R8) | The camera coaches' kept tallies for you, people you enrolled and guests (counts, times, scores, fixed labels; confirmed blood-pressure readings); the guests' labels and merges; the tracking target (a kind and a Faces id, never a name); reference routines as joint angles (R8.1: his tai-chi and dance recordings, C93, replaced when he records again; no screen or Privacy row deletes one yet) | Yes (`coach`), all but the target | Results 90 days (`coach_keep_days`, 7 to 365), swept each morning; the rest until deleted | C89, C87, C93 |
 
 ### 6.3 Redis
 
@@ -2208,6 +2208,8 @@ The Privacy panel (C53) exports or deletes each category. After the owner's one-
 (C66), Firestore keeps a daily copy of everything for 7 days, so a delete leaves the live data at
 once (or after the 30-day bin, where that applies) and the copies within 7 days; the panel's
 "Backups (Google's copies)" row says so. There is no point-in-time recovery (Google bills it).
+One exception (R8.1): his tai-chi and dance recordings in `coach_routines` are not a Privacy
+category yet, and nothing deletes one; recording again replaces it (C93).
 
 ## 7. Security model
 
@@ -2404,7 +2406,9 @@ the Cloud project.
 - **The workout coaches on an upright phone** (R8.1, C92 to C95) take angles from the frame's 0 to 1
   points without passing its aspect to the shared geometry, so on a portrait phone an angle skews (a
   45° limb reads about 29°): squat depth, form tips, holds and swings can misjudge. Their tests
-  draw square frames. No R8.1 coach runs on a device until the pose model is pinned (C84).
+  draw square frames. No R8.1 coach runs on a device until the pose model is pinned (C84). His
+  tai-chi and dance recordings (`coach_routines`, joint angles only) have no delete yet: recording
+  again replaces one, and Privacy's Health and fitness rows don't count them (C93).
 - **No key rotation tool** for the token key yet.
 - **Observability** is logs only; OpenTelemetry is planned for Phase 7.
 - **Unverified in this guide:** some vendor limits and prices beyond the free tiers (marked

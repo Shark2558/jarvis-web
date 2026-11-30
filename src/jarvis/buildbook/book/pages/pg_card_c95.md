@@ -4,13 +4,13 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r8_1/care.py": "e21b5f0c8a837d65"
-  "src/jarvis/api/static/console-coach-geom.js": "e746713af0eb7c7b"
-  "src/jarvis/api/static/console-coach-meal.js": "33affd6be4de94f9"
-  "src/jarvis/api/static/console-coach-partner.js": "8527503fcfffa599"
-  "src/jarvis/api/static/console-coach-sitstand.js": "2b2baf622dfc0f56"
-  "src/jarvis/api/static/console-coach-walk.js": "220e047d9d6e3292"
+  "src/jarvis/api/static/console-coach-geom.js": "423d52f537ce5e85"
+  "src/jarvis/api/static/console-coach-meal.js": "38eaea7693bb37ff"
+  "src/jarvis/api/static/console-coach-partner.js": "75355d6f522db887"
+  "src/jarvis/api/static/console-coach-sitstand.js": "4ce1e5f5727ec986"
+  "src/jarvis/api/static/console-coach-walk.js": "0bbdd9b5b50af5e0"
   "src/jarvis/coach/usecases.py": "b73a3758958f9086"
-  "tests/fixtures/r8/tests_sequences.mjs": "2fa34691a707e74e"
+  "tests/fixtures/r8/tests_sequences.mjs": "c1df63e3ca2c8ab7"
   "tests/test_r81_h_coaches.py": "6b64f5c74562b90b"
 ---
 ## In plain words
@@ -37,4 +37,4 @@ Each kept tally must fit its coach's model in `src/jarvis/coach/usecases.py` (`p
 Nothing: the coaches run on the phone with fixed rules and no AI call (`src/jarvis/api/static/console-coach-walk.js`). Each session keeps one small tally of yours (`src/jarvis/coach/usecases.py`).
 
 ## When it fails
-Without the consent tap, every body stays frozen and nothing is kept; if you aren't alone in view shortly after it, no body is taken as you (`src/jarvis/api/static/console-coach-partner.js`). Without a course length the walk counts nothing (`src/jarvis/api/static/console-coach-walk.js`). If the fifth stand doesn't come in time, the screen says so. At the table, anyone else in view pauses the count until you angle the phone at yourself. On an upright phone these coaches' angles skew, because they don't pass the frame's shape to the shared geometry (`src/jarvis/api/static/console-coach-geom.js`). A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.
+Without the consent tap, every body stays frozen and nothing is kept; if you aren't alone in view shortly after it, no body is taken as you (`src/jarvis/api/static/console-coach-partner.js`). Without a course length the walk counts nothing (`src/jarvis/api/static/console-coach-walk.js`). If the fifth stand doesn't come in time, the screen says so. At the table, anyone else in view pauses the count until you angle the phone at yourself. The phone may stand upright: the coaches take their points in the frame's height units, so an angle reads the same as in a square frame (`src/jarvis/api/static/console-coach-geom.js`). A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.

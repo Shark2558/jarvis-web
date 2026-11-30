@@ -3,18 +3,18 @@ chapter: module_coach
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_module_coach": "9b9f0165694f0b2f"
+  "pg_module_coach": "950c57c916168612"
   "pg_card_c84": "e03033a283e3a5b8"
   "pg_card_c85": "4ad7f3dea318a6b5"
   "pg_card_c86": "096c1d7c3f2206cd"
   "pg_card_c87": "794506c79ca59db1"
   "pg_card_c88": "e9fa33a70f4efff2"
-  "pg_card_c89": "f36e04118ec27691"
-  "pg_card_c91": "eea36a7ef91596b5"
-  "pg_card_c92": "043b06308ed68136"
-  "pg_card_c93": "0d2b159b55439e35"
-  "pg_card_c94": "727829717d95d2bb"
-  "pg_card_c95": "cffd3af1d1bec3c0"
+  "pg_card_c89": "bd5e1902aaa160d1"
+  "pg_card_c91": "52e6ebfc7f99bbe7"
+  "pg_card_c92": "8ddfced87dda6a38"
+  "pg_card_c93": "9395ff8dd32ddc3b"
+  "pg_card_c94": "9189df338f043642"
+  "pg_card_c95": "1dfb288fd1bf4596"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk and at your workout spot, all on your own devices.
@@ -44,7 +44,7 @@ pages:
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}, inside the database's free use.
 - [show:fails] A model file whose bytes differ from its pin is never loaded, so the coaches that need it don't start.
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
-- On an upright phone the workout coaches' angles skew, because they don't yet pass the picture's shape to the shared geometry.
+- The workout coaches read the picture's shape, so the tripod phone may stand upright.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
 - [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
 - [show:how] The live driver runs only during a look you started with a tap, and hands each result, one body at a time, to the coaches that look named.
@@ -174,7 +174,7 @@ pages:
 - Before you start, the space check names anything on the floor you might trip on, and keeps nothing.
 - [show:example] In the example, the checklist ticks your warm-up, the squats are counted set by set, and a sagging push-up gets the tip to lift your hips.
 - [show:costs] It costs nothing: fixed rules on the phone, with no AI call.
-- [show:fails] A body half out of view counts nothing, and on an upright phone squat depth and the tips may be off.
+- [show:fails] A body half out of view counts nothing, and squat depth and the tips read the same on an upright phone.
 - [page:pg_card_c93] [show:title] The ninth part is flow and balance.
 - [show:plain] Yoga recognises the poses on its list and times each hold, balance times one foot off the floor and scores how steady you were, and Pilates follows the mat sequence step by step.
 - For tai chi and dance you record your own routine once, and from then on the phone compares you with it.
@@ -183,7 +183,7 @@ pages:
 - Tai chi takes your recording's pauses as the form's steps, and dance scores how well you keep time with it.
 - [show:example] In the example, your best hold is a warrior pose, a roll up done too early is called out, and your recorded form is followed step by step.
 - [show:costs] It costs nothing: fixed rules on the phone, and a recording is one small sealed record.
-- [show:fails] With no recording yet, tai chi and dance offer to record one first, and a recording has no delete yet: recording again replaces it.
+- [show:fails] With no recording yet, tai chi and dance offer to record one first, and Privacy's Your recorded routines row deletes them with your passkey.
 - [page:pg_card_c94] [show:title] The tenth part is dynamic moves.
 - [show:plain] Shadowboxing tells your punches apart, agility times your runs between marks you tap, jumps work out your height from your time in the air, and the kettlebell coach tells a hinge from a squat.
 - The handstand coach has a firm rule: it times nothing until you say there is a wall behind you or a spotter with you.

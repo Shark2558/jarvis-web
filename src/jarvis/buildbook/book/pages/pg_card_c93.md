@@ -4,15 +4,15 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r8_1/flow.py": "c064c15510754260"
-  "src/jarvis/api/static/console-coach-balance.js": "882d43476e31b524"
-  "src/jarvis/api/static/console-coach-dance.js": "483dd4a0b52e1045"
-  "src/jarvis/api/static/console-coach-geom.js": "e746713af0eb7c7b"
-  "src/jarvis/api/static/console-coach-pilates.js": "5407b3e502a96b8e"
-  "src/jarvis/api/static/console-coach-taichi.js": "075470a90e27a835"
-  "src/jarvis/api/static/console-coach-yoga.js": "7be54dc902d7e24a"
-  "src/jarvis/coach/store.py": "529c927229f94ecf"
+  "src/jarvis/api/static/console-coach-balance.js": "244d897c68fa3f77"
+  "src/jarvis/api/static/console-coach-dance.js": "e04d72a0090d43b8"
+  "src/jarvis/api/static/console-coach-geom.js": "423d52f537ce5e85"
+  "src/jarvis/api/static/console-coach-pilates.js": "5692d7b120d3630e"
+  "src/jarvis/api/static/console-coach-taichi.js": "645c5612ac8d2b4a"
+  "src/jarvis/api/static/console-coach-yoga.js": "e86bc1b4aeadfc67"
+  "src/jarvis/coach/store.py": "57fe6103c2cb1f35"
   "src/jarvis/coach/usecases.py": "b73a3758958f9086"
-  "tests/fixtures/r8/flow_sequences.mjs": "f617618d3dd10618"
+  "tests/fixtures/r8/flow_sequences.mjs": "340073ef4ed72e3e"
   "tests/test_r81_f_coaches.py": "d6544fc040430ffd"
 ---
 ## In plain words
@@ -29,7 +29,7 @@ Pilates finds each step of the mat order by its own rule; a step held steady for
 To record, tai chi and dance keep the directions of the torso, upper arms, forearms, thighs and shins on a fixed grid of rows, up to a set length, angles only, and hand them to the pane in chunks to save (`src/jarvis/api/static/console-coach-dance.js`).
 Following, tai chi takes the pauses in your recording as the form's steps, marks a step done when your posture comes close to it in order, and costs smoothness points for a sudden flick (`src/jarvis/api/static/console-coach-taichi.js`).
 Dance compares each moment with your routine a little behind and ahead; its sync score falls with your timing error and with your shape's difference past a margin, and the hint says behind or ahead (`src/jarvis/api/static/console-coach-dance.js`).
-`RoutineStore` seals each recording under its own id in `coach_routines`, at most {{fact:src/jarvis/coach/store.py:ANGLES_MAX}} rows of up to {{fact:src/jarvis/coach/store.py:JOINTS_MAX}} angles (`Routine`).
+`RoutineStore` seals each recording under an id of its own kind in `coach_routines`, at most {{fact:src/jarvis/coach/store.py:ANGLES_MAX}} rows of up to {{fact:src/jarvis/coach/store.py:JOINTS_MAX}} angles (`Routine`).
 Each other kept tally must fit its coach's model in `src/jarvis/coach/usecases.py` (`parse_tally`).
 `evals/r8_1/flow.py` replays made-up sessions through the real modules, and its negative controls must make it fail.
 
@@ -37,4 +37,4 @@ Each other kept tally must fit its coach's model in `src/jarvis/coach/usecases.p
 Nothing: the coaches run on the phone with fixed rules and no AI call (`src/jarvis/api/static/console-coach-yoga.js`). A recording is one sealed document of numbers, and each session one small tally (`RoutineStore`).
 
 ## When it fails
-With no recording yet, tai chi and dance offer to record one first (`src/jarvis/api/static/console-coach-taichi.js`). A recording that is too short gives nothing to keep, and one stops at its time limit, so split a longer form. One that couldn't be saved is said at the end and must be recorded again. A recording has no delete in the console or in the Privacy panel yet: recording again replaces it (`RoutineStore`). On an upright phone these coaches' angles skew, because they don't pass the frame's shape to the shared geometry (`src/jarvis/api/static/console-coach-geom.js`). A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.
+With no recording yet, tai chi and dance offer to record one first (`src/jarvis/api/static/console-coach-taichi.js`). A recording that is too short gives nothing to keep, and one stops at its time limit, so split a longer form. One that couldn't be saved is said at the end and must be recorded again. Recording again replaces one, and the Privacy panel's Your recorded routines row downloads them or deletes them all with your passkey (`routines_row`). The phone may stand upright: the points come in the frame's height units, so a recording made with the phone one way is followed with it the other (`src/jarvis/api/static/console-coach-geom.js`). A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.

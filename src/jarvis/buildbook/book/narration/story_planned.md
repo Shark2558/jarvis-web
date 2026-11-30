@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 pages:
-  "pg_chapter_planned": "42b7dd93d68de576"
+  "pg_chapter_planned": "9d3a2c3ed596e2bc"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
@@ -28,7 +28,7 @@ pages:
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
 - So the pose and hands models are pinned from two downloads that agreed, with no fingerprint from their maker to compare them with.
-- The guide adds that on an upright phone the workout coaches' angles skew, and that your tai chi and dance recordings have no delete yet.
+- The guide adds that the workout coaches haven't yet run on a real upright phone.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.

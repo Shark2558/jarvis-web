@@ -5,10 +5,10 @@ written_on: 2026-11-30
 sources:
   "src/jarvis/api/coach.py": "32b204731fbaebf8"
   "src/jarvis/api/static/console-camera-panel.js": "aa6ebd2a0f798da7"
-  "src/jarvis/api/static/console-coach-workout.js": "03a22c03a55d0605"
+  "src/jarvis/api/static/console-coach-workout.js": "02b916a15818698a"
   "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
   "src/jarvis/api/static/console-vision.js": "463a46bc9eeb15ba"
-  "tests/browser/test_r81_workout_pane.py": "fb13c5ad8860f886"
+  "tests/browser/test_r81_workout_pane.py": "257080aaac45f9dd"
   "tests/fixtures/r8/driver.mjs": "05b6d1364da07b75"
   "tests/test_r81_i1_join.py": "161d7a034f07faab"
 ---
@@ -20,17 +20,17 @@ On Saturday at 7:00 you stand the phone on its tripod about 2.5 metres away and 
 
 ## How it works
 `src/jarvis/api/static/console-coach-workout.js` joins the Camera panel through its mode hook, so it runs only in Camera, Workout (`src/jarvis/api/static/console-camera-panel.js`).
-Check my position and Check the space each run the space check for a short look on this phone and keep nothing (`src/jarvis/api/static/console-coach-workout.js`).
+Check my position and Check the space each take a short look with the space check and keep nothing (`src/jarvis/api/static/console-coach-workout.js`).
 A handstand, shadowboxing, agility, a partner stretch, the walk, tai chi and dance first ask for their setup, and nothing starts until you pick it (`src/jarvis/api/static/console-coach-workout.js`).
 A session starts only from your tap: the front camera, this phone's switches in Cameras, then `GET /v1/coach/usecases` to confirm each coach is a phone coach (`coach_usecases`).
 The engine then runs the session's coaches with its setup on every Result, so a choice reaches only them (`src/jarvis/api/static/console-vision.js`).
-The view is drawn from fixed widgets only, big tiles, a meter, a tip card and a checklist, and the browser's own voice says each new count and tip unless you press Voice off (`src/jarvis/api/static/console-coach-workout.js`).
+The view is drawn from fixed widgets only, big tiles, a meter, a tip card and a checklist, and the browser's own voice says each new count, tip and pause such as "Come down now." unless you press Voice off (`src/jarvis/api/static/console-coach-workout.js`).
 The body lines are the pane's own reader: it keeps only the newest points of each body it follows in the page's memory, draws them as lines scaled to the frame's shape and mirrored for the front camera, and drops them when the look pauses or ends (`src/jarvis/api/static/console-coach-workout.js`).
 `tests/browser/test_r81_workout_pane.py` checks that no point is in any request, beacon, socket or browser storage.
 For band work you tap the band's anchor once; the pane compares that small patch's brightness with how it looked, in memory only, and says at once when the anchor is out of sight (`src/jarvis/api/static/console-coach-workout.js`).
-Pause stops the camera and keeps the counts, and only a tap resumes; a camera stopped under the session pauses it the same way (`src/jarvis/api/static/console-coach-workout.js`).
-Stop sends each body's tally with `POST /v1/coach/results`, counts, times and scores only, and a partner stretch keeps only yours (`coach_results`).
-A tai-chi or dance recording is saved with `PUT /v1/coach/routines/{rid}` as joint angles only, never as a result (`coach_routine_put`).
+Pause stops the camera and keeps the counts, and only a tap resumes; a camera stopped under it pauses it too (`src/jarvis/api/static/console-coach-workout.js`).
+Stop sends each body's tally with `POST /v1/coach/results`, counts, times and scores only; a partner stretch keeps only yours (`coach_results`).
+A recording, the body recorded longest, is saved with `PUT /v1/coach/routines/{rid}` as joint angles only (`coach_routine_put`).
 `tests/test_r81_i1_join.py` runs a handstand through the real engine: it times nothing without a wall or a spotter.
 The coach routes take at most {{fact:src/jarvis/api/coach.py:WRITES_PER_MINUTE}} writes a minute per owner (`write_limit`).
 
@@ -38,4 +38,4 @@ The coach routes take at most {{fact:src/jarvis/api/coach.py:WRITES_PER_MINUTE}}
 Nothing: the counting runs on the phone with fixed rules and no AI call, and the counts are spoken by the browser's own voice (`src/jarvis/api/static/console-coach-workout.js`). Each kept tally or recording is one small sealed write (`coach_results`, `coach_routines`).
 
 ## When it fails
-If the browser blocks the camera, the pane says how to allow it, then Try again (`src/jarvis/api/static/console-coach-workout.js`). With this phone's camera or its room switched off in Cameras nothing starts, and a session running when that happens ends and says so. While the coaches follow one named person the phone starts nothing, because that needs the home camera. A tally the server refuses is dropped, never repaired, and a recording that wasn't kept is said at the end and must be recorded again. A low battery that isn't charging is said on screen. A pose model file whose bytes differ from its pin is never loaded, and then no session looks at all. On an upright phone the coaches' angles skew, because they don't yet pass the frame's shape to the shared geometry.
+If the browser blocks the camera, the pane says how to allow it, then Try again (`src/jarvis/api/static/console-coach-workout.js`). With this phone's camera or its room switched off in Cameras nothing starts, and a session running when that happens ends and says so. While the coaches follow one named person the phone starts nothing, because that needs the home camera. A tally the server refuses is dropped, never repaired, and a recording that wasn't kept is said at the end and must be recorded again. A low battery that isn't charging is said on screen. A pose model file whose bytes differ from its pin is never loaded, and then no session looks at all. The phone may stand upright: the coaches take their points in the frame's height units, so an angle reads the same as in a square frame (`src/jarvis/api/static/console-coach-geom.js`).

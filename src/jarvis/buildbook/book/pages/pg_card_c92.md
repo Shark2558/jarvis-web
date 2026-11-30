@@ -4,15 +4,15 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r8_1/strength.py": "52b46c8c03563896"
-  "src/jarvis/api/static/console-coach-band.js": "ee2d0442759808b5"
-  "src/jarvis/api/static/console-coach-form.js": "f6ce04924da161c2"
-  "src/jarvis/api/static/console-coach-geom.js": "e746713af0eb7c7b"
-  "src/jarvis/api/static/console-coach-plank.js": "aea006f72da89321"
-  "src/jarvis/api/static/console-coach-reps.js": "b94d5ea888bee79d"
-  "src/jarvis/api/static/console-coach-space.js": "c44c3dee335ea0fb"
-  "src/jarvis/api/static/console-coach-warmup.js": "73f9990ad73c4065"
+  "src/jarvis/api/static/console-coach-band.js": "bc22d3fd6bfb710c"
+  "src/jarvis/api/static/console-coach-form.js": "e9380243c6b283f0"
+  "src/jarvis/api/static/console-coach-geom.js": "423d52f537ce5e85"
+  "src/jarvis/api/static/console-coach-plank.js": "b0205670da1a87fd"
+  "src/jarvis/api/static/console-coach-reps.js": "479b94108e8ef5ab"
+  "src/jarvis/api/static/console-coach-space.js": "adb3caf42ff1325b"
+  "src/jarvis/api/static/console-coach-warmup.js": "e02a2c7ab3f825cf"
   "src/jarvis/coach/usecases.py": "b73a3758958f9086"
-  "tests/fixtures/r8/strength_sequences.mjs": "a3a76a2703dd34c1"
+  "tests/fixtures/r8/strength_sequences.mjs": "059acb6347ebefa6"
   "tests/test_r81_e_coaches.py": "aa57441752524a0b"
 ---
 ## In plain words
@@ -38,4 +38,4 @@ Each kept tally must fit its coach's model in `src/jarvis/coach/usecases.py`, an
 Nothing: every coach runs on the phone with fixed rules and no AI call (`src/jarvis/api/static/console-coach-reps.js`). A session keeps one small tally a body, and the space check keeps nothing (`src/jarvis/coach/usecases.py`).
 
 ## When it fails
-A point the model isn't sure of is left out, so a body half out of view counts nothing until it is seen again (`src/jarvis/api/static/console-coach-reps.js`). A move none of the rules recognises isn't counted. Before you stand in view, the space check says "Stand where you will exercise, all of you in view." A tally that doesn't fit its model is dropped, never repaired (`parse_tally`). On an upright phone these coaches' angles skew, because they take angles from the frame's points without passing its shape to the shared geometry, so squat depth and the form tips may be off on a real phone (`src/jarvis/api/static/console-coach-geom.js`). A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.
+A point the model isn't sure of is left out, so a body half out of view counts nothing until it is seen again (`src/jarvis/api/static/console-coach-reps.js`). A move none of the rules recognises isn't counted. Before you stand in view, the space check says "Stand where you will exercise, all of you in view." A tally that doesn't fit its model is dropped, never repaired (`parse_tally`). The phone may stand upright: the coaches take their points in the frame's height units, so squat depth, the form tips and the space check's width read the same as in a square frame (`src/jarvis/api/static/console-coach-geom.js`); `tests/test_r81_review_aspect.py` runs the same made-up scene through both. A pose model file whose bytes differ from its pin is never loaded, and then none of them starts.

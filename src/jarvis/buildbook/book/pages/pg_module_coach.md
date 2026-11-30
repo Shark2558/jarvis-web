@@ -101,7 +101,7 @@ sources:
   "src/jarvis/vision/results.py": "258be760ea1d91f9"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "tests/browser/test_r81_workout_pane.py": "257080aaac45f9dd"
-  "tests/browser/test_r8_camera_setup.py": "da1a2bb917e77dbe"
+  "tests/browser/test_r8_camera_setup.py": "c294379102196fe0"
   "tests/browser/test_r8_desk_pane.py": "25c040b7e5f7b2c5"
   "tests/fixtures/r8/driver.mjs": "05b6d1364da07b75"
   "tests/fixtures/r8/dynamic_sequences.mjs": "1b99ab396ec5efe2"

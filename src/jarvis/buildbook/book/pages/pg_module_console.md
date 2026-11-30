@@ -22,7 +22,7 @@ sources:
   "src/jarvis/api/static/console-3d.js": "b590fd5947ccb313"
   "src/jarvis/api/static/console-deck.js": "9068fb0d30f872de"
   "src/jarvis/api/static/console-dock-edit.css": "a36392b0171bd5b8"
-  "src/jarvis/api/static/console-dock-edit.js": "3da71d0031f4b3cf"
+  "src/jarvis/api/static/console-dock-edit.js": "449731e4b8cb873d"
   "src/jarvis/api/static/console-dock-layout.js": "7f9a91bea0f39aab"
   "src/jarvis/api/static/console-dock.js": "f5738a58b6190dad"
   "src/jarvis/api/static/console-fx.js": "bb9dd7f373411a5f"
@@ -38,7 +38,7 @@ sources:
   "src/jarvis/storage/firestore_docs.py": "7077a22c0b20173d"
   "src/jarvis/storage/sessions.py": "c9a8ec12966d54db"
   "tests/browser/test_dock_fit.py": "17bb768fc1ae0d15"
-  "tests/browser/test_r8_dock_edit.py": "cf37a84cc5f465ac"
+  "tests/browser/test_r8_dock_edit.py": "b2a210c88cd031cd"
   "tests/test_r8_i_dock.py": "78c69cf9e8f5bf43"
 ---
 ## In plain words

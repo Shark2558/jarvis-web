@@ -43,7 +43,8 @@ const BEFORE_BUY = [
   ['Mains power', 'A battery camera sleeps and can\u2019t be watched all day.'],
 ];
 const S = { host: null, P: null, box: null, view: null, busy: false, note: '', noteKind: '', open: false, check: null, ip: '',
-  blocked: false, poll: 0, testing: false, tested: '', loading: false, form: {} }; // form: what he typed, kept across repaints
+  blocked: false, poll: 0, testing: false, tested: '', loading: false, form: {}, // form: what he typed, kept across repaints
+  reads: 0, saves: 0 }; // v8.1.1: reads asked and changes started, so a late read never undoes a newer list
 const mk = (tag, cls, text) => (M ? M.mk(tag, cls, text) : document.createElement(tag));
 const signedIn = () => !!(S.P && S.P.signedIn());
 const api = (path, opts) => (M && typeof M.api === 'function' ? M.api(path, opts) : Promise.reject(new Error('offline')));
@@ -75,12 +76,19 @@ function slug(text, taken) {
 const clean = (t) => String(t || '').replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 // ---- reading and changing the set ------------------------------------------------------------------------------------
-async function load() {
-  if (!S.box || !signedIn() || S.loading) return;
+/** Read the set again. `fresh`: ask even while an older read is out (after a refused change, after "cameras off").
+ *  v8.1.1: an answer is used only if it is the newest read asked and no change started since it was asked; a change's
+ *  own answer is newer, so a late read (the tab's re-read, answered before a save) is dropped, never drawn over it. */
+async function load(fresh) {
+  if (!S.box || !signedIn() || (S.loading && !fresh)) return;
+  const read = ++S.reads, saves = S.saves;
   S.loading = true;
-  try { S.view = await api(SPOTS); S.note = ''; }
-  catch (e) { S.view = null; S.note = failed(e); S.noteKind = 'bad'; }
-  finally { S.loading = false; }
+  let view = null, error = null;
+  try { view = await api(SPOTS); } catch (e) { error = e; }
+  if (read !== S.reads) return; // a newer read is out: its answer is the one that counts
+  S.loading = false;
+  if (S.busy || S.saves !== saves) return; // a change started after this read was asked: its answer is newer
+  if (error) { S.view = null; S.note = failed(error); S.noteKind = 'bad'; } else { S.view = view; S.note = ''; }
   render();
 }
 function plain(v) {
@@ -91,6 +99,7 @@ function plain(v) {
 async function change(fn, done) {
   if (S.busy || !S.view) return;
   S.busy = true;
+  S.saves += 1;
   try {
     const v = await api(SPOTS, { method: 'PUT', body: fn(plain(S.view)) });
     S.view = Object.assign({}, S.view, v);
@@ -99,7 +108,7 @@ async function change(fn, done) {
     if (C && typeof C.recheck === 'function') C.recheck(v);
     if (typeof done === 'function') done(v);
   } catch (e) {
-    if (e && e.status === 409) { S.busy = false; await load(); S.note = STALE; S.noteKind = ''; render(); return; }
+    if (e && e.status === 409) { S.busy = false; await load(true); S.note = STALE; S.noteKind = ''; render(); return; }
     S.note = failed(e); S.noteKind = 'bad';
   } finally { S.busy = false; }
   render();
@@ -125,7 +134,7 @@ async function allOff() {
   const r = await C.allOff('button');
   S.note = r.server ? 'Every camera is off.' + (r.armed ? ' The burglar alarm is still armed; Disarm is in Home.' : '') : 'This device\u2019s camera is off. The others couldn\u2019t be reached.';
   S.noteKind = r.server ? 'ok' : 'bad';
-  await load();
+  await load(true);
 }
 function roomFor(s, typed) { // a room he typed: one he has (by its name), else a new one
   const label = clean(typed);

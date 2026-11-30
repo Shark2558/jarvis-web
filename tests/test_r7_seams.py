@@ -108,7 +108,7 @@ def _text(path: Path) -> str:
 # ---- 1, 2 · the version and the build book's release name --------------------------------------
 def test_the_version_is_seven() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 7.0.0 at R7 I0); nothing compares
-    assert jarvis.__version__ == "8.1.0"  # R8.1 (8.0.0 at R8)
+    assert jarvis.__version__ == "8.1.1"  # R8.1 hotfix 1 (8.1.0 at R8.1, 8.0.0 at R8)
 
 
 def _repo(tmp_path: Path, version: str | None) -> Repo:

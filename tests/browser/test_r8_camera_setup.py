@@ -304,6 +304,52 @@ def test_a_room_switched_off_and_a_never_room(browser: Any, b_url: str, token: s
         c.close()
 
 
+def test_a_late_list_never_undoes_a_change_just_saved(browser: Any, b_url: str, token: str) -> None:
+    """v8.1.1: opening the Cameras tab re-reads the list. A read the server answered before a
+    change was saved, but which arrives after it, is dropped: the pane keeps the newer list, and
+    the next tap is neither lost nor refused as another device's change (main's CI, 30 Nov)."""
+    c = opened(browser, b_url, token)
+    held: list[tuple[Any, Any]] = []
+
+    def hold(route: Any) -> None:
+        if route.request.method == "GET" and not held:
+            held.append((route, route.fetch()))  # the server's answer now, handed over later
+        else:
+            route.fallback()
+
+    def reread() -> bool:
+        if not held:  # the tab's click reads again once any earlier read is over
+            c.page.locator("#camt-cameras").click()
+        return bool(held)
+
+    try:
+        p = pane(c)
+        p.get_by_role("button", name="Add this camera", exact=True).wait_for()
+        c.page.route("**/v1/camera/spots", hold)
+        until(c.page, reread, "a re-read of the list to be held")
+        p.get_by_label("Name this camera").fill("Desk camera")
+        p.get_by_label("Room (optional)").fill("Study")
+        press(p, "Add this camera")
+        p.get_by_role("button", name="Switch off", exact=True).wait_for()
+        route, late = held[0]
+        spots_get = lambda r: r.request.method == "GET" and r.url.endswith("/v1/camera/spots")  # noqa: E731
+        with c.page.expect_response(spots_get):
+            route.fulfill(response=late)  # the list from before the camera was added
+        c.page.wait_for_timeout(300)  # its redraw, had it been used
+        assert p.get_by_role("button", name="Switch off", exact=True).count() == 1
+        assert p.get_by_role("button", name="Add this camera", exact=True).count() == 0
+        p.get_by_role("button", name="Study cameras", exact=True).click()
+        until(
+            c.page,
+            lambda: "Study is switched off, so Desk camera is too" in p.inner_text(),
+            "the room off after the late list",
+        )
+        assert not any("another device" in t for t in p.locator(".bnote").all_inner_texts())
+        assert c.errors == []
+    finally:
+        c.close()
+
+
 def test_check_a_camera_in_two_stages_then_add_it(browser: Any, b_url: str, token: str) -> None:
     c = opened(browser, b_url, token)
     try:

@@ -273,7 +273,8 @@ def test_a_screen_it_cant_read_is_refused_then_typed(
     try:
         b.tap("Read my monitor")
         b.wait_for("Reading the screen", "the reading")
-        assert b.camera_on()
+        # the card says so before the browser answers: wait for the camera
+        until(b.page, b.camera_on, "the camera to start")
         b.wait_for(bp.CANT_READ, "the refusal", 30.0)
         assert b.card.locator(".r8-bpnum").count() == 0 and "Is this right?" not in b.text()
         until(b.page, lambda: not b.camera_on(), "the camera to stop")

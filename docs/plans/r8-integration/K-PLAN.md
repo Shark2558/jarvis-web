@@ -1,4 +1,4 @@
-Version v8.0.0 · 30 Nov 2026, 12:10 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
+Version v8.0.1 · 30 Nov 2026, 13:05 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
 
 # R8 builder K — the BP reading card (branch `r8-k`, from `r8-i1` @ 9451fcd4)
 
@@ -22,8 +22,18 @@ idle → (Read my monitor) reading → **confirm** (three numbers large, "Is thi
 - Unit, `tests/test_r8_k_bp_card.py` (Node): the lines → card states; the reply → the saved state (from the server's own `reading_view`); typed numbers' checks; the body `BpConfirm` accepts; the 30-day series; the file's guard.
 - Browser, `tests/browser/test_r8_k_bp_card_ui.py`: Chromium's fake camera with drawn monitor screens (128/82/72, 186/104/80, and the default picture, which can't be read): confirm, correct, retake, refused → typed, severe; one test that nothing is posted before Confirm; the visual gate and the screenshots (1920 × 1080, 390 × 844, Night and Day, every state) in `screens/k/`.
 
+## Checks (30 Nov 2026)
+
+One run of every new and touched file (the 16 unit files and the two browser files, `JARVIS_BROWSER_TESTS=1`): 1,633 passed, 5 failed. The 5, item by item:
+
+- `test_a_screen_it_cant_read_is_refused_then_typed` (this file): the test checked the camera the moment the card said "Reading the screen", before the browser had answered; it now waits for the camera (3 of 3 passed after).
+- C's `test_r8_desk_pane.py::test_the_desk_pane_passes_the_visual_gate` (4 sizes and surfaces): **not K's**. It fails the same way on `r8-i1` @ 9451fcd4 untouched, and only with `JARVIS_SHOTS_DIR` set: its screenshot step scrolls to `#p-camera .r8-add` `.first`, which since the join is in B's hidden Cameras pane (`console-camera-setup.js` uses the class too). Without screenshots it passes (1 of 1 re-run). The fix is C's or the review's: scope it to `.hp-pane:not([hidden]) .r8-add`.
+
+Screens: `screens/k/`, 38 PNGs (8-bit palette), every state (idle, reading, confirm, correct, refused, typed, saved, severe-confirm, severe-saved) at 1920 × 1080 and 390 × 844, Night and Day, each looked at.
+
 ## Change log
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v8.0.0 | 30 Nov 2026, 12:10 IST | R8 | First edition: the card's place, states and tests | 🛠 Mark XXVI |
+| v8.0.1 | 30 Nov 2026, 13:05 IST | R8 | The checks: one run, the race in the refused test fixed, C's screenshot step's failure found on the base | 🛠 Mark XXVI |

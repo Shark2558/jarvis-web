@@ -56,7 +56,7 @@ sources:
   "src/jarvis/buildbook/gen/__init__.py": "39b94fefb2141e86"
   "src/jarvis/buildbook/gen/__main__.py": "e0f9717b90280f80"
   "src/jarvis/buildbook/gen/chunks.py": "4361a99c81e89721"
-  "src/jarvis/buildbook/gen/code.py": "a52ad6e5257b4001"
+  "src/jarvis/buildbook/gen/code.py": "2bed931fc7d8cf10"
   "src/jarvis/buildbook/gen/compile_narration.py": "e37073158afa808c"
   "src/jarvis/buildbook/gen/compile_pages.py": "90eb61f2a1dde943"
   "src/jarvis/buildbook/gen/costs.py": "212679202fb04209"

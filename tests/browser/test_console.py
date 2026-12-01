@@ -87,6 +87,11 @@ class Console:
         # R8.1 I1: no recorded routine yet answers 404; the Workout pane then offers to record one
         if "404" in msg.text and "/v1/coach/routines/" in url:
             return
+        # R9 E: before the I1 join (or with the kitchen coaches off) /v1/kitchen answers 404
+        # kitchen_off, and a port not built yet 501 not_built; Helpers -> Kitchen then leaves its
+        # R9 sections out and Camera -> Kitchen says it in words
+        if ("404" in msg.text or "501" in msg.text) and "/v1/kitchen/" in url:
+            return
         self.errors.append(f"console.error: {msg.text} @ {msg.location.get('url', '')}")
 
     def open(self, path: str = "/") -> None:

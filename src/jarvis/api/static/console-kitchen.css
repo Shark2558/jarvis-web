@@ -1,4 +1,160 @@
-/* src/jarvis/api/static/console-kitchen.css -- R9 I0 stub, R9 builder E's from then on (docs/plans/r9-kitchen.md 4.8;
-   seam S11): the Kitchen pane's places only (loaded by console-coach-kitchen.js). The console's own tokens and
-   classes; no new colours, fonts, radii or shadows (the owner's rule: never change the aesthetics). */
-.kitchen-pane{display:grid;gap:8px}
+/* src/jarvis/api/static/console-kitchen.css -- R9 builder E (docs/plans/r9-kitchen.md 4.8; seam S11; the approved
+   mockups' tools/r9-common.css on r9-mockups @ c2684ef, the console's own pieces only): the Kitchen pane's places and
+   Helpers -> Kitchen's new sections (.r9-pan). Loaded by console-coach-kitchen.js (and by the Helpers kitchen tab if the
+   pane has not loaded it). The console's own tokens and classes; no new colours, fonts, radii or shadows (the owner's
+   rule: never change the aesthetics). Where the mockup drew an inset shadow, a border of the same token stands in. */
+.kitchen-pane{display:block}
+.r9-kit .r8-promise{margin:10px 0}
+.r9-kit .btn svg,.r9-pan .btn svg{flex:none;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.r9-kit .r8-promise svg{width:16px;height:16px}
+.r9-kit .r8-sess .hp-txt b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.r9-kit .r8-sess .vt-chip,.r9-pan .r8-sess .vt-chip{margin-top:0;font-size:10.5px}
+.r9-kit .r8-sess .hp-acts .btn{height:44px}
+.r9-kit .hp-sec.r8-add{margin-top:14px}
+.r9-lead .bnote{margin:0}
+.r9-today{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.r9-today p{flex:1;min-width:0;margin:0}
+.r9-today .btn.sact{flex:none;height:44px}
+/* a coach's head row: Back and its name (the Workout session's head) */
+.r9-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.r9-title{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/1 var(--tech);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.r9-head .btn{flex:none;display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 12px 0 8px;font-size:12px}
+.r9-head .btn svg{margin-right:2px}
+@media (max-width:899px){
+  #p-camera.r8-full .r9-head.r9-live{margin-bottom:calc(var(--top-h, 56px) + 4px)}
+  .r9-kit .btn.sact,.r9-pan .btn.sact{min-height:44px}
+  .r9-pan .hp-acts .btn{height:44px}
+}
+/* the camera's view: the live picture (the Look tab's .cam-view), the corners to fit the thing in (the pane's BOX) */
+.r9-stage{position:relative;margin:10px 0 0;min-height:180px;border-radius:var(--r-md);background:var(--well-2);border:1px solid var(--line-2);overflow:hidden}
+.r9-stage .r9-video{display:block;width:100%;height:auto;max-height:none;border-radius:0;object-fit:contain}
+.r9-corners{position:absolute;left:20%;top:8%;width:60%;height:84%;pointer-events:none}
+.r9-corners i{position:absolute;width:26px;height:26px;border:0 solid var(--accent-2)}
+.r9-corners i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-radius:6px 0 0 0}
+.r9-corners i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-radius:0 6px 0 0}
+.r9-corners i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-radius:0 0 0 6px}
+.r9-corners i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-radius:0 0 6px 0}
+.r9-cap{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:center;pointer-events:none}
+.r9-cap span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 4px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 11px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.r9-cap svg{width:14px;height:14px;color:var(--ok-ink)}
+.r9-hint{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink);text-align:center}
+.r9-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.r9-ctl .btn{height:44px;font-size:12px}
+.r9-ctl .btn.primary{grid-column:1/-1;height:64px;font-size:15px;letter-spacing:.16em}
+.r9-ctl .btn:nth-child(3):last-child{grid-column:1/-1}
+.r9-ctl .btn svg{width:18px;height:18px;vertical-align:-4px;margin-right:8px}
+/* "Is this right?": the photo it looked at (small), the choices, the portion, the numbers */
+.r9-shot{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin:2px 0 0}
+.r9-thumb{display:block;width:104px;height:78px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--well-2)}
+.r9-shot p{margin:0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.r9-shot p b{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+.r9-fs{min-width:0;margin:12px 0 0;padding:0;border:0}
+.r9-fs > legend{padding:0;margin:0 0 4px}
+.r9-kit .vlist{margin:0}
+.r9-kit .vopt{min-height:44px;padding:6px 0;align-items:start}
+.r9-kit .vopt .vin{margin-top:2px}
+.r9-kit .vopt > .vt-chip{align-self:start;margin-top:2px}
+.r9-kit .vopt > select.minput{width:132px;height:44px;padding:0 6px}
+.r9-kit .seg.r9-four,.r9-pan .seg.r9-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r9-kit .seg.r9-five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.r9-kit .seg-opt{min-height:44px;padding:0 2px;font-size:11.5px;letter-spacing:.08em}
+.r9-kit .opt-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.r9-kit label.hp-field{display:block;margin:10px 0 0}
+.r9-kit label.hp-field > .snote{display:block;margin:0 0 4px}
+.r9-kit .minput{height:44px}
+.r9-nutr{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+#p-camera .r9-nutr .hp-h,.r9-nutr .hp-h{margin:0 0 6px}
+.r9-nutr .tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.r9-src{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--ink-2)}
+.r9-src b{font-weight:600;color:var(--ink)}
+.r9-kit .r8-card .sacts .btn.sact,.r9-pan .r8-card .sacts .btn.sact{height:44px}
+.r9-fields .hp-row .minput{display:block;width:100%;max-width:160px;margin-top:6px}
+/* the optional paid question: a full-width button that says what it costs and what leaves the phone */
+.r9-ask{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line-2)}
+.r9-ask[hidden]{display:none}
+.r9-ask > .btn.sact{width:100%;height:auto;min-height:44px;padding:8px 12px;line-height:1.25}
+.r9-ask .sfine{margin:6px 0 0;color:var(--ink-2)}
+.r9-facts{margin:6px 0 0;padding:0 0 0 18px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.r9-facts li + li{margin-top:4px}
+.r8-warn .r9-facts li::marker{color:var(--amber-ink)}
+/* tips when a photo can't be read: numbered, plain words, next to the cause */
+.r9-tips{margin:8px 0 0;padding:0 0 0 20px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.r9-tips li + li{margin-top:4px}
+.r9-tips li::marker{font:400 12px/1 var(--tech);color:var(--ink-2)}
+/* the plate: one row per food group, the slider (the Voice panel's .vrange), the guide's place as a diamond */
+.r9-shares{margin:10px 0 0}
+.r9-share{padding:8px 0 4px;border-top:1px dashed var(--line-2)}
+.r9-share:first-child{border-top:0;padding-top:2px}
+.r9-sl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:8px;cursor:pointer}
+.r9-sl span{min-width:0;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.r9-sl b{font:400 13px/1.2 var(--tech);letter-spacing:.04em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.r9-sl b em{font-style:normal;color:var(--ink-2)}
+.r9-sw{display:inline-block;width:14px;height:14px;box-sizing:border-box;border-radius:3px;border:1px solid var(--line)}
+.r9-sw.veg{background:var(--ok)}
+.r9-sw.cer{background:var(--accent)}
+.r9-sw.pro{background:var(--accent-2)}
+.r9-sw.dai{background:var(--well);border:2px solid var(--ink-3)}
+.r9-sw.fat{background:repeating-linear-gradient(135deg,var(--ink-3) 0 1.5px,transparent 1.5px 4px)}
+.r9-range{position:relative;margin:2px 0 0 22px;padding-bottom:8px}
+.r9-range .vrange{display:block;width:100%;height:44px;margin:0}
+.r9-range .r9-mark{position:absolute;top:31px;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);background:var(--ink-2)}
+.r9-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--ink-2)}
+.r9-key span{display:inline-flex;align-items:center;gap:6px}
+.r9-key i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:var(--ink-2)}
+#p-camera .r9-check .r8-sub-h,.r9-kit .r8-sub-h{margin:14px 0 2px}
+/* the measure coaches */
+.r9-steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.r9-steps > li{position:relative;padding:10px 0 10px 36px;border-top:1px solid var(--line-2);counter-increment:s}
+.r9-steps > li:first-child{border-top:0}
+.r9-steps > li::before{content:counter(s);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font:400 12px/1 var(--tech);color:var(--accent-ink);background:var(--tint);border:1px solid var(--line)}
+.r9-steps > li.done::before{content:"\2713";color:var(--ok-ink)}
+.r9-steps b{display:block;font:600 14px/1.3 var(--hud);color:var(--ink)}
+html[data-surface="night"] .r9-steps b{font:400 12.5px/1.3 var(--tech);letter-spacing:.12em;text-transform:uppercase}
+.r9-steps small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.r9-steps .sacts,.r9-steps .r9-two{margin-top:8px}
+.r9-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.r9-kit .r9-two label.hp-field{margin:0}
+.r9-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.r9-pic{position:relative;margin:0;border-radius:var(--r-sm);border:1px solid var(--line-2);overflow:hidden;background:var(--well-2)}
+.r9-pic canvas{display:block;width:100%;height:auto}
+.r9-pic figcaption{position:absolute;left:6px;top:6px;padding:3px 7px 2px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 10.5px/1.2 var(--tech);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.r9-check > .r9-pic,.r9-kit .r8-card > .r9-pic{margin-top:4px}
+.r9-read{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 0}
+.r9-read .r8-big{flex-wrap:wrap;margin:0}
+.r9-read .r8-bar{margin-top:8px}
+.r9-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:10px 0 0;padding:0;list-style:none}
+.r9-scale li{padding:6px 2px 5px;border-radius:4px;background:var(--well-2);border:1px solid var(--line-2);text-align:center;
+  font:400 10px/1.2 var(--tech);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.r9-scale li[aria-current="true"]{background:var(--well);border-color:var(--accent-2);outline:1px solid var(--accent-2);outline-offset:-2px;color:var(--accent-ink)}
+.r9-scale.r9-ten{grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.r9-scale.r9-ten li{padding:6px 0 5px;font-size:11px;letter-spacing:0}
+.r9-ends{display:flex;justify-content:space-between;margin:4px 0 0;font:400 10.5px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.r9-fruit{margin:0 0 4px}
+.r9-fruit .hp-h{margin:0 0 6px}
+.r9-tapc{display:block;width:100%;height:auto;margin:8px 0 0;border-radius:var(--r-md);border:1px solid var(--line-2);cursor:crosshair}
+.r9-side{margin:8px 0 0}
+.r9-side .hp-h{margin:0 0 4px}
+.r9-kit .r8-card .r8-bar{margin-top:8px}
+.r9-kit .r8-card .r8-big{margin-top:8px}
+.r9-bars .r8-bar + .r8-bar{margin-top:6px}
+/* the jar: its words big, the camera small, a big Stop */
+.r9-jarstage{min-height:140px}
+.r9-say{min-height:2.4em;margin:12px 0 0;font:600 22px/1.3 var(--hud);color:var(--ink);overflow-wrap:anywhere}
+.r9-say:empty{display:none}
+.r9-kit .sacts .btn.r9-stop{flex:1 1 100%;height:64px;font-size:15px;letter-spacing:.16em}
+/* Helpers -> Kitchen: meals today, the plate, the pantry's markers */
+.r9-pan .hp-sec{margin:0 0 16px}
+.r9-pan .r8-card{margin:8px 0 0}
+.r9-pan .r9-plate{margin:0 0 16px}
+.r9-meal .r9-kcal{font:400 13px/1.2 var(--tech);letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r9-pan .r8-sess .hp-txt b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.r9-sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.r9-sum .vt-chip{margin-top:0}
+.r9-pan label.hp-field{display:block;margin:10px 0 0}
+.r9-pan label.hp-field > .snote{display:block;margin:0 0 4px}
+.r9-pan .r9-two{margin-top:6px}
+.r9-pan .r9-two label.hp-field{margin:0}
+.r9-pan .seg-opt{min-height:44px;padding:0 2px;font-size:11.5px;letter-spacing:.08em}

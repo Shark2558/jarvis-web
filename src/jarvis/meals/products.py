@@ -134,21 +134,29 @@ def checked(product: Product) -> Product:
     return out
 
 
+class ProductRefused(ValueError):  # noqa: N818 - a plain refusal, in the label rules' own words
+    """I1: a product the label's rules refuse; the route answers 422 with these words (which field,
+    which rule; never the input or library text), so he knows which number to fix."""
+
+
 class CheckedProductStore(ProductStore):
-    """`ProductStore` with the label's rules before every `put` (ValueError: the route's 422)."""
+    """`ProductStore` with the label's rules before every `put` (`ProductRefused`: the route's 422
+    in these words)."""
 
     async def put(self, uid: str, raw: dict[str, Any]) -> Product:
         if not isinstance(raw, dict):
-            raise ValueError("A product is a JSON object.")
+            raise ProductRefused("A product is a JSON object.")
         given = raw.get("id")
         try:
             probe = Product.model_validate({**raw, "id": given or PROBE_ID})
+            body = checked(probe).model_dump(mode="json", exclude={"updated_at"})
         except ValidationError as exc:
-            raise plain(exc) from None
-        body = checked(probe).model_dump(mode="json", exclude={"updated_at"})
+            raise ProductRefused(str(plain(exc))) from None
+        except ValueError as exc:  # `checked`'s own words: the field and the rule
+            raise ProductRefused(str(exc)) from None
         if not given:
             body.pop("id")
         return await super().put(uid, body)
 
 
-__all__ = ["KJ_PER_KCAL", "CheckedProductStore", "checked", "gs1_ok"]
+__all__ = ["KJ_PER_KCAL", "CheckedProductStore", "ProductRefused", "checked", "gs1_ok"]

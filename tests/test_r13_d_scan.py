@@ -474,11 +474,16 @@ def test_l1_only_the_door_names_the_picture_routes_in_any_quote() -> None:
             assert bad not in _plain(path), (path.name, bad)
 
 
+# R9 I1: the one use case the R9 plan gives a wardrobe task (row 241, I0's registry, seam S4): the
+# dish coach's `embed` on a meal photo he took, through `still()`; its tally keeps no fingerprint
+TASK_USERS = {"console-coach-dish.js": {"embed"}}
+
+
 def test_l2_no_console_module_subscribes_to_the_wardrobe_tasks() -> None:
     use = re.compile(r"(?:JarvisVision|parts\s*\.\s*vision|\bV)\s*\.\s*use\s*\(([^)]*)\)", re.S)
     for path in sorted(STATIC.glob("*.js")):
         for m in use.finditer(_plain(path)):
-            named = set(re.findall(r"'([a-z-]+)'", m.group(1)))
+            named = set(re.findall(r"'([a-z-]+)'", m.group(1))) - TASK_USERS.get(path.name, set())
             assert not named & {"embed", "colour", "person", "face"}, path.name
 
 

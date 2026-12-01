@@ -4,7 +4,9 @@ the kitchen's routes. Owner-only (`require_auth` + `current_user`), `no-store`, 
 of at most 64 KB, every write spending from the owner's bucket (R8's `write_limit`). Errors are
 `{error, detail}` in plain words, never library text.
 
-    GET    /v1/kitchen/meals?days=        his meals, newest first (1..keep_days; today is 1)
+    GET    /v1/kitchen/meals?days=        his meals, newest first (1..keep_days; today is 1), and
+                                          the plate guide's `reference` {shares, source, url}
+                                          (A's `PlateTable`, ICMR-NIN; I1's line on S7) or null
     POST   /v1/kitchen/meals              a meal he CONFIRMED (A's `MealLog`: values, the stock)
     DELETE /v1/kitchen/meals/{id}         one meal
     GET    /v1/kitchen/dishes             the dish library's pages (the phone suggests from them)
@@ -61,9 +63,11 @@ from jarvis.meals.ports import (
     MealLog,
     NotBuilt,
     PaidLook,
+    PlateTable,
     ReceiptLines,
     StockRules,
 )
+from jarvis.meals.products import ProductRefused
 from jarvis.meals.store import (
     KEEP_DAYS_RANGE,
     DishStore,
@@ -110,6 +114,7 @@ class KitchenVisionApp:
     receipts: ReceiptLines | None = None  # B
     ask: PaidLook | None = None  # A
     water: WaterLog | None = None  # I1: R8's water log, for the fill level's glasses (row 250)
+    plate: PlateTable | None = None  # I1: A's plate guide (ICMR-NIN), for Helpers -> Kitchen
     ask_enabled: bool = True  # `kitchen_ask_enabled` (D4)
     tz: str = "Asia/Kolkata"
     now: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
@@ -117,6 +122,14 @@ class KitchenVisionApp:
     @property
     def library(self) -> DishSuggestions:
         return self.suggestions if self.suggestions is not None else self.dishes
+
+
+def _reference(a: KitchenVisionApp) -> dict[str, Any] | None:
+    """The plate guide's shares, its publication's own name and its address (public data)."""
+    ref = a.plate.reference() if a.plate is not None else None
+    if ref is None:
+        return None
+    return {"shares": dict(ref.shares), "source": ref.source, "url": ref.url}
 
 
 def _answer(status: int, body: dict[str, Any]) -> JSONResponse:
@@ -159,6 +172,8 @@ async def _do(request: Request, work: Work) -> JSONResponse:
         return _not_built()
     except CantLook as exc:  # R11.1's refusal: No-AI, the monthly limit, no seeing brain
         return _answer(409, {"error": "cant_look", "detail": str(exc)})
+    except ProductRefused as exc:  # I1: the label rules' own words (B), so he knows what to fix
+        return _answer(422, {"error": "bad_request", "detail": str(exc)})
     except BodyTooLarge:
         raise
     except (ValueError, ValidationError):
@@ -180,7 +195,8 @@ async def kitchen_meals(
     async def work(a: KitchenVisionApp) -> JSONResponse:
         meals = await a.meals.list(uid, days=days)
         return _answer(200, {"sealed": a.meals.sealed, "keep_days": a.meals.keep_days,
-                             "meals": [m.model_dump(mode="json") for m in meals]})  # fmt: skip
+                             "meals": [m.model_dump(mode="json") for m in meals],
+                             "reference": _reference(a)})  # fmt: skip
 
     return await _do(request, work)
 

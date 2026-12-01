@@ -178,6 +178,46 @@ async def test_the_brief_says_the_stock_line_first(settings: Settings) -> None:
         assert lines[0] == "Running low: rice; use soon: toor dal."
 
 
+async def test_the_meals_route_serves_the_plate_guide_with_its_source(settings: Settings) -> None:
+    """I1 (E's open point 2): Helpers -> Kitchen's plate card compares with ICMR-NIN's guide, read
+    from A's `plate_table.json` through `PlateTable` on `GET /v1/kitchen/meals`, source named."""
+    async with running(sealed(settings)) as (_, c):
+        ref = (await c.get("/v1/kitchen/meals?days=1")).json()["reference"]
+    assert ref["shares"] == {"veg_fruit": 0.42, "cereals": 0.21, "pulses_meat": 0.07,
+                             "milk_curd": 0.25, "fats": 0.05}  # fmt: skip
+    assert "My Plate for the Day" in ref["source"] and "ICMR" in ref["source"]
+    assert ref["url"].startswith("https://www.nin.res.in/")
+
+
+async def test_a_label_the_rules_refuse_says_which_number_to_fix(settings: Settings) -> None:
+    """I1 fix (found by the smoke run): B's rules refused in plain words, but the route answered
+    its generic 422, so he could not tell which number to fix. Now the words reach him."""
+    misread = product(per_100={"energy_kcal": 380.0, "protein_g": 44.0, "carbohydrate_g": 62.0,
+                               "fat_g": 9.5})  # an OCR misread: 11 g read as 44 g  # fmt: skip
+    async with running(sealed(settings)) as (_, c):
+        r = await c.put("/v1/kitchen/products", json=misread)
+        assert r.status_code == 422 and r.json()["error"] == "bad_request"
+        assert r.json()["detail"] == (
+            "per_100: protein, carbohydrate and fat add up to more than the food"
+        )
+        bad_json = await c.put(
+            "/v1/kitchen/products", content=b"{", headers={"content-type": "application/json"}
+        )
+        no_library_text = "That request isn't one JARVIS takes."
+        assert bad_json.json()["detail"] == no_library_text
+
+
+def test_the_paid_checks_photo_goes_through_the_picture_door() -> None:
+    """I1 (E's open point 1): R7's one door sends it, so it is counted like every picture."""
+    static = FIXTURES.parents[2] / "src" / "jarvis" / "api" / "static"
+    door = (static / "console-r7-send.js").read_text(encoding="utf-8")
+    assert "postPicture('/v1/kitchen/ask?kind=' + m.kind + '&token=' + m.token" in door
+    assert "['dish', 'gasket'].includes(m.kind) && CARD.test(String(m.token))" in door
+    assert "Object.freeze({ canAsk, ask, attach, vault, kitchen, wardrobe," in door
+    pane = (static / "console-coach-kitchen.js").read_text(encoding="utf-8")
+    assert "chat.raw(" not in pane and "d.kitchen(jpeg, { kind, token })" in pane
+
+
 async def test_the_label_coachs_product_is_what_the_products_route_keeps(
     settings: Settings,
 ) -> None:

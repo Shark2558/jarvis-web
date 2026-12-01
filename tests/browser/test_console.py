@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from typing import Any
 from urllib.parse import quote
@@ -86,6 +87,13 @@ class Console:
             return
         # R8.1 I1: no recorded routine yet answers 404; the Workout pane then offers to record one
         if "404" in msg.text and "/v1/coach/routines/" in url:
+            return
+        # R9 I1: every /v1/kitchen route answers for real (no 404 kitchen_off, no 501). Two 409s
+        # are their real answers here: this suite's server has no token key, so his meals can't
+        # be kept (GET /v1/kitchen/meals: not_sealed; Helpers -> Kitchen then leaves its R9
+        # sections out, Camera -> Kitchen shows its first-time note), and its mock brain can't see
+        # pictures (GET /v1/kitchen/ask: cant_look; the paid check shows the server's words)
+        if "409" in msg.text and re.search(r"/v1/kitchen/(?:meals|ask)(?:\?|$)", url):
             return
         self.errors.append(f"console.error: {msg.text} @ {msg.location.get('url', '')}")
 

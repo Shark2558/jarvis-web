@@ -29,6 +29,15 @@ until R9.1 is built they are listed with `waits` set and never offered (`offered
 tally keeps counts, scores, shares (whole per cent), ΔE, ml, minutes and labels from fixed lists;
 never free text, a dish's name, a fingerprint or a picture (the meal itself is kept by
 `jarvis.meals`). `jar` keeps nothing.
+
+R9.1 I0 (docs/plans/r9-1-kitchen-camera.md v9.1.1 sections 2, 4.6, seam S1; frozen: a change needs
+a contract line in docs/plans/r9-1-integration/I0-SEAMS.md): the six kitchen-camera entries are
+final: `prep` takes `objects measure` (`text` is not ported to the laptop, D2) at 1 a second,
+`cook-steps` `measure` only; tiffin, lid clips and batter are checks (`still`: 3 looks on his tap,
+or every 5 minutes for the batter), boil-over and cooking steps 2 looks a second. Their tallies
+gain `unsure` (tiffin, latch), `dismissed` (boil-over: his "Not boiling over" taps) and the
+batter's `per_hour` with `rise` widened to 0..300 % (a doubled batter is +100 %).
+`KITCHEN_HOME_USES` are the six, in row order. `waits` stays until R9.1's I1 join.
 """
 
 from __future__ import annotations
@@ -75,6 +84,9 @@ DeltaE = Annotated[float, Field(ge=0.0, le=150.0, allow_inf_nan=False)]
 Minutes = Annotated[float, Field(ge=0.0, le=1_440.0, allow_inf_nan=False)]
 Hours = Annotated[float, Field(ge=0.0, le=72.0, allow_inf_nan=False)]
 Slot = Annotated[int, Field(ge=1, le=10, strict=True)]  # his container 1..10, never its name
+# R9.1 (S1): the batter's rise, 0..300 % in whole per cents, and its trend (per cent an hour)
+Rise = Annotated[int, Field(ge=0, le=300, strict=True)]
+PerHour = Annotated[float, Field(ge=-300.0, le=300.0, allow_inf_nan=False)]
 PLATE_SUM_MAX = 101  # a plate's or a basket's whole per cents add up to 100 (rounding: 101)
 
 
@@ -363,7 +375,11 @@ TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
         ),  # fmt: skip
         # ---- R9.1: the kitchen camera (D1: listed, never offered until he confirms one) --------
         "tiffin": _tally(
-            "TiffinTally", items=(Small, ...), missing=(Small, ...), confirmed=(Flag, ...)
+            "TiffinTally",
+            items=(Small, ...),
+            missing=(Small, ...),
+            unsure=(Small, ...),  # R9.1 (S1): asked him, "Please look at compartment 2."
+            confirmed=(Flag, ...),
         ),  # fmt: skip
         "prep": _tally(
             "PrepTally",
@@ -379,12 +395,25 @@ TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
             prompts=(Small, ...),
             voice_only=(Flag, ...),
         ),  # fmt: skip
-        "boil-over": _tally("BoilOverTally", warnings=(Small, ...), minutes=(Minutes, ...)),
+        "boil-over": _tally(
+            "BoilOverTally",
+            warnings=(Small, ...),
+            minutes=(Minutes, ...),
+            dismissed=(Small, ...),  # R9.1 (S1): his "Not boiling over" taps
+        ),  # fmt: skip
         "batter": _tally(
-            "BatterTally", rise=(Share, ...), bubbles=(Count, ...), hours=(Hours, ...)
+            "BatterTally",
+            rise=(Rise, ...),  # R9.1 (S1): 0..300 % (was 0..100)
+            bubbles=(Count, ...),
+            hours=(Hours, ...),
+            per_hour=(PerHour, ...),  # R9.1 (S1): the trend, least squares over 2 hours
         ),  # fmt: skip
         "latch": _tally(
-            "LatchTally", clips=(Dishes, ...), open=(Dishes, ...), asked=(Flag, ...)
+            "LatchTally",
+            clips=(Dishes, ...),
+            open=(Dishes, ...),
+            unsure=(Dishes, ...),  # R9.1 (S1): "Please look at clip 3."
+            asked=(Flag, ...),
         ),  # fmt: skip
     }
 )
@@ -428,9 +457,9 @@ def _kit(uid: str, row: int, tasks: str, health: bool, module: str) -> UseCase:
                    "still")  # fmt: skip
 
 
-def _wait(uid: str, row: int, tasks: str, mode: Mode, rule: str) -> UseCase:
-    """An R9.1 use case: the kitchen camera through the home laptop; listed, never offered."""
-    rate = 2.0 if mode == "live" else 0.0
+def _wait(uid: str, row: int, tasks: str, mode: Mode, rule: str, rate: float = 0.0) -> UseCase:
+    """An R9.1 use case: the kitchen camera through the home laptop; listed, never offered until
+    R9.1's I1 join. A `still` one is a check (3 looks, `once` or every 5 minutes: rate 0)."""
     return UseCase(uid, row, "R9.1", "kitchen", "home", tuple(tasks.split()), rate, False,
                    f"jarvis.coach.home.{rule}", mode, KITCHEN_CAMERA)  # fmt: skip
 
@@ -491,11 +520,12 @@ USE_CASES: tuple[UseCase, ...] = (
     _kit("gasket", 255, "", False, _js("gasket")),  # a guided paper test: no task
     _kit("trim", 256, "measure", False, _js("trim")),
     _kit("browning", 258, "measure", False, _js("browning")),
-    # R9.1 (6 rows): the fixed kitchen camera, read on the home laptop (D1 option b); built in R9.1
+    # R9.1 (6 rows): the fixed kitchen camera, read on the home laptop (D1 option b); R9.1 I0 S1:
+    # final (prep objects measure at 1 a second, cook-steps measure only; D9's rates)
     _wait("tiffin", 243, "objects measure", "still", "tiffin"),
-    _wait("prep", 244, "objects text", "live", "prep"),
-    _wait("cook-steps", 246, "objects measure", "live", "cook_steps"),
-    _wait("boil-over", 249, "measure", "live", "boil_over"),
+    _wait("prep", 244, "objects measure", "live", "prep", 1.0),
+    _wait("cook-steps", 246, "measure", "live", "cook_steps", 2.0),
+    _wait("boil-over", 249, "measure", "live", "boil_over", 2.0),
     _wait("batter", 257, "measure", "still", "batter"),
     _wait("latch", 259, "measure", "still", "latch"),
 )
@@ -509,6 +539,10 @@ R9_RULE_ROWS: tuple[int, ...] = (176, 400)
 R9_ROWS: tuple[int, ...] = (*(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258), 400)
 R91_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R9.1")
 KITCHEN_USES: tuple[str, ...] = tuple(u.id for u in USE_CASES if u.spot == "kitchen")
+# R9.1 I0 (S1): the kitchen camera's six coaches, run on the home laptop (in row order)
+KITCHEN_HOME_USES: tuple[str, ...] = tuple(
+    u.id for u in sorted(USE_CASES, key=lambda c: c.row) if u.release == "R9.1"
+)
 
 
 def parse_tally(use: str, raw: object) -> Tally | None:
@@ -549,6 +583,7 @@ __all__ = [
     "BY_ID",
     "GROUPS",
     "KITCHEN_CAMERA",
+    "KITCHEN_HOME_USES",
     "KITCHEN_USES",
     "R81_ROWS",
     "R8_ROWS",

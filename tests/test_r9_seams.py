@@ -178,10 +178,11 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
         ),  # fmt: skip
         ("trim", _tally(before_area=60, after_area=42, kept=70, before_g=250.0, after_g=180.0)),
         ("browning", _tally(delta_e=6.4, score=21, minutes=35.0, photos=3)),
-        ("tiffin", _tally(items=4, missing=1, confirmed=True)),
-        ("boil-over", _tally(warnings=1, minutes=22.0)),
-        ("batter", _tally(rise=80, bubbles=120, hours=9.5)),
-        ("latch", _tally(clips=4, open=1, asked=True)),
+        # R9.1 I0 (S1): tiffin and latch keep `unsure`, boil-over `dismissed`, batter `per_hour`
+        ("tiffin", _tally(items=4, missing=1, unsure=0, confirmed=True)),
+        ("boil-over", _tally(warnings=1, minutes=22.0, dismissed=0)),
+        ("batter", _tally(rise=80, bubbles=120, hours=9.5, per_hour=8.4)),
+        ("latch", _tally(clips=4, open=1, unsure=0, asked=True)),
     ],
 )
 def test_each_kitchen_tally_fits_its_model(use: str, good: dict[str, Any]) -> None:

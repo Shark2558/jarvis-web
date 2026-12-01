@@ -234,7 +234,11 @@ VOICE = FIXTURES / "voice.mjs"
 def test_only_the_listed_safety_lines_are_spoken_with_voice_off() -> None:
     lines = run_node(VOICE, "mod.lines")
     handstand = _read("console-coach-handstand.js")
-    assert lines and all(f"'{line}'" in handstand for line in lines)  # its own words, exactly
+    # R9.1 I0 (S12): the handstand's three, then the kitchen camera's two (boil-over, lost pot)
+    from jarvis.coach.home.kitchen_words import BOIL_OVER, LOST_POT
+
+    assert lines[3:] == [BOIL_OVER, LOST_POT]
+    assert lines and all(f"'{line}'" in handstand for line in lines[:3])  # its own words, exactly
     off = run_node(VOICE, "mod.spoken", ["Ten.", "Hips drifting.", *lines, "come down now."], False)
     assert off == {"said": lines, "answers": [False, False, *[True] * len(lines), False]}
     on = run_node(VOICE, "mod.spoken", ["Ten.", lines[0]], True)

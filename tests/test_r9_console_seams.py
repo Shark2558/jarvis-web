@@ -1,9 +1,9 @@
 # tests/test_r9_console_seams.py -- R9 I0 seams (docs/plans/r9-kitchen.md v9.0.1 section 7.1), the
 # console's half: S2 the port core's still() (only the named use cases, once; through the REAL
 # core in Node, tests/fixtures/r9/still.mjs) and CHECKS.measure equal to the server's MeasureData;
-# S3 the measure body's stub ("not installed"); S11 Camera -> Kitchen (a mode, a pixel pane),
-# ?do=kitchen, every R9 console file served and loaded by code, the use cases' stubs registering
-# their registry ids and tasks and saying "not built yet", the guards on each; R9's files' house
+# S3 the measure body (C's, built: I1 narrowed I0's stub checks); S11 Camera -> Kitchen (a mode,
+# a pixel pane), ?do=kitchen, every R9 console file served and loaded by code, the use cases
+# registering their registry ids and tasks (built by A-D), the guards on each; R9's files' house
 # rules. The server's half is tests/test_r9_seams.py.
 from __future__ import annotations
 
@@ -132,14 +132,19 @@ def test_the_engines_measure_check_is_the_servers() -> None:
     assert tuple(run_node(STILL, "mod.bands")) == MEASURE_BANDS
 
 
-# ---- S3 · measure's body at I0 -------------------------------------------------------------------
-def test_the_measure_body_is_not_installed_until_builder_c() -> None:
+# ---- S3 · measure's body (builder C; I1: built) -------------------------------------------------
+def test_the_measure_body_is_built_and_the_core_loads_it() -> None:
+    """I1 (was I0's "not installed" check): C's body names its four modes and refuses a run with
+    none named; it loads only with the engine's kit (a bare kit still says "not installed"). Its
+    own rules (no camera, no network) are tests/test_r9_c_measure.py's; it stays in ENGINE."""
+    from test_r13_seams import ENGINE
+
     said = run_node(STILL, "mod.stubSays")
-    assert said == {"load": "not installed", "run": "not installed",
+    assert said == {"load": "not installed", "run": "No measure was named.",
                     "modes": ["bands", "mean", "level", "area"]}  # fmt: skip
     js = _read("console-vision.js")
     assert "import('./console-vision-r9.js')" in js and "id: 'measure', v: 1, input: 'photo'" in js
-    assert pure_problems(_read("console-vision-r9.js").replace("export ", "")) == []
+    assert "console-vision-r9.js" in ENGINE and "not built yet" not in _read("console-vision-r9.js")
 
 
 # ---- S11 · Camera -> Kitchen, the deep link, the files -------------------------------------------
@@ -188,15 +193,18 @@ def test_every_r9_console_file_is_served_and_exists() -> None:
             assert bad not in js, (name, bad)
 
 
-def test_each_r9_use_case_registers_its_registry_id_and_tasks_and_is_not_built() -> None:
+def test_each_r9_use_case_registers_its_registry_id_and_tasks_and_is_built() -> None:
+    """I1 (was I0's "not built yet" check): A-D built every R9 use case, so none says it is not
+    built; an empty Result still gives no tally (never a made-up one). E's pane is checked at E."""
     files = [BY_ID[u].module for u in CODED]
     got = run_node(STILL, "mod.registered", files)
     assert [g["id"] for g in got] == CODED
     for g in got:
         use = BY_ID[g["id"]]
         assert tuple(g["tasks"]) == use.tasks and use.module == g["file"], g["id"]
-        assert g["tally"] is None and g["view"][0]["kind"] == "tip"  # never a made-up tally
-        assert "not built yet" in g["view"][0]["text"]
+        assert g["tally"] is None and g["view"], g["id"]  # never a made-up tally
+        assert {w["kind"] for w in g["view"]} <= {"line", "tip"}, g["id"]
+        assert not any("not built yet" in w.get("text", "") for w in g["view"]), g["id"]
 
 
 def test_the_guards_hold_every_r9_coach_file() -> None:

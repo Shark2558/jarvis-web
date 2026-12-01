@@ -17,8 +17,9 @@
 // "check". It says what it can't do: "I can't read this label: too much glare. Retake or type it." when fewer than
 // three rows were read. Every field can be corrected on the card; nothing is kept before Confirm.
 // Its setup (plain data on every Result, r.setup): {products: [{barcode, name}]}. Its view widgets: line, checklist
-// ({items: [{text, ok, row}], product: {per, serve, per_100, per_serve, barcode, best_before, basis}, check: [row]}),
-// tip. Its tally: LabelTally (jarvis.coach.usecases): fields_read, per_serve, barcode, and fields_corrected and kept
+// ({items: [{text, ok, row}], product: {per, serve, per_100, per_serve, barcode}, best_before, basis, check: [row]}:
+// `product` is exactly what PUT /v1/kitchen/products takes once he names it (I1: the server's Product model allows no
+// other key; the day goes to the pantry's stock), tip. Its tally: LabelTally (jarvis.coach.usecases): fields_read, per_serve, barcode, and fields_corrected and kept
 // (0 and false here: the pane sets them when he corrects or confirms). A use case, held to the guard
 // (tests/r7_jsguard.py): Results in, a view and a tally out; it reads no pixels, sends nothing, keeps nothing and reads
 // no clock; its words pass the kitchen's not-medical scan (jarvis.meals.words).
@@ -288,8 +289,7 @@ function itemOf(id, read, per) { // one checklist row: what was read, both colum
 function productOf(read, per) { // what the pane puts to /v1/kitchen/products once he confirms (his name added)
   const col = (list) => Object.fromEntries(list.map((x) => [keyOf(x.id), x.v]));
   return { per, serve: read.serve, per_100: col(read.cols.per100),
-    per_serve: read.cols.perServe && read.serve ? col(read.cols.perServe) : null,
-    barcode: read.code.value, best_before: read.best, basis: read.cols.basis };
+    per_serve: read.cols.perServe && read.serve ? col(read.cols.perServe) : null, barcode: read.code.value };
 }
 
 function codeLine(read, products) {
@@ -308,7 +308,8 @@ function viewOf(s, read) {
   const ids = ORDER.filter((id, i) => i < MUST || read.rows.some((r) => r.id === id));
   const head = WORDS.here + (read.cols.perServe && read.serve ? 'Per 100 ' + per + ' and per serve (' + read.serve + ' ' + per + ').' : 'Per 100 ' + per + '.');
   const view = [{ kind: 'line', text: head },
-    { kind: 'checklist', items: ids.map((id) => itemOf(id, read, per)), product: productOf(read, per), check: read.check }];
+    { kind: 'checklist', items: ids.map((id) => itemOf(id, read, per)), product: productOf(read, per),
+      best_before: read.best, basis: read.cols.basis, check: read.check }];
   if (read.cols.basis === 'guess') view.push({ kind: 'tip', text: WORDS.guess });
   else if (read.check.length) view.push({ kind: 'tip', text: unsure(s) ? WORDS.hard : WORDS.check });
   if (code) view.push({ kind: 'line', text: code });

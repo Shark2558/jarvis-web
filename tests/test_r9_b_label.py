@@ -122,11 +122,13 @@ def test_kj_is_converted_to_kcal_and_mg_and_g_are_kept_apart(runs: list[dict[str
     assert p["per_100"]["energy_kcal"] == round(1590 / KJ_PER_KCAL, 1) == 380.0
     assert p["per_100"]["trans_g"] == 0.1 and p["per_serve"]["trans_g"] == 0.04  # 100 mg, 40 mg
     assert p["per_100"]["sodium_mg"] == 820 and p["per_serve"]["sodium_mg"] == 328  # 0.82 g
-    first = _checklist(by_id["per-serve-first"])["product"]  # type: ignore[index]
-    assert first["per_100"]["energy_kcal"] == 380 and first["per_serve"]["energy_kcal"] == 152
-    assert first["basis"] == "header"
-    ratio = _checklist(by_id["no-header-serving-size"])["product"]  # type: ignore[index]
-    assert ratio["basis"] == "ratio" and ratio["per_100"]["sodium_mg"] == 310
+    first = _checklist(by_id["per-serve-first"])  # I1: the basis sits beside the product
+    assert first is not None and first["basis"] == "header"
+    assert first["product"]["per_100"]["energy_kcal"] == 380
+    assert first["product"]["per_serve"]["energy_kcal"] == 152
+    ratio = _checklist(by_id["no-header-serving-size"])
+    assert ratio is not None and ratio["basis"] == "ratio"
+    assert ratio["product"]["per_100"]["sodium_mg"] == 310
 
 
 def test_two_columns_with_no_header_and_no_serving_size_are_a_marked_guess() -> None:
@@ -134,7 +136,7 @@ def test_two_columns_with_no_header_and_no_serving_size_are_a_marked_guess() -> 
     made = [{"$fixture": "text", "args": [text]}, {"$fixture": "quality", "args": [0.5, 0.4]}]
     out = run_node(HARNESS, "mod.session", {"file": MODULE, "results": made})
     cl = next(w for w in out["view"] if w["kind"] == "checklist")
-    assert cl["product"]["basis"] == "guess" and set(cl["check"]) == {"energy", "protein", "fat"}
+    assert cl["basis"] == "guess" and set(cl["check"]) == {"energy", "protein", "fat"}
     assert any(w["kind"] == "tip" and "guess" in w["text"] for w in out["view"])
     assert all(i["ok"] is None for i in cl["items"] if i["row"] in cl["check"])
 
@@ -273,7 +275,7 @@ def test_the_barcode_names_a_product_he_scanned_and_a_misread_one_is_dropped(
 
 def test_a_best_before_day_is_read_never_a_made_on_day(runs: list[dict[str, Any]]) -> None:
     by_id = {r["id"]: r for r in runs}
-    days = {i: _checklist(by_id[i])["product"]["best_before"]  # type: ignore[index]
+    days = {i: _checklist(by_id[i])["best_before"]  # type: ignore[index] - I1: beside the product
             for i in ("best-before-month-name", "best-before-month-year", "use-by-noisy",
                       "no-day-in-the-calendar", "kj-only-trans-mg-sodium-g-rda")}  # fmt: skip
     assert days == {"best-before-month-name": "2027-01-15", "best-before-month-year": "2027-06-30",

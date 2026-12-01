@@ -608,7 +608,7 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 743  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2 (routes)
+    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):

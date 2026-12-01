@@ -452,8 +452,11 @@ ROUTES = [
     ("GET", "/v1/kitchen/proposals"),
     ("GET", "/v1/kitchen/ask"),
     ("POST", "/v1/kitchen/ask"),
+    ("POST", "/v1/kitchen/water"),  # I1's contract line on S7 (row 250's glasses, with Undo)
+    ("DELETE", "/v1/kitchen/water/wu_0123456789ab"),
 ]
-STUBBED = [r for r in ROUTES if r[1].split("/")[3] in ("stock", "proposals", "ask")]
+# a port left None answers 501 (the ports are wired at I1: tests/test_r9_i1_join.py)
+STUBBED = [r for r in ROUTES if r[1].split("/")[3] in ("stock", "proposals", "ask", "water")]
 STUBBED += [("POST", "/v1/kitchen/meals")]
 
 
@@ -505,18 +508,29 @@ def test_the_store_routes_keep_and_read_back_and_refuse_what_does_not_fit(
         assert c.delete("/v1/kitchen/dishes/idli", headers=AUTH).json() == {"deleted": True}
 
 
-def test_a_wired_stub_still_answers_501_never_a_made_up_answer(settings: Settings) -> None:
+def test_a_stub_port_answers_501_and_the_built_ones_answer_for_real(settings: Settings) -> None:
+    """I1: no builder's port is a stub any more (A's meals answer 422 to an unconfirmed meal, B's
+    stock 200); a port that still raised `NotBuilt` would answer 501, never a made-up answer."""
     from jarvis.helpers.kitchen.stock import PantryStock
     from jarvis.helpers.kitchen.store import KitchenStore
+    from jarvis.meals.ports import NotBuilt
     from jarvis.meals.service import MealService
+
+    class Stub:
+        async def log(self, uid: str, raw: Any) -> Any:
+            raise NotBuilt()
 
     with _client(settings) as c:
         k = c.app.state.kitchen_vision  # type: ignore[attr-defined]
+        k.log = Stub()
+        got = c.post("/v1/kitchen/meals", headers=AUTH, json=meal())
+        assert (got.status_code, got.json()["error"]) == (501, "not_built")
         k.log = MealService(k.meals)
         k.stock, k.kitchen = PantryStock(), KitchenStore(MemoryDocs(), Keyring(KEY), now=Clock())
-        for method, path in (("POST", "/v1/kitchen/meals"), ("GET", "/v1/kitchen/stock")):
-            got = c.request(method, path, headers=AUTH, json=meal())
-            assert (got.status_code, got.json()["error"]) == (501, "not_built"), path
+        got = c.post("/v1/kitchen/meals", headers=AUTH, json=meal())  # not confirmed
+        assert (got.status_code, got.json()["error"]) == (422, "bad_request")
+        got = c.get("/v1/kitchen/stock", headers=AUTH)
+        assert got.status_code == 200 and got.json() == {"stock": [], "low": [], "soon": []}
 
 
 # ---- S8 · Privacy --------------------------------------------------------------------------------
@@ -546,7 +560,7 @@ async def test_privacy_lists_meals_dishes_and_products_each_with_export_and_dele
 
 
 # ---- S9 · the meals tool -------------------------------------------------------------------------
-async def test_the_meals_tool_is_read_only_planned_filed_under_health_and_private() -> None:
+async def test_the_meals_tool_is_read_only_registered_filed_under_health_and_private() -> None:
     from fnmatch import fnmatchcase
 
     from jarvis.core.guardrails import ActionRisk
@@ -559,7 +573,7 @@ async def test_the_meals_tool_is_read_only_planned_filed_under_health_and_privat
     tool = meals_tool(meals)
     assert tool.name == NAME == "meals" and tool.risk == ActionRisk.READ_ONLY
     register = json.loads((SRC / "skills" / "catalogue.json").read_text(encoding="utf-8"))
-    assert "meals" in register["planned"]  # I1 registers it and empties the list
+    assert register["planned"] == []  # I1 registered it and emptied the list
     health = next(s for s in register["skills"] if s["id"] == "health")
     assert any("meals" in g["tools"] for g in health["groups"])
     assert any(fnmatchcase(NAME, p) for p in PRIVATE_PATTERNS)
@@ -575,38 +589,47 @@ async def test_the_meals_tool_is_read_only_planned_filed_under_health_and_privat
 
 
 # ---- S10 · the ports and the builders' stubs -----------------------------------------------------
-async def test_every_builders_stub_exists_with_its_signature_and_says_not_built() -> None:
+async def test_every_builders_part_is_built_and_none_raises_not_built() -> None:
+    """I1 (was I0's stub check): every port's module answers for real; `NotBuilt` is left only
+    in the ports and the route's 501 (and the meal service's guard around the pantry)."""
+    from jarvis.helpers.kitchen.models import Kitchen
     from jarvis.helpers.kitchen.stock import PantryStock, StockLine
-    from jarvis.helpers.nudges.expiry import KIND, ExpiryNudger
+    from jarvis.helpers.kitchen.store import KitchenStore
+    from jarvis.helpers.nudges.expiry import KIND
     from jarvis.meals import ports
     from jarvis.meals.ask import DishAsk
     from jarvis.meals.dishes import DishLibrary, StarterList
     from jarvis.meals.groups import GroupKey
+    from jarvis.meals.models import FOOD_GROUPS, Product
     from jarvis.meals.plate import PlateFile
     from jarvis.meals.products import checked
-    from jarvis.meals.service import MealService
+    from jarvis.meals.service import CONFIRM_FIRST, MealService
+    from jarvis.picture.eyes import BrainEyes, CantLook
 
     for name in ("StarterDishes", "PlateTable", "DishSuggestions", "MealLog", "PaidLook",
                  "StockRules", "StockBrief", "ReceiptLines", "FoodGroups"):  # fmt: skip
         assert hasattr(ports, name), name
+    built = [*sorted((SRC / "meals").glob("*.py")), SRC / "helpers" / "kitchen" / "stock.py",
+             SRC / "helpers" / "kitchen" / "receipt_items.py",
+             SRC / "helpers" / "nudges" / "expiry.py"]  # fmt: skip
+    raising = [p.name for p in built if "raise NotBuilt" in p.read_text(encoding="utf-8")]
+    assert raising == [] or raising == ["ports.py"], raising
     meals, dishes, products = stores()
-    calls: list[Any] = [
-        lambda: StarterList().all(), lambda: PlateFile().reference(),
-        lambda: GroupKey().group_of("banana"), lambda: checked(None),  # type: ignore[arg-type]
-        lambda: PantryStock().warnings(None, date(2026, 12, 1)),  # type: ignore[arg-type]
-    ]  # fmt: skip
-    for call in calls:
-        with pytest.raises(ports.NotBuilt):
-            call()
-    waits: list[Any] = [
-        lambda: MealService(meals).log(UID, meal()), lambda: DishLibrary(dishes).pages(UID),
-        lambda: DishAsk(None).price(UID, "dish"),  # type: ignore[arg-type]
-        lambda: StockLine(None, PantryStock()).line(UID, date(2026, 12, 1)),  # type: ignore[arg-type]
-        lambda: ExpiryNudger(None, None, PantryStock()).tick(UID, NOON_IST),  # type: ignore[arg-type]
-    ]  # fmt: skip
-    for call in waits:
-        with pytest.raises(ports.NotBuilt):
-            await call()
+    day = date(2026, 12, 1)
+    reference = PlateFile().reference()
+    assert len(StarterList().all()) >= 60 and reference is not None
+    assert set(reference.shares) == set(FOOD_GROUPS)
+    assert GroupKey().group_of("banana") == "veg_fruit"
+    assert checked(Product.model_validate({**product(), "id": "pr_0123456789ab"})).name
+    assert PantryStock().warnings(Kitchen(), day) == ports.StockWarnings()
+    with pytest.raises(ValueError, match=CONFIRM_FIRST):
+        await MealService(meals).log(UID, meal())  # an unconfirmed meal: refused, never kept
+    assert list(await DishLibrary(dishes).pages(UID)) == []  # an empty library: no page
+    blind = BrainEyes(brains=lambda: None, billing=lambda: None, mode=lambda: None)
+    with pytest.raises(CantLook):
+        await DishAsk(blind).price(UID, "dish")  # no seeing brain: no card, never a guess
+    unsealed = KitchenStore(MemoryDocs(), None, now=Clock())
+    assert await StockLine(unsealed, PantryStock()).line(UID, day) is None
     assert KIND == "nudge_expiry" and str(ports.NotBuilt()) == "That isn't built yet."
     for name in ("starter_dishes.json", "plate_table.json"):
         assert json.loads((SRC / "meals" / "data" / name).read_text("utf-8"))["version"] == 1
@@ -683,7 +706,8 @@ def test_the_wiring_builds_the_stores_only_when_enabled(settings: Settings) -> N
     assert r9_privacy_sources(app) == () and r9_tools(app) == [] and r9_tick_jobs(app) == ()
     k = wire_r9(app, settings, MemoryDocs(), Keyring(KEY), Clock())
     assert isinstance(k, KitchenVisionApp) and app.state.kitchen_vision is k
-    assert k.meals.keep_days == 90 and k.log is None and k.ask is None and k.stock is None
+    assert k.meals.keep_days == 90  # I1: every builder's port is wired (tests/test_r9_i1_join.py)
+    assert None not in (k.log, k.suggestions, k.ask, k.stock, k.receipts, k.kitchen)
     assert [r.id for r in r9_privacy_sources(app)] == ["kitchen_meals", "kitchen_dishes",
                                                        "kitchen_products"]  # fmt: skip
     assert [t.name for t in r9_tools(app)] == ["meals"]

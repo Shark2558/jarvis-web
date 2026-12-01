@@ -5,7 +5,9 @@ the app wires for the kitchen (items 13-16), using only what `ctx` hands it:
 - tools: `pantry_*`, `kitchen_settings`, `recipe_*`, `nutrition_of`, `spend_month` (the Kitchen
   row) and, with Google linked, `calendar_kitchen_blocks` (the calendar row, always a card);
 - daily job `grocery_spend` (with a keyring and Google; it obeys his permission rows);
-- privacy rows `helpers_kitchen` and `helpers_spend`; the brief's grocery line on the 1st;
+- privacy rows `helpers_kitchen` and `helpers_spend`; the brief's grocery line on the 1st and, R9
+  I1 (row 176), B's stock line first every morning ("Running low: ...; use soon: ...") while the
+  kitchen coaches are on (`kitchen_vision_enabled`);
 - the No-AI phrases; the services its routes read (`api/helpers_kitchen.py`);
 - paused: grocery spend, when his Email or Kitchen row stops the receipts' read.
 Sealed data needs `ctx.keyring` (purposes `kitchen`, `spend`); without it the kitchen says it is
@@ -23,6 +25,7 @@ from jarvis.helpers.kitchen.privacy import kitchen_privacy, spend_privacy
 from jarvis.helpers.kitchen.recipes import RecipeService
 from jarvis.helpers.kitchen.service import KitchenService
 from jarvis.helpers.kitchen.spend import GrocerySpendJob, SpendService, spend_pause
+from jarvis.helpers.kitchen.stock import PantryStock, StockLine
 from jarvis.helpers.kitchen.store import KitchenStore, SpendStore
 from jarvis.helpers.kitchen.tools import kitchen_tools
 from jarvis.helpers.ports import HelperContext, HelperPart
@@ -39,6 +42,11 @@ def _ready(ctx: HelperContext, nutrition: Nutrition) -> str:
     if not nutrition.installed:
         notes.append("nutrition data not installed")
     return "ready" + (f" ({'; '.join(notes)})" if notes else "")
+
+
+def _stock(ctx: HelperContext, kstore: KitchenStore) -> StockLine | None:
+    """R9 I1 (B's `StockLine`, row 176): the brief's stock line over this part's own document."""
+    return StockLine(kstore, PantryStock()) if ctx.settings.kitchen_vision_enabled else None
 
 
 def build(ctx: HelperContext) -> HelperPart:
@@ -62,7 +70,7 @@ def build(ctx: HelperContext) -> HelperPart:
         tools=tuple(tools),
         daily_jobs=(job,) if spend.can_scan else (),
         privacy=(kitchen_privacy(kstore), spend_privacy(sstore)),
-        brief=(KitchenBrief(spend),),
+        brief=(KitchenBrief(spend, stock=_stock(ctx, kstore)),),
         phrases=PHRASES,
         services={SERVICE: svc},
         ready=_ready(ctx, nutrition),

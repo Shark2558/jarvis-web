@@ -46,6 +46,7 @@ from jarvis.api.r7_wiring import (
     mobile_brief,
 )
 from jarvis.api.r8_wiring import r8_brief
+from jarvis.api.r9_wiring import r9_clock_jobs
 from jarvis.api.r11_1_wiring import fix_brief, fix_clock_jobs, fix_daily_jobs, install_fix_phrases
 from jarvis.config import Settings
 from jarvis.helpers.brief import HelpersBrief
@@ -222,6 +223,7 @@ def _wire(app: FastAPI, s: Settings, docs: Docs, audit: AuditTrail) -> None:
         [
             *(j for p in parts.values() for j in p.clock_jobs),
             *fix_clock_jobs(app),  # + R11.1
+            *r9_clock_jobs(s, parts),  # + R9 I1: B's expiry nudge (with the token key)
         ],
         owners,
         budget_s=s.helpers_clock_budget_s,

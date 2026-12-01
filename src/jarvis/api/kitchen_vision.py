@@ -19,6 +19,9 @@ of at most 64 KB, every write spending from the owner's bucket (R8's `write_limi
     GET    /v1/kitchen/stock              the pantry's stock and its warnings (B's `StockRules`)
     PUT    /v1/kitchen/stock              {name, level?, grams?, best_before?} (B's `StockRules`)
     GET    /v1/kitchen/proposals          receipts' unticked item lines, 7 days (B, D12)
+    POST   /v1/kitchen/water              one glass he confirmed from the fill level (row 250) into
+                                          R8's water log (`WaterLog`): {undo} for ten minutes
+    DELETE /v1/kitchen/water/{undo}       that glass off again, once (I1's contract line on S7)
     GET    /v1/kitchen/ask?kind=          the paid check's ₹ card: words, price, a one-use token
     POST   /v1/kitchen/ask?kind=&token=   the paid dish check (A's `PaidLook`, D4): the body is one
                                           JPEG he just took (`image/jpeg`, <= `ASK_MAX`), `kind`
@@ -48,7 +51,9 @@ from jarvis.api.auth import require_auth
 from jarvis.api.body import BodyTooLarge, read_capped
 from jarvis.api.coach import write_limit
 from jarvis.api.identity import current_user
+from jarvis.coach.ports import WaterLog
 from jarvis.helpers.kitchen.store import KitchenOff, KitchenStore, KitchenUnavailable
+from jarvis.helpers.nudges.store import WellbeingOff
 from jarvis.logging import get_logger
 from jarvis.meals.models import Fingerprint
 from jarvis.meals.ports import (
@@ -104,6 +109,7 @@ class KitchenVisionApp:
     stock: StockRules | None = None  # B
     receipts: ReceiptLines | None = None  # B
     ask: PaidLook | None = None  # A
+    water: WaterLog | None = None  # I1: R8's water log, for the fill level's glasses (row 250)
     ask_enabled: bool = True  # `kitchen_ask_enabled` (D4)
     tz: str = "Asia/Kolkata"
     now: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
@@ -143,7 +149,7 @@ async def _do(request: Request, work: Work) -> JSONResponse:
         return _answer(404, OFF)
     try:
         return await work(app)
-    except (MealsOff, KitchenOff) as exc:
+    except (MealsOff, KitchenOff, WellbeingOff) as exc:
         return _answer(409, {"error": "not_sealed", "detail": str(exc)})
     except (MealDayFull, LibraryFull, TooLarge) as exc:
         return _answer(409, {"error": "full", "detail": str(exc)})
@@ -321,6 +327,35 @@ async def kitchen_proposals(request: Request, uid: str = Depends(current_user)) 
             return _not_built()
         found = await a.receipts.proposals(uid)
         return _answer(200, {"proposals": [p.__dict__ for p in found]})
+
+    return await _do(request, work)
+
+
+# ---- the fill level's glasses into R8's water log (row 250; I1's contract line on S7) -----------
+UNDO_MAX = 40
+
+
+@router.post("/water", response_model=None)
+async def kitchen_water(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
+    """One glass he confirmed; the pane calls it once a glass and offers Undo with the id."""
+
+    async def work(a: KitchenVisionApp) -> JSONResponse:
+        if a.water is None:
+            return _not_built()
+        return _answer(201, {"undo": await a.water.add_glass(uid)})
+
+    return await _do(request, work)
+
+
+@router.delete("/water/{undo}", response_model=None)
+async def kitchen_water_undo(
+    request: Request, undo: str, uid: str = Depends(current_user)
+) -> JSONResponse:
+    async def work(a: KitchenVisionApp) -> JSONResponse:
+        if a.water is None:
+            return _not_built()
+        done = await a.water.undo(uid, undo[:UNDO_MAX])
+        return _answer(200 if done else 404, {"undone": done})
 
     return await _do(request, work)
 

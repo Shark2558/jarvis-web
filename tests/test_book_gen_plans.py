@@ -250,4 +250,4 @@ def test_the_real_plans_parse(tmp_path: Path) -> None:
     assert len(r6.decisions) == 17 and r6.decisions[0].startswith("D1 · Deterministic")
     assert any(f.release == "R6" for f in plans.fit_rows(read))
     lims = plans.limitations(read)
-    assert lims[0].release == "R9" and 0 < len(lims) <= MAX_LIMITATIONS  # this release's plan first
+    assert lims[0].release == "R9.1" and 0 < len(lims) <= MAX_LIMITATIONS  # this release's plan

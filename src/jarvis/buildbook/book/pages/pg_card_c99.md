@@ -14,7 +14,7 @@ sources:
   "src/jarvis/api/static/console-r7-links.js": "55c23635e6606f3d"
   "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
   "src/jarvis/api/static/console-voice-safety.js": "4946b08b13466157"
-  "tests/browser/test_r9_i1_smoke.py": "4b971ae354f256a7"
+  "tests/browser/test_r9_i1_smoke.py": "598efbe9c33f0866"
   "tests/browser/test_r9_kitchen_pane.py": "ffc398928a93db88"
   "tests/test_r9_e_pane.py": "60d43046db11f1af"
 ---

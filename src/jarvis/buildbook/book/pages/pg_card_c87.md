@@ -42,7 +42,7 @@ sources:
   "tests/test_r8_d_coaches.py": "13b03e5125ee0c84"
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
-  "tests/test_r8_not_medical.py": "bdb0ebced5805001"
+  "tests/test_r8_not_medical.py": "6a1e3b239a08e784"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words

@@ -152,6 +152,10 @@ SUITES = [
     ("r8_1 flow (gated)", [sys.executable, str(HERE / "r8_1" / "flow.py")], True),
     ("r8_1 dynamic (gated)", [sys.executable, str(HERE / "r8_1" / "dynamic.py")], True),
     ("r8_1 care (gated)", [sys.executable, str(HERE / "r8_1" / "care.py")], True),
+    # R9 A: "Kitchen & nutrition vision" -- meals and dish learning (row 241), the balanced plate
+    # (row 245) and the paid dish check (D4), through the real modules on synthetic data; each
+    # negative control must fail its case
+    ("r9 meals (gated)", [sys.executable, str(HERE / "r9" / "meals.py")], True),
 ]
 
 

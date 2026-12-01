@@ -1,0 +1,4 @@
+/* src/jarvis/api/static/console-kitchen.css -- R9 I0 stub, R9 builder E's from then on (docs/plans/r9-kitchen.md 4.8;
+   seam S11): the Kitchen pane's places only (loaded by console-coach-kitchen.js). The console's own tokens and
+   classes; no new colours, fonts, radii or shadows (the owner's rule: never change the aesthetics). */
+.kitchen-pane{display:grid;gap:8px}

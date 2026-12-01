@@ -191,6 +191,21 @@ NOT_IN_PAGE = {
         "import('./console-coach-sitstand.js')",
     ),
     "console-coach-meal.js": ("console-coach-workout.js", "import('./console-coach-meal.js')"),
+    # R9 I0 (docs/plans/r9-kitchen.md S3, S11): measure's body, the Kitchen pane, its parts, its
+    # stylesheet, the use cases and the seal's pure rule (E keeps these loads in the pane)
+    "console-vision-r9.js": ("console-vision.js", "import('./console-vision-r9.js')"),
+    "console-coach-kitchen.js": ("console-r7.js", "import('./console-coach-kitchen.js')"),
+    **{
+        name: ("console-coach-kitchen.js", f"import('./{name}')")
+        for name in (
+            *("console-coach-kitchen-meal.js", "console-coach-kitchen-measure.js"),
+            *("console-coach-dish.js", "console-coach-plate.js", "console-coach-label.js"),
+            *("console-coach-fridge.js", "console-coach-fill.js", "console-coach-ripe.js"),
+            *("console-coach-trim.js", "console-coach-browning.js", "console-coach-gasket.js"),
+            *("console-coach-basket.js", "console-coach-jar.js"),
+        )
+    },
+    "console-kitchen.css": ("console-coach-kitchen.js", "'/static/console-kitchen.css'"),
 }
 # R6.4: linked from the full book's page (book-read.html), served by api/book_read.READ_ASSETS
 ON_READ_PAGE = {"console-book-read.js", "console-book-chapter.js"}

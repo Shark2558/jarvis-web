@@ -95,7 +95,10 @@ DOOR_CAPS: Mapping[str, int] = {  # the body cap of each route, checked before a
 }
 # The launch words (D8): a launch address opens a screen and never acts. R8 I0 (S17): + the Camera
 # panel's Desk, Workout and Cameras panes (they never start the camera either).
-LAUNCH_WORDS: tuple[str, ...] = ("talk", "look", "sos", "shared", "desk", "workout", "cameras")
+LAUNCH_WORDS: tuple[str, ...] = (
+    *("talk", "look", "sos", "shared", "desk", "workout", "cameras"),
+    "kitchen",  # R9 I0 (S11): Camera -> Kitchen, opened, never the camera
+)
 
 
 @dataclass(frozen=True)

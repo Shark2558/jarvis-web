@@ -486,15 +486,19 @@ def test_vision_assets_know_the_wardrobe_release() -> None:
 PANELS = ("console-camera-panel.js", "console-wardrobe-scan.js", "console-tryon-photo.js")
 # R8 I0 (S19): Camera -> Desk, Workout and the Cameras pane's setup (it runs the setup test)
 PANELS += ("console-coach-desk.js", "console-coach-workout.js", "console-camera-setup.js")
+# R9 I0 (S11): Camera -> Kitchen and its two parts (they hand his photo to JarvisVision.still)
+PANELS += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
+PANELS += ("console-coach-kitchen-measure.js",)
 ENGINE = ("console-vision.js", "console-camera.js")  # the port and the camera's own door
 ENGINE += ("console-vision-r8.js", "console-vision-check.js")  # R8: A's task bodies, setup test
+ENGINE += ("console-vision-r9.js",)  # R9 I0 (S3): measure's body (C)
 # the drawing modules that use canvas APIs on their OWN canvases (never a camera frame); R13.1's
 # figure engine and its textures (B) too, held to their own rules in tests/test_r131_seams.py
 DRAWING = ("console-fx.js", "console-3d.js", "console-r111-files.js")
 DRAWING += ("console-tryon-3d.js", "console-tryon-cloth.js")
 PIXEL_APIS = ("drawImage", "getImageData", "toBlob", "createImageBitmap", "captureStream")
-_CALLS = re.compile(
-    r"(?:JarvisVision|Vis\(\)|parts\s*\.\s*vision)\s*\.\s*(?:run|stream)\s*\("
+_CALLS = re.compile(  # R9 I0 (S11): + live and still, the drivers only a pixel pane calls
+    r"(?:JarvisVision|Vis\(\)|parts\s*\.\s*vision)\s*\.\s*(?:run|stream|live|still)\s*\("
     r"|(?:JarvisCamera|Cam\(\)|parts\s*\.\s*camera)\s*\.\s*(?:frame|photo)\s*\("
 )
 
@@ -553,7 +557,7 @@ def test_the_camera_panel_mounts_one_wardrobe_mode_and_stops_it() -> None:
     assert "['wardrobe', 'Wardrobe']" in js and "window.JarvisCameraModes = Object.freeze(" in js
     # R8 I0 (S16): + Desk, Workout (pixel panes) and the Cameras pane's setup, each once
     assert "['desk', 'Desk'], ['workout', 'Workout']" in js
-    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras']" in js
+    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen']" in js  # R9
     assert "if (!MODE_IDS.includes(id) || MODES[id]" in js
     assert "stopLive(); stopModes(); clear();" in js  # the panel hidden: the mode stops too
     assert "if (PIXEL_MODES.includes(S.tab)) stopLive(); stopModes(S.tab);" in js

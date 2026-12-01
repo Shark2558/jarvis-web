@@ -335,7 +335,7 @@ def test_the_deep_links_open_three_panes_and_never_start_the_camera() -> None:
     from jarvis.mobile.ports import LAUNCH_WORDS
 
     assert links_words() == list(LAUNCH_WORDS)
-    assert LAUNCH_WORDS[-3:] == ("desk", "workout", "cameras")
+    assert LAUNCH_WORDS[4:7] == ("desk", "workout", "cameras")  # R9 I0: + kitchen after them
     js = (STATIC / "console-r7-links.js").read_text(encoding="utf-8")
     assert (
         "else if (PANES.includes(l.do)) { if (D) D.open('camera', { focus: true }); "

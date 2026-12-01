@@ -481,7 +481,8 @@ USE_CASES: tuple[UseCase, ...] = (
     # R9 (11 use cases for 12 rows; row 176 is the pantry's rule): his phone, a photo on his tap
     _kit("dish", 241, "embed quality", True, _js("dish")),
     _kit("label", 242, "text code quality", False, _js("label")),
-    _kit("plate", 245, "colour", True, _js("plate")),
+    # R9 A (contract line, I0-SEAMS S4): the plate's shares are measure's colour bands, not `colour`
+    _kit("plate", 245, "measure quality", True, _js("plate")),
     _kit("fridge", 175, "objects text code", False, _js("fridge")),
     _kit("fill", 250, "measure quality", False, _js("fill")),
     _kit("basket", 251, "objects text code", False, _js("basket")),

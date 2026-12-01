@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import unicodedata
+from collections.abc import Iterable
 from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
@@ -37,7 +38,7 @@ FACTS_FILE = "facts.json"
 FACTS_JSON_CAP_BYTES = 2 * MIB  # I1: 1 MiB at I0; the joined pack was 1,018,018 bytes (97 %)
 FACTS_JSON_WARN_BYTES = FACTS_JSON_CAP_BYTES * 4 // 5  # the generator warns past 80 %
 FACT_KEY = r"^[A-Za-z0-9_\[][A-Za-z0-9_./:\[\]-]{0,199}$"
-CARD_ID = r"^C[0-9]{2}$"
+CARD_ID = r"^C[0-9]{2,3}$"  # R9.1 I0 S16: three digits from C100 (C99 was the last of two)
 PAGE_ID = r"^pg_(?:chapter|module|card|screen|service)_[a-z0-9_]{1,40}$"
 PageKind = Literal["chapter", "module", "card", "screen", "service"]
 PartId = Literal["plain", "modules", "parts", "screens", "services"]
@@ -111,6 +112,16 @@ class ModuleFact(Frozen):
     id: str = Field(pattern=NAME)
     title: str = Field(max_length=80)
     cards: tuple[str, ...]
+
+
+def card_key(cid: str) -> int:
+    """A card id's number, to sort by (R9.1 I0 S16): C100 follows C99, never C10."""
+    return int(cid[1:])
+
+
+def by_card(ids: Iterable[str]) -> tuple[str, ...]:
+    """Card ids once each, in number order."""
+    return tuple(sorted(set(ids), key=card_key))
 
 
 class CardFact(Frozen):
@@ -207,6 +218,8 @@ __all__ = [
     "PAGE_ID",
     "PARTS",
     "TOUR_TIMER_KEYS",
+    "by_card",
+    "card_key",
     "CardFact",
     "FactIndex",
     "FactPack",

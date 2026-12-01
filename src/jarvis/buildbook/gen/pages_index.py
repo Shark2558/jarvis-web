@@ -33,7 +33,7 @@ import fnmatch
 import re
 from collections.abc import Iterable, Mapping, Sequence
 
-from jarvis.buildbook.facts_model import CHAPTERS, CardFact, FactPack, IndexedPage
+from jarvis.buildbook.facts_model import CHAPTERS, CardFact, FactPack, IndexedPage, by_card
 from jarvis.buildbook.gen import plans
 from jarvis.buildbook.gen import services as services_mod
 from jarvis.buildbook.gen.code import service_owners, slug
@@ -166,7 +166,7 @@ def service_files(repo: Repo, facts: FactPack) -> dict[str, tuple[str, ...]]:
 
 def _citing(refs: Iterable[str], refs_of: Mapping[str, tuple[str, ...]]) -> tuple[str, ...]:
     wanted = set(refs)
-    return tuple(sorted(c for c, files in refs_of.items() if wanted & set(files)))
+    return by_card(c for c, files in refs_of.items() if wanted & set(files))
 
 
 def build(repo: Repo, facts: FactPack) -> tuple[IndexedPage, ...]:
@@ -189,7 +189,7 @@ def build(repo: Repo, facts: FactPack) -> tuple[IndexedPage, ...]:
         pages.append(_page("screen", s.id, s.title, "screens", **kw))
     files = service_files(repo, facts)
     for name in facts.services:
-        naming = tuple(sorted(c.id for c in facts.cards if name in c.services))
+        naming = by_card(c.id for c in facts.cards if name in c.services)
         refs = files.get(name) or tuple(sorted({r for c in naming for r in refs_of[c]}))
         pages.append(_page("service", slug(name), name, "services", refs=refs, sources=naming))
     return tuple(pages)

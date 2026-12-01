@@ -23,9 +23,10 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from jarvis.buildbook.facts_model import by_card
 from jarvis.buildbook.gen.repo import GenError
 
-_CARD = re.compile(r"^####\s+(C\d{2})\s+·", re.MULTILINE)
+_CARD = re.compile(r"^####\s+(C\d{2,3})\s+·", re.MULTILINE)  # R9.1 I0 S16: C100 on
 
 
 @dataclass(frozen=True)
@@ -88,17 +89,17 @@ TOUR_HIGHLIGHTS: tuple[str, ...] = (
 
 
 def guide_cards(text: str) -> tuple[str, ...]:
-    """The card ids of the guide's catalogue (`#### Cnn · Title` headings), sorted."""
-    return tuple(sorted(set(_CARD.findall(text))))
+    """The card ids of the guide's catalogue (`#### Cnn · Title` headings), in number order."""
+    return by_card(_CARD.findall(text))
 
 
 def check(cards: Iterable[str], table: tuple[Module, ...] = MODULES) -> None:
     """GenError unless every card is in exactly one module and every module card exists."""
     known = set(cards)
     placed = Counter(c for m in table for c in m.cards)
-    loose = sorted(c for c in known if placed[c] == 0)
-    twice = sorted(c for c, n in placed.items() if n > 1)
-    ghost = sorted(c for c in placed if c not in known)
+    loose = by_card(c for c in known if placed[c] == 0)
+    twice = by_card(c for c, n in placed.items() if n > 1)
+    ghost = by_card(c for c in placed if c not in known)
     if loose:
         raise GenError(f"cards in no module (gen/modules.py): {', '.join(loose)}")
     if twice:

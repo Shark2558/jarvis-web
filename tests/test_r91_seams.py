@@ -224,3 +224,35 @@ async def test_a_camera_moved_to_the_kitchen_is_saved_with_its_coaches_off_until
         base_rev=tapped.rev,
     )
     assert [c.coach for c in new.cameras] == [True, False]  # a new kitchen camera waits too
+
+
+# ---- S17 · the seams notes and the rows' words ---------------------------------------------------
+def test_the_seams_notes_and_the_rows_are_written() -> None:
+    from pathlib import Path
+
+    notes = Path(__file__).resolve().parents[1] / "docs" / "plans" / "r9-1-integration"
+    seams = (notes / "I0-SEAMS.md").read_text(encoding="utf-8")
+    rows = (notes / "ROWS.md").read_text(encoding="utf-8")
+    for text in (seams, rows):
+        assert text.startswith("Version v9.1.1 · 2 Dec 2026, ") and "· Release R9.1 ·" in text
+        assert "## Change log" in text and "| v9.1.1 |" in text
+    for s in range(1, 18):
+        assert f"### S{s} ·" in seams, s
+    assert "## Contract lines" in seams and "## Differences from the plan" in seams
+    for row in u.R91_ROWS:
+        assert f"| {row} |" in rows, row
+    assert rows.count("Exit check:") == 6 and "Your one check" in rows
+
+
+def test_the_new_python_files_stay_small() -> None:
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parents[1] / "src" / "jarvis"
+    files = [
+        *sorted((src / "coach" / "kitchen").glob("*.py")),
+        *sorted((src / "coach" / "home").glob("*.py")),
+    ]
+    files += [src / "api" / "kitchen_camera.py", src / "api" / "r91_wiring.py"]
+    files += [src / "homebridge" / "kitchen_page.py", src / "homebridge" / "local_page.py"]
+    for path in files:
+        assert len(path.read_text(encoding="utf-8").splitlines()) <= 800, path.name

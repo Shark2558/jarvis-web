@@ -1,15 +1,20 @@
-Version v9.0.1 · 1 Dec 2026, 18:40 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v9.0.2 · 1 Dec 2026, 21:10 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R9 "Kitchen & nutrition vision": the Build Book's list after the catalogue and the pages
 
-Branch `r9-book`, from `r9-i1` (`1b88a70`: R9's I0 and builders A to D joined; builder E's Kitchen
-pane is NOT in yet). The method is R8's (`r8-book`'s `BOOK-LIST.md`, `docs/plans/r6-3-1-book-at-build.md`):
+Branch `r9-book`, from `r9-i1` (`1b88a70`: R9's I0 and builders A to D joined), then `r9-i1` @ `3b7b172`
+(builder E joined) merged in (`86ac867`); sections 1 to 6 are the step before E, section 7 the step after. The method is R8's (`r8-book`'s `BOOK-LIST.md`, `docs/plans/r6-3-1-book-at-build.md`):
 the Workshop writes the Book at build time, JARVIS never calls an AI for it. The lists below are the
 output of `PYTHONPATH=src python -m jarvis.buildbook.gen pages --list`, `pages --check --allow-missing`
 and `pages --narration-check` on this branch's head. Pages are public: each passes the scrubber, the
 owner-address check and the private-word guard; none cites or quotes the private design document;
 the R9 pages were also run through the kitchen's not-medical scan (`jarvis.meals.words.kitchen_hits`)
 by hand: no hit (the scan itself does not read Book pages).
+
+**Now (after E's join):** `pages --check` (strict, no `--allow-missing`): **187 pages ok**;
+`pages --narration-check`: **28 narrations ok**; `evals/r6_3/run.py --mock`: **30 of 30**.
+**C99 is the last two-digit card id; R9.1 widens the card-id patterns** (section 5, note 1) before
+its first card, C100.
 
 ## 1. What the catalogue now has
 
@@ -91,7 +96,7 @@ console's R9 assets, the evals' R9 suites, the module map). `pg_chapter_what`, `
 (`pg_module_home`, `pg_card_c63`, `pg_card_c02`): if E's join changes those pages' words, they go
 stale again and need a re-stamp; a restamp of a page's `sources` alone doesn't stale them.
 
-## 3. Deferred until builder E joins (and why)
+## 3. Deferred until builder E joined (and why) — all written after the join (section 7)
 
 These cite builder E's files, which change when E joins (`console-coach-kitchen*.js`,
 `console-kitchen.css`, `console-helpers-kitchen.js`, `console-camera.css`,
@@ -155,8 +160,40 @@ These cite builder E's files, which change when E joins (`console-coach-kitchen*
 - `evals/r6_3/run.py --mock`: **29 of 30** cases pass; `narration:checkout` fails on
   `module_coach` only (deferred, section 3); the negative control fails the suite.
 
+## 7. After builder E joined (`r9-i1` @ `3b7b172`, merged as `86ac867`)
+
+- **The guide, v9.0.2.** C99 rewritten as built, checked against E's code
+  (`console-coach-kitchen.js`, `-meal.js`, `-measure.js`, `console-helpers-kitchen.js`,
+  `console-voice-safety.js`, `console-r7-send.js`) and the smoke run's screens
+  (`/home/claude/notes/r9/screens-i1/`: the picker, Log a meal's "Is this right?", Helpers → Kitchen,
+  phone and laptop, Night and Day): the picker's three groups and eleven coaches, a coach full screen,
+  the camera only from Start, "Can't read this one", the paid check's computed price and amber card
+  through R7's picture door (counted), Helpers → Kitchen's Meals today (Remove, not Edit), Plate balance
+  and the pantry markers ("2 days away or less"), "Jarvis, log my meal" (opens the pane, never the
+  camera), row 400 in the Workout pane. What the plan-and-mockup card had wrong is gone: the
+  pre-Confirm nutrition tiles (shown after Confirm), "being built". Also C91 (row 400 joined), C96 (the
+  plate guide on `GET /v1/kitchen/meals`), C97 (`ProductRefused`: the refusal names the number), C98
+  (the glasses on his tick) and C63 (the door's `kitchen`); the opening, section 10 and the roadmap.
+  `scripts/arch_coverage.py`: OK.
+- **Written new and stamped:** `pg_card_c99`.
+- **Rewritten and stamped:** the held-back `pg_module_coach` (with the kitchen, and its flowchart's
+  `kitchen` node), `pg_card_c02`, `pg_card_c60`, `pg_card_c63`, `pg_card_c91`, `pg_module_helpers`,
+  `pg_screen_helpers`, `pg_screen_voice`; and the join's `pg_card_c96`, `pg_card_c97`,
+  `pg_chapter_planned`.
+- **Restamped, words unchanged:** `pg_module_home`, `pg_card_c71`, `pg_card_c73`, `pg_module_wardrobe`
+  (the picture door's new `kitchen`), `pg_card_c98`, `pg_service_firestore`, `pg_service_frankfurter`.
+- **Narrations stamped:** `module_coach` (C96 to C99 told after C95 and before Google Cloud Storage;
+  17 pages, about 30 minutes), `story_planned`, `module_console`, `module_voice`, `module_home`,
+  `module_helpers`.
+- **The one run** (after the join's pages): the 112 Book files and the ten guide-reading seam files
+  (`tests/test_r11_seams.py`, `test_r11_1_seams.py`, `test_r13_seams.py`, `test_r13_i1_docs.py`,
+  `test_r131_seams.py`, `test_r131_i1_docs.py`, `test_r14_seams.py`, `test_r7_seams.py`,
+  `test_r81_review_routines.py`, `test_check_doc_versions.py`): **3,076 passed, 5 skipped, 0 failed**.
+  `evals/r6_3/run.py --mock`: **30 of 30**; the negative control fails the suite.
+
 ## Change log
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v9.0.1 | 1 Dec 2026, 18:40 IST | R9 | First edition: the catalogue (guide v9.0.1, C96 to C99 in `coach`, the pins), the generator's settings reader fixed for a base's own base (208 settings), the pages and narrations written and stamped, the deferred ids and why, the checks and the one test run, the notes for the join and R9.1 | 🛠 Mark XXVII |
+| v9.0.2 | 1 Dec 2026, 21:10 IST | R9 | After builder E joined (`r9-i1` @ `3b7b172` merged): guide v9.0.2 (C99 as built, checked against E's code and the smoke screens; C63, C91, C96, C97, C98), `pg_card_c99` written, the held-back pages and the join's stale pages written or restamped, `module_coach` and five more narrations stamped; strict `pages --check` and `--narration-check` pass; the one run: 3,076 passed, r6_3 30 of 30; C99 is the last two-digit card, R9.1 widens the card-id patterns | 🛠 Mark XXVII |

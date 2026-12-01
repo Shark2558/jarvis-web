@@ -1,7 +1,7 @@
 ---
 chapter: module_vitals
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
   "pg_module_vitals": "df6c2bc317fe5733"
   "pg_card_c44": "82626a80cc75e907"
@@ -10,7 +10,7 @@ pages:
   "pg_card_c56": "807204726a181f73"
   "pg_card_c67": "d886a2ba380e16b0"
   "pg_screen_vitals": "2b2d7e74f855e8af"
-  "pg_service_frankfurter": "572319c24dce3f86"
+  "pg_service_frankfurter": "26a4c9bbb6febe14"
 ---
 - [page:pg_module_vitals] [show:title] This chapter is about JARVIS keeping an eye on itself, and on everything that has a limit.
 - [show:plain] The Vitals board shows in one place your AI spend this month, the free allowances JARVIS uses, its own keys and connections, and bills you add yourself.
@@ -138,6 +138,7 @@ pages:
 - [show:plain] It is a free service that publishes daily exchange rates, with no account and no key, and JARVIS asks it once a day for one number.
 - Nothing about you goes there: the request is the same for everybody.
 - [show:how] [count:{{fact:src/jarvis/billing/fx.py:FETCH_TIMEOUT_S}}] It is asked at most once a day, with a deadline of {{fact:src/jarvis/billing/fx.py:FETCH_TIMEOUT_S}} seconds and no retries, and a reply never waits for it.
+- The kitchen's paid dish check prices its one look at the same day's rate.
 - [show:example] In the example, the Costs panel shows this month's Claude use in rupees, marked as an estimate, with the rate and its date beside it.
 - [show:fails] If Frankfurter doesn't answer, JARVIS keeps the last good rate, or else the default, and tries again the next day.
 - That is the Vitals chapter: every limit in one place, every cost in rupees, and a JARVIS that tells you once when something is wrong.

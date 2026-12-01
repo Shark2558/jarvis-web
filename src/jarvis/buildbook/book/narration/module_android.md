@@ -1,9 +1,9 @@
 ---
 chapter: module_android
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
-  "pg_module_android": "64ff7ab4d4908dd0"
+  "pg_module_android": "18aa0b47967e12dd"
   "pg_card_c62": "cd56c82ba4deb235"
   "pg_card_c64": "96ee0e66356181e1"
   "pg_card_c65": "6608284f309c2e1b"
@@ -21,6 +21,7 @@ pages:
 - So the app may hold the call permissions it needs: placing, answering and ending a call, seeing its state, and for answering, the caller's number.
 - [count:{{fact:settings.app_lock_minutes}}] The app lock asks for your passkey after {{fact:settings.app_lock_minutes}} minutes away, and only in the installed app.
 - The share sheet hands a photo, a PDF or some text to the console's share tray, where you choose what happens to it.
+- A launch address opens a screen and never acts: Camera's Desk, Workout or Cameras pane, and since R9 its Kitchen pane, never the camera itself.
 - [show:overview] Here is the journey that matters most on a phone: an SOS.
 - [node:hold] It starts with you, holding the SOS button.
 - [edge:hold>countdown] Holding it starts the countdown.

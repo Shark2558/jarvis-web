@@ -8,9 +8,13 @@
 # fakes. Builders G and H use these until builder F's real `measure` lands. Never a real kitchen.
 from __future__ import annotations
 
+import importlib.util
+import re
+import sys
 import types
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -20,8 +24,10 @@ from jarvis.coach.home import MeasureAsk
 from jarvis.coach.home.engines import READY, Frame, SourceDown
 from jarvis.coach.home.kitchen_words import BOIL_OVER, EXTRA_WARNING
 from jarvis.coach.home.runtime import HomeRuntime
+from jarvis.coach.home.setups import Setups
 from jarvis.home.ports import CoachState, KitchenPart
 
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "r9_1"
 CAM = "kitchen_cam"
 WIDTH, HEIGHT = 640, 360  # the sub-stream (D5)
 FPS = 10.0  # the sub-stream's frames a second (D5)
@@ -293,6 +299,50 @@ async def steps(world: Any, n: int) -> None:
         await world.rt.step()
 
 
+def scenes() -> Any:
+    """tests/fixtures/r9_1/scenes.py, loaded by path (it needs no package)."""
+    name = "r91_scenes"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, FIXTURES / "scenes.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # its dataclasses look themselves up here
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _box(b: Sequence[float]) -> dict[str, float]:
+    return {"x": b[0], "y": b[1], "w": b[2], "h": b[3]}
+
+
+def setups_of(scene: Any, *, slot: int = 1) -> Setups:
+    """The set-up he would mark on a scene's still, from its regions (boxes only: the reference
+    numbers are measured by builder F's page; here a clip's shut look is a made-up one)."""
+    r = scene.regions
+
+    def parts(letter: str) -> list[dict[str, Any]]:
+        names = sorted(k for k in r if re.fullmatch(rf"{letter}[0-9]", k))
+        return [{"box": _box(r[k])} for k in names]
+
+    if "jar" in r:
+        jar = {"slot": slot, "box": _box(r["jar"]), "bottom": scene.truth["bottom"],
+               "level": r["start"][1], "top": scene.truth["top"]}  # fmt: skip
+        return Setups.model_validate({"jars": [jar]})
+    if "rim" in r:
+        pot = {"slot": slot, "rim": {"box": _box(r["rim"])}, "pot": _box(r["pot"])}
+        return Setups.model_validate({"pots": [pot]})
+    clips = [{**c, "shut": {"lab": (60.0, 0.0, 0.0)}} for c in parts("k")]
+    box = {"slot": slot, "outline": {"box": _box(r.get("box") or r["lid"])},
+           "compartments": parts("c"), "beside": parts("b"), "clips": clips}  # fmt: skip
+    return Setups.model_validate({"boxes": [box]})
+
+
+def setup_store(setups: Setups) -> Callable[[KitchenPart], Any]:
+    """The runtime's `setup_of` over one `Setups` (builder F's store reads its file instead)."""
+    return setups.for_part
+
+
 def plain(value: int = 128) -> FrameMaker:
     """A flat grey frame, the same every time."""
     image = np.full((HEIGHT, WIDTH, 3), value, np.uint8)
@@ -302,6 +352,7 @@ def plain(value: int = 128) -> FrameMaker:
 __all__ = [
     "BOX",
     "CAM",
+    "FIXTURES",
     "FPS",
     "HEIGHT",
     "SIGNATURE",
@@ -318,7 +369,10 @@ __all__ = [
     "kitchen",
     "part",
     "plain",
+    "scenes",
     "setup_for",
+    "setup_store",
+    "setups_of",
     "small",
     "steps",
 ]

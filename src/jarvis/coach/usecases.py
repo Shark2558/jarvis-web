@@ -17,6 +17,16 @@ and 183 have no use case (the engine, camera setup, privacy, the no-cloud check,
 `VIEW_KINDS` are the widgets the panes draw from a use case's `summary(state).view` (the same
 list as console-vision.js's `VIEW_KINDS`; the panes render them, a use case never touches the
 page).
+
+R9 I0 (docs/plans/r9-kitchen.md v9.0.1 section 4.3, seam S4; frozen: a change needs a contract
+line in docs/plans/r9-integration/I0-SEAMS.md): the spot `kitchen`, the releases `R9` and `R9.1`,
+and a `mode` per use case: `live` (R8's, and the jar's look: `JarvisVision.live`) or `still` (one
+photo, or two, on his tap: `JarvisVision.still`, ADR-65). R9's 11 use cases cover its 12 rows
+(row 176 is the pantry's rule, `R9_RULE_ROWS`, not a use case); R9.1's six wait for a kitchen
+camera (the owner's D1): they are listed with `waits` set and never offered (`offered`). A kitchen
+tally keeps counts, scores, shares (whole per cent), ΔE, ml, minutes and labels from fixed lists;
+never free text, a dish's name, a fingerprint or a picture (the meal itself is kept by
+`jarvis.meals`). `jar` keeps nothing.
 """
 
 from __future__ import annotations
@@ -34,9 +44,11 @@ USE_ID = r"^[a-z][a-z-]{1,20}$"
 VIEW_KINDS: tuple[str, ...] = (
     *("big", "line", "tip", "timer", "pacer", "targets", "checklist", "bar", "paused"),
 )
-Spot = Literal["desk", "workout", "table"]
-Release = Literal["R8", "R8.1"]
+Spot = Literal["desk", "workout", "table", "kitchen"]  # R9: + kitchen
+Release = Literal["R8", "R8.1", "R9", "R9.1"]  # R9: + R9, R9.1
+Mode = Literal["live", "still"]  # R9 (S4): R8's are all live; a photo coach is still
 DAY_S = 86_400
+KITCHEN_CAMERA = "Waits for a kitchen camera (the owner's D1)."
 
 Count = Annotated[int, Field(ge=0, le=10_000, strict=True)]
 Small = Annotated[int, Field(ge=0, le=500, strict=True)]
@@ -48,6 +60,18 @@ Cm = Annotated[float, Field(ge=0.0, le=200.0)]
 Metres = Annotated[float, Field(ge=0.0, le=10_000.0)]
 Unix = Annotated[int, Field(ge=0, lt=10**11, strict=True)]
 Flag = Annotated[bool, Field(strict=True)]
+# R9 (S4): the kitchen's numbers
+Dishes = Annotated[int, Field(ge=0, le=12, strict=True)]  # dishes on one plate
+Taps = Annotated[int, Field(ge=0, le=100, strict=True)]
+Fields = Annotated[int, Field(ge=0, le=20, strict=True)]  # a label's nutrition rows
+Share = Annotated[int, Field(ge=0, le=100, strict=True)]  # a whole per cent
+Ml = Annotated[float, Field(ge=0.0, le=5_000.0, allow_inf_nan=False)]
+Grams = Annotated[float, Field(ge=0.0, le=5_000.0, allow_inf_nan=False)]
+DeltaE = Annotated[float, Field(ge=0.0, le=150.0, allow_inf_nan=False)]
+Minutes = Annotated[float, Field(ge=0.0, le=1_440.0, allow_inf_nan=False)]
+Hours = Annotated[float, Field(ge=0.0, le=72.0, allow_inf_nan=False)]
+Slot = Annotated[int, Field(ge=1, le=10, strict=True)]  # his container 1..10, never its name
+PLATE_SUM_MAX = 101  # a plate's or a basket's whole per cents add up to 100 (rounding: 101)
 
 
 class Tally(BaseModel):
@@ -95,6 +119,31 @@ YOGA = _labels("mountain", "tree", "warrior_i", "warrior_ii", "triangle", "chair
                "downward_dog", "bridge", "cat_cow", "seated_forward_bend")  # fmt: skip
 SIDES = _labels("left", "right")
 SUPPORT = _labels("wall", "spotter")
+# R9 (S4): ripeness's fruit (the list can grow by a contract line) and stages; the seal's sides
+FRUIT = _labels("banana", "mango", "tomato", "papaya", "guava")
+STAGE = _labels("unripe", "ripe", "very_ripe")
+SEAL = _labels("firm", "loose", "falls", "skipped")
+GROUPS: tuple[str, ...] = ("veg_fruit", "cereals", "pulses_meat", "milk_curd", "fats")
+
+
+class _Sum(Tally):
+    """A tally whose food-group shares (whole per cents) add up to 100 at most."""
+
+    @model_validator(mode="after")
+    def _shares(self) -> _Sum:
+        named = [g for g in (*GROUPS, "other") if g in type(self).model_fields]
+        if sum(int(getattr(self, g)) for g in named) > PLATE_SUM_MAX:
+            raise ValueError("the shares add up to 100 at most")
+        return self
+
+
+def _sum_tally(name: str, **fields: Any) -> type[Tally]:
+    model: type[Tally] = create_model(name, __base__=_Sum, **fields)
+    return model
+
+
+def _groups(*, other: bool = False) -> dict[str, Any]:
+    return {g: (Share, ...) for g in (*GROUPS, *(("other",) if other else ()))}
 
 TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
     {
@@ -230,6 +279,108 @@ TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
             minutes=(Seconds, ...),
             per_minute=(Annotated[float, Field(ge=0, le=60)], ...),
         ),  # fmt: skip
+        # ---- R9: the kitchen, the phone in his hand (S4) ---------------------------------------
+        "dish": _tally(
+            "DishTally",
+            dishes=(Dishes, ...),
+            first_right=(Dishes, ...),
+            in_top5=(Dishes, ...),
+            corrected=(Dishes, ...),
+            named=(Dishes, ...),
+            taps=(Taps, ...),
+            asked=(Flag, ...),
+        ),  # fmt: skip
+        "label": _tally(
+            "LabelTally",
+            fields_read=(Fields, ...),
+            fields_corrected=(Fields, ...),
+            per_serve=(Flag, ...),
+            barcode=(Flag, ...),
+            kept=(Flag, ...),
+        ),  # fmt: skip
+        "plate": _sum_tally("PlateTally", **_groups(), edited=(Flag, ...), unlisted=(Dishes, ...)),
+        "fridge": _tally(
+            "FridgeTally",
+            proposed=(Small, ...),
+            ticked=(Small, ...),
+            from_words=(Small, ...),
+            from_codes=(Small, ...),
+            from_objects=(Small, ...),
+            from_receipts=(Small, ...),
+        ),  # fmt: skip
+        "fill": _tally(
+            "FillTally",
+            container=(Slot, ...),
+            ml=(Ml, ...),
+            level=(Share, ...),
+            logged=(Flag, ...),
+            corrected=(Flag, ...),
+            refused=(Flag, ...),
+        ),  # fmt: skip
+        "basket": _sum_tally(
+            "BasketTally",
+            **_groups(other=True),
+            items=(Small, ...),
+            corrected=(Small, ...),
+            from_receipt=(Flag, ...),
+        ),  # fmt: skip
+        "ripeness": _tally(
+            "RipenessTally",
+            fruit=(FRUIT, ...),
+            stage=(STAGE, ...),
+            spots=(Share, ...),
+            white_ref=(Flag, ...),
+        ),  # fmt: skip
+        "jar": None,  # row 253: reads aloud, keeps nothing
+        "gasket": _tally(
+            "GasketTally",
+            top=(SEAL, ...),
+            bottom=(SEAL, ...),
+            hinge=(SEAL, ...),
+            handle=(SEAL, ...),
+            technician=(Flag, ...),
+            asked=(Flag, ...),
+        ),  # fmt: skip
+        "trim": _tally(
+            "TrimTally",
+            before_area=(Share, ...),
+            after_area=(Share, ...),
+            kept=(Share, ...),
+            before_g=(Grams | None, None),
+            after_g=(Grams | None, None),
+        ),  # fmt: skip
+        "browning": _tally(
+            "BrowningTally",
+            delta_e=(DeltaE, ...),
+            score=(Score, ...),
+            minutes=(Minutes, ...),
+            photos=(Small, ...),
+        ),  # fmt: skip
+        # ---- R9.1: the kitchen camera (D1: listed, never offered until he confirms one) --------
+        "tiffin": _tally(
+            "TiffinTally", items=(Small, ...), missing=(Small, ...), confirmed=(Flag, ...)
+        ),  # fmt: skip
+        "prep": _tally(
+            "PrepTally",
+            needed=(Small, ...),
+            seen=(Small, ...),
+            corrected=(Small, ...),
+            minutes=(Minutes, ...),
+        ),  # fmt: skip
+        "cook-steps": _tally(
+            "CookStepsTally",
+            steps=(Small, ...),
+            done=(Small, ...),
+            prompts=(Small, ...),
+            voice_only=(Flag, ...),
+        ),  # fmt: skip
+        "boil-over": _tally("BoilOverTally", warnings=(Small, ...), minutes=(Minutes, ...)),
+        "batter": _tally(
+            "BatterTally", rise=(Share, ...), bubbles=(Count, ...), hours=(Hours, ...)
+        ),  # fmt: skip
+        "latch": _tally(
+            "LatchTally", clips=(Dishes, ...), open=(Dishes, ...), asked=(Flag, ...)
+        ),  # fmt: skip
     }
 )
 
@@ -245,6 +396,8 @@ class UseCase:
     rate: float  # frames a second it asks for (the engine caps it at the task's own)
     health: bool  # ADR-51: sealed health data, its own Privacy rows, never interpreted
     module: str  # a console module (console-coach-<x>.js) or a home rule (jarvis.coach.home.<x>)
+    mode: Mode = "live"  # R9 (S4): still = one photo (or two) on his tap, `JarvisVision.still`
+    waits: str = ""  # R9 (S4): why it is listed but never offered ("" = offered)
 
     @property
     def tally(self) -> type[Tally] | None:
@@ -254,10 +407,27 @@ class UseCase:
     def keeps(self) -> bool:
         return TALLIES[self.id] is not None
 
+    @property
+    def offered(self) -> bool:
+        return not self.waits
+
 
 def _uc(uid: str, row: int, release: Release, spot: Spot, source: SourceKind, tasks: str,
         rate: float, health: bool, module: str) -> UseCase:  # fmt: skip
     return UseCase(uid, row, release, spot, source, tuple(tasks.split()), rate, health, module)
+
+
+def _kit(uid: str, row: int, tasks: str, health: bool, module: str) -> UseCase:
+    """An R9 photo coach: the kitchen spot, his phone, one photo on his tap (still, rate 0)."""
+    return UseCase(uid, row, "R9", "kitchen", "phone", tuple(tasks.split()), 0, health, module,
+                   "still")  # fmt: skip
+
+
+def _wait(uid: str, row: int, tasks: str, mode: Mode, rule: str) -> UseCase:
+    """An R9.1 use case: the kitchen camera through the home laptop; listed, never offered."""
+    rate = 2.0 if mode == "live" else 0.0
+    return UseCase(uid, row, "R9.1", "kitchen", "home", tuple(tasks.split()), rate, False,
+                   f"jarvis.coach.home.{rule}", mode, KITCHEN_CAMERA)  # fmt: skip
 
 
 def _js(name: str) -> str:
@@ -303,11 +473,36 @@ USE_CASES: tuple[UseCase, ...] = (
     _uc("walk-test", 263, "R8.1", "workout", P, "pose", 10, True, _js("walk")),
     _uc("sit-to-stand", 269, "R8.1", "workout", P, "pose", 15, True, _js("sitstand")),
     _uc("meal", 247, "R8.1", "table", P, "pose hands", 10, True, _js("meal")),
+    # R9 (11 use cases for 12 rows; row 176 is the pantry's rule): his phone, a photo on his tap
+    _kit("dish", 241, "embed quality", True, _js("dish")),
+    _kit("label", 242, "text code quality", False, _js("label")),
+    _kit("plate", 245, "colour", True, _js("plate")),
+    _kit("fridge", 175, "objects text code", False, _js("fridge")),
+    _kit("fill", 250, "measure quality", False, _js("fill")),
+    _kit("basket", 251, "objects text code", False, _js("basket")),
+    _kit("ripeness", 252, "measure", False, _js("ripe")),
+    _uc("jar", 253, "R9", "kitchen", P, "text objects", 2, False, _js("jar")),  # a live look
+    _kit("gasket", 255, "", False, _js("gasket")),  # a guided paper test: no task
+    _kit("trim", 256, "measure", False, _js("trim")),
+    _kit("browning", 258, "measure", False, _js("browning")),
+    # R9.1 (6 rows): the kitchen camera, through the home laptop (the workbook); waits for D1
+    _wait("tiffin", 243, "objects measure", "still", "tiffin"),
+    _wait("prep", 244, "objects text", "live", "prep"),
+    _wait("cook-steps", 246, "objects measure", "live", "cook_steps"),
+    _wait("boil-over", 249, "measure", "live", "boil_over"),
+    _wait("batter", 257, "measure", "still", "batter"),
+    _wait("latch", 259, "measure", "still", "latch"),
 )
 BY_ID: Mapping[str, UseCase] = MappingProxyType({u.id: u for u in USE_CASES})
 ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)
 R8_ROWS: tuple[int, ...] = (216, 217, 184, 377, 181, 182, 183, 224, 227, 238, 248, 262, 268, 276)
 R81_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R8.1")
+R9_RULE_ROWS: tuple[int, ...] = (176,)  # running low and expiry: the pantry's rule, no use case
+R9_ROWS: tuple[int, ...] = (
+    *(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258),
+)
+R91_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R9.1")
+KITCHEN_USES: tuple[str, ...] = tuple(u.id for u in USE_CASES if u.spot == "kitchen")
 
 
 def parse_tally(use: str, raw: object) -> Tally | None:
@@ -336,6 +531,9 @@ def listing() -> list[dict[str, Any]]:
             "health": u.health,
             "keeps": u.keeps,
             "module": u.module if u.module.endswith(".js") else "",
+            "mode": u.mode,  # R9 (S4)
+            "offered": u.offered,
+            "waits": u.waits,
         }
         for u in USE_CASES
     ]
@@ -343,14 +541,23 @@ def listing() -> list[dict[str, Any]]:
 
 __all__ = [
     "BY_ID",
+    "GROUPS",
+    "KITCHEN_CAMERA",
+    "KITCHEN_USES",
     "R81_ROWS",
     "R8_ROWS",
+    "R91_ROWS",
+    "R9_ROWS",
+    "R9_RULE_ROWS",
     "ROWS_WITHOUT_USE_CASE",
     "TALLIES",
     "USE_CASES",
     "USE_ID",
     "VIEW_KINDS",
+    "Mode",
+    "Release",
     "Segment",
+    "Spot",
     "Tally",
     "UseCase",
     "listing",

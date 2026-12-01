@@ -42,7 +42,8 @@ def _body(n: int = POSE_POINTS) -> list[dict[str, float]]:
 
 # ---- S1 · the Result contract: `hands` (v1) and `pose` v2 ---------------------------------------
 def test_hands_and_digits_join_the_kept_tasks() -> None:
-    assert TASKS == ("text", "code", "objects", "pose", "quality", "hands", "digits")
+    assert TASKS[:7] == ("text", "code", "objects", "pose", "quality", "hands", "digits")
+    assert TASKS[7:] == ("measure",)  # R9 I0 (S1): tests/test_r9_seams.py
     assert HAND_POINTS == 21 and POSE_POINTS == 33 and BODIES_MAX == 4
 
 
@@ -142,20 +143,22 @@ def test_the_registry_covers_all_34_rows_and_the_owners_cameras() -> None:
     from jarvis.coach import usecases as u
     from jarvis.vision.results import TASKS as ENGINE
 
-    rows = {c.row for c in u.USE_CASES} | set(u.ROWS_WITHOUT_USE_CASE)
+    r8 = [c for c in u.USE_CASES if c.release in ("R8", "R8.1")]  # R9's: tests/test_r9_seams.py
+    rows = {c.row for c in r8} | set(u.ROWS_WITHOUT_USE_CASE)
     assert (
         len(u.R8_ROWS) == 14 and len(u.R81_ROWS) == 20 and rows == set(u.R8_ROWS) | set(u.R81_ROWS)
     )
-    assert len({c.id for c in u.USE_CASES}) == len(u.USE_CASES) == 29
+    assert len({c.id for c in r8}) == len(r8) == 29
     import re
 
-    for c in u.USE_CASES:
+    for c in r8:
         assert re.fullmatch(u.USE_ID, c.id) and set(c.tasks) <= set(ENGINE), c.id
         assert c.module.endswith(".js") == (c.source != "home"), c.id
     # the owner's D3: the whole-body desk rows look through the home camera, on the home laptop
-    home = sorted(c.row for c in u.USE_CASES if c.source == "home")
+    home = sorted(c.row for c in r8 if c.source == "home")
     assert home == [181, 182, 227, 262]
-    webcam = sorted(c.row for c in u.USE_CASES if c.source == "browser")
+    assert all(c.mode == "live" and c.offered for c in r8)  # R9 I0 (S4): R8's are all live
+    webcam = sorted(c.row for c in r8 if c.source == "browser")
     assert webcam == [224, 238, 248, 268, 276]
     assert {c.source for c in u.USE_CASES if c.release == "R8.1"} == {"phone"}
     assert u.VIEW_KINDS == (

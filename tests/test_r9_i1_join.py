@@ -197,8 +197,9 @@ async def test_a_label_the_rules_refuse_says_which_number_to_fix(settings: Setti
     async with running(sealed(settings)) as (_, c):
         r = await c.put("/v1/kitchen/products", json=misread)
         assert r.status_code == 422 and r.json()["error"] == "bad_request"
-        assert r.json()["detail"] == (
-            "per_100: protein, carbohydrate and fat add up to more than the food"
+        assert r.json()["detail"] == (  # R9 review (G76): the row's words, never its key
+            "Protein, carbohydrate and fat per 100 g add up to more than the food. "
+            "Check the numbers on the pack."
         )
         bad_json = await c.put(
             "/v1/kitchen/products", content=b"{", headers={"content-type": "application/json"}

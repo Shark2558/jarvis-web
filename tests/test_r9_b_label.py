@@ -190,14 +190,14 @@ def test_a_product_he_corrected_in_one_field_is_kept_whole() -> None:
     [
         ({"per_serve": {"energy_kcal": 380.0}, "per_100": {"energy_kcal": 950.0}}, "kJ"),
         ({"per_100": {"energy_kcal": 1590.0}, "per_serve": None}, "kJ"),
-        ({"per_100": {"protein_g": 1100.0}, "per_serve": None}, "mg"),
+        ({"per_100": {"protein_g": 1100.0}, "per_serve": None}, "Protein per 100 g is more"),
         ({"per_100": {"energy_kcal": 152.0}, "per_serve": {"energy_kcal": 380.0}}, "swapped"),
         ({"per_100": {"protein_g": 11.0}, "per_serve": {"protein_g": 9.0}}, "per serve"),
         ({"per_100": {"protein_g": 60.0, "carbohydrate_g": 50.0, "fat_g": 10.0}, "per_serve": None},
          "add up"),
         ({"per_100": {"carbohydrate_g": 10.0, "sugars_g": 30.0}, "per_serve": None}, "sugars"),
         ({"per_100": {"fat_g": 5.0, "saturated_g": 4.0, "trans_g": 2.0}, "per_serve": None}, "fat"),
-        ({"per_100": {"sodium_mg": 82000.0}, "per_serve": None}, "in g"),
+        ({"per_100": {"sodium_mg": 82000.0}, "per_serve": None}, "Sodium per 100 g is more"),
         ({"serve": None}, "serve size"),
         ({"barcode": "8901234567891"}, "check digit"),
     ],
@@ -206,8 +206,10 @@ def test_a_product_a_label_cant_print_is_refused_in_plain_words(
     over: dict[str, Any], words: str
 ) -> None:
     raw = {**product(), **over, "id": "pr_0123456789ab"}
-    with pytest.raises(ValueError, match=words):
+    with pytest.raises(ValueError, match=words) as got:
         checked(Product.model_validate(raw))
+    # R9 review (G76): shown on his screen, so never a field key or "was it mg?"
+    assert "_" not in str(got.value) and not kitchen_hits(str(got.value)), got.value
 
 
 def test_gs1_check_digits() -> None:

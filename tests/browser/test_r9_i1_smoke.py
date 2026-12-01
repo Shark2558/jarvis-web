@@ -239,7 +239,7 @@ def _label(s: Smoke) -> None:
         if (
             "KEPT: TEST OATS." not in s.text()
         ):  # Tesseract dropped a decimal point: the rule says which number
-            assert "PER_SERVE.PROTEIN_G: PER SERVE ISN'T PER 100 X THE SERVE" in s.text()
+            assert "PROTEIN PER SERVE ISN'T THE PER 100 G NUMBER TIMES THE SERVE SIZE" in s.text()
             assert (
                 "THAT REQUEST ISN'T ONE JARVIS TAKES" not in s.text()
             )  # never the generic words (I1 fix)

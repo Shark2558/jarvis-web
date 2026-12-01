@@ -1,7 +1,7 @@
 ---
 page: pg_card_c87
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 sources:
   "evals/r8/coaches.py": "b0f0131b88cd04a2"
   "evals/r8/run.py": "4ea9797c47b94ad8"
@@ -36,17 +36,17 @@ sources:
   "src/jarvis/coach/store.py": "57fe6103c2cb1f35"
   "src/jarvis/coach/target.py": "3f80609880634f1c"
   "src/jarvis/coach/tools.py": "7a093fc91fa0231b"
-  "src/jarvis/coach/usecases.py": "b73a3758958f9086"
+  "src/jarvis/coach/usecases.py": "bb44e03acaf6e8f4"
   "src/jarvis/coach/water.py": "3d42d214227d41cf"
   "src/jarvis/coach/words.py": "8731876f6c2b45c6"
   "tests/test_r8_d_coaches.py": "13b03e5125ee0c84"
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
-  "tests/test_r8_not_medical.py": "a2a835f59bf105ff"
+  "tests/test_r8_not_medical.py": "bdb0ebced5805001"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words
-These are the short exercises JARVIS runs at your desk, and the way it takes your blood-pressure reading. On the laptop's webcam, in Camera, Desk, there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice; on the home camera, seated movement and a checklist for sitting right before a reading (`src/jarvis/coach/usecases.py`). For your blood pressure you hold your monitor up to the webcam: JARVIS reads its top, bottom and pulse numbers and asks "Is this right?", and you confirm, correct or retake. Nothing is kept until you press Confirm (`src/jarvis/coach/bp.py:BpConfirm`). Every coach says only fixed sentences, practice only, never a diagnosis or a dose (`src/jarvis/coach/words.py`). The same registry lists the workout coaches for a phone on a tripod, which have pages of their own (`src/jarvis/coach/usecases.py`).
+These are the short exercises JARVIS runs at your desk, and how it takes your blood-pressure reading. On the laptop's webcam, in Camera, Desk, there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice; on the home camera, seated movement and a checklist for sitting right before a reading (`src/jarvis/coach/usecases.py`). For your blood pressure you hold your monitor up to the webcam: JARVIS reads its top, bottom and pulse numbers and asks "Is this right?"; you confirm, correct or retake. Nothing is kept until you press Confirm (`src/jarvis/coach/bp.py:BpConfirm`). Every coach says only fixed sentences, practice only, never a diagnosis or dose (`src/jarvis/coach/words.py`). The same registry lists the workout coaches for a phone on a tripod and, since R9, the kitchen coaches, which have pages of their own (`src/jarvis/coach/usecases.py`).
 
 ## Example (made up)
 At 8:10 you have rested 5 minutes at the desk and taken your reading. You tap Read my monitor and hold it up to the webcam; two reads in a row agree, the camera stops, and the card shows 128, 82 and 72 with "Is this right?". The pulse was really 74, so you tap Correct, type 74 and press Confirm; only now is it sent and kept. The card names its category from the American Heart Association's 2025 chart, says your last 5 readings averaged 131/84, and draws your last 30 days. Had it shown 186/104, the Association's steps would have come first: wait 5 minutes and measure again, contact your doctor right away if it is still that high, and with chest pain or the other warning signs call 112.

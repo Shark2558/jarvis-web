@@ -1,21 +1,22 @@
 ---
 page: pg_service_firestore
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 sources:
-  "src/jarvis/api/app.py": "a594ed1200f7745a"
+  "src/jarvis/api/app.py": "a4a598e8cfceebba"
   "src/jarvis/api/book_show_wiring.py": "41f136cc471cf3a2"
   "src/jarvis/api/feature_wiring.py": "473760847cb35d03"
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
   "src/jarvis/api/permissions.py": "42dc725d201a9c43"
-  "src/jarvis/api/personal.py": "e0e1484202db28dd"
-  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
+  "src/jarvis/api/personal.py": "051c84352928d84f"
+  "src/jarvis/api/r11_wiring.py": "b586d73a7a3cfb65"
   "src/jarvis/api/r13_wiring.py": "4228b2005530a17c"
   "src/jarvis/api/r18_wiring.py": "75477497af6c33aa"
   "src/jarvis/api/r4_wiring.py": "379192618b74836f"
   "src/jarvis/api/r52_wiring.py": "db7440401d1030dd"
   "src/jarvis/api/r6_wiring.py": "933facfd96a82b79"
   "src/jarvis/api/r8_wiring.py": "d19ac849b5021764"
+  "src/jarvis/api/r9_wiring.py": "c5571d7ae60af012"
   "src/jarvis/api/selfcheck_wiring.py": "183373d54461ae32"
   "src/jarvis/api/telegram.py": "4787df327efb86d5"
   "src/jarvis/api/tryon_wiring.py": "47536713ac1021b3"
@@ -27,7 +28,7 @@ sources:
   "src/jarvis/fixes/ports.py": "19c609bda735565b"
   "src/jarvis/kb/service.py": "352c0e4f7d8c5c66"
   "src/jarvis/media/service.py": "b536d789f9f47be8"
-  "src/jarvis/mobile/ports.py": "fc007a094198b2ff"
+  "src/jarvis/mobile/ports.py": "7e367a83341d38cb"
   "src/jarvis/offline/service.py": "d8859988abef45c7"
   "src/jarvis/selfwatch/jobs.py": "a1b5cdedafe3b4b3"
   "src/jarvis/skills/part.py": "f67e6ee91d243b74"
@@ -55,7 +56,7 @@ Firestore is Google's database in the cloud, and it is where JARVIS keeps everyt
 On a Tuesday Maya tells JARVIS to remember that her car insurance renews in March. That fact and the conversation go into Firestore under JARVIS's own name prefix. Overnight a new version of JARVIS starts, and in the morning both are still there. On the 1st of the month JARVIS restores last night's copy into a throw-away database, checks it over two mornings, deletes it, and the Vitals backup line says the drill passed.
 
 ## How it works
-`build_storage` picks Firestore when `session_backend` says so, in the project and database that `firestore_project` and `firestore_database` name, and keeps conversations, approval cards and the audit trail there (`src/jarvis/storage/__init__.py`). Every other part uses the same document store, handed round by `app_docs`, so the brief, billing, memory and voice settings live in the one database (`src/jarvis/api/app.py`). Every collection's name starts with `firestore_prefix`, {{fact:settings.firestore_prefix}} by default, so JARVIS's records never mix with anything else there (`src/jarvis/config.py`). Each part's wiring builds its stores there, such as the helpers' in `src/jarvis/api/r11_wiring.py`, the wardrobe's in `src/jarvis/api/r13_wiring.py`, the Build Book's sealed copies and sessions in `src/jarvis/api/r6_wiring.py`, and your voice profile and voice session, never audio, in `src/jarvis/api/r52_wiring.py`. Phone calls keep their cards, settings and records there too, with numbers and each call's recording, transcript and summary sealed by JARVIS's own key; without that key calls are not built at all (`src/jarvis/api/r18_wiring.py:wire_r18`). The camera coaches' results, enrolled people and routines go there sealed by JARVIS's own key, and answer "off" without it (`src/jarvis/api/r8_wiring.py`). The vault is built only with JARVIS's encryption key; without it the vault stays off rather than store anything in clear (`src/jarvis/vault/build.py`). The systems check reads one document to prove the database answers (`src/jarvis/api/selfcheck_wiring.py`). Backups are Firestore's own daily copies after your one-time setup, and the monthly drill restores the newest copy into a throw-away database to check it (`src/jarvis/backup/part.py`). `FirestoreAdmin` is the only way to those copies: each call has a deadline of at most {{fact:src/jarvis/storage/firestore_admin.py:CALL_S}} seconds, and a call aimed at any database but the throw-away one is refused before it is sent (`src/jarvis/storage/firestore_admin.py`). `Settings` refuses to start JARVIS on the throw-away database, so the live one is never the copy a drill deletes (`src/jarvis/config.py`). A guest show's emergency unlock works straight on Firestore with the server's own Google Cloud access, not a browser (`src/jarvis/buildbook/unlock.py`). What the Book's earlier writer trial stored, `book_pages` among it, stays until you delete it in Privacy (`src/jarvis/api/r6_wiring.py`).
+`build_storage` picks Firestore when `session_backend` says so, in the project and database that `firestore_project` and `firestore_database` name, and keeps conversations, approval cards and the audit trail there (`src/jarvis/storage/__init__.py`). Every other part uses the same document store, handed round by `app_docs`, so the brief, billing, memory and voice settings share it (`src/jarvis/api/app.py`). Every collection's name starts with `firestore_prefix`, {{fact:settings.firestore_prefix}} by default, so JARVIS's records never mix with anything else there (`src/jarvis/config.py`). Each part's wiring builds its stores there: the helpers' in `src/jarvis/api/r11_wiring.py`, the wardrobe's in `src/jarvis/api/r13_wiring.py`, the Book's sealed copies and sessions in `src/jarvis/api/r6_wiring.py`, your voice profile and session, never audio, in `src/jarvis/api/r52_wiring.py`. Phone calls keep their cards, settings and records there, numbers, recordings, transcripts and summaries sealed by JARVIS's own key; without it calls are not built (`src/jarvis/api/r18_wiring.py:wire_r18`). The camera coaches' results, enrolled people and routines, and since R9 your meals, learned dishes (numbers, never photos) and scanned products, go there sealed by JARVIS's own key, and answer "off" without it (`src/jarvis/api/r8_wiring.py`, `src/jarvis/api/r9_wiring.py`). The vault is built only with JARVIS's encryption key, and stays off without it rather than store anything in clear (`src/jarvis/vault/build.py`). The systems check reads one document to prove the database answers (`src/jarvis/api/selfcheck_wiring.py`). Backups are Firestore's own daily copies after your one-time setup; the monthly drill restores the newest into a throw-away database to check it (`src/jarvis/backup/part.py`). `FirestoreAdmin` is the only way to those copies: each call has a deadline of at most {{fact:src/jarvis/storage/firestore_admin.py:CALL_S}} seconds, and a call aimed at any database but the throw-away one is refused before it is sent (`src/jarvis/storage/firestore_admin.py`). `Settings` won't start JARVIS on the throw-away database, so a drill never deletes the live one (`src/jarvis/config.py`). A guest show's emergency unlock works on Firestore with the server's own Google Cloud access, not a browser (`src/jarvis/buildbook/unlock.py`). What the Book's old writer trial stored, `book_pages` among it, stays until you delete it in Privacy (`src/jarvis/api/r6_wiring.py`).
 
 ## What it costs
 ₹0 while JARVIS stays inside Firestore's free daily allowance of reads, writes and storage; the size of that allowance is Google's and is Unverified here. Once backups are set up, Google bills the daily copies and each drill's restore, and a drill is refused when its restore would cost more than ₹{{fact:settings.backup_drill_max_inr}} (`backup_drill_max_inr`).

@@ -51,6 +51,13 @@ by hand: no hit (the scan itself does not read Book pages).
   and `tests/test_r63_a_pages.py`; the tour's `roadmap.next` is "R9.1, Your kitchen camera"
   (`roadmap.after` stays "Later"). Modules (20), chapters (28), screens (24), services (36) and
   T14's 13 are unchanged.
+- **The generator's settings reader** (`src/jarvis/buildbook/gen/code.py`, found by the one test
+  run): it read only the base classes `config.py` imports, so I0's `KitchenVisionConfig` (a base
+  of `config_coach.CoachConfig`) and its `kitchen_vision_enabled` and `kitchen_ask_enabled` were
+  missing from the Book (`tests/test_book_gen_code.py` failed). `_class_fields` now reads a base's
+  own bases first (reversed MRO, at most `BASE_DEPTH` deep); the pins move to 208 settings
+  (`tests/test_r63_a_facts_real.py`, `evals/r6_3/facts.py`), and `tests/test_book_gen_plans.py`'s
+  real-plans check now expects R9's plan first (I0's version bump had left it at R8).
 
 ## 2. Pages and narrations
 
@@ -115,8 +122,7 @@ These cite builder E's files, which change when E joins (`console-coach-kitchen*
 - `pages --check --allow-missing`: exit 1, only the deferred pages above.
   `pages --narration-check`: exit 1, only `module_coach`.
 - The Book's suites (every `tests/test_r63*`, `test_r64*`, `test_r631*`, `test_book*`, `test_r6_*`,
-  `test_r62*`, `test_r61*`, `test_arch*`: 112 files) and `evals/r6_3/run.py --mock`: the results are
-  in section 6.
+  `test_r62*`, `test_r61*`, `test_arch*`: 112 files) and `evals/r6_3/run.py --mock`: section 6.
 - `ruff check` and `ruff format --check` on every Python file changed: clean.
 
 ## 5. Notes for the join, the review and R9.1
@@ -136,10 +142,21 @@ These cite builder E's files, which change when E joins (`console-coach-kitchen*
 
 ## 6. Test and eval results
 
-Filled in from the one run below.
+- **The one run** of the 112 Book files (under the heavy lock, after the catalogue and the pages):
+  **2,029 passed, 5 skipped, 2 failed**. Both failures came from I0's changes, not the catalogue:
+  `tests/test_book_gen_code.py::test_settings_are_read_from_config_by_ast_names_and_descriptions`
+  (the settings reader, fixed above) and `tests/test_book_gen_plans.py::test_the_real_plans_parse`
+  (its R8 pin).
+- **After the fix**, only the files it touches: `tests/test_book_gen_code.py`,
+  `tests/test_book_gen_plans.py`, `tests/test_r63_a_facts_real.py`: **43 passed**; the files that
+  read the settings or the catalogue (`tests/test_r63_fakes.py`, `test_r63_refs_services.py`,
+  `test_r63_a_book.py`, `test_r63_a_facts_units.py`, `test_book_gen_costs.py`,
+  `test_arch_coverage.py`): **115 passed**.
+- `evals/r6_3/run.py --mock`: **29 of 30** cases pass; `narration:checkout` fails on
+  `module_coach` only (deferred, section 3); the negative control fails the suite.
 
 ## Change log
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v9.0.1 | 1 Dec 2026, 18:40 IST | R9 | First edition: the catalogue (guide v9.0.1, C96 to C99 in `coach`, the pins), the pages and narrations written and stamped, the deferred ids and why, the checks, the notes for the join and R9.1 | 🛠 Mark XXVII |
+| v9.0.1 | 1 Dec 2026, 18:40 IST | R9 | First edition: the catalogue (guide v9.0.1, C96 to C99 in `coach`, the pins), the generator's settings reader fixed for a base's own base (208 settings), the pages and narrations written and stamped, the deferred ids and why, the checks and the one test run, the notes for the join and R9.1 | 🛠 Mark XXVII |

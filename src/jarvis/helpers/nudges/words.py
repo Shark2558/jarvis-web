@@ -12,6 +12,7 @@ from jarvis.helpers.nudges.models import (
     ALL,
     CAMERA_KINDS,
     EVERY_KINDS,
+    KITCHEN_KINDS,
     LABEL,
     TIMES_KINDS,
     WEEK,
@@ -53,6 +54,8 @@ def _when(kind: str, n: Nudge) -> list[str]:
         parts = ["at " + ", ".join(n.times)]
     elif kind in CAMERA_KINDS:  # R8: the posture coach decides when, at most 3 an hour
         parts = [f"{n.start}-{n.end}, when the posture coach sees a slouch, at most 3 an hour"]
+    elif kind in KITCHEN_KINDS:  # R9 (D8): the pantry's dates decide, once a day at most
+        parts = [f"{n.start}-{n.end}, when food in your pantry is near its date, once a day"]
     else:
         parts = [f"{n.start}-{n.end}, for " + ", ".join(n.words)]
     parts.append(days_text(n.days))
@@ -76,7 +79,7 @@ def a_kind(value: Any, *, allow_all: bool = True) -> str:
     kind = kind_of(str(value or ""))
     if kind == ALL and not allow_all:
         raise ValueError(
-            "Name one nudge, Sir: stand-up, water, activity, free time, focus or posture."
+            "Name one nudge, Sir: stand-up, water, activity, free time, focus, posture or use soon."
         )
     return kind
 

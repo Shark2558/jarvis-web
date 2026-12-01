@@ -70,6 +70,7 @@ AlertKind = Literal[
     "nudge_free_time",
     "nudge_focus",
     "nudge_posture",  # R8 S15: the home camera's posture coach (off until he switches it on)
+    "nudge_expiry",  # R9 S13: "use soon" once a day from the pantry's dates (off until he says)
     "weather_note",
     # R11.1 (docs/plans/r11-1-observations.md D6, D14): "did this study session happen?" is asked
     # every time, so it is an "important" daytime ring that is HELD at night (never dropped like a
@@ -202,6 +203,7 @@ R13_ALERT_KINDS: tuple[AlertKind, ...] = (
     "wardrobe_review",
 )
 R8_ALERT_KINDS: tuple[AlertKind, ...] = ("nudge_posture",)
+R9_ALERT_KINDS: tuple[AlertKind, ...] = ("nudge_expiry",)  # R9 S13 (docs/plans/r9-kitchen.md D8)
 
 
 __all__ = [
@@ -212,6 +214,7 @@ __all__ = [
     "R14_ALERT_KINDS",
     "R7_ALERT_KINDS",
     "R8_ALERT_KINDS",
+    "R9_ALERT_KINDS",
     "AlertKind",
     "AlertResult",
     "AlertSink",

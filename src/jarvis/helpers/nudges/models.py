@@ -39,6 +39,7 @@ _WORD = re.compile(r"^[a-z][a-z \-]{1,29}$")
 EVERY_KINDS: frozenset[str] = frozenset({"nudge_standup", "nudge_hydrate"})
 TIMES_KINDS: frozenset[str] = frozenset({"nudge_focus", "nudge_free_time"})
 CAMERA_KINDS: frozenset[str] = frozenset({"nudge_posture"})  # R8: sent by a camera coach
+KITCHEN_KINDS: frozenset[str] = frozenset({"nudge_expiry"})  # R9: sent by the pantry's rule
 NAME: Mapping[str, str] = MappingProxyType(
     {
         "nudge_standup": "standup",
@@ -47,6 +48,7 @@ NAME: Mapping[str, str] = MappingProxyType(
         "nudge_free_time": "free_time",
         "nudge_focus": "focus",
         "nudge_posture": "posture",
+        "nudge_expiry": "use_soon",
     }
 )
 LABEL: Mapping[str, str] = MappingProxyType(
@@ -57,6 +59,7 @@ LABEL: Mapping[str, str] = MappingProxyType(
         "nudge_free_time": "Ideas for free time",
         "nudge_focus": "Your top priority",
         "nudge_posture": "Sit up straight",
+        "nudge_expiry": "Use soon",
     }
 )
 _SAID: Mapping[str, str] = MappingProxyType(
@@ -87,6 +90,9 @@ _SAID: Mapping[str, str] = MappingProxyType(
         "sit up straight": "nudge_posture",
         "slouch": "nudge_posture",
         "slouching": "nudge_posture",
+        "use soon": "nudge_expiry",
+        "expiry": "nudge_expiry",
+        "best before": "nudge_expiry",
         "all": ALL,
         "every": ALL,
         "everything": ALL,
@@ -95,7 +101,7 @@ _SAID: Mapping[str, str] = MappingProxyType(
         "all nudges": ALL,
     }
 )
-KINDS_HELP = "stand-up, water, activity, free time, focus, posture or all"
+KINDS_HELP = "stand-up, water, activity, free time, focus, posture, use soon or all"
 
 
 def kind_of(said: str) -> str:
@@ -197,6 +203,7 @@ DEFAULTS: Mapping[str, Nudge] = MappingProxyType(
         "nudge_free_time": Nudge(start="09:00", end="21:00", days=WEEK, times=("18:00",)),
         "nudge_focus": Nudge(times=("10:00", "15:00")),
         "nudge_posture": Nudge(),  # R8: off; sent only by the posture coach, inside this window
+        "nudge_expiry": Nudge(),  # R9 (D8): off; once a day from the pantry's dates, in this window
     }
 )
 

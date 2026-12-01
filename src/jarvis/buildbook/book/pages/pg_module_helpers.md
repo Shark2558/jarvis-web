@@ -1,7 +1,7 @@
 ---
 page: pg_module_helpers
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 sources:
   "deploy/cloudrun.sh": "76721925b3aca87c"
   "scripts/kitchen_fdc_subset.py": "62953434b4fe4ce4"
@@ -17,13 +17,13 @@ sources:
   "src/jarvis/api/helpers_nudges.py": "456eb205a715f0b6"
   "src/jarvis/api/helpers_today.py": "706db24ddb5a160b"
   "src/jarvis/api/r11_1_wiring.py": "eec364a88aebca98"
-  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
+  "src/jarvis/api/r11_wiring.py": "b586d73a7a3cfb65"
   "src/jarvis/api/scheduler_auth.py": "346bb43278c2d8f2"
   "src/jarvis/api/static/console-brief-sections.js": "e11e4eafe28cf198"
   "src/jarvis/api/static/console-brief.js": "11856702dcd2439c"
   "src/jarvis/api/static/console-family.js": "c00e23354c19ae70"
   "src/jarvis/api/static/console-helpers-house.js": "8ebbcafaaac2bc67"
-  "src/jarvis/api/static/console-helpers-kitchen.js": "613cabb9f35a99c0"
+  "src/jarvis/api/static/console-helpers-kitchen.js": "171bd54b437269b8"
   "src/jarvis/api/static/console-helpers-nudges.js": "357f2dc49663617b"
   "src/jarvis/api/static/console-helpers-today.js": "8443c7b4b68f86fb"
   "src/jarvis/api/static/console-helpers.css": "e022adf2c67b5b6b"
@@ -45,7 +45,7 @@ sources:
   "src/jarvis/fixes/ports.py": "19c609bda735565b"
   "src/jarvis/helpers/brief.py": "50156137d9ae6c17"
   "src/jarvis/helpers/clock.py": "4e86225ff4e45a86"
-  "src/jarvis/helpers/gate.py": "bcb3913de2ff82ed"
+  "src/jarvis/helpers/gate.py": "04c8029166161d57"
   "src/jarvis/helpers/house/breach.py": "ad5d78e54f943bb1"
   "src/jarvis/helpers/house/cap.py": "72ebb41fe2657764"
   "src/jarvis/helpers/house/chores.py": "722a784d27ce5886"
@@ -54,12 +54,12 @@ sources:
   "src/jarvis/helpers/house/upkeep.py": "eccf14456467670c"
   "src/jarvis/helpers/house/weather.py": "0f9b4c568e5e8d91"
   "src/jarvis/helpers/house/xmlsafe.py": "c42b5cd391f8c8e3"
-  "src/jarvis/helpers/kinds.py": "454db8bbd90cbee3"
+  "src/jarvis/helpers/kinds.py": "c25ee50bf486bb99"
   "src/jarvis/helpers/kitchen/blocks.py": "3113370d19f65142"
   "src/jarvis/helpers/kitchen/data/fdc_subset.json": "8425fb005dde139c"
   "src/jarvis/helpers/kitchen/diet.py": "b737b7954210aa9b"
   "src/jarvis/helpers/kitchen/nutrition.py": "a2458bbba89e83b0"
-  "src/jarvis/helpers/kitchen/receipts.py": "84928138ffa34150"
+  "src/jarvis/helpers/kitchen/receipts.py": "d0ecdb07b603b244"
   "src/jarvis/helpers/kitchen/recipes.py": "eba12f014f416aa9"
   "src/jarvis/helpers/kitchen/spend.py": "7d33789baccc1983"
   "src/jarvis/helpers/nudges/activity.py": "e3c086c51e7130d4"
@@ -95,7 +95,7 @@ sources:
   "src/jarvis/tools/gmail_digest.py": "4f0089a3d92bebcd"
 ---
 ## In plain words
-This module is the set of everyday helpers that look ahead for you, nearly all of them free and plain code. The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, what the home camera noted and what needs you. The Helpers panel has tabs for Today (bills with a UPI payment made ready for your PIN, birthdays, your top priority), Home (chores, upkeep, weather, official disaster warnings, breach notices), Nudges (stand up, drink water, ideas for free time, sit up straight when the posture coach sees a slouch, each off until you switch it on) and Kitchen (recipe ideas that keep to your diet, rough nutrition, grocery spend). Groceries on your to-do list, family calendars and parcel tracking round it off.
+This module is the set of everyday helpers that look ahead for you, nearly all of them free and plain code. The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, what the home camera noted and what needs you. The Helpers panel has tabs for Today (bills with a UPI payment made ready for your PIN, birthdays, your top priority), Home (chores, upkeep, weather, official disaster warnings, breach notices), Nudges (stand up, drink water, ideas for free time, sit up straight when the posture coach sees a slouch, each off until you switch it on) and Kitchen (recipe ideas that keep to your diet, rough nutrition, grocery spend, and since R9 today's meals, your plate and the pantry's running-low and best-before markers). Groceries on your to-do list, family calendars and parcel tracking round it off.
 
 ## Example (made up)
 At 06:30 Lata's brief says: 2 meetings, 1 parcel out for delivery, and the electricity bill due on Friday. At 09:00 the Today tab reminds her of the bill; she taps Pay, approves the card with her fingerprint, and her UPI app opens with ₹1,240 filled in for her PIN. At 15:10 an official heavy-rain warning for her district rings on her phone. In the evening the Kitchen tab suggests a dal from what is in her pantry that fits her low-salt diet.

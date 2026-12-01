@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R9.1 mockup: Camera, Kitchen, Kitchen camera</title>
+<!-- docs/plans/r9-1-mockups/kitchen-camera.html -- Screen 1. R9's Kitchen tab in the Camera panel gains a two-way
+     choice at its top, "Kitchen camera" (new, first) and "Photo coaches" (R9's pane as built). The Kitchen camera view:
+     the promise (its pictures stay on the home laptop), the camera's row (spot Kitchen, its health in a dot AND words,
+     Switch off; "Camera on" while any coach looks), the set-ups' counts from the home laptop, then the six coaches,
+     each its state chip, a one-line state and its own Check, Start or Stop (each coach its own session: the R9.1 plan
+     D6), with the fixed line under Boil-over watch.
+     MOCKUP ONLY: fixed example data.  ?v=laptop|phone  ?s=night|day  ?st=none|ready|live -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const K = window.R9K;
+  const st = ['none', 'ready', 'live'].includes(P.st) ? P.st : 'ready';
+  const live = st === 'live';
+  const cam = { id: 'camera', title: 'Camera', icon: 'camera', meta: live ? 'Kitchen camera on' : 'Off', metaCls: live ? 'ok' : '',
+    bodyId: 'cameraBody', body: camFrame('kitchen', K.kitchenCamera(st, P.v)) };
+  if (P.v === 'phone') phone({ panel: cam });
+  else laptop({ panels: [Object.assign(cam, { front: true, x: 600, y: 116, w: 420, h: 876 })], log: live ? 'Kitchen camera: 4 coaches running' : 'Console online' });
+  requestAnimationFrame(() => {
+    if (P.v === 'phone') scrollTo(st === 'none' ? 'r91-seg' : 'r91-cam', st === 'none' ? 10 : 4);
+    else if (st === 'live') scrollTo('r91-cam', 8);
+  });
+}());
+</script>
+</body>
+</html>

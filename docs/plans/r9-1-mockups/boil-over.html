@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R9.1 mockup: the boil-over warning and voice-guided steps</title>
+<!-- docs/plans/r9-1-mockups/boil-over.html -- Screen 4. The boil-over warning: a banner above every panel (the BP
+     card's urgent box, in the console's --bad tokens, role=alert, never closing by itself), the spoken line shown big
+     ("Your pot may boil over. Check the stove."), that it was said aloud even with Voice off (and pushed to the phone:
+     the R9.1 plan D7), Dismiss, "Not boiling over" (the false-alert count), and the fixed line "This is an extra warning
+     only. It is not a fire or gas detector."; the Boil-over watch card says the same in the pane, first. Then Cooking
+     steps' voice-guided fallback: "Step 3 of 6 · say 'Jarvis, next'", Back / Next, Repeat the step, and the recipe's
+     steps. MOCKUP ONLY: fixed example data.  ?v=laptop|phone  ?s=night|day  ?st=warn|steps -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const K = window.R9K;
+  const st = ['warn', 'steps'].includes(P.st) ? P.st : 'warn';
+  const warn = st === 'warn';
+  const cam = { id: 'camera', title: 'Camera', icon: 'camera', meta: 'Kitchen camera on', metaCls: 'ok', bodyId: 'cameraBody',
+    body: camFrame('kitchen', K.kitchenCamera(warn ? 'warn' : 'live', P.v)) };
+  const alarm = warn ? K.alarm(P.v) : '';
+  if (P.v === 'phone') phone({ panel: cam, alarm, alert: warn });
+  else laptop({ panels: [Object.assign(cam, { front: true, x: 600, y: 116, w: 420, h: 876 })], alarm, alert: warn,
+    log: warn ? 'Boil-over warning, said aloud' : 'Cooking steps, voice-guided' });
+  requestAnimationFrame(() => scrollTo(warn ? 'r91-boil' : 'r91-steps', warn ? (P.v === 'phone' ? 330 : 290) : (P.v === 'phone' ? 8 : 64)));
+}());
+</script>
+</body>
+</html>

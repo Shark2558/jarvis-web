@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R9.1 mockup: what the kitchen camera's coaches found</title>
+<!-- docs/plans/r9-1-mockups/live-results.html -- Screen 3. Under the six coaches, "What they found", one card each, in
+     words, numbers and drawn maps, never a picture (the phone gets only these): the tiffin check ("Missing: curd",
+     Confirm / It's there), the lid clips (3 of 4 latched, which one), the prep checklist ticking (5 of 7 seen, one he
+     ticked, the minutes), the batter's rise (+38 %, its trend over 10 hours, the bubbles), and "Please look" when the
+     camera isn't sure (it asks; it never guesses a clip). MOCKUP ONLY: fixed example data.
+     ?v=laptop|phone  ?s=night|day  ?st=packing|cooking|tiffin|latch|prep|batter|unsure -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const K = window.R9K;
+  const STATES = ['packing', 'cooking', 'tiffin', 'latch', 'prep', 'batter', 'unsure'];
+  const st = STATES.includes(P.st) ? P.st : 'packing';
+  const cam = { id: 'camera', title: 'Camera', icon: 'camera', meta: 'Kitchen camera on', metaCls: 'ok', bodyId: 'cameraBody',
+    body: camFrame('kitchen', K.kitchenCamera(st === 'unsure' ? 'unsure' : 'live', P.v)) };
+  if (P.v === 'phone') phone({ panel: cam });
+  else laptop({ panels: [Object.assign(cam, { front: true, x: 600, y: 116, w: 420, h: 876 })], log: 'Kitchen camera: 4 coaches running' });
+  const at = { packing: 'r91-tiffin', cooking: 'r91-prep', tiffin: 'r91-tiffin', latch: 'r91-latch', prep: 'r91-prep', batter: 'r91-batter', unsure: 'r91-latch' }[st];
+  requestAnimationFrame(() => scrollTo(at, P.v === 'phone' ? 8 : 10));
+}());
+</script>
+</body>
+</html>

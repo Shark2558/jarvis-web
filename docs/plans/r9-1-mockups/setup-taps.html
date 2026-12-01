@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R9.1 mockup: marking the spots on a still</title>
+<!-- docs/plans/r9-1-mockups/setup-taps.html -- Screen 2 (laptop). Once per thing, the owner marks where it is on a still
+     taken by his own kitchen camera, on the home laptop's own page (localhost:8098/kitchen, the R9.1 plan's D3 default),
+     in the console's look: the still is shown only on that screen, held in memory, never saved or sent, and dropped
+     after Save; only the marks are kept there, as numbers. Four kinds: the tiffin box (outline, compartments, a spot
+     beside), its four clips, the pot's rim box, the batter jar's bottom / start / top. The packing list (what goes in
+     each compartment, items ticked once) is the fifth state: Helpers, Kitchen, Tiffin lists in the console, because its
+     words never go to the laptop. MOCKUP ONLY: fixed example data; the stills are drawn shapes.
+     ?v=laptop  ?s=night|day  ?st=tiffin|list|lid|batter|pot -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, localPage, helpersFrame, P, scrollTo } = window.R9;
+  const K = window.R9K;
+  const st = ['tiffin', 'list', 'lid', 'batter', 'pot'].includes(P.st) ? P.st : 'tiffin';
+  if (st === 'list') {
+    laptop({ panels: [{ id: 'helpers', title: 'Helpers', icon: 'helpers', meta: 'Kitchen', front: true, bodyId: 'helpersBody',
+      body: helpersFrame('kitchen', K.tiffinList()), x: 600, y: 116, w: 420, h: 876 }], log: 'Helpers: tiffin lists' });
+    requestAnimationFrame(() => scrollTo('hpt-today', 6));
+  } else {
+    localPage({ panel: { id: 'kset', title: 'Kitchen set-ups', icon: 'target', meta: 'On this laptop only', front: true, bare: true,
+      body: K.setupPage(st), x: 230, y: 84, w: 1460, h: 830 } });
+  }
+}());
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r14/selfwatch.py": "1dadce66510eae7e"
-  "src/jarvis/__init__.py": "29949cf845d13fd6"
+  "src/jarvis/__init__.py": "6fb6d0648998f7d3"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/r14_status.py": "efb328e795d63aa9"
   "src/jarvis/api/r14_wiring.py": "9a389842728e9471"
@@ -15,12 +15,12 @@ sources:
   "src/jarvis/api/static/console-systems.js": "b2a348eb9c0bd6eb"
   "src/jarvis/api/static/console-usage.js": "1595a84e680dde87"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"
-  "src/jarvis/api/tick_wiring.py": "43bfff954a9f2cfe"
+  "src/jarvis/api/tick_wiring.py": "d47a274945226154"
   "src/jarvis/api/usage.py": "9f60c602bd371c86"
   "src/jarvis/home/heartbeat.py": "524ee949ef030550"
   "src/jarvis/llm/pricing.py": "a2d1278419157236"
   "src/jarvis/notify/store.py": "77f02227065631cd"
-  "src/jarvis/notify/storm.py": "11a3c36ed2a6d765"
+  "src/jarvis/notify/storm.py": "ea006d84684fb71b"
   "src/jarvis/selfwatch/brief_check.py": "d39aec977aff7b68"
   "src/jarvis/selfwatch/clocks.py": "8b5da7d840924a7d"
   "src/jarvis/selfwatch/deploys.py": "2b1ec5694821fd44"

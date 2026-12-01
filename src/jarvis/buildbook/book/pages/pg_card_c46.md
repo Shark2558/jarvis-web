@@ -4,18 +4,18 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "src/jarvis/api/notify.py": "d9e0d5160b289278"
-  "src/jarvis/api/static/console-alerts.js": "7dbafa090d8c52a8"
+  "src/jarvis/api/static/console-alerts.js": "9009d3f1b7899bd9"
   "src/jarvis/notify/__init__.py": "5049b7ae5c33b9b6"
   "src/jarvis/notify/held.py": "34791b705596ae81"
   "src/jarvis/notify/models.py": "5670a8b715bd616d"
-  "src/jarvis/notify/policy.py": "e6afd0f851f9a70f"
-  "src/jarvis/notify/ports.py": "c3724e9cee73fa9f"
+  "src/jarvis/notify/policy.py": "cd52f4b574bf73c4"
+  "src/jarvis/notify/ports.py": "b53ed0e098410e9d"
   "src/jarvis/notify/privacy.py": "80e53bf2627ef2f1"
   "src/jarvis/notify/quiet.py": "18a4db9f43b67131"
   "src/jarvis/notify/service.py": "49bed4fc6715565a"
   "src/jarvis/notify/sink.py": "ec66dc6e513106c3"
   "src/jarvis/notify/store.py": "77f02227065631cd"
-  "src/jarvis/notify/storm.py": "11a3c36ed2a6d765"
+  "src/jarvis/notify/storm.py": "ea006d84684fb71b"
   "src/jarvis/notify/telegram_out.py": "b716c4ea72837feb"
   "src/jarvis/notify/terms.py": "6a1117e706e94b6b"
 ---

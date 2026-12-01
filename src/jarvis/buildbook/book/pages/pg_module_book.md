@@ -48,7 +48,7 @@ sources:
   "src/jarvis/buildbook/gen/facts_values.py": "ecf67d312625ec15"
   "src/jarvis/buildbook/gen/inventory.py": "ac5493391a2b37d9"
   "src/jarvis/buildbook/gen/loc.py": "72deb29b5ea46235"
-  "src/jarvis/buildbook/gen/modules.py": "ae5d85bb5783e7f5"
+  "src/jarvis/buildbook/gen/modules.py": "0949d5b529baccdc"
   "src/jarvis/buildbook/gen/narration_cli.py": "391a57476632a8d1"
   "src/jarvis/buildbook/gen/pages_cli.py": "396d8bacb1a01500"
   "src/jarvis/buildbook/gen/pages_index.py": "94f193a0b07136a3"

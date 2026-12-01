@@ -3,15 +3,15 @@ page: pg_module_console
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "src/jarvis/api/app.py": "a594ed1200f7745a"
+  "src/jarvis/api/app.py": "a4a598e8cfceebba"
   "src/jarvis/api/auth.py": "02a9e121c2585fd8"
   "src/jarvis/api/body.py": "94feeb1db871c289"
-  "src/jarvis/api/console.py": "da02800cbd82bc6e"
+  "src/jarvis/api/console.py": "ccd939bc98377864"
   "src/jarvis/api/feature_wiring.py": "473760847cb35d03"
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
   "src/jarvis/api/identity.py": "4b025a7710b59c4b"
-  "src/jarvis/api/personal.py": "e0e1484202db28dd"
-  "src/jarvis/api/r11_wiring.py": "a5a80c829066a9c8"
+  "src/jarvis/api/personal.py": "051c84352928d84f"
+  "src/jarvis/api/r11_wiring.py": "b586d73a7a3cfb65"
   "src/jarvis/api/r4_wiring.py": "379192618b74836f"
   "src/jarvis/api/r6_wiring.py": "933facfd96a82b79"
   "src/jarvis/api/ratelimit.py": "cb57d8dab93e8640"

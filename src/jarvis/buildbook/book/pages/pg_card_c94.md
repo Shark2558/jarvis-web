@@ -10,7 +10,7 @@ sources:
   "src/jarvis/api/static/console-coach-handstand.js": "41aae7364c08f661"
   "src/jarvis/api/static/console-coach-jump.js": "578b43d1fe4c9c1d"
   "src/jarvis/api/static/console-coach-kettlebell.js": "d55944f77ddbaad0"
-  "src/jarvis/coach/usecases.py": "b73a3758958f9086"
+  "src/jarvis/coach/usecases.py": "bb44e03acaf6e8f4"
   "tests/fixtures/r8/dynamic_sequences.mjs": "1b99ab396ec5efe2"
   "tests/test_r81_g_coaches.py": "3252b1807fa16d68"
 ---

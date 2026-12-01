@@ -29,7 +29,7 @@ sources:
   "src/jarvis/tools/r1_tools.py": "4d7f8f07d7292b33"
   "src/jarvis/tools/registry.py": "41c4ea0f5dade1a6"
   "src/jarvis/tools/reply_cards.py": "97b29df16f9aceb2"
-  "src/jarvis/tools/setup.py": "295c68bc91ecceb4"
+  "src/jarvis/tools/setup.py": "38254a8f440ec394"
   "src/jarvis/tools/tasks_cards.py": "18cb6c64d784d443"
 ---
 ## In plain words

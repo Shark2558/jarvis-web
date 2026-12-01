@@ -30,6 +30,14 @@ from jarvis.helpers.kitchen.models import Kitchen, Recipe
 from jarvis.meals.models import Dish, DishPage, Fingerprint, Meal
 
 AskKind = Literal["dish", "gasket"]  # D4: the paid check serves a dish and the fridge's seal
+NOT_BUILT = "That isn't built yet."
+
+
+class NotBuilt(RuntimeError):  # noqa: N818 - a plain refusal: the builder's part is not here yet
+    """An I0 stub's only answer (its route answers 501), never a made-up result."""
+
+    def __init__(self) -> None:
+        super().__init__(NOT_BUILT)
 
 
 @dataclass(frozen=True)
@@ -175,7 +183,9 @@ class FoodGroups(Protocol):
 
 
 __all__ = [
+    "NOT_BUILT",
     "AskKind",
+    "NotBuilt",
     "DishSuggestions",
     "FoodGroups",
     "MealLog",

@@ -120,6 +120,8 @@ where = ["src"]
 "jarvis.buildbook.gen" = ["redact.json", "fake_secrets.txt", "tour.json"]  # R6.3 D9: the tour
 # R11 D15 (I1): the kitchen's USDA FoodData Central subset (CC0), built by scripts/kitchen_fdc_subset.py
 "jarvis.helpers.kitchen" = ["data/*.json"]
+# R9 I0 (S5): the starter dishes and ICMR-NIN's plate table (builder A fills them)
+"jarvis.meals" = ["data/*.json"]
 # R14 Part C (D11): the skill register's catalogue (data)
 "jarvis.skills" = ["catalogue.json"]
 # R13 Part C (D12): the styling rules (data, checked at start; the image installs non-editable)

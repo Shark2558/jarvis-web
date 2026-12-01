@@ -51,7 +51,14 @@ from jarvis.api.identity import current_user
 from jarvis.helpers.kitchen.store import KitchenOff, KitchenStore, KitchenUnavailable
 from jarvis.logging import get_logger
 from jarvis.meals.models import Fingerprint
-from jarvis.meals.ports import DishSuggestions, MealLog, PaidLook, ReceiptLines, StockRules
+from jarvis.meals.ports import (
+    DishSuggestions,
+    MealLog,
+    NotBuilt,
+    PaidLook,
+    ReceiptLines,
+    StockRules,
+)
 from jarvis.meals.store import (
     KEEP_DAYS_RANGE,
     DishStore,
@@ -142,6 +149,8 @@ async def _do(request: Request, work: Work) -> JSONResponse:
         return _answer(409, {"error": "full", "detail": str(exc)})
     except (MealsUnavailable, KitchenUnavailable) as exc:
         return _answer(503, {"error": "unavailable", "detail": str(exc)})
+    except NotBuilt:  # an I0 stub wired before its builder's part arrived
+        return _not_built()
     except CantLook as exc:  # R11.1's refusal: No-AI, the monthly limit, no seeing brain
         return _answer(409, {"error": "cant_look", "detail": str(exc)})
     except BodyTooLarge:

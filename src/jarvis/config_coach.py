@@ -7,7 +7,15 @@ reached as `settings.<name>`; config.py stays near its size guard. Pydantic only
 - `coach_enabled`: the coaches' routes and stores are offered (each coach still starts only when
   he switches it on and taps; nothing is kept without the token key).
 - `coach_keep_days`: how long kept coach results are kept (D12: 90 days, settable 7 to 365); the
-  daily sweep deletes older days.
+  daily sweep deletes older days. R9: his meals are kept as long (docs/plans/r9-kitchen.md D11).
+
+R9 I0 (docs/plans/r9-kitchen.md v9.0.1 section 7.1, seam S14): `KitchenVisionConfig`, a base of
+`CoachConfig`, so config.py stays at its size guard (its class line and imports unchanged):
+
+- `kitchen_vision_enabled`: the kitchen's routes and stores are offered (each coach still starts
+  only from his tap; nothing is kept without the token key or before he confirms).
+- `kitchen_ask_enabled`: "Ask Claude about this dish" is offered (D4: built, used only on his tap,
+  after its price card; off here, the route answers 404 `ask_off`).
 """
 
 from __future__ import annotations
@@ -18,11 +26,16 @@ COACH_KEEP_DAYS = 90
 COACH_KEEP_RANGE = (7, 365)
 
 
-class CoachConfig(BaseModel):
+class KitchenVisionConfig(BaseModel):
+    kitchen_vision_enabled: bool = True
+    kitchen_ask_enabled: bool = True
+
+
+class CoachConfig(KitchenVisionConfig):
     coach_enabled: bool = True
     coach_keep_days: int = Field(
         default=COACH_KEEP_DAYS, ge=COACH_KEEP_RANGE[0], le=COACH_KEEP_RANGE[1]
     )
 
 
-__all__ = ["COACH_KEEP_DAYS", "COACH_KEEP_RANGE", "CoachConfig"]
+__all__ = ["COACH_KEEP_DAYS", "COACH_KEEP_RANGE", "CoachConfig", "KitchenVisionConfig"]

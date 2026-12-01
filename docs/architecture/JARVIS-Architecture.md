@@ -1,4 +1,4 @@
-Version v8.1.4 · 30 Nov 2026, 15:26 IST · Release R8.1 · Status: Current · Owner: 🛠 Mark XXVI
+Version v9.0.0 · 1 Dec 2026, 14:30 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # JARVIS Architecture & Technology Guide
 
@@ -2761,3 +2761,4 @@ Playwright, ruff, mypy and the like) are described in the technology table, sect
 | v8.0.3 | 30 Nov 2026, 15:30 IST | R8 | The model files are pinned (two fresh downloads agreed, on the pull request): C86 and C89's "When it fails" rows now say a model file whose bytes don't match its pin is never loaded, instead of "not pinned yet" | 🛠 Mark XXVI |
 | v8.1.3 | 30 Nov 2026, 15:35 IST | R8.1 | R8.1 joins R8's final review (v8.0.3): the model files are pinned, so C84 (only EfficientDet stays "not installed"; pinning out of "Not done"), C87, C91 to C95 and section 10 no longer say "not pinned yet": a model file whose bytes don't match its pin is never loaded; R8.1's cards C91 to C95 and the recordings' missing delete kept; the change log's rows in date order; this edition line | 🛠 Mark XXVI |
 | v8.1.4 | 30 Nov 2026, 15:26 IST | R8.1 | R8.1's combined review: the workout coaches take their points in the frame's height units (`scaled` by the Result's aspect), so C91 to C95 and section 10 no longer say the angles skew on an upright phone; his recordings and posture calibration are Privacy's fourth Health and fitness row, "Your recorded routines" (view, export, delete with the passkey: C89, C93, 6.6, the data table, section 10), kept only under an id of their kind; C91: the pane says a pause reason aloud ("Come down now."), shows the body with something to keep, a partner stretch keeps the body taken as his first and a recording the body recorded longest; this edition line | 🛠 Mark XXVI |
+| v9.0.0 | 1 Dec 2026, 14:30 IST | R9 | R9 I0: the version line moves to R9 (the repository is 9.0.0); nothing else changes here: R9's cards (C96 onwards) and pages come at R9's Book step | 🛠 Mark XXVII |

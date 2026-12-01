@@ -28,8 +28,14 @@ ALLOWED = re.compile(
     r"^/v1/(?:kitchen/(?:meals|dishes|products|containers/|stock|proposals|ask)"
     r"|coach/(?:usecases|results|routines/)|helpers/kitchen(?:/pantry)?$)"
 )
-# the owner's own places and origin never appear in public code (the brief's public-repo rule)
-PERSONAL = ("kerala", "odia", "odisha", "thiruvananthapuram", "trivandrum", "kozhikode")
+# the public-repo rule: the pane names no Indian state or territory (the starter list's cuisines are his picks, set
+# in Helpers -> Kitchen; the words are "Indian regional cuisines")
+STATES = re.compile(
+    r"\b(?:andhra pradesh|arunachal|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal|jharkhand|karnataka"
+    r"|kerala|madhya pradesh|maharashtra|manipur|meghalaya|mizoram|nagaland|odisha|orissa|odia|punjab|rajasthan"
+    r"|sikkim|tamil nadu|telangana|tripura|uttar pradesh|uttarakhand|west bengal|delhi|puducherry|ladakh"
+    r"|jammu|kashmir|lakshadweep|andaman|chandigarh)\b"
+)
 
 
 def _read(name: str) -> str:
@@ -125,12 +131,17 @@ def test_nothing_is_kept_before_confirm_every_write_sits_behind_a_tap() -> None:
 
 
 # ---- the words: the cuisines, not medical, the honest labels -----------------------------------------------------
-def test_the_cuisine_words_are_indian_regional_cuisines_never_his_own_region() -> None:
+def test_the_cuisine_words_are_indian_regional_cuisines_and_name_no_state() -> None:
     assert "Indian regional cuisines" in _read(PANE)
-    for name in (*MINE, HELPERS, "console-kitchen.css"):
-        low = _read(name).lower()
-        for word in PERSONAL:
-            assert word not in low, (name, word)
+    helpers = _read(HELPERS)
+    mine = helpers[
+        helpers.index("// ---- R9 E: meals today") : helpers.index("  function draw(v) {")
+    ]
+    for name, text in [*[(n, _read(n)) for n in (*MINE, "console-kitchen.css")], (HELPERS, mine)]:
+        assert not STATES.search(text.lower()), (name, STATES.search(text.lower()))
+    assert (
+        "cuisines.placeholder = 'North Indian, Gujarati, Bengali';" in helpers
+    )  # a generic example
 
 
 @pytest.mark.parametrize("name", [*MINE, HELPERS])

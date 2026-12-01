@@ -86,7 +86,7 @@ const WORDS = Object.freeze({
   askCost: (r) => 'About ' + RUPEE + r + ', counted in Vitals like any reply.',
   asking: 'Sending the photo once\u2026', noAi: 'No-AI mode is on, so no AI looks at pictures now.',
 });
-const S = { P: null, el: null, part: null, coach: null, listing: null, gen: 0, today: null, reference: null, sid: '' };
+const S = { P: null, el: null, host: null, part: null, coach: null, listing: null, gen: 0, today: null, reference: null, sid: '' };
 const mk = (tag, cls, text) => (S.P ? S.P.mk(tag, cls, text) : document.createElement(tag));
 const vis = () => window.JarvisVision || null;
 const cam = () => window.JarvisCamera || null;
@@ -171,7 +171,7 @@ function thumb(photo, cls) { // a small copy of the photo for the card, on this 
   const c = document.createElement('canvas');
   c.className = cls || 'r9-thumb';
   c.setAttribute('aria-hidden', 'true');
-  const w = 208, h = 156;
+  const big = cls === 'r9-picc', w = big ? 480 : 208, h = big ? 360 : 156; // a card's photo is drawn sharp, a thumb small
   c.width = w; c.height = h;
   const g = c.getContext('2d');
   if (g && photo && photo.width) {
@@ -242,7 +242,7 @@ function paintLead() {
   el.replaceChildren(row);
 }
 async function loadToday() { // today's meals for the lead line, and the plate guide if the server gives it
-  if (!S.P || !S.P.signedIn()) return;
+  if (!S.P || !S.P.signedIn() || !S.host || S.host.hidden) return; // nothing is asked while the pane is not shown
   try {
     const v = await api('/v1/kitchen/meals?days=1');
     const meals = Array.isArray(v && v.meals) ? v.meals : [];
@@ -534,6 +534,7 @@ function mount(host, P) {
   if (!host || !P) return;
   S.P = P;
   S.el = {};
+  S.host = host;
   const root = mk('div', 'r9-kit kitchen-pane');
   buildPicker(root);
   S.el.coach = mk('div', 'r9-coach');
@@ -541,7 +542,8 @@ function mount(host, P) {
   root.append(S.el.coach);
   host.replaceChildren(root);
   document.addEventListener('jarvis:ready', loadToday);
-  if (P.signedIn()) loadToday();
+  new MutationObserver(() => { if (!host.hidden) loadToday(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // the tab shown
+  loadToday();
 }
 function stop() { if (S.coach) back(); }
 function join() { const modes = window.JarvisCameraModes; return !!(modes && modes.register('kitchen', { mount, stop })); }

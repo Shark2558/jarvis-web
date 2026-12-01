@@ -185,7 +185,9 @@ if (H) {
   }
   async function kitchenVision() {
     const get = (path) => H.api(path).catch(() => null);
-    const [meals, stock, results] = await Promise.all([get(KV + '/meals?days=1'), get(KV + '/stock'), get('/v1/coach/results?days=1')]);
+    const meals = await get(KV + '/meals?days=1'); // off or not wired: nothing more is asked, the R9 sections are left out
+    if (!meals) return { meals: null, reference: null, stock: null, plate: null };
+    const [stock, results] = await Promise.all([get(KV + '/stock'), get('/v1/coach/results?days=1')]);
     const plates = (results && Array.isArray(results.results) ? results.results : []).filter((r) => r && r.use === 'plate' && r.tally);
     return {
       meals: meals && Array.isArray(meals.meals) ? meals.meals : null,

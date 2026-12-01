@@ -426,7 +426,6 @@ def test_the_seven_tabs_are_four_and_three_and_the_picker_starts_nothing(
         for words in ("Pictures stay on this device.", "Indian regional cuisines", "Log a meal", "Scan a label", "Fridge or pantry photo", "Basket mix",
                       "Live · spoken".upper(), "Fill level", "Ripeness", "Trim yield", "Browning", "Door seal check"):  # fmt: skip
             assert words.lower() in text.lower(), words
-        assert "Kerala" not in text and "Odia" not in text
         assert (
             k.live() is False and k.sent == [] and k.c.errors == [] and k.c.csp_violations() == []
         )
@@ -440,7 +439,9 @@ def test_log_a_meal_keeps_nothing_before_confirm_and_never_a_picture(
     k = kit(browser, server_url, token)
     try:
         k.kitchen()
-        assert "Today: 3 meals, about 1,180 kcal." in k.text()
+        until(
+            k.page, lambda: "Today: 3 meals, about 1,180 kcal." in k.text(), "today's line"
+        )  # asked only once the tab shows
         k.start("Log a meal")
         assert k.page.evaluate("document.getElementById('p-camera').classList.contains('r8-full')")
         k.snap()
@@ -866,12 +867,6 @@ def test_helpers_kitchen_shows_meals_the_plate_and_the_pantrys_markers(
                       "2 running low", "1 to use soon", "Use soon · best before 3 Dec", "Running low"):  # fmt: skip
             assert words.lower() in text.lower(), words
         assert "1,180" in text
-        assert (
-            k.page.locator("#p-helpers .hp-kitchen input.minput[placeholder]")
-            .evaluate_all("(xs) => xs.map((x) => x.placeholder).join(' ')")
-            .find("Kerala")
-            < 0
-        )
         k.page.locator("#p-helpers").get_by_role("button", name="Log a meal").click()
         until(
             k.page,

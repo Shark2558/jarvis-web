@@ -17,6 +17,7 @@
 // Kitchen draws the same plate). Words from a packet, a jar or the server are shown with textContent. ASCII source.
 export const PORTIONS = Object.freeze([['Half', 0.5], ['Usual', 1], ['Large', 1.5], ['Double', 2]]);
 export const SLOTS = Object.freeze([['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snack', 'Snack'], ['dinner', 'Dinner']]);
+const SHORT = Object.freeze({ veg_fruit: 'Veg, fruit', cereals: 'Cereals', pulses_meat: 'Pulses, meat', milk_curd: 'Milk, curd', fats: 'Fats, oils' }); // the basket's menu
 export const GROUPS = Object.freeze([['veg_fruit', 'Vegetables and fruit', 'veg'], ['cereals', 'Cereals and millets', 'cer'],
   ['pulses_meat', 'Pulses, egg, meat, fish', 'pro'], ['milk_curd', 'Milk and curd', 'dai'], ['fats', 'Nuts, seeds, fats, oils', 'fat']]);
 const LABEL_UNITS = Object.freeze({ energy: 'kcal', protein: 'g', carbohydrate: 'g', sugars: 'g', added_sugars: 'g', fat: 'g', saturated: 'g',
@@ -486,7 +487,7 @@ function basketCard(K, res, photo, ctl) {
 function basketRow(K, it, change) {
   const key = String(it.key || it.name || it.text).slice(0, 80), name = String(it.name || it.text).slice(0, 80);
   const sel = K.mk('select', 'minput r9-group');
-  [...GROUPS.map(([g, label]) => [g, label]), ['other', WORDS.other]].forEach(([g, label]) => { const o = K.mk('option', '', label); o.value = g; sel.append(o); });
+  [...GROUPS.map(([g]) => [g, SHORT[g]]), ['other', WORDS.other]].forEach(([g, label]) => { const o = K.mk('option', '', label); o.value = g; sel.append(o); });
   sel.value = GROUPS.some(([g]) => g === it.group) ? it.group : 'other';
   sel.setAttribute('aria-label', 'Food group of ' + name.slice(0, 60));
   sel.addEventListener('change', () => change(key, { group: sel.value }));

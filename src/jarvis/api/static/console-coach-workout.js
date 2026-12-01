@@ -35,7 +35,10 @@
 //                 table) is said aloud, after any count or tip, so it is the one heard: upside down he can't read
 //   his own only  a partner stretch keeps one tally as `me`: the body taken as his first (`hisOnly`); a recording
 //                 keeps the body recorded longest (`longestRecord`), never simply the first track's
+// R9 E (row 400, G58; seam S16): speak() goes through console-voice-safety.js: a safety line ("Come down now." and its
+//                 two siblings) is said even with Voice off; a count or a tip only with Voice on.
 // Never a picture, a point or a box leaves this phone. ASCII; textContent only.
+import { speak as sayLine } from './console-voice-safety.js'; // R9 E, row 400 (S16): a safety line is said even with Voice off
 const M = window.JarvisMobile;
 const P = '/v1/coach';
 const USES = Object.freeze({
@@ -433,9 +436,7 @@ async function draw(view, seen) {
   if (figs && !L.frame) L.frame = requestAnimationFrame(drawLines);
 }
 function speak(text) {
-  const ss = window.speechSynthesis;
-  if (!S.voice || !ss || typeof window.SpeechSynthesisUtterance !== 'function') return;
-  try { ss.cancel(); ss.speak(new window.SpeechSynthesisUtterance(String(text).slice(0, 120))); } catch (_) {}
+  sayLine(String(text), { voice: S.voice });
 }
 
 // ---- a session ---------------------------------------------------------------------------------------------------------

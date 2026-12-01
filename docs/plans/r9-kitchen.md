@@ -1,10 +1,10 @@
-Version v9.0.1 · 1 Dec 2026, 13:15 IST · Release R9 · Status: Draft — at the owner's approval stop · Owner: 🛠 Mark XXVII
+Version v9.0.2 · 1 Dec 2026, 16:10 IST · Release R9 · Status: Approved · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — Kitchen & nutrition vision: the plan
 
-**Releases:** R9 "Kitchen & nutrition vision" (`v9.0.0`, the 12 rows that need only the phone in his hand) and R9.1 "Your kitchen camera" (`v9.1.0`, the 6 rows that need a camera fixed in the kitchen). One plan. R9 is built now. R9.1 is planned here and built only after the owner confirms a kitchen camera (D1).
+**Releases:** R9 "Kitchen & nutrition vision" (`v9.0.0`, the 12 rows that need only the phone in his hand, and row 400: safety lines spoken even with Voice off) and R9.1 "Your kitchen camera" (`v9.1.0`, the 6 rows that need a camera fixed in the kitchen). One plan. R9 is built now. R9.1 is planned here and is its own pull request after R9: the owner is buying a fixed kitchen camera read on the home laptop (D1, option b).
 
-**Order and approval:** the owner's order (17 Nov 2026, reaffirmed 27 Nov) is calls → R5.2 → R8 → R8.1 → **R9**. R8 and R8.1 went live together as `v8.1.0` on 1 Dec 2026 (01:55 IST), and their hotfix `v8.1.1` at 11:21 IST. His rule "each vision release starts only after he confirms its cameras" is met for R9: every R9 row runs on his own phone (the R7 app or Chrome), which he confirmed on 14 Nov. No kitchen camera is confirmed, so R9.1 waits (D1). The approval stop (section 9) shows four mockups and asks the decisions marked "needs your answer" in section 3. Under his 27 Nov instruction the build continues meanwhile; the screens follow the mockups unless he objects.
+**Order and approval:** the owner's order (17 Nov 2026, reaffirmed 27 Nov) is calls → R5.2 → R8 → R8.1 → **R9**. R8 and R8.1 went live together as `v8.1.0` on 1 Dec 2026 (01:55 IST), and their hotfix `v8.1.1` at 11:21 IST. His rule "each vision release starts only after he confirms its cameras" is met for R9: every R9 row runs on his own phone (the R7 app or Chrome), which he confirmed on 14 Nov. **The owner's answers at the approval stop (1 Dec 2026, about 14:00 IST):** D1 option (b), he buys a fixed RTSP/ONVIF camera over the counter (about ₹2,000), read on the home laptop after R8's no-cloud check, so R9.1 follows R9 as its own pull request; D2 all four mockups approved (`r9-mockups` @ `c2684ef`); D4 build "Ask Claude about this dish"; and G58 yes: safety lines are always spoken, even with Voice off (R8.1's handstand "Come down now." now, R9.1's boil-over later), a new workbook row 400 in R9.
 
 **Layers:** 1 (the Camera panel's new Kitchen pane; Helpers → Kitchen gains meals, the plate and the warnings), 2 (the vision engine: a one-photo driver `still` and a new arithmetic task `measure`; the `embed`, `text`, `code`, `objects` and `colour` tasks reused), 3 (the use-case registry gains the kitchen spot), 5 (meals, dish learning, the plate, labels, the pantry's stock, the kitchen coaches), 6 (the e-mailed grocery receipts' item lines, R11's reader), 7 (the meal log and dish fingerprints, sealed), 8 (the brief's kitchen line, a spoken jar answer, an optional expiry nudge). Cross-cutting: privacy, security (a photo leaves the phone only on a paid tap he makes), evals. **Skill:** Health & Wellbeing (meals, the plate, the kitchen coaches; ADR-20's 11th skill). **Phase:** 5 (home and camera) with Phase 3's memory of his dishes and Phase 4's brief and nudge.
 
@@ -16,16 +16,17 @@ Version v9.0.1 · 1 Dec 2026, 13:15 IST · Release R9 · Status: Draft — at th
 
 **In your kitchen, with your phone (R9).** A new **Kitchen** pane in the Camera panel turns your phone into a kitchen helper. You point the phone, take a photo, and JARVIS reads it on the phone. You always see what it found and tap **Confirm**, **Correct** or **Retake** before anything is kept.
 
-- **Log a meal (row 241).** Photograph your plate. The first few times you name each dish yourself (from a starter list of common Indian and Kerala dishes, or in your own words). After that JARVIS suggests the five dishes it thinks most likely, learned only from your own confirmed meals, on the phone. Your correction always wins and teaches it. The meal is kept with its rough nutrition ("about", from the same US reference values R11 uses, or from a recipe you saved). If a dish puzzles it, an optional **Ask Claude about this dish** button shows the price in ₹ first; only then, and only for that one tap, does the photo leave the phone, and it is never stored.
+- **Log a meal (row 241).** Photograph your plate. The first few times you name each dish yourself (from a starter list of common Indian regional dishes, the cuisines you pick in Helpers → Kitchen first, or in your own words). After that JARVIS suggests the five dishes it thinks most likely, learned only from your own confirmed meals, on the phone. Your correction always wins and teaches it. The meal is kept with its rough nutrition ("about", from the same US reference values R11 uses, or from a recipe you saved). If a dish puzzles it, an optional **Ask Claude about this dish** button shows the price in ₹ first; only then, and only for that one tap, does the photo leave the phone, and it is never stored.
 - **The balanced plate (row 245).** From the dishes you confirmed, JARVIS shows how your plate splits into food groups (vegetables and fruit, cereals, pulses and eggs or meat, milk and curd, fats) next to the "My Plate for the Day" proportions published by ICMR-NIN, with the source named. You can drag the split if it looks wrong. It is a picture of your plate, never medical advice.
 - **Scan a label (row 242).** Point at a packet's nutrition table. JARVIS reads energy, protein, carbohydrate, sugars, fat and sodium, per 100 g and per serve, and the barcode, on the phone, with no internet lookup. You confirm or correct the numbers, and the product is kept for the next time you eat it.
 - **Your pantry from a photo (row 175).** Photograph the fridge or a shelf. JARVIS lists what it can see and read (packets, labels, barcodes and a few fruits and vegetables), and you tick what to add to your pantry. Grocery receipts you already allowed in R11 can also offer their items as ticks.
 - **Running low and expiry (row 176).** When you log a dish you cooked from a saved recipe, its ingredients go down in your pantry. Items you marked with a best-before date warn you two days ahead. Warnings show in Helpers → Kitchen and as one line in your morning brief; a nudge is optional.
 - **Kitchen measures by photo (rows 250, 252, 256, 258, 255).** How full your water bottle is, after a one-time empty-and-full calibration (it adds to your water count); how ripe a banana, mango, tomato, papaya or guava is and whether it has visible spots; how much of a bunch of greens you kept after trimming; how brown cut fruit has turned since you cut it; and a guided check of your fridge door's seal (the paper test), with a dated result each side.
 - **Your grocery mix (row 251).** Photograph your basket or open a receipt: JARVIS shows the share of each food group you bought. Your ticks win.
+- **Safety lines are always spoken (row 400, G58).** With Voice off, a coach's safety line is still said aloud: the handstand's "Come down now." today (you can't read the screen upside down), the boil-over warning in R9.1. Counts and tips stay silent with Voice off.
 - **"What's in this jar?" (row 253).** Hold the phone up to a jar: JARVIS reads its label aloud, or says what it sees when there is no label, and says "I can't read it" rather than guess.
 
-**With a kitchen camera (R9.1, when you confirm one).** A tiffin packing check against the list you set, a prep checklist from a saved recipe's ingredients, cooking-step guidance (research-grade, built last), a boil-over early warning (an **extra** warning only, never a fire or gas detector, and always spoken, even when voice is off), the dosa or idli batter's rise, and whether the tiffin's lid clips are closed.
+**With the kitchen camera you are buying (R9.1, its own release after R9; it runs on the home laptop).** A tiffin packing check against the list you set, a prep checklist from a saved recipe's ingredients, cooking-step guidance (research-grade, built last), a boil-over early warning (an **extra** warning only, never a fire or gas detector, and always spoken, even when voice is off), the dosa or idli batter's rise, and whether the tiffin's lid clips are closed.
 
 **Privacy.** Photos are looked at on the phone and thrown away. What is kept: dish names, portions, rough nutrition, label numbers, counts, scores, colour stages and dates; never a picture. Meals are health data: sealed, listed in Privacy with export and delete. The fingerprints JARVIS learns your dishes from are numbers made from a photo (never the photo), sealed, and deletable in one tap. The paid dish check is the only time a photo leaves the phone, and only when you tap it.
 
@@ -39,7 +40,7 @@ Version v9.0.1 · 1 Dec 2026, 13:15 IST · Release R9 · Status: Draft — at th
 
 Each test is written from the row's own exit check in the workbook (copied in full into `docs/plans/r9-integration/ROWS.md` at I0); where the workbook gives a figure, it wins. CI proves each test on synthetic data (section 8); the owner's own meals, packets and fridge are the live proof, and they stay on his phone.
 
-### 2.1 R9 `v9.0.0` — the phone in your hand (12 rows)
+### 2.1 R9 `v9.0.0` — the phone in your hand (12 rows) and row 400
 
 | Row | Feature | Use case id (input) | Tasks | Acceptance test (from the exit check) |
 |---|---|---|---|---|
@@ -54,9 +55,10 @@ Each test is written from the row's own exit check in the workbook (copied in fu
 | 253 | Spoken "what's in this jar?" kitchen helper | `jar` (live) | `text`, `objects` | **Location success:** on fixture results, a printed label's main words are spoken within 2 s of being read; **wrong-object rate:** when the words score low it says "I can't read it" and never names a guess as fact; **usability:** it works with the screen read aloud by the browser voice and a big Stop; nothing is kept |
 | 255 | Refrigerator door-gasket visual deterioration check | `gasket` (guided) | — | A guided paper test (close the door on a sheet of paper at each side and pull: firm, loose or falls) with a dated pass or fail per side and a trend over time; **visible tear recall** and **technician agreement:** no automatic tear detection is claimed (no permissive model exists): the optional paid check (D4) can look at one photo when he taps it; the card says when a technician should look (two loose sides) |
 | 256 | Leafy vegetable trimming yield estimator | `trim` (two photos) | `measure` (green area) | **Trim-area error:** on synthetic before and after photos on the same board, the kept share of green area is within 5 points; **weight correlation:** when he types the two weights, both yields are shown side by side and kept, so the camera's figure can be compared with the scale's |
+| 400 | Safety lines are always spoken, even with Voice off (G58; added 1 Dec 2026) | — (a console rule: `console-voice-safety.js`) | — | **Voice off:** the Workout pane still says "Come down now." (and its two siblings, the handstand's lines word for word); a count or a tip is not said; only lines in the one safety list are spoken over Voice off (a red-first test); R9.1's boil-over warning joins the list by a contract line |
 | 258 | Cut-fruit browning score | `browning` (photos over time) | `measure` (Lab ΔE) | **Colour-change error:** ΔE (CIE76) from the first photo within ±2 on synthetic colours; the score (0–100) rises with ΔE; **analyst agreement:** the same pair of photos always gives the same score; the minutes since the first photo are kept with it |
 
-### 2.2 R9.1 `v9.1.0` — the kitchen camera (6 rows; built after D1)
+### 2.2 R9.1 `v9.1.0` — the kitchen camera (6 rows; on the home laptop, D1 option b; its own pull request after R9)
 
 | Row | Feature | Use case id | Tasks | Acceptance test (from the exit check) |
 |---|---|---|---|---|
@@ -75,10 +77,10 @@ Each test is written from the row's own exit check in the workbook (copied in fu
 
 | # | Question | Default |
 |---|---|---|
-| D1 | **The kitchen camera** (needs your answer) | **Wait:** R9 builds the 12 phone rows now; R9.1's 6 rows wait until you confirm a kitchen camera. Options when you are ready: **(a)** the tripod phone moved to the kitchen while you cook (₹0; the browser runs the rules on the phone, like the workout spot); **(b)** a fixed RTSP/ONVIF camera over the counter, seen through the home laptop like the Imou, which must pass R8's no-cloud check (about ₹2,000, your purchase). Either way the camera sits at a safe distance from the stove |
-| D2 | **Mockups** (needs your answer) | The four mockups in section 9; the screens follow them unless you object |
-| D3 | How JARVIS learns your dishes | On the phone, from **your own confirmed meals**: each confirmed photo leaves a fingerprint (1,280 numbers from R13's on-device MobileNetV2, never the photo); a new photo's nearest fingerprints suggest the top 5. A **starter list** of about 60 common Indian and Kerala dishes names the first ones (dal, rice, chapati, idli, dosa, sambar, upma, poha, puttu, appam, avial, thoran, fish curry, chicken curry, egg curry, curd rice, biryani, paneer dishes …). No ready, permissively licensed model recognises Indian dishes, so none is shipped. Your correction always wins |
-| D4 | **"Ask Claude about this dish"** (needs your answer) | **Built, used only when you tap it.** The price in ₹ shows first (about ₹0.03 on the fast brain, up to about ₹1 on a larger one); the one photo goes only to a brain that sees and never trains on what it is sent (R11.1's rule), with no other data of yours; its answer is a suggestion you confirm; the photo is not stored anywhere. The same button serves the fridge-seal check (row 255). Alternative: not built (everything stays on the phone) |
+| D1 | **The kitchen camera** (**answered 1 Dec 2026: option (b)**) | **(b):** a fixed RTSP/ONVIF camera over the counter, seen through the home laptop like the Imou, which must pass R8's no-cloud check (about ₹2,000, his purchase), at a safe distance from the stove. R9's rows are built now; R9.1's 6 rows run on the home laptop (the kitchen spot, `jarvis.coach.home` rules) and are their own pull request after R9. (Option (a), the tripod phone, was not chosen) |
+| D2 | **Mockups** (**answered: all four approved**, `r9-mockups` @ `c2684ef`) | The screens follow the four mockups, with three notes for E: the paid button shows the computed price (the mockup's "about ₹2" is a placeholder: about ₹0.03 on the fast brain, up to about ₹1), the starter list's wording is "Indian regional cuisines" (his picks set in Helpers → Kitchen), and the Camera panel's seven tabs are laid 4 + 3 |
+| D3 | How JARVIS learns your dishes | On the phone, from **your own confirmed meals**: each confirmed photo leaves a fingerprint (1,280 numbers from R13's on-device MobileNetV2, never the photo); a new photo's nearest fingerprints suggest the top 5. A **starter list** of about 60 common Indian regional dishes (the cuisines he picks in Helpers → Kitchen first) names the first ones (dal, rice, chapati, idli, dosa, sambar, upma, poha, puttu, appam, avial, thoran, fish curry, chicken curry, egg curry, curd rice, biryani, paneer dishes …). No ready, permissively licensed model recognises Indian dishes, so none is shipped. Your correction always wins |
+| D4 | **"Ask Claude about this dish"** (**answered: build it**) | **Built, used only when you tap it.** The price in ₹ shows first (about ₹0.03 on the fast brain, up to about ₹1 on a larger one); the one photo goes only to a brain that sees and never trains on what it is sent (R11.1's rule), with no other data of yours; its answer is a suggestion you confirm; the photo is not stored anywhere. The same button serves the fridge-seal check (row 255). Alternative: not built (everything stays on the phone) |
 | D5 | Where the nutrition numbers come from | R11's US reference values (USDA FoodData Central, public domain) and a starter recipe for each starter dish (ingredients in grams per serving), always shown as "about", with the honest label R11 uses. A packet you scanned uses its own label's numbers. ICMR-NIN's Indian food tables (IFCT 2017) are used only if NIN gives written permission (asked; no reply yet) |
 | D6 | Label scans and the internet | **Offline:** the label and barcode are read on the phone; no product database is asked (Open Food Facts stays off). A product you confirmed is found again by its barcode next time |
 | D7 | Pantry amounts and dates | Each pantry item may carry a level (full, half, low, out) or grams, and a best-before date; old pantry lists keep working with none. A dish logged as "cooked from my recipe" takes its ingredients down. "Running low" at or below a quarter; "Use soon" 2 days before best-before |
@@ -87,7 +89,7 @@ Each test is written from the row's own exit check in the workbook (copied in fu
 | D10 | Whose meals | Yours. R9 logs meals for you only; there is no per-person picker (the camera follows no one in a photo) |
 | D11 | How long things are kept | Meals: 90 days, the same setting as the coaches' results (7–365). Dish fingerprints, scanned products and the plate table: until you delete them. Measures: like every coach result |
 | D12 | Receipt items | R11's authenticated grocery mails (Instamart, Fresh, Minutes and the others it lists) offer their item lines as unticked proposals in the Kitchen pane; nothing from a mail is kept unless you tick it. Every merchant's item format is unverified until a real receipt arrives |
-| D13 | Safety cues (R9.1) | The boil-over warning is always spoken, even when voice is off (the same rule as G58's proposed fix for "Come down now") |
+| D13 | Safety cues | **G58 answered yes (row 400, in R9):** one shared helper speaks a coach's safety lines even when Voice is off (R8.1's handstand "Come down now." now; R9.1's boil-over warning later); every other line only with Voice on |
 
 ---
 
@@ -176,10 +178,10 @@ The Camera dock tab → Kitchen; the deep link `?do=kitchen`; Helpers → Kitche
 | ADR | Decision | Status when the PR merges |
 |---|---|---|
 | ADR-65 | A one-photo driver `still()` tells only the named use cases, once; the `measure` task is plain arithmetic that returns numbers only (extends ADR-47) | Accepted (R9) |
-| ADR-66 | "Ask Claude about this dish": a photo leaves the phone only on his tap, after the ₹ card, to a seeing and non-training brain through R11.1's picture path, with no other data and never stored (a narrow exception to ADR-19's "no cloud vision") | Accepted if D4 stands |
+| ADR-66 | "Ask Claude about this dish": a photo leaves the phone only on his tap, after the ₹ card, to a seeing and non-training brain through R11.1's picture path, with no other data and never stored (a narrow exception to ADR-19's "no cloud vision") | Accepted (D4: build it) |
 | ADR-67 | Meals are health data, sealed under `coach`, with Privacy rows, export and delete, and reach the brain only through the read-only `meals` tool; dish fingerprints are numbers, never pictures, sealed under `kitchen` and deletable in one tap | Accepted |
 | ADR-68 | The pantry gains stock levels and best-before dates on R11's kitchen document with defaults (old documents read unchanged); a cooked recipe takes its ingredients down; warnings in the brief, the nudge off by default | Accepted |
-| ADR-69 | The kitchen spot (R9.1): the tripod phone in the kitchen or a fixed camera through the home laptop; boil-over is an extra warning only, never a fire or gas detector, and is always spoken | Proposed (R9.1) |
+| ADR-69 | The kitchen spot (R9.1): a fixed camera through the home laptop (D1 option b); boil-over is an extra warning only, never a fire or gas detector, and is always spoken (row 400's helper) | Proposed (R9.1) |
 
 **Chapters updated by R9 (in the R9 PR's ADD step, kept privately):** 03 (L2 `still` and `measure`; L5 `jarvis.meals`, the stock; new components C96 Meal log and dish learning, C97 Labels and pantry stock, C98 Kitchen measures, C99 the Kitchen pane); 04 (collections `kitchen_meals`, `kitchen_dishes`, `kitchen_products`; the kitchen document's `stock`; Privacy rows; "what never leaves the device"); 05 (the paid photo path, OCR words and dish names as untrusted data, threats); 06 (the paid check's ₹ per tap); 07 (`evals/r9` suites); 08 (ADR-65 to ADR-68, ADR-69 proposed); 09 (refreshed: it is stale since v6.4.2); 10 (regenerated from the new workbook); 11 (R9 built; what R9.1 and R17 inherit); 12 (gaps found, risks of section 11); 13 (verification).
 
@@ -223,6 +225,7 @@ Branches from `main` (`v8.1.1`). Every branch is pushed as soon as it has a comm
 | S13 | Nudge kind `nudge_expiry` (off by default) and the brief line's hook | `src/jarvis/helpers/kinds.py`, `src/jarvis/helpers/kitchen/brief.py` | I0 (B fills the line) |
 | S14 | Wiring skeleton, settings, version `9.0.0` (every pin listed first: `grep -rnE '__version__ ==\|"version"\] ==\|release\.version' tests`), seams notes, the rows' exit checks | `src/jarvis/api/r9_wiring.py` (new), `src/jarvis/config.py`, `src/jarvis/__init__.py`, `docs/plans/r9-integration/I0-SEAMS.md`, `ROWS.md` (new) | I0, then I1 |
 | S15 | Test fakes: synthetic images (RGBA arrays in Node), fingerprint sets, label texts with OCR noise, fixture result lists | `tests/fixtures/r9/*.mjs`, `tests/r9_fakes.py` (new) | I0 (builders add their own files beside them) |
+| S16 | Row 400 (G58): the one shared speak helper; a line in its safety list is spoken even with Voice off (a contract line and a seam test) | `src/jarvis/api/static/console-voice-safety.js` (new) | I0 (frozen; E wires the Workout pane) |
 
 ### 7.2 R9 builders (parallel, after I0 is pushed)
 
@@ -232,7 +235,7 @@ Branches from `main` (`v8.1.1`). Every branch is pushed as soon as it has a comm
 | **B** labels, the pantry, running low | `r9-b` | 242, 175, 176 | `console-coach-label.js`, `console-coach-fridge.js` (new); `src/jarvis/helpers/kitchen/stock.py` (new), `receipts.py` (item lines only), `brief.py` (the line); `src/jarvis/meals/products.py` (new); `src/jarvis/helpers/nudges/expiry.py` (new) | `tests/test_r9_b_label.py`, `tests/test_r9_b_stock.py` (an R11 document reads unchanged), `tests/test_r9_b_receipts.py`, `tests/fixtures/r9/labels.mjs`, `evals/r9/labels.py`, `evals/r9/pantry.py` |
 | **C** `measure` and the measure coaches | `r9-c` | 250, 252, 256, 258, 255 | `console-vision-r9.js`; `console-coach-fill.js`, `console-coach-ripe.js`, `console-coach-trim.js`, `console-coach-browning.js`, `console-coach-gasket.js` (new) | `tests/test_r9_c_measure.py` (Node, synthetic images), `tests/test_r9_c_coaches.py`, `tests/fixtures/r9/images.mjs`, `evals/r9/measures.py` |
 | **D** basket and jar | `r9-d` | 251, 253 | `console-coach-basket.js`, `console-coach-jar.js` (new); `src/jarvis/meals/groups.py` (new: item to food group) | `tests/test_r9_d_coaches.py`, `evals/r9/basket_jar.py` |
-| **E** the Kitchen pane and Helpers → Kitchen (after the mockups) | `r9-e` | all (screens) | `console-coach-kitchen.js`, `console-coach-kitchen-meal.js`, `console-coach-kitchen-measure.js`, `console-kitchen.css` (new); `console-helpers-kitchen.js` (the new sections only) | `tests/browser/test_r9_kitchen_pane.py` (390 × 844 and 1920 × 1080, Night and Day; nothing kept before Confirm; the ₹ card before the paid check), `tests/test_r9_e_pane.py` |
+| **E** the Kitchen pane and Helpers → Kitchen (after the mockups) | `r9-e` | all (screens), 400 | `console-coach-kitchen.js`, `console-coach-kitchen-meal.js`, `console-coach-kitchen-measure.js`, `console-kitchen.css` (new); `console-helpers-kitchen.js` (the new sections only); by contract lines, `console-camera.css`'s tab rule (4 + 3) and `console-coach-workout.js`'s `speak()` through S16 | `tests/browser/test_r9_kitchen_pane.py` (390 × 844 and 1920 × 1080, Night and Day; nothing kept before Confirm; the ₹ card with the computed price before the paid check; the tabs 4 + 3), `tests/test_r9_e_pane.py` (with row 400's red-first test: Voice off still says "Come down now.") |
 
 A, B, C and D start as soon as I0 is pushed. E starts once the mockups are pushed and follows them unless the owner objects.
 
@@ -248,7 +251,7 @@ A, B, C and D start as soon as I0 is pushed. E starts once the mockups are pushe
 
 | Builder | Rows | Owns |
 |---|---|---|
-| **F** the kitchen spot | — | the kitchen spot in camera setup; the phone-on-a-stand runtime (option a) or home rules in `src/jarvis/coach/home/` (option b) |
+| **F** the kitchen spot | — | the kitchen spot in camera setup and the home rules in `src/jarvis/coach/home/` (D1 option b: the fixed camera on the home laptop, after the no-cloud check) |
 | **G** packing and prep | 243, 244, 259 | `tiffin`, `prep`, `latch` |
 | **H** heat and batter | 249, 257, then 246 last | `boil-over` (always spoken), `batter`, `cook-steps` |
 
@@ -274,7 +277,7 @@ Mockups are made in parallel on branch `r9-mockups` (`docs/plans/r9-mockups/`, t
 
 Privacy rows use the existing pattern (no mockup).
 
-**Approval stop:** the four mockups and this plan go to the owner with the decisions marked "needs your answer" (D1, D2, D4). Under his 27 Nov instruction the build continues meanwhile: I0 and builders A–D start at once; E writes the screens after the mockups are pushed and follows them unless he objects.
+**Approval stop:** the four mockups and this plan went to the owner with D1, D2 and D4. **Answered 1 Dec 2026 (about 14:00 IST):** D1 option (b), D2 all four approved, D4 build it, and G58 yes (row 400). I0 and builders A–D started at once; E builds the screens from the approved mockups.
 
 ---
 
@@ -289,7 +292,7 @@ Privacy rows use the existing pattern (no mockup).
 6. **The expiry nudge (optional):** Helpers → Nudges → switch on **Use soon**.
 7. **The paid dish check (only if D4 stands, optional):** on a meal JARVIS can't name, tap **Ask Claude about this dish**, read the ₹ price, and tap **Ask** only if you want to.
 
-**After R9.1 (when you confirm a kitchen camera):** the steps come with R9.1's go-live card.
+**After R9.1 (the kitchen camera you are buying, on the home laptop):** the steps come with R9.1's go-live card.
 
 ---
 
@@ -327,4 +330,5 @@ Privacy rows use the existing pattern (no mockup).
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.2 | 1 Dec 2026, 16:10 IST | R9 | The owner's answers at the approval stop (1 Dec, about 14:00 IST): D1 option (b), a fixed kitchen camera on the home laptop, R9.1 its own pull request after R9; D2 all four mockups approved (E's notes: the computed price on the paid button, "Indian regional cuisines", the tabs 4 + 3); D4 build it (ADR-66 accepted); G58 yes: row 400 in R9's rows and E's scope, seam S16 (one shared speak helper; safety lines spoken even with Voice off); status Approved | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, 13:15 IST | R9 | First edition: R9's 12 phone rows and R9.1's 6 kitchen-camera rows with acceptance tests from their exit checks; decisions D1–D13 (D1, D2 and D4 need the owner's answer); the `still()` driver and the `measure` task, the kitchen spot in the registry, the meal log and dish learning, the paid dish check on R11.1's picture path, labels, pantry stock and running low, the measure coaches, basket and jar, the Kitchen pane; ADR-65 to ADR-69; privacy and safety; I0 seams S1–S15, builders A–E (and F–H for R9.1); evals; four mockups and the approval stop; owner steps; ₹0 cost and the paid check's ₹ per tap; risks; what checking the code found | 🛠 Mark XXVII |

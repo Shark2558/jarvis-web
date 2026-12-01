@@ -28,6 +28,7 @@ R9_ASSETS: Final[dict[str, str]] = {
     "console-coach-gasket.js": _JS,
     "console-coach-basket.js": _JS,
     "console-coach-jar.js": _JS,
+    "console-voice-safety.js": _JS,  # I0 (S16, row 400): safety lines spoken even with Voice off
 }
 
 __all__ = ["R9_ASSETS"]

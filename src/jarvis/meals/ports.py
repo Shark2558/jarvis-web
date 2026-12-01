@@ -42,7 +42,7 @@ class NotBuilt(RuntimeError):  # noqa: N818 - a plain refusal: the builder's par
 
 @dataclass(frozen=True)
 class StarterDish:
-    """One of about 60 common Indian and Kerala dishes (D3, D5): its id, name and aliases, its
+    """One of about 60 common Indian regional dishes (D3, D5): its id, name and aliases, its
     food groups' shares (summing to 1) and a starter recipe in grams per serving."""
 
     id: str  # `starter:<id>` in a dish's link

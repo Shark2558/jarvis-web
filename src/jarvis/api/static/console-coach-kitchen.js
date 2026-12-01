@@ -17,6 +17,7 @@
 //   console-coach-kitchen-meal.js     Meal, Label, Pantry, Basket, Jar
 //   console-coach-kitchen-measure.js  Measures (fill level, ripeness, trim, browning) and Seal (console-coach-gasket.js)
 // and its stylesheet console-kitchen.css (places only; the console's own components and colours, never new ones).
+// It speaks only through console-voice-safety.js (S16, row 400: a safety line is spoken even with Voice off).
 // The use cases' modules load lazily from USES (each registers itself with JarvisVision.use); E keeps every load below
 // (tests/test_r51_console_assets_linked.py and tests/test_r9_console_seams.py read them). ASCII source.
 // I0: the mode registers and says the pane is not built yet; it starts no camera, runs no task and asks nothing.
@@ -37,6 +38,7 @@ const PARTS = Object.freeze({
   measure: () => import('./console-coach-kitchen-measure.js'),
 });
 const GASKET = () => import('./console-coach-gasket.js'); // the seal's pure rule (the measure part's)
+const SAFETY_VOICE = () => import('./console-voice-safety.js'); // S16 (row 400): the one speak(), safety lines too
 const CSS = '/static/console-kitchen.css';
 const NOT_BUILT = 'The Kitchen pane is not built yet. Your other camera panes work as before.';
 
@@ -55,4 +57,4 @@ function mount(host, P) {
 function stop() {}
 function join() { const modes = window.JarvisCameraModes; return !!(modes && modes.register('kitchen', { mount, stop })); }
 if (!join()) document.addEventListener('jarvis:camera-modes', join, { once: true });
-export { USES, PARTS, GASKET };
+export { USES, PARTS, GASKET, SAFETY_VOICE };

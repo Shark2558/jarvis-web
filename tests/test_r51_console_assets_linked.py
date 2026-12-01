@@ -206,6 +206,8 @@ NOT_IN_PAGE = {
         )
     },
     "console-kitchen.css": ("console-coach-kitchen.js", "'/static/console-kitchen.css'"),
+    # R9 I0 (S16, row 400): the one speak(); the Workout pane imports it too from builder E's change
+    "console-voice-safety.js": ("console-coach-kitchen.js", "import('./console-voice-safety.js')"),
 }
 # R6.4: linked from the full book's page (book-read.html), served by api/book_read.READ_ASSETS
 ON_READ_PAGE = {"console-book-read.js", "console-book-chapter.js"}

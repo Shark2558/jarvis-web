@@ -177,7 +177,7 @@ def test_the_deep_link_opens_the_kitchen_pane_and_never_the_camera() -> None:
 
 
 def test_every_r9_console_file_is_served_and_exists() -> None:
-    assert len(R9_ASSETS) == 16
+    assert len(R9_ASSETS) == 17
     for name, kind in R9_ASSETS.items():
         assert APP_ASSETS[name] == kind and (STATIC / name).is_file(), name
     stubs = [n for n in R9_ASSETS if n.endswith(".js")]
@@ -217,3 +217,28 @@ def test_the_kitchen_stylesheet_only_places_things() -> None:
     css = re.sub(r"/\*.*?\*/", "", _read("console-kitchen.css"), flags=re.S)
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|box-shadow", css)
     assert len(css.splitlines()) <= 200
+
+
+# ---- S16 · safety lines spoken even with Voice off (row 400, G58) --------------------------------
+VOICE = FIXTURES / "voice.mjs"
+
+
+def test_only_the_listed_safety_lines_are_spoken_with_voice_off() -> None:
+    lines = run_node(VOICE, "mod.lines")
+    handstand = _read("console-coach-handstand.js")
+    assert lines and all(f"'{line}'" in handstand for line in lines)  # its own words, exactly
+    off = run_node(VOICE, "mod.spoken", ["Ten.", "Hips drifting.", *lines, "come down now."], False)
+    assert off == {"said": lines, "answers": [False, False, *[True] * len(lines), False]}
+    on = run_node(VOICE, "mod.spoken", ["Ten.", lines[0]], True)
+    assert on == {"said": ["Ten.", lines[0]], "answers": [True, True]}  # Voice on: every line
+    assert run_node("console-voice-safety.js", "mod.shouldSpeak", "Ten.", False) is False
+    assert run_node("console-voice-safety.js", "mod.shouldSpeak", lines[0], False) is True
+
+
+def test_the_safety_voice_is_a_panes_module_never_a_use_cases() -> None:
+    assert "import('./console-voice-safety.js')" in _read(PANE)
+    use = "JarvisVision.use({ id: 'x', tasks: ['pose'], onResult: (r, s) => s });"
+    sneak = "import { speak } from './console-voice-safety.js';\n" + use
+    assert use_case_problems(sneak) != []  # a use case can't speak over Voice off
+    js = _read("console-voice-safety.js")
+    assert js.isascii() and "fetch(" not in js and "localStorage" not in js

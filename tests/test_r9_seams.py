@@ -99,7 +99,7 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
     kitchen = [c for c in u.USE_CASES if c.release in ("R9", "R9.1")]
     assert len(kitchen) == 17 and [c.id for c in kitchen] == list(u.KITCHEN_USES)
     assert {c.row for c in kitchen} | set(u.R9_RULE_ROWS) == set(u.R9_ROWS) | set(u.R91_ROWS)
-    assert len(u.R9_ROWS) == 12 and len(u.R91_ROWS) == 6 and u.R9_RULE_ROWS == (176,)
+    assert len(u.R9_ROWS) == 13 and len(u.R91_ROWS) == 6 and u.R9_RULE_ROWS == (176, 400)
     assert {c.spot for c in kitchen} == {"kitchen"} and len(set(u.BY_ID)) == len(u.USE_CASES)
     for c in kitchen:
         assert c.id in u.TALLIES and set(c.tasks) <= set(TASKS) | set(WARDROBE_TASKS), c.id
@@ -109,7 +109,10 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
     assert u.BY_ID["jar"].keeps is False and u.BY_ID["gasket"].tasks == ()  # a guided test
     assert {c.id for c in r9 if c.health} == {"dish", "plate"}  # meals are health data (ADR-67)
     r91 = [c for c in kitchen if c.release == "R9.1"]
-    assert all(not c.offered and c.waits == u.KITCHEN_CAMERA for c in r91)  # D1: listed only
+    assert all(not c.offered and c.waits == u.KITCHEN_CAMERA for c in r91)  # listed until R9.1
+    # D1 (option b): the fixed kitchen camera, read on the home laptop, a home rule each
+    assert all(c.source == "home" and c.module.startswith("jarvis.coach.home.") for c in r91)
+    assert "home laptop" in u.KITCHEN_CAMERA
     listed = {r["id"]: r for r in u.listing()}
     assert listed["dish"]["mode"] == "still" and listed["tiffin"]["offered"] is False
 
@@ -392,7 +395,7 @@ async def test_an_r11_kitchen_document_reads_unchanged_with_the_new_stock() -> N
     from jarvis.helpers.kitchen.store import KitchenStore
 
     old = {"pantry": ["rice", "toor dal"], "prefs": {"diet": "veg", "spice": 2, "oil": 1,
-           "cuisines": ["Kerala"], "note": ""}, "recipes": [],
+           "cuisines": ["Indian"], "note": ""}, "recipes": [],
            "blocks": {"cooking_at": "19:00", "cooking_minutes": 45, "washing_at": "20:30",
                       "washing_minutes": 15, "days": []}}  # fmt: skip
     docs, ring = MemoryDocs(), Keyring(KEY)
@@ -706,7 +709,7 @@ def test_the_seams_notes_and_the_rows_are_written() -> None:
     notes = ROOT / "docs" / "plans" / "r9-integration"
     seams = (notes / "I0-SEAMS.md").read_text(encoding="utf-8")
     rows = (notes / "ROWS.md").read_text(encoding="utf-8")
-    for s in range(1, 16):
+    for s in range(1, 17):  # S16: the safety lines (row 400)
         assert f"| S{s} |" in seams, s
     for row in (*R9_ROWS, *R91_ROWS):
         assert f"| {row} |" in rows, row

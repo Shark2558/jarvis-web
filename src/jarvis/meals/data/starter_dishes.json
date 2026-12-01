@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "about": "R9 builder A fills this (docs/plans/r9-kitchen.md D3, D5): about 60 common Indian and Kerala dishes, each {id, name, aliases, groups: {group: share}, grams: {ingredient: grams per serving}}, written from common recipes and checked against the USDA subset R11 ships. Empty at I0: nothing is suggested from it yet.",
+  "about": "R9 builder A fills this (docs/plans/r9-kitchen.md D3, D5): about 60 common Indian regional dishes (the cuisines he picks in Helpers -> Kitchen come first), each {id, name, aliases, groups: {group: share}, grams: {ingredient: grams per serving}}, written from common recipes and checked against the USDA subset R11 ships. Empty at I0: nothing is suggested from it yet.",
   "dishes": []
 }

@@ -39,7 +39,7 @@ const made = (a) => a.$fixture.split('.').reduce((o, k) => o[k], fixtures)(...(a
 const out = await fn(...args.map((a) => (a && a.$fixture ? made(a) : a)));
 process.stdout.write(JSON.stringify(out === undefined ? null : out));
 """
-FIXTURE_NAMES = ("results", "dishes", "labels", "images", "still")
+FIXTURE_NAMES = ("results", "dishes", "labels", "images", "still", "voice")
 
 
 @dataclass

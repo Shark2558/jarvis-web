@@ -2,7 +2,7 @@
 """R9 I0 stub, builder A's from then on (docs/plans/r9-kitchen.md v9.0.1 section 4.4, D3, row 241;
 ports `StarterDishes` and `DishSuggestions`): the starter dishes and the library's server half.
 
-- `StarterList` reads `data/starter_dishes.json` (about 60 common Indian and Kerala dishes: name,
+- `StarterList` reads `data/starter_dishes.json` (about 60 common Indian regional dishes: name,
   aliases, food groups with shares, a starter recipe in grams per serving), written by A from
   common recipes and checked against the USDA subset R11 ships. `find(name)` by name or alias.
 - `DishLibrary` is the phone's suggestions' server half over `DishStore`: `pages(uid)` (read once a

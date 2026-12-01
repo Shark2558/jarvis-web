@@ -1,10 +1,10 @@
-Version v9.0.1 · 1 Dec 2026, 15:10 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v9.0.2 · 1 Dec 2026, 16:10 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — the rows' success checks, from the workbook
 
 The plan (`docs/plans/r9-kitchen.md` v9.0.1, section 2) writes each row's acceptance test; this page copies the workbook's own words for the same 18 rows, **verbatim**, so the builders and the review see both. Source: the owner's requirements workbook `JARVIS_Requirements_Complete_v13.1.12.xlsx` (kept outside the repository; read 1 Dec 2026), sheet **Requirements** (columns Feature, Release, "Your one check", Remarks) and sheet **Vision use cases** (column "Success check (your sheet's KPIs)"). **Where the workbook is stricter than the plan, the workbook wins** (section "Where the workbook asks more"). The workbook's Release column says R9 for all 18 rows; the plan splits them into R9 (the phone in his hand) and R9.1 (the kitchen camera, D1).
 
-## R9 `v9.0.0` (12 rows: the phone in his hand)
+## R9 `v9.0.0` (13 rows: 12 with the phone in his hand, and row 400)
 
 | Row | Feature (workbook) | Workbook release | Runs on (workbook) | Your one check (verbatim) | Success check, the Vision use cases sheet (verbatim) | Sheet id | Use case |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,17 @@ The plan (`docs/plans/r9-kitchen.md` v9.0.1, section 2) writes each row's accept
 | 256 | Leafy Vegetable Trimming Yield Estimator | R9 | Your phone, photo | Exit check: Visible trim-area error; weight correlation | Visible trim-area error; weight correlation | DN-87 | `trim` |
 | 258 | Cut-fruit browning score (from cut avocado) | R9 | Your phone, photo | Exit check: Color-change error; analyst agreement | Color-change error; analyst agreement | DN-89 | `browning` |
 
-## R9.1 `v9.1.0` (6 rows: the kitchen camera; built after the owner's D1)
+### Row 400 (added at the approval stop, 1 Dec 2026, in R9)
+
+The owner answered **yes** to G58 at R9's approval stop (1 Dec 2026, about 14:00 IST), and the Workshop adds it to the workbook as row 400, in R9. The words below are the answer as relayed to I0, **not** the workbook's own text: copy its Feature and "Your one check" here, verbatim, when the workbook version that holds row 400 is read (I1 or the review).
+
+| Row | Feature (the owner's answer, as relayed) | Release | Runs on | The check this build holds | Seam |
+|---|---|---|---|---|---|
+| 400 | Safety lines are always spoken, even with Voice off: R8.1's handstand "Come down now." now, R9.1's boil-over warning later | R9 | the panes' browser voice (phone or laptop) | With Voice off, the Workout pane says "Come down now." (and its two siblings) and nothing else; with Voice on, every line as before; only lines in the one safety list are spoken over Voice off (E's red-first test, `tests/test_r9_console_seams.py`) | S16, `console-voice-safety.js` |
+
+## R9.1 `v9.1.0` (6 rows: the kitchen camera, read on the home laptop; its own pull request after R9)
+
+The owner's D1 (1 Dec 2026): option (b), a fixed RTSP/ONVIF camera over the counter that he buys, read on the home laptop after R8's no-cloud check.
 
 | Row | Feature (workbook) | Workbook release | Runs on (workbook) | Your one check (verbatim) | Success check, the Vision use cases sheet (verbatim) | Sheet id | Use case |
 |---|---|---|---|---|---|---|---|
@@ -63,4 +73,5 @@ Every other R9 row's remark reads "Your sheet DN-xx · Must/Should · Wave … �
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.2 | 1 Dec 2026, 16:10 IST | R9 | Row 400 (G58, the owner's yes at the approval stop) in R9, with the check this build holds and a note that its workbook words are still to be copied; R9.1's rows run on the home laptop (D1 option b) | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, 15:10 IST | R9 | First edition: the 18 rows' features, "Your one check" and the Vision use cases sheet's success checks copied verbatim from the workbook v13.1.12; the binding remarks; where the workbook asks more than the plan, and what each builder does about it (row 255's conflict left for the review) | 🛠 Mark XXVII |

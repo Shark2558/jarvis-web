@@ -21,9 +21,11 @@ page).
 R9 I0 (docs/plans/r9-kitchen.md v9.0.1 section 4.3, seam S4; frozen: a change needs a contract
 line in docs/plans/r9-integration/I0-SEAMS.md): the spot `kitchen`, the releases `R9` and `R9.1`,
 and a `mode` per use case: `live` (R8's, and the jar's look: `JarvisVision.live`) or `still` (one
-photo, or two, on his tap: `JarvisVision.still`, ADR-65). R9's 11 use cases cover its 12 rows
-(row 176 is the pantry's rule, `R9_RULE_ROWS`, not a use case); R9.1's six wait for a kitchen
-camera (the owner's D1): they are listed with `waits` set and never offered (`offered`). A kitchen
+photo, or two, on his tap: `JarvisVision.still`, ADR-65). R9's 11 use cases cover its 13 rows
+(rows 176, the pantry's rule, and 400, safety lines spoken even with Voice off, are
+`R9_RULE_ROWS`, not use cases); R9.1's six run on the HOME LAPTOP from the fixed kitchen camera the
+owner is buying (D1, option b: the kitchen spot, `source` home, a `jarvis.coach.home` rule each);
+until R9.1 is built they are listed with `waits` set and never offered (`offered`). A kitchen
 tally keeps counts, scores, shares (whole per cent), ΔE, ml, minutes and labels from fixed lists;
 never free text, a dish's name, a fingerprint or a picture (the meal itself is kept by
 `jarvis.meals`). `jar` keeps nothing.
@@ -48,7 +50,9 @@ Spot = Literal["desk", "workout", "table", "kitchen"]  # R9: + kitchen
 Release = Literal["R8", "R8.1", "R9", "R9.1"]  # R9: + R9, R9.1
 Mode = Literal["live", "still"]  # R9 (S4): R8's are all live; a photo coach is still
 DAY_S = 86_400
-KITCHEN_CAMERA = "Waits for a kitchen camera (the owner's D1)."
+# D1 (answered 1 Dec 2026, option b): a fixed RTSP/ONVIF camera over the counter, read on the home
+# laptop (the no-cloud check first); R9.1 is its own pull request after R9
+KITCHEN_CAMERA = "Waits for the kitchen camera: it runs on the home laptop (R9.1)."
 
 Count = Annotated[int, Field(ge=0, le=10_000, strict=True)]
 Small = Annotated[int, Field(ge=0, le=500, strict=True)]
@@ -486,7 +490,7 @@ USE_CASES: tuple[UseCase, ...] = (
     _kit("gasket", 255, "", False, _js("gasket")),  # a guided paper test: no task
     _kit("trim", 256, "measure", False, _js("trim")),
     _kit("browning", 258, "measure", False, _js("browning")),
-    # R9.1 (6 rows): the kitchen camera, through the home laptop (the workbook); waits for D1
+    # R9.1 (6 rows): the fixed kitchen camera, read on the home laptop (D1 option b); built in R9.1
     _wait("tiffin", 243, "objects measure", "still", "tiffin"),
     _wait("prep", 244, "objects text", "live", "prep"),
     _wait("cook-steps", 246, "objects measure", "live", "cook_steps"),
@@ -498,8 +502,10 @@ BY_ID: Mapping[str, UseCase] = MappingProxyType({u.id: u for u in USE_CASES})
 ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)
 R8_ROWS: tuple[int, ...] = (216, 217, 184, 377, 181, 182, 183, 224, 227, 238, 248, 262, 268, 276)
 R81_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R8.1")
-R9_RULE_ROWS: tuple[int, ...] = (176,)  # running low and expiry: the pantry's rule, no use case
-R9_ROWS: tuple[int, ...] = (*(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258),)
+# rows that are a rule, not a use case: 176 running low and expiry (the pantry's), 400 safety lines
+# spoken even with Voice off (G58: console-voice-safety.js)
+R9_RULE_ROWS: tuple[int, ...] = (176, 400)
+R9_ROWS: tuple[int, ...] = (*(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258), 400)
 R91_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R9.1")
 KITCHEN_USES: tuple[str, ...] = tuple(u.id for u in USE_CASES if u.spot == "kitchen")
 

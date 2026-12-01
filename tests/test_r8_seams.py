@@ -715,11 +715,11 @@ def test_the_version_is_eight_and_the_book_names_r8() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "9.0.0"  # R9 I0 (8.1.1 at R8.1 hotfix 1); exact: test_about.py
+    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9); exact: test_about.py
     repo = Repo.from_git(ROOT)
     assert (
-        plans.release_label(repo) == "R9"  # R9 I0 (R8.1 at R8.1)
-        and plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
+        plans.release_label(repo) == "R9.1"  # R9.1 I0 (R9 at R9, R8.1 at R8.1)
+        and plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
     )
 
 

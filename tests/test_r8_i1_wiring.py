@@ -272,7 +272,7 @@ def test_the_kit_carries_the_four_home_rules_and_says_it_is_newer() -> None:
     names = set(zipfile.ZipFile(io.BytesIO(kit.build("https://jarvis.example.app"))).namelist())
     for rule in ("posture", "activity", "seated", "bp_posture"):
         assert f"JARVIS-Home/bridge-src/jarvis/coach/home/{rule}.py" in names, rule
-    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.3.0"
+    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.4.0"  # R9.1 I0 (0.3.0 at R8 I1)
     assert kit.outdated("0.2.0")  # an R11.1 bridge is told to update its kit
 
 

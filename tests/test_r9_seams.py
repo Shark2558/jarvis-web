@@ -721,10 +721,10 @@ def test_the_version_is_nine_and_the_book_names_r9() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "9.0.0"  # exact: test_about.py
+    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9); exact: test_about.py
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9"
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
+    assert plans.release_label(repo) == "R9.1"  # R9.1 I0 (R9 at R9)
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
 
 
 def test_the_seams_notes_and_the_rows_are_written() -> None:

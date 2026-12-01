@@ -1,4 +1,4 @@
-Version v9.0.3 · 1 Dec 2026, 15:15 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v9.0.4 · 1 Dec 2026, 16:45 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — the I0 seams (code against these)
 
@@ -105,6 +105,7 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.4 | 1 Dec 2026, 16:45 IST | R9 | I1 step 2 (E): two more lines on S7, the plate guide's `reference` on `GET /v1/kitchen/meals` (E's open point 2) and a refused product's own words in the 422 (found by the smoke run) | 🛠 Mark XXVII |
 | v9.0.3 | 1 Dec 2026, 15:15 IST | R9 | I1 join (A–D): the builders' contract lines merged (S4 `plate` → `measure quality`, A; S6 `Stock.full_grams` and S13 `R9_ALERT_KINDS` in the gate, B); I1's own line on S7 (the fill level's glasses into R8's water log, with Undo); the change log's times corrected from the commits (v9.0.1 was written at about 13:50 IST, not 15:20; v9.0.2 at about 14:05 IST, not 16:10) | 🛠 Mark XXVII |
 | v9.0.2 | 1 Dec 2026, about 14:05 IST | R9 | The owner's answers at the approval stop: D1 option (b) (R9.1's six use cases run on the home laptop, its own pull request after R9), D2 all four mockups approved (E's notes: the computed price on the paid button, "Indian regional cuisines", the 4 + 3 tabs), D4 built (the 501 seam stays A's), G58 yes: seam S16 (safety lines spoken even with Voice off, row 400) and two contract lines for E | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, about 13:50 IST | R9 | First edition: seams S1–S15 with their files, contracts and owners; the owner's decisions as built (D1, D3, D4, D7, D8, D11); the differences from the plan; who owns which file; what each builder must know; what is left for I1 and the Book | 🛠 Mark XXVII |

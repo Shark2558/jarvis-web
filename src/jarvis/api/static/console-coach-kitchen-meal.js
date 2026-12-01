@@ -295,6 +295,7 @@ async function keepMeal(K, o) { // Confirm: the meal (the server works out its v
     try { tally = (await o.ctl.again({ library: o.st.library || [], picks: [dishName], taps: Math.min(100, o.a.taps), asked: o.a.asked }, { tasks: ['quality'] })).tally; } catch (_) { tally = null; }
   }
   try { await K.keep('dish', tally || dishTally(o.res.tally, o.a, [o.st.started, nowS()])); } catch (_) { /* the meal is kept; a dropped tally is never repaired */ }
+  o.st.library = null; // I1: the next photo reads the pages again, with the print just learned (A: learned, then suggested)
   const d = meal && Array.isArray(meal.dishes) ? meal.dishes[0] : null;
   o.ctl.done(['Kept: ' + dishName + ', ' + PORTIONS[o.portion.index()][0].toLowerCase() + ' portion.', d && d.values ? nutrLine(d.values) : 'No numbers are known for this dish yet.'], [src(K, '')]);
 }

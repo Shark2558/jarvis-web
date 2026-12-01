@@ -213,7 +213,7 @@ def test_the_paid_checks_photo_goes_through_the_picture_door() -> None:
     door = (static / "console-r7-send.js").read_text(encoding="utf-8")
     assert "postPicture('/v1/kitchen/ask?kind=' + m.kind + '&token=' + m.token" in door
     assert "['dish', 'gasket'].includes(m.kind) && CARD.test(String(m.token))" in door
-    assert door.rstrip().endswith("sentToday: readCount, line, kitchen }));")
+    assert "Object.freeze({ canAsk, ask, attach, vault, kitchen, wardrobe," in door
     pane = (static / "console-coach-kitchen.js").read_text(encoding="utf-8")
     assert "chat.raw(" not in pane and "d.kitchen(jpeg, { kind, token })" in pane
 

@@ -25,7 +25,7 @@ MINE = (PANE, MEAL, MEASURE)
 GROUPS = ("veg_fruit", "cereals", "pulses_meat", "milk_curd", "fats")
 # the only server paths the pane and its parts name: the kitchen's routes, the coach's, R11's pantry (the ticked items)
 ALLOWED = re.compile(
-    r"^/v1/(?:kitchen/(?:meals|dishes|products|containers/|stock|proposals|ask)"
+    r"^/v1/(?:kitchen/(?:meals|dishes|products|containers/|stock|proposals|ask|water)"  # I1: + water
     r"|coach/(?:usecases|results|routines/)|helpers/kitchen(?:/pantry)?$)"
 )
 # the public-repo rule: the pane names no Indian state or territory (the starter list's cuisines are his picks, set

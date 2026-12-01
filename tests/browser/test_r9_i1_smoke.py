@@ -57,9 +57,10 @@ DRAW_JS = """(kind) => {
 }"""
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def keyed_url() -> Iterator[str]:
-    """The real app as a subprocess, as conftest's `server_url`, plus a made-up token key."""
+    """The real app as a subprocess, as conftest's `server_url`, plus a made-up token key; a fresh
+    one for each test (its memory store starts empty: every run is his first day)."""
     if os.environ.get("JARVIS_BROWSER_TESTS") != "1":
         pytest.skip("JARVIS_BROWSER_TESTS=1 not set")
     port = _free_port()
@@ -178,9 +179,9 @@ def _meal(s: Smoke) -> None:
     s.choose("plate")
     got = s.settled("the dish's look")
     s.shot("meal-check")
-    assert "IS THIS RIGHT?" in got, (
+    assert "IS THIS RIGHT?" in got and "NAME THIS DISH" in got, (
         got
-    )  # A's coach answered: his library is empty, so "Name this dish"
+    )  # his library is empty: no guess
     assert s.writes == []  # nothing before Confirm
     s.page.get_by_label("The dish, in your words").fill("Rice")
     s.button("Confirm").click()
@@ -188,11 +189,17 @@ def _meal(s: Smoke) -> None:
     assert "ABOUT" in s.text() and "KCAL" in s.text()  # A's server values from the starter list
     s.shot("meal-kept")
     paths = [w[1] for w in s.writes]
-    assert (
-        "/v1/kitchen/meals" in paths
-        and "/v1/kitchen/dishes" in paths
-        and "/v1/coach/results" in paths
-    )
+    assert all(p in paths for p in ("/v1/kitchen/meals", "/v1/kitchen/dishes", "/v1/coach/results"))
+    # the same plate again: A learned its real fingerprint, so "Rice" is now his first suggestion
+    s.button("Another").click()
+    s.choose("plate")
+    got = s.settled("the second look")
+    s.shot("meal-learned")
+    first = s.page.locator("#p-camera .r9-check .vopt").first
+    assert "NAME THIS DISH" not in got and first.locator("input").is_checked()
+    assert first.inner_text().strip().startswith("Rice"), first.inner_text()
+    s.button("Confirm").click()
+    s.wait("KEPT: RICE", "the second meal kept")
     s.back()
 
 
@@ -201,7 +208,7 @@ def _plate(s: Smoke) -> None:
     cam = s.page.locator("#p-camera")
     cam.get_by_role("tab", name="Results").click()
     cam.get_by_role("tab", name="Kitchen").click()  # the tab shown again: today's meals are read
-    s.wait("TODAY: 1 MEAL", "today's meal")
+    s.wait("TODAY: 2 MEALS", "today's meals")
     s.start("Plate check")
     s.choose("plate")
     got = s.settled("the plate's look")

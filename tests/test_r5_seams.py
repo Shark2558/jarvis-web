@@ -60,6 +60,9 @@ PHRASE_IDS = {
     "device.switch",
     "device.input",
     "device.list",
+    # R9.1 I0 (S13): the kitchen camera's phrases, registered by builder E's section (exact(id))
+    *("kitchen.tiffin", "kitchen.clips", "kitchen.watch", "kitchen.unwatch"),
+    *("kitchen.next", "kitchen.back", "kitchen.repeat"),
 }
 
 

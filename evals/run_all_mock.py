@@ -161,6 +161,9 @@ SUITES = [
     # suite's negative controls must fail it
     ("r9 labels (gated)", [sys.executable, str(HERE / "r9" / "labels.py")], True),
     ("r9 pantry (gated)", [sys.executable, str(HERE / "r9" / "pantry.py")], True),
+    # R9 C: "Kitchen & nutrition vision" -- the measure coaches (fill level, ripeness, trim yield,
+    # browning, the door seal) on synthetic photos through the real modules; each control must fail
+    ("r9 measures (gated)", [sys.executable, str(HERE / "r9" / "measures.py")], True),
 ]
 
 

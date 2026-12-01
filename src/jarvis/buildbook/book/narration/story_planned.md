@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
-  "pg_chapter_planned": "63583d04bf1b97d6"
+  "pg_chapter_planned": "e7e845305e5459d1"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
@@ -12,7 +12,7 @@ pages:
 - Your phone in the kitchen logs a meal from a photo, and sets your plate beside an Indian dietary guide.
 - It reads a packet's label, lists your pantry from a fridge photo, and says what is running low or near its best-before day.
 - It also measures a bottle, a fruit, a bunch of greens and cut fruit, all on the phone.
-- The Kitchen pane, the screen that reaches all of this, is still being drawn from the mockups you approved.
+- All of it is reached from the Camera panel's Kitchen pane, drawn from the mockups you approved.
 - Next comes the kitchen camera, in R9.1.
 - Later come care, smart-home extras, subscription releases, a trading desk and deeper tracing.
 - None of it is built yet, and plans change.
@@ -23,8 +23,7 @@ pages:
 - This release's plan holds two releases: the rows for the phone in your hand, built now, and the rows that need a camera fixed in the kitchen, left for R9.1.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
 - [node:built] It starts with {{fact:release.label}}, built: the kitchen, by phone.
-- The guide's cards for the meal log, the labels and pantry stock and the kitchen measures call them built and joined, though not yet deployed.
-- The Kitchen pane's card says it is still being built.
+- The guide's cards for the meal log, the labels and pantry stock, the kitchen measures and the Kitchen pane call them built and joined, though not yet deployed.
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] Indian mixed dishes are hard to tell apart from a photo, and the object model knows few foods.
 - Kitchen light changes colours, labels on shiny packs read badly, and the receipts' item lines are unproven until a real grocery mail arrives.

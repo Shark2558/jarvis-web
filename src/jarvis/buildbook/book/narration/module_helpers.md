@@ -1,25 +1,26 @@
 ---
 chapter: module_helpers
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
-  "pg_module_helpers": "26f7398d5f8eed2d"
+  "pg_module_helpers": "e50be1fa83665e56"
   "pg_card_c11": "c363f6aaf81452c8"
   "pg_card_c19": "a0a2ca2c74371c24"
   "pg_card_c25": "3b3602091ba6a386"
   "pg_card_c26": "3fbb57daabb8a34e"
   "pg_card_c27": "a359e0092bd4311d"
-  "pg_card_c60": "5aea218862507f73"
+  "pg_card_c60": "1d8030f9fc29855c"
   "pg_card_c61": "19c50f91a3140994"
   "pg_screen_brief": "fbee37aa8b7acb8d"
-  "pg_screen_helpers": "e440d95ad0fb2fe5"
+  "pg_screen_helpers": "64f1b54d15465d15"
   "pg_service_ndma_sachet": "4a3772611c568f90"
   "pg_service_open_meteo": "7e33c0d4296e2e5f"
 ---
 - [page:pg_module_helpers] [show:title] This chapter is about the everyday helpers that look ahead for you, nearly all of them free and plain code.
 - [show:plain] The morning brief gives your day at a glance: calendar, unread mail, parcels on the way, family calendars, documents due, and what needs you.
 - The Helpers panel has tabs: Today for bills, birthdays and your top priority, and Home for chores, upkeep, weather and official disaster warnings.
-- Nudges holds gentle reminders, sitting up straight among them, each off until you switch it on, and Kitchen gives recipe ideas that keep to your diet; groceries, family calendars and parcels round it off.
+- Nudges holds gentle reminders, sitting up straight among them, each off until you switch it on, and Kitchen gives recipe ideas that keep to your diet.
+- Since R9 Kitchen also shows today's meals, your plate and what is running low; groceries, family calendars and parcels round it off.
 - [show:overview] Here is a helper reminder's journey, from the clock to your phone.
 - [node:scheduler] It starts with Cloud Scheduler, which wakes JARVIS; only the scheduler's own signed token is accepted.
 - [edge:scheduler>brief] [node:brief] When your brief is due, the morning wake-up makes it first.
@@ -86,6 +87,8 @@ pages:
 - [count:{{fact:settings.weather_poll_minutes}}] Weather is read about every {{fact:settings.weather_poll_minutes}} minutes for your rounded location, and SACHET's warnings every {{fact:settings.disaster_poll_minutes}}, keeping only your district's.
 - [count:{{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}}] At night, at most {{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}} different disaster warnings ring, and the rest fold into one morning summary.
 - After a recipe idea, a code check has the last word, so meat is never shown to a vegetarian kitchen.
+- Since R9 the pantry keeps a level or grams and a best-before day for each item, and the brief names what is running low first.
+- The expiry nudge stays off until you switch it on, and then comes at most once a day.
 - [count:{{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}}] The posture nudge goes only to you, once for each slouch the home camera sees, at most {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}} an hour and {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_DAY}} a day.
 - [show:example] In the example, Vikram taps Pay on his electricity bill, approves with his passkey, and a UPI link and QR code appear once, for his own app and his PIN.
 - [show:costs] [count:{{fact:src/jarvis/helpers/kitchen/recipes.py:MAX_TOKENS}}] The one exception to free is a new recipe idea: a single AI call of at most {{fact:src/jarvis/helpers/kitchen/recipes.py:MAX_TOKENS}} tokens, counted against your limit.
@@ -106,9 +109,11 @@ pages:
 - [page:pg_screen_helpers] [show:title] Next, the Helpers screen.
 - [show:plain] Its tabs are Today, Home, Nudges and Kitchen, plus Watch for your steps, heart rate and sleep, and Wardrobe for clothes and laundry.
 - [show:how] Each tab starts with any paused line, and Home shows SACHET's alerts in SACHET's own words, never as JARVIS's.
+- Since R9 the Kitchen tab also shows today's meals, your plate beside the guide, and the pantry's running-low and best-before markers.
 - [show:example] In the example, you press "Ask to pay this" on a bill, approve the card, pay in your UPI app, and press Paid.
 - [show:costs] The helpers use free sources and JARVIS's own records, and the Kitchen tab itself never calls the AI.
 - [show:fails] [count:{{fact:src/jarvis/api/helpers.py:CHANGES_PER_MINUTE}}] If a change fails, the tab says so, with the reason, and changes are limited to {{fact:src/jarvis/api/helpers.py:CHANGES_PER_MINUTE}} a minute.
+- When the kitchen's own routes are off, its R9 sections are left out, and the tab reads as before.
 - [page:pg_service_ndma_sachet] [show:title] Now two free outside services, starting with NDMA SACHET.
 - [show:plain] It is the government's public feed of official disaster and weather warnings, and JARVIS is only a second channel after the official app, SMS and cell broadcast.
 - Nothing about you goes to SACHET: the matching against your district happens inside JARVIS.

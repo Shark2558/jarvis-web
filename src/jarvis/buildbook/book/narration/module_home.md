@@ -9,7 +9,7 @@ pages:
   "pg_card_c40": "b8a8f56fd4f45bc5"
   "pg_card_c63": "db3be521d7e2876f"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "a0f5a124e05b657b"
+  "pg_screen_camera": "d6402e2f9c5583e0"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"

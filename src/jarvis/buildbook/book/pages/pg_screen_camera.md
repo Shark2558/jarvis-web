@@ -5,7 +5,7 @@ written_on: 2026-11-30
 sources:
   "src/jarvis/api/camera_spots.py": "56499ba36f20c415"
   "src/jarvis/api/static/console-camera-panel.js": "aa6ebd2a0f798da7"
-  "src/jarvis/api/static/console-camera-setup.js": "aac0db3fd0130535"
+  "src/jarvis/api/static/console-camera-setup.js": "5502cc95a882dda5"
   "src/jarvis/api/static/console-camera.js": "246204617846e6f1"
   "src/jarvis/api/static/console.html": "6bf7eb0ad6bc821c"
 ---
@@ -22,4 +22,4 @@ The panel's tabs are Look, Results, Cameras, Wardrobe, Desk and Workout, and onl
 Looking, the setup test and the camera check cost nothing: they run on your own device and home laptop (`src/jarvis/api/static/console-camera-setup.js`). "Ask the AI about this photo" is a paid reply, and its button shows the rough price in rupees before you press it (`src/jarvis/api/static/console-camera-panel.js`).
 
 ## When it fails
-If the browser blocks the camera, the panel says "The camera wasn't allowed" and how to allow it. With no camera at all, it says "No camera was found on this device." Without the server's token key, camera setup is off, nothing is kept, and the pane says it isn't switched on on this server yet (`_do`). A change another device made first is shown as it is now (`camera_spots_put`). With the home laptop not linked or not answering, the camera check says so in plain words (`camera_check`). An answer from the laptop holding anything more than which checks passed is refused (`CheckView`).
+If the browser blocks the camera, the panel says "The camera wasn't allowed" and how to allow it. With no camera at all, it says "No camera was found on this device." Without the server's token key, camera setup is off, nothing is kept, and the pane says it isn't switched on on this server yet (`_do`). A change another device made first is shown as it is now (`camera_spots_put`). A list read before your own change was saved, but arriving after it, is dropped, so the pane never goes back to an older list and your next tap still counts (`src/jarvis/api/static/console-camera-setup.js`). With the home laptop not linked or not answering, the camera check says so in plain words (`camera_check`). An answer from the laptop holding anything more than which checks passed is refused (`CheckView`).

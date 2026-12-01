@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
   "README.md": "8f3d449131471024"
-  "src/jarvis/__init__.py": "a288908a895cfa02"
+  "src/jarvis/__init__.py": "29949cf845d13fd6"
   "src/jarvis/api/book.py": "856e2f5276d6cb59"
   "src/jarvis/api/book_pages.py": "cfe9fd9ab5712b04"
   "src/jarvis/api/book_read.py": "3681ad948c006e52"

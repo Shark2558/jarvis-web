@@ -304,6 +304,67 @@ def test_a_room_switched_off_and_a_never_room(browser: Any, b_url: str, token: s
         c.close()
 
 
+@pytest.mark.parametrize("asked", ["before the save", "during the save"])
+def test_a_late_list_never_undoes_a_change_just_saved(
+    browser: Any, b_url: str, token: str, asked: str
+) -> None:
+    """v8.1.1: opening the Cameras tab re-reads the list. A read the server answered before a
+    change was saved, but which arrives after it, is dropped: the pane keeps the newer list, and
+    the next tap is neither lost nor refused as another device's change (main's CI, 30 Nov).
+    The read is asked either before the save starts or while its PUT is still out."""
+    c = opened(browser, b_url, token)
+    held: list[tuple[Any, Any]] = []
+    puts: list[Any] = []
+    during = asked == "during the save"
+
+    def hold(route: Any) -> None:
+        method = route.request.method
+        if method == "PUT" and during and not puts:
+            puts.append(route)  # the save waits on the way to the server
+        elif method == "GET" and not held and (puts or not during):
+            held.append((route, route.fetch()))  # the server's answer now, handed over later
+        else:
+            route.fallback()
+
+    def reread() -> bool:
+        if not held:  # the tab's click reads again once any earlier read is over
+            c.page.locator("#camt-cameras").click()
+        return bool(held)
+
+    try:
+        p = pane(c)
+        p.get_by_role("button", name="Add this camera", exact=True).wait_for()
+        p.get_by_label("Name this camera").fill("Desk camera")
+        p.get_by_label("Room (optional)").fill("Study")
+        c.page.route("**/v1/camera/spots", hold)
+        if during:
+            press(p, "Add this camera")
+            until(c.page, lambda: bool(puts), "the save to be held")
+            until(c.page, reread, "a re-read of the list to be held")
+            puts[0].continue_()  # the server saves only now, after it answered the re-read
+        else:
+            until(c.page, reread, "a re-read of the list to be held")
+            press(p, "Add this camera")
+        p.get_by_role("button", name="Switch off", exact=True).wait_for()
+        route, late = held[0]
+        spots_get = lambda r: r.request.method == "GET" and r.url.endswith("/v1/camera/spots")  # noqa: E731
+        with c.page.expect_response(spots_get):
+            route.fulfill(response=late)  # the list from before the camera was added
+        c.page.wait_for_timeout(300)  # its redraw, had it been used
+        assert p.get_by_role("button", name="Switch off", exact=True).count() == 1
+        assert p.get_by_role("button", name="Add this camera", exact=True).count() == 0
+        p.get_by_role("button", name="Study cameras", exact=True).click()
+        until(
+            c.page,
+            lambda: "Study is switched off, so Desk camera is too" in p.inner_text(),
+            "the room off after the late list",
+        )
+        assert not any("another device" in t for t in p.locator(".bnote").all_inner_texts())
+        assert c.errors == []
+    finally:
+        c.close()
+
+
 def test_check_a_camera_in_two_stages_then_add_it(browser: Any, b_url: str, token: str) -> None:
     c = opened(browser, b_url, token)
     try:

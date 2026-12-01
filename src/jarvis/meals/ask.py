@@ -11,10 +11,11 @@ the paise: about ₹0.03 on the fast brain; a model with no price is priced at t
 "up to"), the brain's name, and a one-use token for this card (`CARD_TTL_S`, this uid and kind).
 
 `ask(uid, kind, jpeg, token)` takes that token once (a stale, used, foreign or missing token is
-`CardStale`: no look), checks the photo is one JPEG of at most `ASK_MAX` bytes, and sends it
-through R11.1's `jarvis.picture.eyes.Eyes.look` (admitted, metered, the limit asked again, a
-seeing and never-training brain only, no tools, no conversation) with fixed instructions and
-NOTHING else of his. The reply must be the fixed JSON form: at most `NAMES_MAX` dish names (each
+`CardStale`: no look; so is a card priced for another brain than the one that would look now, R9
+review: he sees the new price first), checks the photo is one JPEG of at most `ASK_MAX` bytes,
+and sends it through R11.1's `jarvis.picture.eyes.Eyes.look` (admitted, metered, the limit asked
+again, a seeing and never-training brain only, no tools, no conversation) with fixed instructions
+and NOTHING else of his. The reply must be the fixed JSON form: at most `NAMES_MAX` dish names (each
 cleaned, letters only, a starter dish's own name where it is one) or, for the seal, one word from
 a fixed list; anything else is `COULDNT_TELL`. The answer is a suggestion he confirms. The photo is
 held for the call alone: never written to a store, a log or the audit (tests/test_r9_a_ask.py
@@ -115,6 +116,12 @@ class _Card:
     uid: str
     kind: str
     until: float
+    brain: str  # R9 review: the brain (and its fast model) whose price the card showed
+
+
+def _brain_key(spec: BrainSpec | None) -> str:
+    """The brain a price is for: its id and the model its fast tier names ("" for none)."""
+    return "" if spec is None else f"{spec.id}:{spec.tiers.get(TIER, '')}"
 
 
 def rupees_up(inr: float) -> str:
@@ -221,7 +228,7 @@ class DishAsk:
         price = f"About {shown}" if known else f"Up to {shown}"
         words = f"{CARD_WORDS[kind].format(brain=spec.label)} {CARD_TAIL.format(price=price)}"
         log.info("paid look priced", extra={"kind": kind, "known": known})
-        return PaidPrice(words=words, rupees=shown, token=self._issue(uid, kind))
+        return PaidPrice(words=words, rupees=shown, token=self._issue(uid, kind, _brain_key(spec)))
 
     async def _inr(self, billing: _Billing, spec: BrainSpec) -> float:
         price = price_of(spec.tiers.get(TIER, "")) or dearest()  # unknown: the dearest, "up to"
@@ -233,20 +240,29 @@ class DishAsk:
             got = 0.0
         return got if math.isfinite(got) and got > 0 else usd * self.rate
 
-    def _issue(self, uid: str, kind: str) -> str:
+    def _issue(self, uid: str, kind: str, brain: str) -> str:
         now = self.clock()
         for t in [t for t, c in self._cards.items() if c.until <= now]:
             del self._cards[t]
         while len(self._cards) >= CARDS_MAX:
             self._cards.popitem(last=False)
         token = secrets.token_urlsafe(24)
-        self._cards[token] = _Card(uid, kind, now + CARD_TTL_S)
+        self._cards[token] = _Card(uid, kind, now + CARD_TTL_S, brain)
         return token
 
     def _take(self, uid: str, kind: str, token: str) -> None:
+        """The card he saw, once: his, this kind, in time, and priced for the brain that would
+        look now (another brain chosen since: its price is shown first)."""
         card = self._cards.pop(token, None) if isinstance(token, str) else None
         fresh = card is not None and card.uid == uid and card.kind == kind
         if self._card_first and not (fresh and card is not None and self.clock() < card.until):
+            raise CardStale()
+        if (
+            self._card_first
+            and card is not None
+            and card.brain != _brain_key(_seeing(self._brains()))
+        ):
+            log.info("paid look: the brain changed since the card", extra={"kind": kind})
             raise CardStale()
 
     # ---- the one look ----

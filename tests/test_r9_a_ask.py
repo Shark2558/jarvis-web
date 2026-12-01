@@ -210,6 +210,35 @@ async def test_only_the_one_photo_and_fixed_words_reach_a_seeing_brain() -> None
     assert billing.log == ["admit:claude", "admit:claude", "record:claude"]  # the card, the look
 
 
+async def test_a_card_priced_on_one_brain_never_sends_to_another() -> None:
+    """R9 review: the ₹ card names a price for ONE brain. If the brain that would look changes
+    before he taps Send (a dearer default chosen meanwhile), the card is stale: he sees the new
+    price first, and nothing is sent or spent on the old card."""
+    fast, dear = Seeing(), Seeing()
+    fast.script(ANSWER)
+    dear.script(ANSWER)
+    cheap = BrainRegistry([BrainSpec("claude", "Claude", fast, TIERS)], default_id="claude")
+    opus = {t: "claude-opus-5-5" for t in ModelTier}
+    dearer = BrainRegistry(
+        [BrainSpec("claude", "Claude", fast, TIERS), BrainSpec("opus", "Opus", dear, opus)],
+        default_id="opus",
+    )
+    now: list[BrainRegistry] = [cheap]
+    billing = Billing()
+    eyes = BrainEyes(brains=lambda: now[0], billing=lambda: billing, mode=lambda: Mode())
+    asker = DishAsk(eyes, brains=lambda: now[0], billing=lambda: billing)
+    card = await asker.price(UID, "dish")
+    assert card.rupees == "₹0.03"
+    now[0] = dearer  # he picks a dearer default brain before tapping Send
+    with pytest.raises(CardStale):
+        await asker.ask(UID, "dish", PHOTO, card.token)
+    assert fast.calls == [] and dear.calls == [] and "record:opus" not in billing.log
+    again = await asker.price(UID, "dish")  # the new card shows the dearer price first
+    assert again.rupees != card.rupees
+    got = await asker.ask(UID, "dish", PHOTO, again.token)
+    assert got.names and len(dear.calls) == 1 and fast.calls == []
+
+
 async def test_the_limit_reached_after_the_card_still_stops_the_look() -> None:
     provider = Seeing()
     billing = Billing()

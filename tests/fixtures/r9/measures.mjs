@@ -11,9 +11,10 @@
 //                                                          canvas), the REAL measure body and the REAL use-case module:
 //                                                          JarvisVision.still(tasks, photo, {uses: [use], setup}) per step
 //                                                          {photo, setup, t (seconds after the first)}, then tally(use)
-//   gasket(name, ...args)                                  a call into the seal's PURE module
-// `base` (a directory path) loads console-vision-r9.js and the use-case module from elsewhere: the eval's negative
-// controls run changed copies.
+//   gasket(name, ...args), gasketAt(base, name, ...args)   a call into the seal's PURE module; gasketAll(base, list)
+//                                                          its result() of each test in the list
+// `base` (a directory path) loads console-vision-r9.js, the use-case module and the seal's module from elsewhere: the
+// eval's negative controls run changed copies.
 // Photo specs (480 x 360 unless w/h are given; every one takes noise (default 4), seed, dim (0..1, the light kept),
 // blur (a 2-D box radius in pixels) and warm (> 0 yellower light, < 0 bluer; the brightest channel kept, nothing clipped)):
 //   {kind: 'plain', rgb}                                   one colour
@@ -244,11 +245,16 @@ export async function stillRun(o) {
 }
 
 // ---- the seal's pure module ------------------------------------------------------------------------------------------
-export async function gasket(name, ...args) {
-  const G = await import(fresh('console-coach-gasket.js'));
+export async function gasket(name, ...args) { return gasketAt(null, name, ...args); }
+export async function gasketAt(base, name, ...args) {
+  const G = await import(fresh('console-coach-gasket.js', base));
   const v = G[name];
   const out = typeof v === 'function' ? v(...args) : v;
   return JSON.parse(JSON.stringify(out === undefined ? null : out));
+}
+export async function gasketAll(base, list) { // result() of each test in one call
+  const G = await import(fresh('console-coach-gasket.js', base));
+  return JSON.parse(JSON.stringify(list.map((sides) => G.result(sides))));
 }
 export async function gasketFrozen() { // its lists and answers are frozen (immutable data)
   const G = await import(fresh('console-coach-gasket.js'));

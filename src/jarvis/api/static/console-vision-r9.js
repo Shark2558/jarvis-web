@@ -225,11 +225,10 @@ function rangeOf(setup, rows) { // the rows to look in: the whole box, or around
   const hiLevel = Math.min(1, c.full + MARGIN_FULL), loLevel = Math.max(0, c.empty + MARGIN_EMPTY);
   return [Math.floor((1 - hiLevel) * rows), Math.ceil((1 - loLevel) * rows)];
 }
-function columnsAt(lab, s0, s1, k, win) { // each narrow column's own line near k: {x, k, rows} where its line is clear
-  const out = [], step = (s1 - s0) / COLUMNS;
+function columnsAt(lab, s0, s1, k, win, range) { // each narrow column's own line near k, inside the range: {x, k, rows}
+  const out = [], step = (s1 - s0) / COLUMNS, lo = Math.max(range[0], k - win), hi = Math.min(range[1], k + win);
   for (let c = 0; c < COLUMNS; c += 1) {
-    const x0 = Math.floor(s0 + c * step + (step - COLUMN_W) / 2), p = profile(lab, x0, x0 + COLUMN_W);
-    const lo = Math.max(0, k - win), hi = Math.min(lab.h, k + win), got = split(p, lo, hi);
+    const x0 = Math.floor(s0 + c * step + (step - COLUMN_W) / 2), p = profile(lab, x0, x0 + COLUMN_W), got = split(p, lo, hi);
     if (got.k >= 0 && got.contrast >= CONTRAST_LO) out.push({ x: x0 + COLUMN_W / 2, k: got.k, rows: edgeRows(p, got.k, win) });
   }
   return out;
@@ -246,7 +245,7 @@ function level(lab, setup) {
   const s0 = Math.floor(lab.w * (1 - STRIP) / 2), s1 = Math.max(s0 + COLUMN_W * COLUMNS, Math.ceil(lab.w * (1 + STRIP) / 2));
   const [lo, hi] = rangeOf(setup, rows), main = split(profile(lab, s0, Math.min(lab.w, s1)), lo, hi);
   if (main.k < 0) return none;
-  const win = Math.max(4, Math.round(WINDOW * rows)), cols = columnsAt(lab, s0, Math.min(lab.w, s1), main.k, win);
+  const win = Math.max(4, Math.round(WINDOW * rows)), cols = columnsAt(lab, s0, Math.min(lab.w, s1), main.k, win, [lo, hi]);
   const sureContrast = clampTo((main.contrast - CONTRAST_LO) / (CONTRAST_HI - CONTRAST_LO), 0, 1);
   const sureTilt = clampTo((TILT_ZERO - tiltOf(cols)) / (TILT_ZERO - TILT_FULL), 0, 1);
   const edge = cols.length ? median(cols.map((c) => c.rows)) : EDGE_SOFT;

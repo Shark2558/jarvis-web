@@ -152,6 +152,9 @@ SUITES = [
     ("r8_1 flow (gated)", [sys.executable, str(HERE / "r8_1" / "flow.py")], True),
     ("r8_1 dynamic (gated)", [sys.executable, str(HERE / "r8_1" / "dynamic.py")], True),
     ("r8_1 care (gated)", [sys.executable, str(HERE / "r8_1" / "care.py")], True),
+    # R9 C: "Kitchen & nutrition vision" -- the measure coaches (fill level, ripeness, trim yield,
+    # browning, the door seal) on synthetic photos through the real modules; each control must fail
+    ("r9 measures (gated)", [sys.executable, str(HERE / "r9" / "measures.py")], True),
 ]
 
 

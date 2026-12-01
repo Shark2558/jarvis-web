@@ -205,6 +205,7 @@ def test_every_alert_kind_has_a_default_urgency() -> None:
         # R5.1 D13: vitals_critical / health_fault are now "important" daytime rings (see
         # tests/test_r51_int_notify.py), no longer urgent.
         "disaster_alert",  # R11 D5: a disaster warning near him rings at night (owner's rule)
+        "kitchen_boil_over",  # R9.1 S11 (D7): the boil-over warning rings, even at night
         "sos_sent",  # R7 D19: an SOS was sent (also how a mis-sent SOS shows)
         "phone_linked",  # R7 D5: whoever links a phone can send an SOS in his name
     }

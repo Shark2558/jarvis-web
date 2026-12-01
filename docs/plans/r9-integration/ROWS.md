@@ -1,4 +1,4 @@
-Version v9.0.2 · 1 Dec 2026, 16:10 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v9.0.3 · 1 Dec 2026 · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — the rows' success checks, from the workbook
 
@@ -28,6 +28,12 @@ The owner answered **yes** to G58 at R9's approval stop (1 Dec 2026, about 14:00
 | Row | Feature (the owner's answer, as relayed) | Release | Runs on | The check this build holds | Seam |
 |---|---|---|---|---|---|
 | 400 | Safety lines are always spoken, even with Voice off: R8.1's handstand "Come down now." now, R9.1's boil-over warning later | R9 | the panes' browser voice (phone or laptop) | With Voice off, the Workout pane says "Come down now." (and its two siblings) and nothing else; with Voice on, every line as before; only lines in the one safety list are spoken over Voice off (E's red-first test, `tests/test_r9_console_seams.py`) | S16, `console-voice-safety.js` |
+
+**The workbook's own words (v13.1.13, sheet Requirements, row 400; copied verbatim by the review):**
+
+| Row | Feature (workbook) | Workbook release | Your one check (verbatim) | Where it is proved |
+|---|---|---|---|---|
+| 400 | Safety lines are always spoken, even with Voice off (the handstand's "Come down now" now; R9.1's boil-over warning later); counts and tips still follow Voice off | R9 | Switch Voice off, start a handstand with a wall, drift: JARVIS still says "Come down now" aloud. | E's red-first browser test (`tests/browser/test_r9_kitchen_pane.py::test_row_400_voice_off_still_says_come_down_now_and_never_a_count_or_a_tip`) and `tests/test_r9_console_seams.py::test_only_the_listed_safety_lines_are_spoken_with_voice_off`; the owner's own handstand is the live check |
 
 ## R9.1 `v9.1.0` (6 rows: the kitchen camera, read on the home laptop; its own pull request after R9)
 
@@ -73,5 +79,6 @@ Every other R9 row's remark reads "Your sheet DN-xx · Must/Should · Wave … �
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.3 | 1 Dec 2026 | R9 | The review: row 400's Feature and "Your one check" copied verbatim from the workbook v13.1.13 (it holds the row), with where the check is proved | 🛠 Mark XXVII |
 | v9.0.2 | 1 Dec 2026, 16:10 IST | R9 | Row 400 (G58, the owner's yes at the approval stop) in R9, with the check this build holds and a note that its workbook words are still to be copied; R9.1's rows run on the home laptop (D1 option b) | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, 15:10 IST | R9 | First edition: the 18 rows' features, "Your one check" and the Vision use cases sheet's success checks copied verbatim from the workbook v13.1.12; the binding remarks; where the workbook asks more than the plan, and what each builder does about it (row 255's conflict left for the review) | 🛠 Mark XXVII |

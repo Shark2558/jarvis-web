@@ -218,7 +218,7 @@ TOUR = {
     "release.version": "v9.0.0",  # R9 I0 (v8.1.1 at R8.1 hotfix 1, v8.0.0 at R8, v5.2.0 at R5.2)
     # R9: its own plan (R8 and R8.1's was "Vision core, your desk camera and your workout spot")
     "release.new": "Kitchen & nutrition vision: the plan",
-    "cards.count": 99,  # R18: C74-C78; R5.2: C79-C83 (in Voice); R8: C84-C90; R8.1: C91-C95; R9: C96-C99
+    "cards.count": 99,  # R18 C74-C78, R5.2 C79-C83 (Voice), R8 C84-C90, R8.1 C91-C95, R9 C96-C99
     "modules.count": 20,  # R18: Phone calls; R8: Camera coaches and vision
     "modules.else_count": 13,
     "layers.count": 8,

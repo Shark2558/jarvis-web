@@ -4,8 +4,9 @@
 // big Stop; "Jarvis, stop looking" and "Jarvis, cameras off" end it). What it says, in this order:
 //   - the label's main words, on the first read that scores READ_MIN or more ("The label says: Toor Dal."): the read's
 //     confidence times the share of it that is clean words and numbers; at most WORDS_MAX words, from the first lines
-//     that hold a word, with the small print (net weight, price, dates, licence, ingredients, addresses) skipped. It
-//     says what is WRITTEN, never what is inside: a reused jar's label is still its label;
+//     that hold a word, with the small print (net weight, price, dates, licence, ingredients, addresses) skipped and
+//     never the wake word "Jarvis" (a label must not speak to JARVIS's own voice input). It says what is WRITTEN,
+//     never what is inside: a reused jar's label is still its label;
 //   - with no label read, a thing in view scoring SEEN_MIN or more, as a look and never as fact ("I can't read a label.
 //     It looks like a bottle."): a few foods and containers only, nothing about heat or a stove;
 //   - after MISSES reads in a row with nothing clear (about 1.5 s at 2 a second), "I can't read it." and the old words
@@ -35,6 +36,7 @@ const THINGS = new Map([['banana', 'bananas'], ['apple', 'an apple'], ['orange',
 const WORD = /^[A-Za-z]+(?:['&.-][A-Za-z]+)*[.,:;!?]?$/;
 const NUMBER = /^[0-9][0-9.,/:%-]*$/;
 const AMOUNT = /^[0-9]+(?:[.,][0-9]+)?[A-Za-z]{1,3}$/;
+const WAKE = /^jarvis$/i; // a label's words are data: spoken aloud, they never address JARVIS's own voice input
 const WORDS = Object.freeze({
   says: 'The label says: ',
   looks: "I can't read a label. It looks like ",
@@ -63,7 +65,8 @@ function lineWords(line) { // a line's words, or none when it is small print or 
   const squeezed = line.replace(/\s+/g, '');
   const digits = (squeezed.match(/[0-9]/g) || []).length;
   if (!squeezed || digits / squeezed.length > DIGITS_MAX) return [];
-  const words = line.split(/\s+/).map((p) => p.replace(/[.,:;!?]+$/, '')).filter((p) => p.length > 1 && WORD.test(p));
+  const words = line.split(/\s+/).map((p) => p.replace(/[.,:;!?]+$/, ''))
+    .filter((p) => p.length > 1 && WORD.test(p) && !WAKE.test(p));
   return words.some((w) => /[A-Za-z]{3}/.test(w)) ? words.map(tidy) : [];
 }
 function mainWords(text) { // the first lines that hold a word, at most WORDS_MAX words

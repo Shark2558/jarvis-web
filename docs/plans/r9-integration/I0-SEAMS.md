@@ -89,6 +89,8 @@ None yet. Each builder's change to a frozen seam is a row here: the seam, the ch
 
 | Seam | The change | Test |
 |---|---|---|
+| S6 (builder B) | `Stock` gains `full_grams: int \| None` (default None, 1..50,000): the grams he last told JARVIS were there, set by `PantryStock.set` when he gives grams, so "Running low" is "a quarter of it or less" (D7); an R11 document and an I0 stock line without it read unchanged | `tests/test_r9_b_stock.py::test_an_r11_kitchen_document_reads_unchanged_and_keeps_every_field_through_a_change`, `::test_an_i0_stock_line_without_full_grams_reads_unchanged` |
+| S13 (builder B) | `helpers/gate.py`: the gate's own kind set (`_R11`) gains `R9_ALERT_KINDS`; I0 put `nudge_expiry` in every other kind table but the gate refused it ("not a helper alert kind"), so no expiry nudge could be sent | `tests/test_r9_b_stock.py::test_the_expiry_nudge_is_off_until_he_switches_it_on_then_once_a_day` |
 
 ## Change log
 

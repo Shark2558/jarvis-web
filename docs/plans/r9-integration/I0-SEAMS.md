@@ -89,6 +89,7 @@ None yet. Each builder's change to a frozen seam is a row here: the seam, the ch
 
 | Seam | The change | Test |
 |---|---|---|
+| S4 (A) | `plate`'s tasks `colour` → **`measure quality`**: the plate's split needs the photo's colour SHARES (the plan's "colour (shares)"), which only `measure`'s `bands` mode gives (`colour` names one colour of a box); `quality` lets the plate answer from his dishes and portions when `measure` can't run. The pane calls `still(['measure', 'quality'], photo, {uses: ['plate'], setup: {mode: 'bands', box, dishes, groups?, edits?, saved?}})` | `tests/test_r9_a_meals.py::test_the_plate_use_case_registers_measure_and_quality`; I0's `test_each_r9_use_case_registers_its_registry_id_and_tasks_and_is_not_built` (tasks equal the registry's) |
 
 ## Change log
 

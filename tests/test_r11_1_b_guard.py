@@ -116,7 +116,9 @@ TOOL_NOUNS = frozenset(
     # R13 I0: the wardrobe, laundry and outfit tools' nouns (their verbs are action words)
     "wardrobe piece laundry outfit plan plans label places prefs out "
     # R8 review: the camera coaches' one tool (coach_results), a noun like "vision"
-    "coach".split()
+    "coach "
+    # R9 review: the kitchen's one tool (meals, R1 read-only), a noun like "coach"
+    "meals".split()
 )
 
 

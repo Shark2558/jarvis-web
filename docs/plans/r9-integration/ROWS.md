@@ -1,4 +1,4 @@
-Version v9.0.3 · 1 Dec 2026 · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v9.0.3 · 1 Dec 2026, 18:45 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — the rows' success checks, from the workbook
 
@@ -79,6 +79,6 @@ Every other R9 row's remark reads "Your sheet DN-xx · Must/Should · Wave … �
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v9.0.3 | 1 Dec 2026 | R9 | The review: row 400's Feature and "Your one check" copied verbatim from the workbook v13.1.13 (it holds the row), with where the check is proved | 🛠 Mark XXVII |
+| v9.0.3 | 1 Dec 2026, 18:45 IST | R9 | The review: row 400's Feature and "Your one check" copied verbatim from the workbook v13.1.13 (it holds the row), with where the check is proved | 🛠 Mark XXVII |
 | v9.0.2 | 1 Dec 2026, 16:10 IST | R9 | Row 400 (G58, the owner's yes at the approval stop) in R9, with the check this build holds and a note that its workbook words are still to be copied; R9.1's rows run on the home laptop (D1 option b) | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, 15:10 IST | R9 | First edition: the 18 rows' features, "Your one check" and the Vision use cases sheet's success checks copied verbatim from the workbook v13.1.12; the binding remarks; where the workbook asks more than the plan, and what each builder does about it (row 255's conflict left for the review) | 🛠 Mark XXVII |

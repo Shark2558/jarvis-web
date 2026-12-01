@@ -12,11 +12,16 @@ fixed words, in Python, and the safety list the runtime reads.
   them, `tests/test_r8_not_medical.py`). Boil-over is an extra warning only, never a fire or gas
   detector, and JARVIS never controls the stove.
 
+`VERDICTS` (with `verdict_hits`) is what no kitchen camera word may say on top of the kitchen
+scan (`jarvis.meals.words`): that food is done, cooked, safe or spoiled, or that he may leave the
+stove, or that JARVIS works the stove or the gas (S14's scan, `tests/test_r8_not_medical.py`).
+
 Kit-safe: the standard library only.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Final
 
 BOIL_OVER: Final = "Your pot may boil over. Check the stove."  # urgent, spoken even with Voice off
@@ -63,6 +68,21 @@ KITCHEN_WORDS: tuple[str, ...] = (
 )
 
 
+VERDICTS: tuple[str, ...] = (
+    *("is done", "it's done", "is cooked", "fully cooked", "cooked through", "ready to eat"),
+    *("spoiled", "gone bad", "gone off", "is safe", "safe to", "fermented enough"),
+    *("turn off the stove", "turn off the gas", "switch off the stove", "switch off the gas"),
+    *("turn the gas", "turn the stove", "lower the flame", "leave the stove", "walk away"),
+)
+_VERDICT = {w: re.compile(rf"(?<![a-z]){re.escape(w)}") for w in VERDICTS}
+
+
+def verdict_hits(text: str) -> list[str]:
+    """The `VERDICTS` a line holds (empty: it may be said)."""
+    low = str(text).lower().replace("\u2019", "'")
+    return [w for w, rx in _VERDICT.items() if rx.search(low)]
+
+
 def is_safety(text: object) -> bool:
     """The line is in `SAFETY_LINES`, word for word (the console's `isSafety`)."""
     return isinstance(text, str) and text in SAFETY_LINES
@@ -85,7 +105,9 @@ __all__ = [
     "PUT_THE_BOX",
     "SAFETY_LINES",
     "TOO_SMALL",
+    "VERDICTS",
     "VOICE_GUIDED",
     "WATCHING",
     "is_safety",
+    "verdict_hits",
 ]

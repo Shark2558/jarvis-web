@@ -3,7 +3,7 @@ page: pg_service_frankfurter
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
-  "src/jarvis/api/r9_wiring.py": "c5571d7ae60af012"
+  "src/jarvis/api/r9_wiring.py": "71142f57ae24bcaf"
   "src/jarvis/backup/part.py": "acc12e13dbcb26b4"
   "src/jarvis/billing/fx.py": "a1f636e96ac588a7"
   "src/jarvis/billing/service.py": "f8cd9507563514e1"

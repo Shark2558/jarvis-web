@@ -18,7 +18,7 @@ sources:
   "src/jarvis/helpers/kitchen/stock.py": "102ec28df6b22776"
   "src/jarvis/helpers/nudges/expiry.py": "eb9de3d4d1f04ec9"
   "src/jarvis/meals/groups.py": "6ceb254f2d420245"
-  "src/jarvis/meals/products.py": "bc3f63092493072a"
+  "src/jarvis/meals/products.py": "d052b18ebce060ba"
   "tests/test_r9_b_fridge.py": "11cf0fe72d18646b"
   "tests/test_r9_b_label.py": "79a116fc30af0341"
   "tests/test_r9_b_receipts.py": "0344fb5dcb446198"
@@ -38,4 +38,4 @@ The label coach reads the table's rows by name, mends misreadings, decides which
 Nothing: labels, photos and the jar are read on your phone with fixed rules, and the jar speaks in the browser's own voice (`src/jarvis/api/static/console-coach-jar.js`). No product database is asked (`src/jarvis/meals/products.py`). The receipts' items come from the free mail read R11 already makes, within {{fact:src/jarvis/helpers/kitchen/receipt_items.py:BUDGET_S}} seconds a read (`ReceiptItems`).
 
 ## When it fails
-A label it can't read, from glare, dark, blur or no table, says so and asks you to retake it or type it (`src/jarvis/api/static/console-coach-label.js`). A product that doesn't fit a printed table is refused in plain words (`checked`). Words on a shelf have no boxes, so a best-before day goes with the item read just before it, for you to check (`src/jarvis/api/static/console-coach-fridge.js`). With receipts off, a permission row on Ask first or Never, or Google not linked, no receipt items are offered, and every merchant's item format is Unverified until a real receipt arrives (`src/jarvis/helpers/kitchen/receipt_items.py`). Without the token key no stock is kept and no expiry nudge runs (`StockLine`).
+A label it can't read, from glare, dark, blur or no table, says so and asks you to retake it or type it (`src/jarvis/api/static/console-coach-label.js`). A product that doesn't fit a printed table is refused, and the answer names the number and the rule to fix (`ProductRefused`). Words on a shelf have no boxes, so a best-before day goes with the item read just before it, for you to check (`src/jarvis/api/static/console-coach-fridge.js`). With receipts off, a permission row on Ask first or Never, or Google not linked, no receipt items are offered, and every merchant's item format is Unverified until a real receipt arrives (`src/jarvis/helpers/kitchen/receipt_items.py`). Without the token key no stock is kept and no expiry nudge runs (`StockLine`).

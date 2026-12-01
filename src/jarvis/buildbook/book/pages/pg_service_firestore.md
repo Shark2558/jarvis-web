@@ -16,7 +16,7 @@ sources:
   "src/jarvis/api/r52_wiring.py": "db7440401d1030dd"
   "src/jarvis/api/r6_wiring.py": "933facfd96a82b79"
   "src/jarvis/api/r8_wiring.py": "d19ac849b5021764"
-  "src/jarvis/api/r9_wiring.py": "c5571d7ae60af012"
+  "src/jarvis/api/r9_wiring.py": "71142f57ae24bcaf"
   "src/jarvis/api/selfcheck_wiring.py": "183373d54461ae32"
   "src/jarvis/api/telegram.py": "4787df327efb86d5"
   "src/jarvis/api/tryon_wiring.py": "47536713ac1021b3"

@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
   "evals/r9/measures.py": "a9461a705e24ded2"
-  "src/jarvis/api/kitchen_vision.py": "4456756a3fb4ef56"
+  "src/jarvis/api/kitchen_vision.py": "1621f66602ee73a4"
   "src/jarvis/api/static/console-coach-browning.js": "52407ef2846619c0"
   "src/jarvis/api/static/console-coach-fill.js": "cd01ab664d43296e"
   "src/jarvis/api/static/console-coach-gasket.js": "d6f344bd7a9952e2"

@@ -139,7 +139,7 @@ def test_three_book_kinds_make_twenty_three() -> None:
     kinds = get_args(AlertKind)
     # R11 added thirteen helper kinds after them (tests/test_r11_seams.py): 36; R11.1 two: 38; R7
     # five: 43; R14 nine: 52; R13 four: 56; R8 one: 57 in all
-    assert set(BOOK_KINDS) <= set(kinds) and len(kinds) == len(set(kinds)) == 58  # R9 + 1
+    assert set(BOOK_KINDS) <= set(kinds) and len(kinds) == len(set(kinds)) == 59  # R9.1 + 1
     assert set(DEFAULT_URGENCY) == set(kinds)
 
 

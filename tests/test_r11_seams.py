@@ -66,7 +66,7 @@ def test_the_version_is_eleven() -> None:
 def test_thirteen_helper_kinds_make_thirty_six_and_each_belongs_to_one_part() -> None:
     every = get_args(AlertKind)
     assert len(R11_ALERT_KINDS) == 13 and set(R11_ALERT_KINDS) <= set(every)
-    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R7..R9
+    assert len(every) == len(set(every)) == 59 and set(DEFAULT_URGENCY) == set(every)  # R7..R9.1
     # R8 S15 and R9 S13: the posture and expiry nudges are part C's kinds too
     assert kinds.part_kinds() == frozenset(R11_ALERT_KINDS) | {"nudge_posture", "nudge_expiry"}
     owners = [p for k in R11_ALERT_KINDS for p in kinds.PARTS if k in kinds.KINDS_OF[p]]

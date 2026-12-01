@@ -118,7 +118,7 @@ def test_two_kinds_make_thirty_eight() -> None:
     assert R11_1_ALERT_KINDS == ("series_checkin", "faces_to_name")
     # R7 I0 added five (tests/test_r7_seams.py): 43; R14 I0 nine (tests/test_r14_seams.py): 52;
     # R13 I0 four (tests/test_r13_seams.py): 56; R8 I0 one (tests/test_r8_seams.py): 57
-    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R9 + 1
+    assert len(every) == len(set(every)) == 59 and set(DEFAULT_URGENCY) == set(every)  # R9.1 + 1
     assert DEFAULT_URGENCY["series_checkin"] == "important"
     assert DEFAULT_URGENCY["faces_to_name"] == "info"
     # "did the session happen?" is asked every time: it rings by day and is HELD at night,
@@ -246,7 +246,7 @@ def test_the_line_budgets_leave_the_builders_room() -> None:
     assert _lines(SRC / "core" / "brain.py") <= 770  # 779 at R11 (guard < 800): Part A made it 704
     assert _lines(SRC / "tools" / "gateway.py") <= 760  # no part may grow it
     # guard 750; R11.1 I1 made it 731 (the brief's governed inbox read, the one turn guard)
-    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
+    assert _lines(SRC / "api" / "app.py") <= 747  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1, R9.1 +2
     # guard < 800: 798 at R11, 795 at R11.1, 782 at R7 I0 (console-dock.js builds the More sheet)
     assert _lines(STATIC / "console.html") <= 782
 

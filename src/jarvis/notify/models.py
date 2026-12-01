@@ -20,6 +20,7 @@ KindSwitch = Literal["on", "off", "feed"]
 # SOS shows) and "a phone was linked" (whoever links one can send an SOS in his name).
 NO_SWITCH: frozenset[str] = frozenset(
     {"home_intruder", "home_hazard", "home_summary", "test", "sos_sent", "phone_linked"}
+    | {"kitchen_boil_over"}  # R9.1 S11 (D7): never silent while a watch he started runs
 )
 DEFAULT_SWITCH: dict[str, KindSwitch] = {"home_greeting": "feed"}
 

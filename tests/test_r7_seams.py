@@ -230,7 +230,7 @@ def test_five_kinds_make_forty_three() -> None:
         "phone_unlinked",
         "watch_stale",
     )
-    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R9: 58
+    assert len(every) == len(set(every)) == 59 and set(DEFAULT_URGENCY) == set(every)  # R9.1: 59
     assert DEFAULT_URGENCY["sos_sent"] == DEFAULT_URGENCY["phone_linked"] == "urgent"
     assert DEFAULT_URGENCY["sos_contact_left"] == "important"
     assert DEFAULT_URGENCY["phone_unlinked"] == DEFAULT_URGENCY["watch_stale"] == "info"
@@ -659,7 +659,7 @@ def test_new_css_stays_small() -> None:
 
 def test_the_line_budgets_hold() -> None:
     assert _lines(SRC / "tools" / "gateway.py") <= 760
-    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
+    assert _lines(SRC / "api" / "app.py") <= 747  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1, R9.1 +2
     for path in STATIC.glob("console*.js"):
         assert _lines(path) <= 800, path.name
 

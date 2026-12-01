@@ -33,6 +33,7 @@ import jarvis.api.r13_wiring as r13
 import jarvis.api.r14_wiring as r14
 import jarvis.api.r18_wiring as r18
 import jarvis.api.r52_wiring as r52
+import jarvis.api.r91_wiring as r91
 from jarvis import __version__ as VERSION
 from jarvis.activity.service import ActivityService
 from jarvis.activity.store import ActivityStore
@@ -703,6 +704,7 @@ def _include_routers(app: FastAPI, s: Settings, verifier: GoogleOIDCVerifier | N
     install_calls_routes(app)  # R18: /v1/calls (501 until I1 wires the parts), its 2 sockets
     r8.install_r8_routes(app)  # R8: /v1/coach (+ /day), /v1/camera (wired at join_r8)
     r9.install_r9_routes(app)  # R9 I0: /v1/kitchen (404 kitchen_off until I1 wires it)
+    r91.install_r91_routes(app)  # R9.1 I0: /v1/kitchen/camera (404 kitchen_camera_off until I1)
     _mount_scheduler(app, s, verifier)
     app.include_router(console_router)
 

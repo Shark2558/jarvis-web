@@ -104,6 +104,7 @@ TARGETS: Mapping[str, str] = MappingProxyType(
         **{kind: "helpers" for kind in R13_ALERT_KINDS},
         **{kind: "helpers" for kind in _HELPERS},
         **{kind: "home" for kind in _HOME},
+        "kitchen_boil_over": "camera",  # R9.1 S11 (D7): opens Camera (its Kitchen pane)
     }
 )
 

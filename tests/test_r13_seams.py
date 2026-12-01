@@ -83,7 +83,7 @@ def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
 def test_four_kinds_make_fifty_six() -> None:
     every = get_args(AlertKind)
     assert R13_ALERT_KINDS == KINDS13
-    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R9 + 1
+    assert len(every) == len(set(every)) == 59 and set(DEFAULT_URGENCY) == set(every)  # R9.1 + 1
     assert [DEFAULT_URGENCY[k] for k in KINDS13] == ["important"] * 3 + ["info"]
     # the three important ones ring by day and are held at night, never dropped like a nudge
     assert set(KINDS13[:3]) <= DAYTIME_RING_KINDS and "wardrobe_review" not in DAYTIME_RING_KINDS
@@ -608,7 +608,7 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
+    assert _lines(SRC / "api" / "app.py") <= 747  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1, R9.1 +2
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):

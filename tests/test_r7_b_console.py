@@ -43,8 +43,10 @@ CAMERA, VISION, PANEL, CSS = (
 # added the live driver (one body at a time, the tracking target), tally, tracks and reset,
 # results only to named uses, stream's opts.rate:
 # INTEGRATION-B.md section 3, R8's contract lines; R8 I1 (184decc3...3d41 before) added each
-# Result's `aspect` and live()'s `setup` (docs/plans/r8-integration/I0-SEAMS.md, I1's lines)
-I0_CORE_SHA256 = "1170f49ce7925b478afcced53e5f8a1213af7f05efd8c94b13528b217c3cb175"
+# Result's `aspect` and live()'s `setup` (docs/plans/r8-integration/I0-SEAMS.md, I1's lines);
+# R9 I0 (1170f49c...b175 before) added still(), the one-photo driver (INTEGRATION-B.md section 3,
+# R9's contract line; docs/plans/r9-integration/I0-SEAMS.md S2)
+I0_CORE_SHA256 = "564a69852d73a07dd442a84239443d581e8eb73da71c217fc4e784d42ebe4cf2"
 PART_B = "\n// ==== R7 Part B"
 
 
@@ -214,12 +216,12 @@ def test_the_guard_passes_ordinary_use_case_code(fine: str) -> None:
 
 
 ELEVEN = ["text", "code", "objects", "pose", "quality", "embed", "colour", "person", "face"]
-ELEVEN += ["hands", "digits"]
+ELEVEN += ["hands", "digits", "measure"]  # R9 I0 (S2): + measure, so twelve
 
 
 def test_the_engine_is_sealed_after_its_eleven_tasks() -> None:
     out = run_dom("sealed")
-    assert out["before"] == ELEVEN  # R7's five, R13's four (D8), R8's two (pose is v2), the seal
+    assert out["before"] == ELEVEN  # R7's five, R13's four (D8), R8's two (pose is v2), R9's one
     assert out["added"] is False and out["after"] == out["before"]
 
 
@@ -293,6 +295,9 @@ def test_each_task_registers_through_the_port() -> None:
     assert "id: 'pose', v: 2, input: 'both'" in js  # R8 I0: pose v2 (bodies, D6)
     assert "[handsTask, digitsTask].forEach((t) => register(t));" in js
     assert js.index("[handsTask, digitsTask]") < js.index("sealRegistry();\n")
+    assert "[measureTask].forEach((t) => register(t));" in js  # R9 I0 (S2): before the seal
+    assert js.index("[measureTask]") < js.index("sealRegistry();\n")
+    assert "id: 'measure', v: 1, input: 'photo'" in js  # one photo, never streamed
     assert "[embedTask, colourTask, personTask, faceTask].forEach((t) => register(t));" in js
     for task in ("embed", "colour", "person", "face"):  # R13: run on one photo, never streamed
         assert f"id: '{task}', v: 1, input: 'photo'" in js, task
@@ -373,7 +378,7 @@ def test_a_failed_media_import_is_not_kept_and_a_failed_script_is_removed() -> N
     assert "removeChild(s)" in js and "scripts.delete(src)" in js  # no second <script> on a retry
     # a load says only "not installed" or "could not load": R7's four, R13's three models and the
     # colour task, which waits for its arithmetic (console-vision-r13.js, REVIEW-D-1 split)
-    assert js.count("load: guard(") == 10  # R8 I0: + hands, digits (pose's shell replaced R7's)
+    assert js.count("load: guard(") == 11  # R8 I0: + hands, digits (pose's shell replaced R7's); R9: + measure
     assert "window.addEventListener('pagehide', unload)" in js and "terminate()" in js
 
 

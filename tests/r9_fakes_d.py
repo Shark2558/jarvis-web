@@ -39,8 +39,8 @@ def groups_js(lines: list[str], base: str | Path | None = None) -> list[dict[str
     return out
 
 
-def text(t: str, confidence: float | None = 0.9, **over: Any) -> Step:
-    return {"task": "text", "text": t, "confidence": confidence, **over}
+def text(words: str, confidence: float | None = 0.9, **over: Any) -> Step:
+    return {"task": "text", "text": words, "confidence": confidence, **over}
 
 
 def objects(*things: tuple[str, float], **over: Any) -> Step:

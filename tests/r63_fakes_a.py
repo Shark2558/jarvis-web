@@ -281,6 +281,7 @@ def app_routes() -> set[tuple[str, str]]:
 NOT_MOUNTED_HERE = (
     ("src/jarvis/homebridge/app.py", "/"),
     ("src/jarvis/homebridge/local_page.py", "/"),
+    ("src/jarvis/homebridge/kitchen_page.py", "/kitchen"),  # R9.1 S6: on the laptop's local app
     ("src/jarvis/api/auth.py", "/auth/"),
     ("src/jarvis/api/integrations.py", "/connect/google"),
     ("src/jarvis/api/integrations.py", "/v1/integrations"),

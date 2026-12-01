@@ -43,6 +43,7 @@ const PARTS = Object.freeze({
 });
 const GASKET = () => import('./console-coach-gasket.js'); // the seal's pure rule (the measure part's)
 const SAFETY_VOICE = () => import('./console-voice-safety.js'); // S16 (row 400): the one speak(), safety lines too
+const CAMERA = () => import('./console-coach-kitchen-camera.js'); // R9.1 I0 (S13): the Kitchen camera section (E)
 const CSS = '/static/console-kitchen.css';
 const M = window.JarvisMobile;
 const ASKS = /^\/v1\/(?:kitchen\/[a-z]|coach\/(?:usecases$|results(?:$|\?|\/)|routines\/)|helpers\/kitchen(?:$|\/pantry$))/; // the only paths it asks
@@ -565,4 +566,4 @@ function voiceMeal() {
 if (!voiceMeal()) window.addEventListener('load', voiceMeal, { once: true });
 function join() { const modes = window.JarvisCameraModes; return !!(modes && modes.register('kitchen', { mount, stop })); }
 if (!join()) document.addEventListener('jarvis:camera-modes', join, { once: true });
-export { USES, PARTS, GASKET, SAFETY_VOICE, COACHES, BOX, MEAL_WORDS };
+export { USES, PARTS, GASKET, SAFETY_VOICE, CAMERA, COACHES, BOX, MEAL_WORDS };

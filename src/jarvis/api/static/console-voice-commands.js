@@ -52,7 +52,14 @@
       "move the sound to {device}", "play it on {device}", "play on {device}", "speak through {device}"],
     "device.input": ["use {device} mic", "listen through {device}"],
     "device.list": ["what's connected", "which devices are connected", "list devices", "list my devices",
-      "list sound devices", "list audio devices", "which speaker are you using"]
+      "list sound devices", "list audio devices", "which speaker are you using"],
+    "kitchen.tiffin": ["check the tiffin", "check my tiffin", "check the lunchbox", "check my lunchbox"],
+    "kitchen.clips": ["check the clips", "check the lid clips", "check the latches"],
+    "kitchen.watch": ["watch the pot", "watch my pot", "watch the milk"],
+    "kitchen.unwatch": ["stop watching the pot", "stop watching the milk"],
+    "kitchen.next": ["next", "next step"],
+    "kitchen.back": ["go back a step", "previous step", "back a step"],
+    "kitchen.repeat": ["repeat the step", "say the step again", "repeat that step"]
   }/*PHRASES-END*/);
   function deepFreeze(o) {
     Object.values(o).forEach(v => { if (v && typeof v === 'object') deepFreeze(v); });

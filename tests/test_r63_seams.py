@@ -88,7 +88,7 @@ def test_the_size_guards_hold() -> None:
     assert _lines(SRC / "config.py") == 793  # R18 +2, R5.2 +1, R8 +1 (the base classes' imports)
     assert _lines(STATIC / "console.html") == 782
     assert _lines(SRC / "api" / "r6_wiring.py") <= 300
-    assert _lines(SRC / "api" / "console.py") <= 474  # R9 I0 +1: console_r9_assets
+    assert _lines(SRC / "api" / "console.py") <= 475  # R9 I0 +1: console_r9_assets; R9.1 +1
     assert _lines(SRC / "buildbook" / "model.py") <= 420
     assert _lines(SRC / "buildbook" / "service.py") <= 400
     assert _lines(SRC / "buildbook" / "tour_model.py") <= 200

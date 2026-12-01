@@ -56,3 +56,43 @@ def test_the_kitchen_words_say_extra_warning_only_and_never_control_the_stove() 
         assert never not in words
     js = (STATIC / "console-voice-safety.js").read_text("utf-8")
     assert js.isascii() and "fetch(" not in js and "localStorage" not in js
+
+
+# ---- S13 · the console hooks: the section's load line, the assets, the local phrases ------------
+def test_the_kitchen_pane_loads_the_kitchen_camera_section_which_takes_no_pixels() -> None:
+    from r7_fakes_b import COACH_PANES, use_case_modules
+
+    from jarvis.api.console import APP_ASSETS
+
+    pane = (STATIC / "console-coach-kitchen.js").read_text("utf-8")
+    assert "const CAMERA = () => import('./console-coach-kitchen-camera.js');" in pane
+    assert "CAMERA," in pane.splitlines()[-1]  # exported for the pane's tests
+    part = (STATIC / "console-coach-kitchen-camera.js").read_text("utf-8")
+    assert part.isascii() and "'/static/console-kitchen-camera.css'" in part
+    assert "'The kitchen camera section is not built yet.'" in part  # I0's honest stub (E's)
+    for never in ("JarvisVision", "JarvisCamera", "getImageData", "drawImage", "innerHTML"):
+        assert never not in part, never  # the kitchen camera is read on the laptop, never here
+    assert "console-coach-kitchen-camera.js" in COACH_PANES
+    assert "console-coach-kitchen-camera.js" not in {p.name for p in use_case_modules()}
+    assert APP_ASSETS["console-coach-kitchen-camera.js"] == "application/javascript"
+    assert APP_ASSETS["console-kitchen-camera.css"] == "text/css"
+
+
+def test_the_kitchen_phrases_are_local_hints_in_the_routers_table_and_next_is_never_a_hint() -> (
+    None
+):
+    import json
+    import re
+
+    from jarvis.voice.commands import COMMAND_HINTS, R91_PHRASES
+
+    js = (STATIC / "console-voice-commands.js").read_text("utf-8")
+    table = json.loads(re.search(r"/\*PHRASES-BEGIN\*/(.*?)/\*PHRASES-END\*/", js, re.S).group(1))  # type: ignore[union-attr]
+    for key, phrases in R91_PHRASES.items():
+        assert table[key] == list(phrases), key
+        assert all(p in COMMAND_HINTS for p in phrases if " " in p)
+    plan = ("check the tiffin", "check the clips", "watch the pot", "stop watching the pot")
+    plan += ("next step", "go back a step", "repeat the step")
+    assert set(plan) <= set(COMMAND_HINTS)
+    assert "next" in R91_PHRASES["kitchen.next"] and "next" not in COMMAND_HINTS
+    assert not any("stove" in p or "gas" in p for p in COMMAND_HINTS)  # never the stove

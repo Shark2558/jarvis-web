@@ -156,6 +156,11 @@ SUITES = [
     # (row 245) and the paid dish check (D4), through the real modules on synthetic data; each
     # negative control must fail its case
     ("r9 meals (gated)", [sys.executable, str(HERE / "r9" / "meals.py")], True),
+    # R9 B: "Kitchen & nutrition vision" -- the label scanner (242), the pantry from a photo and
+    # receipts (175) and the stock rules (176), on synthetic data through the real modules; each
+    # suite's negative controls must fail it
+    ("r9 labels (gated)", [sys.executable, str(HERE / "r9" / "labels.py")], True),
+    ("r9 pantry (gated)", [sys.executable, str(HERE / "r9" / "pantry.py")], True),
 ]
 
 

@@ -22,6 +22,18 @@ deterministic, no model, no network: the parcels reader's pattern (`jarvis.packa
   (`packages.parse.detect_status`) is marked, so its total is dropped.
 Nothing from the mail is kept but the merchant's name from the table, the day and the amount.
 EVERY sender domain below is *unverified* against real mail (the build had none).
+
+R9 builder B (docs/plans/r9-kitchen.md v9.0.1 section 4.5, D12, row 175): `item_lines(text,
+merchant)` reads the item NAMES of one authenticated grocery mail, under the same masking (the
+lines come from `lines_of`), and `items_of(message, tz)` applies the same authenticity rules as
+`read_receipt` (the fixed merchants, Gmail's dkim or dmarc pass, the grocery service named; a
+cancelled or refunded order offers nothing). A line is an item when it sits under an items heading
+("Items", "Order summary" ...), carries a price (₹, Rs, INR) or a quantity ("x 2", "Qty 1"), or is
+a short comma list of names with a pack size ("Milk 1 L, Curd 400 g, Bread"); totals, fees, taxes,
+discounts, payments, addresses, greetings and links never are. A name keeps only its words: never
+a price, a quantity, a pack size, a card or a long number (`clean` refuses it), at most six words
+and 60 characters. Names only: nothing here is kept; the caller offers them unticked.
+EVERY merchant's item format is *unverified* against real mail (the build had none).
 """
 
 from __future__ import annotations
@@ -36,6 +48,8 @@ from email.utils import parseaddr, parsedate_to_datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from jarvis.groceries.items import norm_key, parse_title
+from jarvis.helpers.kitchen.models import NAME_MAX, clean
 from jarvis.packages.carriers import authenticated, domain_of
 from jarvis.packages.parse import detect_status, find_order_id
 from jarvis.tools.addresses import loose_address
@@ -206,6 +220,134 @@ def read_receipt(m: dict[str, Any], *, mac: Callable[[str], str], tz: str) -> Re
     return Receipt(key, merchant.name, day, paise)
 
 
+# ---- R9 builder B: the item names of one receipt (D12) ------------------------------------------
+ITEMS_MAX = 40  # item names one mail may offer
+ITEM_WORDS_MAX = 6
+_ITEMS_HEAD = re.compile(  # a heading alone on its line, or with its list after a colon
+    r"^\W*(?:items?(?:\s+ordered)?|order\s+(?:summary|details|items)|"
+    r"your\s+(?:order|items)(?:\s+(?:summary|details))?|item\s+details|items\s+in\s+your\s+order|"
+    r"products?)\s*(?:(?P<colon>[:\-])\s*(?P<rest>.*))?$",
+    re.IGNORECASE,
+)
+_ITEMS_END = re.compile(
+    r"^\W*(?:sub\s*-?\s*total|item\s+total|bill\s+(?:details|summary)|payment|grand\s+total|"
+    r"order\s+total|total|amount|delivery|handling|you\s+saved|savings)\b",
+    re.IGNORECASE,
+)
+_NOT_ITEM = re.compile(
+    r"\b(?:sub\s*total|total|delivery|delivered|handling|packaging|fees?|charges?|tax(?:es)?|gst|"
+    r"cgst|sgst|igst|discount|savings?|saved|coupon|promo|offer|cashback|tip|paid|payments?|"
+    r"refund(?:ed)?|orders?|invoice|bill|address|deliver(?:ed|ing)?\s+to|phone|mobile|e-?mail|otp|"
+    r"upi|card|wallet|ending|rating|feedback|help|support|download|app|unsubscribe|terms|privacy|"
+    r"copyright|hello|hi|dear|thanks?|thank\s+you|minutes|system|ignore|call)\b",
+    re.IGNORECASE,
+)
+_PRICE = re.compile(
+    r"(?:₹|\brs\b\.?|\binr\b)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:/-)?", re.IGNORECASE
+)
+_MRP = re.compile(r"\bmrp\b\s*:?", re.IGNORECASE)
+_QTY = re.compile(
+    r"\bqty\b\s*[:.]?\s*\d+|\b\d+\s*[x×](?=\s|$)|(?<![a-z])[x×]\s*\d+\b", re.IGNORECASE
+)
+_PACK = re.compile(
+    r"\b\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|grams?|l|ltrs?|litres?|ml|pcs?|packs?|pieces?|units?|"
+    r"dozen|nos?)\b",
+    re.IGNORECASE,
+)
+_LINKISH = re.compile(r"@|https?:|www\.|\.com\b|\d{4,}")
+
+
+def _price_only(line: str) -> bool:
+    """A line that holds a price and no words (an item's price printed under its name)."""
+    return bool(_PRICE.search(line)) and not re.search(r"[A-Za-z]{2,}", _PRICE.sub(" ", line))
+
+
+def _item_name(part: str) -> str | None:
+    """One item's words: no price, quantity, pack size or number; None when it isn't a name."""
+    text = _QTY.sub(" ", _PRICE.sub(" ", _MRP.sub(" ", part.replace(MASKED, " "))))
+    text = " ".join(re.sub(r"[|•·*#]+", " ", text).split())
+    text = parse_title(text).name if text else ""  # "Milk (500 ml)" -> "Milk"
+    text = re.sub(r"\(\s*\)", " ", _PACK.sub(" ", text))
+    text = re.sub(r"^\s*\d+\s*[.)]\s*", "", text)  # a list's own numbering
+    text = re.sub(r"(?:\s+\d+(?:\.\d+)?)+\s*$", "", text)  # a price printed without its sign
+    name = " ".join(text.split()).strip(" -–:,;.")
+    letters = sum(ch.isalpha() for ch in name)
+    if letters < 2 or len(name.split()) > ITEM_WORDS_MAX or _LINKISH.search(name):
+        return None
+    if _NOT_ITEM.search(name):
+        return None
+    try:
+        return clean(name, NAME_MAX)
+    except ValueError:
+        return None
+
+
+def _list_parts(line: str, under_head: bool) -> list[str]:
+    """A short comma list of names ("Milk 1 L, Curd 400 g, Bread"): its parts, else []."""
+    parts = [p for p in re.split(r"[,;]", line) if p.strip()]
+    if len(parts) < 2 or any(len(p.split()) > ITEM_WORDS_MAX + 2 for p in parts):
+        return []
+    if not under_head and not any(_PACK.search(p) for p in parts):
+        return []
+    return parts
+
+
+def _line_items(line: str, nxt: str, under_head: bool) -> list[str]:
+    """The item parts one line holds (the next line may hold its price)."""
+    if _NOT_ITEM.search(_PRICE.sub(" ", line)) and not under_head:
+        return []
+    listed = _list_parts(line, under_head)
+    if listed:
+        return listed
+    if _price_only(line):
+        return []
+    priced = bool(_PRICE.search(line) or _QTY.search(line))
+    if priced or (under_head and _price_only(nxt)):
+        return [line]
+    return []
+
+
+def item_lines(text: str, merchant: str) -> tuple[str, ...]:
+    """The item names of one grocery mail from a merchant of the fixed list (its key or name);
+    () for any other sender. Names only, deduplicated by the groceries key, in mail order."""
+    if not any(merchant in (m.key, m.name) for m in MERCHANTS):
+        return ()
+    lines, under, names = lines_of(text), False, []
+    for i, line in enumerate(lines):
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        if _ITEMS_END.match(line):
+            under = False
+            continue
+        head = _ITEMS_HEAD.match(line)
+        if head:  # "Items: Toor dal 1 kg, Onions 2 kg": the heading's own line is its list
+            under, rest = True, head.group("rest") or ""
+            names += [n for p in re.split(r"[,;]", rest) if p.strip() and (n := _item_name(p))]
+            continue
+        names += [n for p in _line_items(line, nxt, under) if (n := _item_name(p))]
+    seen: dict[str, str] = {}
+    for name in names:
+        seen.setdefault(norm_key(name), name)
+    return tuple(seen.values())[:ITEMS_MAX]
+
+
+def items_of(m: dict[str, Any], *, tz: str) -> tuple[Merchant, date, tuple[str, ...]] | None:
+    """One Gmail `format=full` message -> (merchant, day, item names), or None: not a grocery
+    order we trust (the same rules as `read_receipt`), or one cancelled or refunded."""
+    payload = m.get("payload")
+    if not isinstance(payload, dict) or not isinstance(m.get("id"), str) or too_big(payload):
+        return None
+    h = headers_of(payload)
+    sender = loose_address(parseaddr(one_line(h.get("from", ""), 600))[1])
+    subject = mask(one_line(h.get("subject", ""), 300))
+    body = "\n".join(lines_of(parse_body(payload).text))
+    found = merchant_for(sender, h.get("authentication-results"), f"{subject}\n{body}")
+    day = _day(h, m.get("internalDate"), tz)
+    if not sender or found is None or day is None or detect_status(subject, body) in _GONE:
+        return None
+    merchant, _ = found
+    return merchant, day, item_lines(body, merchant.key)
+
+
 def gmail_query(days: int) -> str:
     """The fixed merchants' mail; a shared domain only with its grocery service's name."""
     plain = " OR ".join(d for m in MERCHANTS if not m.ask for d in m.domains)
@@ -214,6 +356,7 @@ def gmail_query(days: int) -> str:
 
 
 __all__ = [
+    "ITEMS_MAX",
     "MASKED",
     "MAX_BODY_B64",
     "MERCHANTS",
@@ -222,6 +365,8 @@ __all__ = [
     "Receipt",
     "find_total",
     "gmail_query",
+    "item_lines",
+    "items_of",
     "lines_of",
     "mask",
     "merchant_for",

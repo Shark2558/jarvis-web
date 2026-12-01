@@ -16,7 +16,8 @@ No text may hold a run of 12 or more digits (a card or account number never gets
 R9 I0 seam S6 (docs/plans/r9-kitchen.md v9.0.1 section 4.5, D7, ADR-68; frozen: a change needs a
 contract line in docs/plans/r9-integration/I0-SEAMS.md): `Kitchen.stock`, at most one `Stock` per
 pantry name (any case): a `level` (full, half, low, out) or `grams`, and a `best_before` day; all
-optional. Its default is empty, so every kitchen document R11 wrote reads unchanged (a missing
+optional (builder B's contract line adds `full_grams`, the amount "a quarter" is taken of). Its
+default is empty, so every kitchen document R11 wrote reads unchanged (a missing
 `stock` is `()`), and a stock line whose name left the pantry is simply not shown (R9 builder B's
 `jarvis.helpers.kitchen.stock` reads it; nothing here ties the two lists, so R11's pantry tools
 never fail on it).
@@ -173,13 +174,16 @@ class BlockPlan(BaseModel):
 
 
 class Stock(BaseModel):
-    """R9 (S6, D7): one pantry item's amount and date; every field optional."""
+    """R9 (S6, D7): one pantry item's amount and date; every field optional. `full_grams` (R9
+    builder B's contract line): the grams he last told JARVIS were there, so "Running low" can
+    be "a quarter of it or less"; an I0 line without it reads unchanged."""
 
     model_config = _FROZEN
     name: Name
     level: Level | None = None
     grams: int | None = Field(default=None, ge=0, le=GRAMS_MAX * 10)
     best_before: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    full_grams: int | None = Field(default=None, ge=1, le=GRAMS_MAX * 10)
 
 
 class Kitchen(BaseModel):

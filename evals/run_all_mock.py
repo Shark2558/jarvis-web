@@ -164,6 +164,9 @@ SUITES = [
     # R9 C: "Kitchen & nutrition vision" -- the measure coaches (fill level, ripeness, trim yield,
     # browning, the door seal) on synthetic photos through the real modules; each control must fail
     ("r9 measures (gated)", [sys.executable, str(HERE / "r9" / "measures.py")], True),
+    # R9 D: "Kitchen & nutrition vision" -- the basket's food-group mix and the spoken jar helper,
+    # on synthetic data through the real modules; each control must fail its case
+    ("r9 basket_jar (gated)", [sys.executable, str(HERE / "r9" / "basket_jar.py")], True),
 ]
 
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -236,24 +237,66 @@ def _label(s: Smoke) -> None:
             "an answer",
             timeout_s=LOOK_S,
         )
-        if (
-            "KEPT: TEST OATS." not in s.text()
-        ):  # Tesseract dropped a decimal point: the rule says which number
-            assert "PROTEIN PER SERVE ISN'T THE PER 100 G NUMBER TIMES THE SERVE SIZE" in s.text()
-            assert (
-                "THAT REQUEST ISN'T ONE JARVIS TAKES" not in s.text()
-            )  # never the generic words (I1 fix)
-            s.refused = True
-            s.shot("label-refused")
-            s.button("Edit Protein").click()  # his fix: one tap, then typing
-            s.page.get_by_label("Protein, per serve").fill("4.8")
-            s.button("Confirm").click()
-            s.wait("KEPT: TEST OATS.", "the product kept")
+        if "KEPT: TEST OATS." not in s.text():  # the reader misread a number: the rule says which
+            _fix_refused_numbers(s)
         assert ("PUT", "/v1/kitchen/products") in [w[:2] for w in s.writes]
         s.shot("label-kept")
     else:  # an honest refusal in the coach's own words, nothing kept
         assert "RETAKE" in got and not any("/v1/kitchen/products" in w[1] for w in s.writes)
     s.back()
+
+
+# The drawn label's own numbers (per 100 g, per serve of 40 g), by the field's name in lower case.
+LABEL_TRUTH = {
+    "energy": ("380", "152"),
+    "protein": ("12", "4.8"),
+    "carbohydrate": ("62", "24.8"),
+    "total sugars": ("8", "3.2"),
+    "total fat": ("9.5", "3.8"),
+    "sodium": ("820", "328"),
+}
+REFUSED_FIELD = re.compile(
+    r"([A-Z][A-Z ]*?) PER SERVE ISN'T THE PER 100 G NUMBER TIMES THE SERVE SIZE"
+)
+
+
+def _fix_refused_numbers(s: Smoke) -> None:
+    """His fix, as often as the rule asks: Edit the field the refusal names, type the pack's numbers.
+
+    Which number the text reader misreads depends on the machine's fonts (GitHub's runner read
+    Carbohydrate's 24.8 as 9, this sandbox drops Protein's decimal point), so the smoke run
+    corrects whichever field the refusal names, with the drawn table's true numbers.
+    """
+    for _ in range(len(LABEL_TRUTH)):
+        text = s.text().replace("\u2019", "'")
+        if "KEPT: TEST OATS." in text:
+            return
+        assert "THAT REQUEST ISN'T ONE JARVIS TAKES" not in text  # never the generic words (I1 fix)
+        found = REFUSED_FIELD.search(text)
+        assert found, f"a refusal that names its number: {text[-600:]!r}"
+        name = found.group(1).strip().lower()
+        per_100, per_serve = LABEL_TRUTH[name]
+        if not s.refused:
+            s.shot("label-refused")
+        s.refused = True
+        edit = s.button(f"Edit {name}")
+        if edit.count():  # the refusal may already have opened the named field
+            edit.first.click()  # one tap, then typing
+        s.page.locator("#p-camera").get_by_label(f"{name}, per 100").fill(per_100)
+        s.page.locator("#p-camera").get_by_label(f"{name}, per serve").fill(per_serve)
+        with s.page.expect_response(
+            lambda r: "/v1/kitchen/products" in r.url, timeout=LOOK_S * 1000
+        ) as answer:
+            s.button("Confirm").click()
+        if answer.value.ok:  # kept: wait for the card to say so
+            break
+        until(  # refused again: wait for the card to name the next number
+            s.page,
+            lambda: REFUSED_FIELD.search(s.text().replace("\u2019", "'")) is not None,
+            "the next refusal",
+            timeout_s=LOOK_S,
+        )
+    s.wait("KEPT: TEST OATS.", "the product kept")
 
 
 def _fill(s: Smoke) -> None:
@@ -320,8 +363,10 @@ def test_the_real_modules_run_through_the_pane(
         _helpers(s)
         sent = [w for w in s.writes if w[2].startswith("image/")]
         assert sent == []  # no picture left this page: the paid check was never pressed
-        refusal = "422 (Unprocessable Content) @ " + keyed_url + "/v1/kitchen/products"
-        errors = [e for e in c.errors if not (s.refused and e.endswith(refusal))]
+        refusal = keyed_url + "/v1/kitchen/products"  # Chromium names a 422 "Content" or "Entity"
+        errors = [
+            e for e in c.errors if not (s.refused and "status of 422" in e and e.endswith(refusal))
+        ]
         assert errors == [] and c.csp_violations() == []
     finally:
         c.close()

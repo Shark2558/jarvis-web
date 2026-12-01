@@ -4,6 +4,10 @@
 //   scenario(o) o: {tasks: [ids to ask], uses: [ids named], registered: [{id, tasks}], setup, photo: bool,
 //                   fail: [task ids whose run throws]}
 //            -> {told: {useId: [{task, setup}]}, errors: [message], api: [JarvisVision's keys], states}
+//   measureChecks(samples) -> [bool]     console-vision.js's own CHECKS.measure on each sample (the server's parity)
+//   bands() -> [string]                  its MEASURE_BANDS
+//   stubSays() -> {load, run}            what console-vision-r9.js's I0 stub answers (its error messages)
+//   registered(files) -> [{file, id, tasks, view, tally}]   each use-case module imported with a fake JarvisVision
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -36,4 +40,31 @@ export async function scenario(o) {
     onError: (e) => errors.push(String(e && e.message)) });
   const states = Object.fromEntries((o.registered || []).map((u) => [u.id, V.tally(u.id).tally]));
   return JSON.parse(JSON.stringify({ told, errors, api: Object.keys(V), states }));
+}
+
+export function measureChecks(samples) {
+  const ctx = core();
+  return samples.map((d) => vm.runInContext('CHECKS.measure(' + JSON.stringify(d) + ')', ctx) === true);
+}
+export function bands() { return JSON.parse(vm.runInContext('JSON.stringify(MEASURE_BANDS)', core())); }
+
+export async function stubSays() {
+  const R9 = await import(new URL('console-vision-r9.js', STATIC).href);
+  const kit = { NOT_INSTALLED: 'not installed' };
+  const said = async (fn) => { try { await fn(); return 'answered'; } catch (e) { return String(e && e.message); } };
+  return { load: await said(() => R9.loadMeasure(kit)), run: await said(() => R9.runMeasure({}, {}, kit)), modes: R9.MODES };
+}
+
+export async function registered(files) {
+  const out = [];
+  for (const file of files) {
+    const got = [];
+    globalThis.JarvisVision = Object.freeze({ use: (u) => { got.push(u); return true; } });
+    await import(new URL(file + '?r9=' + out.length, STATIC).href);
+    got.forEach((u) => { const s = u.summary(u.onResult({ task: 'x', ok: true, data: {} }, undefined));
+      out.push({ file, id: u.id, tasks: u.tasks, view: s.view, tally: s.tally }); });
+    if (!got.length) out.push({ file, id: null });
+  }
+  delete globalThis.JarvisVision;
+  return out;
 }

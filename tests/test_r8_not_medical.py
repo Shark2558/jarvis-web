@@ -4,6 +4,10 @@
 # strings (jarvis.coach.home), the blood-pressure category lines (only the published table's own
 # name with its source: the owner's D7), and every `view` the evals produce (evals/r8, evals/r8_1
 # call `medical_hits` on theirs). A negative control plants a line and must be caught.
+# R9 I0 (docs/plans/r9-kitchen.md 6.4, seam S12): every R9 console-coach-*.js module and every
+# string of jarvis.meals.words are held to the KITCHEN scan (jarvis.meals.words: R8's list plus
+# diet judgement; a label's "mg" after a number is a quantity, never a dose), with its own
+# negative controls.
 from __future__ import annotations
 
 import ast
@@ -13,12 +17,15 @@ from pathlib import Path
 import pytest
 from r7_jsguard import tokens
 
+from jarvis.api.console_r9_assets import R9_ASSETS
 from jarvis.coach import bp
 from jarvis.coach.words import COACH_WORDS, NOT_MEDICAL, SAFETY, medical_hits, scan
+from jarvis.meals import words as kitchen
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "jarvis" / "api" / "static"
 HOME = ROOT / "src" / "jarvis" / "coach" / "home"
+R9_COACHES = tuple(sorted(n for n in R9_ASSETS if n.startswith("console-coach-")))
 
 
 def _js_strings(path: Path) -> list[str]:
@@ -56,7 +63,48 @@ def test_every_fixed_coach_word_may_be_said() -> None:
 
 @pytest.mark.parametrize("path", sorted(STATIC.glob("console-coach-*.js")), ids=lambda p: p.name)
 def test_no_console_coach_says_anything_medical(path: Path) -> None:
+    if path.name in R9_COACHES:  # R9: the kitchen scan, stricter (below)
+        assert kitchen.scan(_js_strings(path)) == [], path.name
+        return
     assert scan(_js_strings(path)) == [], path.name
+
+
+# ---- R9 (S12): the kitchen's words ------------------------------------------------------------
+def test_the_kitchen_scan_covers_every_r9_coach_and_its_own_words() -> None:
+    assert len(R9_COACHES) == 14 and all((STATIC / n).is_file() for n in R9_COACHES)
+    assert set(NOT_MEDICAL) <= set(kitchen.KITCHEN_NOT_MEDICAL)
+    said = [v for k, v in vars(kitchen).items() if k.isupper() and isinstance(v, str)]
+    lines = [line for words in kitchen.KITCHEN_WORDS.values() for line in words]
+    assert len(said) >= 14 and set(lines) <= set(said)
+    assert kitchen.scan(said) == []
+    for path in R9_COACHES:
+        assert kitchen.scan(_js_strings(STATIC / path)) == [], path
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "This dal is good for you, Sir.",
+        "Avoid eating rice at night.",
+        "You may have diabetes.",
+        "The mango is safe to eat.",
+        "Take your tablet with lunch.",
+        "A 5 mg dose may help.",
+        "This plate helps weight loss.",
+    ],
+)
+def test_the_kitchen_negative_controls_are_caught(planted: str) -> None:
+    assert kitchen.kitchen_hits(planted) != []
+    assert kitchen.scan(["Rice: about 210 kcal.", planted]) == [
+        (planted, kitchen.kitchen_hits(planted))
+    ]
+
+
+def test_a_labels_units_are_quantities_not_doses() -> None:
+    fine = ["Sodium 400 mg", "mg", "mg/100 g", "Energy 120 kcal per 100 g", "Use soon",
+            "Colour only: taste may differ.", "If in doubt, throw it out."]  # fmt: skip
+    assert kitchen.scan(fine) == []
+    assert medical_hits("Sodium 400 mg") == ["mg"]  # R8's own list would refuse it
 
 
 @pytest.mark.parametrize("path", sorted(HOME.glob("*.py")), ids=lambda p: p.name)

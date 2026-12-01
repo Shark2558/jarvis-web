@@ -127,8 +127,9 @@ def test_the_alerts_card_lists_the_helper_kinds_in_order() -> None:
     block = js[js.index("const KINDS = [") : js.index("];", js.index("const KINDS = ["))]
     listed = re.findall(r"\['([a-z_]+)', '", block)
     # R11.1 added its two kinds after them (tests/test_r11_1_seams.py), R7 five more, R14 eleven
-    # rows (its nine kinds and R5.1's two systems rings; tests/test_r14_seams.py), R13 four, R8 one
-    assert listed[-36:-23] == list(R11_ALERT_KINDS) and len(listed) == len(set(listed))
+    # rows (its nine kinds and R5.1's two systems rings; tests/test_r14_seams.py), R13 four, R8 one,
+    # R9 one (nudge_expiry)
+    assert listed[-37:-24] == list(R11_ALERT_KINDS) and len(listed) == len(set(listed))
 
 
 # ---- storm control (D5) -------------------------------------------------------------------------

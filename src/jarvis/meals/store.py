@@ -154,10 +154,6 @@ def _model(model: type[BaseModel], raw: object) -> Any:
         raise MealsUnavailable() from None
 
 
-async def _set(tx: DocTx, path: str, doc: Doc) -> None:
-    tx.set(path, doc)
-
-
 # ---- meals (sealed `coach`) ---------------------------------------------------------------------
 class MealStore:
     def __init__(
@@ -398,14 +394,18 @@ class DishStore:
         for page in await self.pages(uid):
             if not any(_key(d.name) == _key(name) for d in page.dishes):
                 continue
-            path = self._path(uid, page.page)
-            left = tuple(d for d in page.dishes if _key(d.name) != _key(name))
-            if left:
-                doc = self._doc(uid, DishPage(page=page.page, dishes=left))
-                await self._docs.transaction(lambda tx, p=path, d=doc: _set(tx, p, d))
-            else:
-                await self._docs.write([Delete(path)])
-            return True
+            path, at = self._path(uid, page.page), page.page
+
+            async def work(tx: DocTx, path: str = path, at: int = at) -> bool:
+                got = self._open(uid, at, await tx.get(path))
+                left = tuple(d for d in got.dishes if _key(d.name) != _key(name))
+                if left:
+                    tx.set(path, self._doc(uid, DishPage(page=at, dishes=left)))
+                else:
+                    tx.delete(path)
+                return len(left) < len(got.dishes)
+
+            return await self._docs.transaction(work)
         return False
 
     async def count(self, uid: str) -> tuple[int, int]:

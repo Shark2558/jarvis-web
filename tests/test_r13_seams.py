@@ -608,7 +608,7 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 741  # R18 I1 +4; R5.2 I1 +1; R8 I0 +2 (routes)
+    assert _lines(SRC / "api" / "app.py") <= 743  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2 (routes)
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):
@@ -739,8 +739,9 @@ def test_the_register_files_the_18_wardrobe_tools_in_three_groups() -> None:
 
     reg = SkillRegister(load_catalogue())
     cat = reg.catalogue
-    # I1 emptied `planned`; R18 I0 lists its two call tools there until R18's I1 builds them
-    assert cat.planned <= {"calls_place", "calls_answer_mode"}
+    # I1 emptied `planned`; R18 I0 lists its two call tools there until R18's I1 builds them; R9
+    # I0 lists `meals` until R9's I1 registers it
+    assert cat.planned <= {"calls_place", "calls_answer_mode", "meals"}
     assert NO_AI_TOOLS <= cat.no_ai and not set(TOOL_OWNER) & set(cat.telegram_open)
     for tool in TOOL_OWNER:
         assert len(reg.filed(tool)) == 1, tool

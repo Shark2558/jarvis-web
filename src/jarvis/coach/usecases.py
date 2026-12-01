@@ -145,6 +145,7 @@ def _sum_tally(name: str, **fields: Any) -> type[Tally]:
 def _groups(*, other: bool = False) -> dict[str, Any]:
     return {g: (Share, ...) for g in (*GROUPS, *(("other",) if other else ()))}
 
+
 TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
     {
         # ---- R8: the desk (home camera for posture, activity, seated, bp-posture: D3) --------
@@ -498,9 +499,7 @@ ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)
 R8_ROWS: tuple[int, ...] = (216, 217, 184, 377, 181, 182, 183, 224, 227, 238, 248, 262, 268, 276)
 R81_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R8.1")
 R9_RULE_ROWS: tuple[int, ...] = (176,)  # running low and expiry: the pantry's rule, no use case
-R9_ROWS: tuple[int, ...] = (
-    *(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258),
-)
+R9_ROWS: tuple[int, ...] = (*(175, 176, 241, 242, 245, 250, 251, 252, 253, 255, 256, 258),)
 R91_ROWS: tuple[int, ...] = tuple(u.row for u in USE_CASES if u.release == "R9.1")
 KITCHEN_USES: tuple[str, ...] = tuple(u.id for u in USE_CASES if u.spot == "kitchen")
 

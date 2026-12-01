@@ -82,7 +82,7 @@ def test_the_keyring_keeps_its_27_purposes() -> None:
 
 # ---- the size guards -----------------------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") == 741  # R18 +2 (routes), I1 +4; R5.2 I1 +1; R8 I0 +2
+    assert _lines(SRC / "api" / "app.py") == 743  # R18 +2 (routes), I1 +4; R5.2 I1 +1; R8, R9 I0 +2
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") == 713  # not edited
     assert _lines(SRC / "config.py") == 793  # R18 +2, R5.2 +1, R8 +1 (the base classes' imports)

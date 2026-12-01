@@ -284,7 +284,8 @@ def test_every_coach_module_passes_the_guard_and_geometry_is_the_one_import() ->
 
     names = {p.name for p in use_case_modules()}
     coach = {p.name for p in STATIC.glob("console-coach-*.js")}
-    assert coach - names == set(COACH_PANES) | {"console-coach-geom.js", "console-coach-bp.js"}
+    pure = {"console-coach-geom.js", "console-coach-bp.js", "console-coach-gasket.js"}  # R9: +1
+    assert coach - names == set(COACH_PANES) | pure
     for path in use_case_modules():
         assert use_case_problems(path.read_text(encoding="utf-8")) == [], path.name
     for name in PURE_MODULES:

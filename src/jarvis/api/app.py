@@ -28,6 +28,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import jarvis.api.r7_wiring as r7
 import jarvis.api.r8_wiring as r8
+import jarvis.api.r9_wiring as r9
 import jarvis.api.r13_wiring as r13
 import jarvis.api.r14_wiring as r14
 import jarvis.api.r18_wiring as r18
@@ -699,6 +700,7 @@ def _include_routers(app: FastAPI, s: Settings, verifier: GoogleOIDCVerifier | N
     r13.install_r13_routes(app)  # R13: /v1/r13, /v1/wardrobe, /v1/laundry, /v1/outfits
     install_calls_routes(app)  # R18: /v1/calls (501 until I1 wires the parts), its 2 sockets
     r8.install_r8_routes(app)  # R8: /v1/coach (+ /day), /v1/camera (wired at join_r8)
+    r9.install_r9_routes(app)  # R9 I0: /v1/kitchen (404 kitchen_off until I1 wires it)
     _mount_scheduler(app, s, verifier)
     app.include_router(console_router)
 

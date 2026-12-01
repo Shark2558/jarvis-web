@@ -378,7 +378,8 @@ def test_a_failed_media_import_is_not_kept_and_a_failed_script_is_removed() -> N
     assert "removeChild(s)" in js and "scripts.delete(src)" in js  # no second <script> on a retry
     # a load says only "not installed" or "could not load": R7's four, R13's three models and the
     # colour task, which waits for its arithmetic (console-vision-r13.js, REVIEW-D-1 split)
-    assert js.count("load: guard(") == 11  # R8 I0: + hands, digits (pose's shell replaced R7's); R9: + measure
+    # R8 I0: + hands, digits (pose's shell replaced R7's); R9 I0: + measure
+    assert js.count("load: guard(") == 11
     assert "window.addEventListener('pagehide', unload)" in js and "terminate()" in js
 
 

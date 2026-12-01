@@ -89,7 +89,7 @@ def test_still_refuses_without_a_task_a_named_use_or_a_photo(o: dict[str, Any]) 
 
 
 def test_still_takes_at_most_four_tasks_and_four_uses() -> None:
-    names = [f"u{i}" for i in range(6)]
+    names = [f"use-{c}" for c in "abcdef"]  # a use case's id: letters and hyphens
     out = _still(
         tasks=["fake-a", "fake-b", "fake-c", "fake-d", "fake-e"],
         uses=names,

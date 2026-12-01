@@ -475,7 +475,7 @@ def test_the_wiring_files_have_their_slots() -> None:
 
 
 def test_the_line_budgets_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 741  # R18 I1 +4; R5.2 I1 +1; R8 I0 +2 (routes)
+    assert _lines(SRC / "api" / "app.py") <= 743  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2 (routes)
     assert _lines(SRC / "tools" / "gateway.py") <= 760
     assert _lines(STATIC / "console.html") <= 782
     assert _lines(SRC / "config.py") < 800

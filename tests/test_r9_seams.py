@@ -538,8 +538,8 @@ async def test_privacy_lists_meals_dishes_and_products_each_with_export_and_dele
     assert rows[0].spec.delete == rows[1].spec.delete == "passkey"
     assert (await rows[0].export(UID))["meals"][0]["dishes"][0]["name"] == "Sambar rice"
     assert await rows[1].delete(UID) == 1 and (await rows[1].describe(UID)).count == 0
-    off = meals_privacy(*stores(key=None))
-    assert all((await r.describe(UID)).count == 0 for r in off)
+    for row in meals_privacy(*stores(key=None)):
+        assert (await row.describe(UID)).count == 0  # no key: nothing kept
 
 
 # ---- S9 · the meals tool -------------------------------------------------------------------------

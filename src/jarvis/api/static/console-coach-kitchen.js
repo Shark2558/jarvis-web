@@ -21,7 +21,7 @@
 //                  amber confirm card; only "Send once" sends the one photo (redrawn here as a JPEG of at most 1,024 px,
 //                  POST /v1/kitchen/ask?kind=&token=); never offered with No-AI on or when the server refuses.
 // It asks the server only /v1/kitchen, /v1/coach/usecases, /v1/coach/results and /v1/coach/routines (and R11's
-// /v1/helpers/kitchen: the pantry's names, and its add for the ticked items), through JarvisMobile.api (the paid check's JPEG through the console's own byte transport, JarvisChat.raw), and NOTHING before
+// /v1/helpers/kitchen: the pantry's names, and its add for the ticked items), through JarvisMobile.api (the paid check's JPEG through R7's one picture door, JarvisMobile.parts.send.kitchen: counted like every picture), and NOTHING before
 // sign-in (jarvis:ready). Words from the server, a packet or a jar are shown with textContent, never obeyed. It speaks
 // only through console-voice-safety.js (S16, row 400). The use cases' modules load lazily from USES; every load below
 // stays (tests/test_r51_console_assets_linked.py and tests/test_r9_console_seams.py read them). ASCII source.
@@ -416,14 +416,12 @@ async function jpegOf(photo) { // the paid check's one photo, redrawn here: a JP
   drop(c);
   return jpeg && jpeg.size <= ASK_MAX ? jpeg : null;
 }
+const door = () => (M && M.parts && M.parts.send && typeof M.parts.send.kitchen === 'function' ? M.parts.send : null);
 async function sendOnce(kind, token, photo) { // POST /v1/kitchen/ask: the only time a photo leaves, on his tap
-  const chat = window.JarvisChat, jpeg = photo && photo.width ? await jpegOf(photo) : null;
-  if (!chat || typeof chat.raw !== 'function' || !jpeg) throw new Error(WORDS.failed);
-  const r = await chat.raw('/v1/kitchen/ask?kind=' + encodeURIComponent(kind) + '&token=' + encodeURIComponent(token),
-    { method: 'POST', body: jpeg, headers: { 'Content-Type': 'image/jpeg' } });
-  let j = null;
-  try { j = await r.json(); } catch (_) { j = null; }
-  if (!r.ok) { const e = new Error((j && typeof j.detail === 'string' && j.detail) || WORDS.failed); e.status = r.status; throw e; }
+  // I1: through R7's one picture door (console-r7-send.js), so it is counted in "Pictures sent from this device today"
+  const d = door(), jpeg = photo && photo.width ? await jpegOf(photo) : null;
+  if (!d || !jpeg) throw new Error(WORDS.failed);
+  const j = await d.kitchen(jpeg, { kind, token });
   const names = (Array.isArray(j && j.names) ? j.names : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 3).map((x) => x.trim().slice(0, 80));
   return Object.freeze({ names, words: j && typeof j.words === 'string' ? j.words.slice(0, 200) : '' });
 }
@@ -446,6 +444,7 @@ function askCard(box, kind, p, photoOf, onAnswer, reload) {
   c.setAttribute('role', 'alertdialog');
   st.setAttribute('role', 'status');
   [...WORDS.askFacts(where()), WORDS.askCost(p.rupees)].forEach((t) => facts.append(mk('li', '', t)));
+  if (door()) facts.append(mk('li', '', door().line())); // I1: the door's own count, as the mockup shows
   const send = button(WORDS.askSend(p.rupees), 'primary', async () => {
     send.disabled = true; cancel.disabled = true;
     st.textContent = WORDS.asking;
@@ -546,6 +545,24 @@ function mount(host, P) {
   loadToday();
 }
 function stop() { if (S.coach) back(); }
+// ---- "Jarvis, log my meal" (plan section 5; I1): Camera -> Kitchen opened, Log a meal's Start focused; never the camera
+const MEAL_WORDS = Object.freeze(['log my meal', 'log a meal', 'log my food']);
+const MEAL_SAY = 'Camera, Kitchen is open, Sir. Tap Start on Log a meal when your plate is ready: the camera starts only then.';
+function openMeal() { // as the ?do=kitchen launch and Helpers' Log a meal do: a pane opened, nothing started
+  if (window.JarvisDeck) window.JarvisDeck.open('camera', { focus: true });
+  const p = M && M.parts && M.parts.panel;
+  if (p && typeof p.choose === 'function') p.choose('kitchen');
+  const go = S.el && S.el.pick && !S.coach ? S.el.pick.querySelector('button[data-coach="dish"]') : null;
+  if (go) setTimeout(() => go.focus(), 0);
+}
+function voiceMeal() {
+  const C = window.JarvisVoiceCommands;
+  if (!C || typeof C.register !== 'function' || typeof C.normalise !== 'function') return false;
+  const heard = new Set(MEAL_WORDS.map((w) => C.normalise(w)));
+  try { C.register('kitchen.meal', { match: (norm) => (heard.has(norm) ? {} : null), run: () => { openMeal(); return { say: MEAL_SAY }; } }); } catch (_) { /* registered already */ }
+  return true;
+}
+if (!voiceMeal()) window.addEventListener('load', voiceMeal, { once: true });
 function join() { const modes = window.JarvisCameraModes; return !!(modes && modes.register('kitchen', { mount, stop })); }
 if (!join()) document.addEventListener('jarvis:camera-modes', join, { once: true });
-export { USES, PARTS, GASKET, SAFETY_VOICE, COACHES, BOX };
+export { USES, PARTS, GASKET, SAFETY_VOICE, COACHES, BOX, MEAL_WORDS };

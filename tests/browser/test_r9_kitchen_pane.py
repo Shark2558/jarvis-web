@@ -179,7 +179,7 @@ FAKES = """async () => { const V = window.JarvisVision, at = (s, r) => ({ n: ((s
     return { view: [...keys.map((k) => ({ kind: 'bar', n: sh[k], word: k === 'other' ? 'Other' : WORD[k] })), { kind: 'checklist', items: its }],
       tally: on.length ? Object.assign(span(s), sh, { items: on.length, corrected: ed.size, from_receipt: false }) : null }; });
   one('fill', (s) => ({ view: [{ kind: 'big', n: 450, word: 'ml left' }, { kind: 'bar', n: 60, word: 'Left' }, { kind: 'line', text: 'About 450 ml of 750 ml, give or take 50 ml.' }],
-    tally: Object.assign(span(s), { container: 1, ml: 450, level: 0.6, logged: false, corrected: false, refused: false }) }));
+    tally: Object.assign(span(s), { container: 1, ml: 450, level: 60, logged: false, corrected: false, refused: false }) }));
   one('ripeness', (s, u) => ({ view: [{ kind: 'line', text: 'Ripe: eat in 1 to 2 days. Step 3 of 5.' }, { kind: 'big', n: 3, word: 'Steps: Ripe' }, { kind: 'big', n: 8, word: 'Dark spots' }],
     tally: Object.assign(span(s), { fruit: u.fruit || 'banana', stage: 'ripe', spots: 8, white_ref: !!u.white_box }) }));
   one('trim', (s, u) => (u.step === 'after' && s.before ? { view: [{ kind: 'line', text: 'Kept 68 % of the bunch.' }, { kind: 'big', n: 68, word: 'kept' }],
@@ -229,6 +229,9 @@ class Kit:
 
     def writes(self, path: str = "") -> list[tuple[str, str, Any]]:
         return [w for w in self.sent if path in w[1]]
+
+    def _glasses(self) -> int:  # the glasses posted so far (this one included)
+        return len([w for w in self.sent if w[0] == "POST" and w[1].endswith("/v1/kitchen/water")])
 
     def pictures(self) -> list[str]:
         return [
@@ -315,6 +318,12 @@ class Kit:
             {"POST": lambda req: (201, {"kept": {"id": "ct_000000000001", "who": "me"}})},
         )
         r("**/v1/coach/results/*", {"DELETE": {"deleted": True}})
+        # I1: the fill level's glasses into R8's water log, one a call, each with Undo
+        r(
+            "**/v1/kitchen/water",
+            {"POST": lambda _: (201, {"undo": f"wu_{self._glasses() - 1:012x}"})},
+        )
+        r("**/v1/kitchen/water/*", {"DELETE": {"undone": True}})
         r("**/v1/helpers/kitchen", {"GET": KITCHEN_VIEW})
         r("**/v1/helpers/kitchen/pantry", {"POST": KITCHEN_VIEW})
         self.page.route(
@@ -520,8 +529,11 @@ def test_the_paid_check_shows_the_computed_price_first_and_sends_only_after_its_
         )
         k.page.wait_for_timeout(400)
         assert k.writes("/v1/kitchen/ask") == []  # the price card first: nothing sent yet
+        # I1: through R7's one picture door, so the card shows its count and the send is counted
+        assert "Pictures sent from this device today: 0" in k.text()
         k.button("Send once · about ₹0.03").click()
         until(k.page, lambda: len(k.writes("/v1/kitchen/ask")) == 1, "the one send")
+        assert k.page.evaluate("window.JarvisMobile.parts.send.sentToday()") == 1
         sent = [r for r in k.reqs if r[0] == "POST" and "/v1/kitchen/ask" in r[1]][0]
         assert (
             "token=tk_0123456789abcdef" in sent[1]
@@ -815,6 +827,81 @@ def test_the_measure_coaches_keep_only_numbers_on_their_tap(
             "handle": "firm",
         } and seal["technician"] is True
         assert k.pictures() == [] and k.c.errors == [] and k.c.csp_violations() == []
+    finally:
+        k.c.close()
+
+
+BOTTLE = {"slot": 1, "name": "Blue-cap bottle", "ml": 750, "box": {"x": 0.2, "y": 0.08, "w": 0.6, "h": 0.84}, "empty": 0, "full": 0.93}  # fmt: skip
+
+
+def test_the_fill_levels_drink_goes_to_the_water_count_on_his_tick_with_undo(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """I1 (C's note 4, row 250): a second reading of the same bottle offers the drink since the
+    first as glasses; only his tick adds them (one POST a glass), the reading's tally says
+    `logged`, and Undo takes them off again (one DELETE a glass)."""
+    k = kit(browser, server_url, token)
+    k.containers = [dict(BOTTLE)]
+    try:
+        k.kitchen()
+        k.start("Fill level")
+        k.button("Read Blue-cap bottle").click()
+        k.snap()
+        until(k.page, lambda: "of 750 ml" in k.text(), "the first reading")
+        assert "to my water count" not in k.text()  # no reading before this one: nothing to add
+        k.page.get_by_label("Or type the amount (ml): yours wins").fill("750")
+        k.button("Save", exact=True).click()
+        until(k.page, lambda: "Kept: about 750 ml" in k.text(), "the first kept")
+        k.button("Another").click()
+        k.snap()
+        until(k.page, lambda: "of 750 ml" in k.text(), "the second reading")
+        tick = k.page.get_by_label("Add about 1 glass to my water count")  # 750 - 450 ml: 1 glass
+        tick.wait_for()
+        assert k.writes("/v1/kitchen/water") == []  # nothing before his tick and Save
+        tick.check()
+        k.button("Save", exact=True).click()
+        until(k.page, lambda: "Added 1 glass to your water count." in k.text(), "the glass")
+        assert [w[0] for w in k.writes("/v1/kitchen/water")] == ["POST"]
+        fills = [w[2]["tally"] for w in k.writes("/v1/coach/results") if w[2]["use"] == "fill"]
+        assert [t["logged"] for t in fills] == [False, True] and fills[1]["ml"] == 450
+        k.page.get_by_role("button", name="Undo: take the 1 glass off your water count").click()
+        until(k.page, lambda: "Taken off your water count again." in k.text(), "the undo")
+        assert [w[:2] for w in k.writes("/v1/kitchen/water/")] == [
+            ("DELETE", "/v1/kitchen/water/wu_000000000000")
+        ]
+        assert k.c.errors == [] and k.pictures() == []
+    finally:
+        k.c.close()
+
+
+def test_jarvis_log_my_meal_opens_the_kitchen_and_never_the_camera(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """I1 (plan section 5): the spoken words open Camera -> Kitchen with Log a meal's Start
+    focused; the camera starts only from his tap."""
+    k = kit(browser, server_url, token)
+    try:
+        k.c.open()
+        got = k.page.evaluate(
+            "() => window.JarvisVoiceCommands.handle('Jarvis, log my meal', {source: 'voice', state: 'listening'})"
+        )
+        assert got["handled"] is True and got["id"] == "kitchen.meal"
+        assert "the camera starts only then" in got["result"]["say"]
+        k.page.locator("#p-camera .r9-pick").wait_for()
+        until(
+            k.page,
+            lambda: (
+                k.page.evaluate("document.activeElement && document.activeElement.dataset.coach")
+                == "dish"
+            ),
+            "Start focused",
+        )
+        assert not k.live() and k.writes() == []
+        typed = k.page.evaluate(
+            "() => window.JarvisVoiceCommands.handle('log my meal', {source: 'chat', state: 'listening'})"
+        )
+        assert typed["handled"] is False  # only spoken words are routed (R5 D12)
+        assert k.c.errors == []
     finally:
         k.c.close()
 

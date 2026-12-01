@@ -64,6 +64,7 @@ const nowS = () => Math.floor(Date.now() / 1000);
 const pad = (n) => String(n).padStart(2, '0');
 const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const pct = (x) => Math.round(Math.max(0, Math.min(1, Number(x) || 0)) * 100);
+const whole = (n) => Math.round(Math.max(0, Math.min(100, Number(n) || 0))); // I1: a tally's share is already a whole per cent (C's FillTally.level)
 
 // ---- shared pieces -------------------------------------------------------------------------------------------------------
 function status(K) { const p = K.mk('p', 'snote'); p.setAttribute('role', 'status'); return p; }
@@ -128,9 +129,10 @@ function failCard(K, words, cause, photo, ways) {
   return K.cantRead(Object.assign({}, words, { cause: cause || words.cause, photo, acts: ways }));
 }
 function looking(K, body) { const p = status(K); p.textContent = K.WORDS.looking; body.replaceChildren(p); }
-function kept(K, body, lines, again) { // after Save: what was kept, in words; the photos are gone
+function kept(K, body, lines, again, extra) { // after Save: what was kept, in words; the photos are gone
   const c = K.card('Kept', 'Saved'), more = K.button('Another', 'primary', again);
   lines.filter(Boolean).forEach((t, i) => c.append(K.mk('p', i ? 'sfine' : 'r8-lead', t)));
+  if (extra) c.append(...extra);
   c.append(K.acts(more, K.button(K.WORDS.back, '', K.back)));
   body.replaceChildren(c);
   more.focus();
@@ -223,18 +225,52 @@ function fillReading(F, c) { // a reading of one bottle: the photo, the look, th
     f.body.replaceChildren(failCard(K, WORDS.cantFill, cause, p, [K.button(K.WORDS.retake, 'primary', () => reading(c)), K.button(WORDS.again, '', setUp)]));
   }, home);
 }
+// I1 (C's note 4, row 250): the drink since his last reading of this bottle, on his tick, into R8's water log with Undo
+const GLASS_ML = 250, GLASSES_MAX = 8, UNDO_ID = /^wu_[0-9a-f]{12}$/; // C's glass: R8's water count counts glasses
+function glassesSince(st, slot, ml) {
+  return st.last && st.last.slot === slot ? Math.min(GLASSES_MAX, Math.max(0, Math.round((st.last.ml - ml) / GLASS_ML))) : 0;
+}
+const glassWords = (n) => n + (n === 1 ? ' glass' : ' glasses');
+async function addGlasses(K, n) { // POST /v1/kitchen/water once a glass: {ids (for Undo), error}
+  const ids = [];
+  try {
+    for (let i = 0; i < n; i += 1) { const v = await K.api('/v1/kitchen/water', { method: 'POST' }); if (v && UNDO_ID.test(String(v.undo))) ids.push(v.undo); }
+    return { ids, error: null };
+  } catch (e) { return { ids, error: e }; }
+}
+function undoGlasses(K, ids) { // the glasses just added, taken off again (once, within ten minutes)
+  const say = status(K), b = K.button('Undo', '', async () => {
+    b.disabled = true;
+    try { for (const id of ids) await K.api('/v1/kitchen/water/' + id, { method: 'DELETE' }); say.textContent = 'Taken off your water count again.'; } catch (e) { say.textContent = K.said(e); }
+  });
+  b.setAttribute('aria-label', 'Undo: take the ' + glassWords(ids.length) + ' off your water count');
+  return [K.acts(b), say];
+}
+function waterTick(K, st, c, typed, ml) { // "Add about n glasses to my water count": shown only when there is a drink since
+  const row = K.mk('label', 'hp-field r9-water'), box = K.mk('input', ''), words = K.mk('span', 'snote');
+  box.type = 'checkbox';
+  const paint = () => { const n = glassesSince(st, c.slot, typed.value() === null ? ml : typed.value()); words.textContent = 'Add about ' + glassWords(n) + ' to my water count'; row.hidden = n < 1; };
+  row.append(box, words);
+  typed.input.addEventListener('input', paint);
+  paint();
+  return { el: row, on: () => box.checked && !row.hidden };
+}
 function fillReadCard(F, c, res, p) {
   const { K, f, st } = F, forget = () => fillForget(F), reading = (x) => fillReading(F, x);
   const t = res.tally, ml = Math.round(Number(t.ml) || 0), size = Math.round(Number(c.ml) || 0), card = K.card('Fill level', String(c.name).slice(0, 30));
   const read = K.mk('div', 'r9-read'), right = K.mk('div', ''), typed = numField(K, WORDS.typeMl, null, 0, size || 5000), say = status(K);
-  right.append(K.big('About', ml, 'ml'), K.mk('p', 'sfine', WORDS.ofMl(size)), K.meter(pct(t.level), 'Left'), K.mk('p', 'sfine', WORDS.give));
+  right.append(K.big('About', ml, 'ml'), K.mk('p', 'sfine', WORDS.ofMl(size)), K.meter(whole(t.level), 'Left'), K.mk('p', 'sfine', WORDS.give));
   read.append(pic(K, p, 'Looked at'), right);
-  card.append(read, K.tiles([[pct(t.level) + ' %', 'Left'], [Math.max(0, size - ml) + ' ml', 'Gone'], [hhmm(new Date()), 'Seen']]), typed.el);
+  const water = waterTick(K, st, c, typed, ml);
+  let added = null; // the glasses are added once, even if keeping the reading has to be tried again
+  card.append(read, K.tiles([[whole(t.level) + ' %', 'Left'], [Math.max(0, size - ml) + ' ml', 'Gone'], [hhmm(new Date()), 'Seen']]), typed.el, water.el);
   const save = K.button('Save', 'primary', async () => {
-    const mine = typed.value();
+    const mine = typed.value(), amount = mine === null ? Number(t.ml) || 0 : mine;
     save.disabled = true;
-    const tally = Object.assign({}, t, { container: c.slot, ml: mine === null ? Number(t.ml) || 0 : mine, corrected: mine !== null, logged: false, refused: false }, span(t, st.started));
-    try { await K.keep('fill', tally); st.last = { slot: c.slot, ml: tally.ml }; forget(); kept(K, f.body, ['Kept: about ' + Math.round(tally.ml) + ' ml in ' + String(c.name).slice(0, 30) + '.', WORDS.fillKept], () => reading(c)); } catch (e) { say.textContent = K.said(e); save.disabled = false; }
+    if (!added) added = water.on() ? await addGlasses(K, glassesSince(st, c.slot, amount)) : { ids: [], error: null }; // his tick only
+    const tally = Object.assign({}, t, { container: c.slot, ml: amount, level: mine === null ? whole(t.level) : whole((100 * mine) / (size || 1)), corrected: mine !== null, logged: added.ids.length > 0, refused: false }, span(t, st.started));
+    const told = added.ids.length ? 'Added ' + glassWords(added.ids.length) + ' to your water count.' : added.error ? K.said(added.error) : '';
+    try { await K.keep('fill', tally); st.last = { slot: c.slot, ml: tally.ml }; forget(); kept(K, f.body, ['Kept: about ' + Math.round(tally.ml) + ' ml in ' + String(c.name).slice(0, 30) + '.', WORDS.fillKept, told], () => reading(c), added.ids.length ? undoGlasses(K, added.ids) : null); } catch (e) { say.textContent = K.said(e); save.disabled = false; }
   });
   card.append(K.acts(save, K.button(K.WORDS.retake, '', () => reading(c))), say);
   f.body.replaceChildren(card);

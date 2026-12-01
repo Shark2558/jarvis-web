@@ -112,9 +112,9 @@ def test_the_pane_asks_only_through_its_allow_list_and_the_photo_leaves_only_by_
 ):
     pane = _code(PANE)
     assert "const ASKS = /^\\/v1\\/(?:kitchen\\/[a-z]|" in pane  # every K.api(...) path passes it
-    assert (
-        pane.count("chat.raw(") == 1 and "'/v1/kitchen/ask?kind='" in pane
-    )  # the one send, the paid check
+    # the one send, the paid check: through R7's one picture door since I1 (counted like every picture)
+    assert pane.count("chat.raw(") == 0 and "'/v1/kitchen/ask?kind='" in pane
+    assert pane.count("d.kitchen(jpeg, { kind, token })") == 1
     for part in (MEAL, MEASURE):
         code = _code(part)
         assert ".raw(" not in code and "JarvisChat" not in code and "toBlob" not in code, part

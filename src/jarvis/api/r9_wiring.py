@@ -13,7 +13,8 @@ modules; this one only builds them on `app.state` and joins them to the rest.
   (over R11.1's `BrainEyes`; the brains, billing and No-AI are read late); B's
   `CheckedProductStore` (in place of the plain store), `PantryStock` over R11's `KitchenStore`
   and `ReceiptItems` (the governed path, so only with `audit`); R8's `CoachWaterLog` over the
-  nudges part's service for the fill level's glasses (row 250, I1's contract line on S7). R11's
+  nudges part's service for the fill level's glasses (row 250, I1's contract line on S7); A's
+  `PlateFile` (with D's `GroupKey`) for the plate guide on `GET /v1/kitchen/meals`. R11's
   kitchen and nudges parts are used when the helpers are on (the same document, the same
   nutrition data); without them the kitchen's own stores stand in and the water log is not built.
   None when `kitchen_vision_enabled` is off. Without a token key the stores answer "off".
@@ -24,10 +25,11 @@ modules; this one only builds them on `app.state` and joins them to the rest.
   Products you scanned). `r9_tools(app)`: the brain's `meals` (R1). `r9_tick_jobs(app)`: the meals'
   sweep past `coach_keep_days`.
 
-D's `GroupKey` is not wired: S7 holds no `FoodGroups` port and the phone carries its own copy of
-the key (`console-coach-basket.js`), so row 251 needs no route; a receipt-only basket mix would
-need a contract line (I1-NOTES.md, decisions). B's `StockLine` goes into R11's `KitchenBrief` in
-the kitchen part itself (`helpers/kitchen/part.py`). Nothing here makes a network call.
+D's `GroupKey` has no route of its own: S7 holds no `FoodGroups` port and the phone carries its
+own copy of the key (`console-coach-basket.js`), so row 251 needs none; a receipt-only basket mix
+would need a contract line (I1-NOTES.md, decisions). It serves `PlateFile` only. B's `StockLine`
+goes into R11's `KitchenBrief` in the kitchen part itself (`helpers/kitchen/part.py`). Nothing
+here makes a network call.
 """
 
 from __future__ import annotations
@@ -57,6 +59,8 @@ from jarvis.keyring import Keyring
 from jarvis.logging import get_logger
 from jarvis.meals.ask import DishAsk
 from jarvis.meals.dishes import DishLibrary, StarterList
+from jarvis.meals.groups import GroupKey
+from jarvis.meals.plate import PlateFile
 from jarvis.meals.privacy import meals_privacy
 from jarvis.meals.products import CheckedProductStore
 from jarvis.meals.service import MealService
@@ -157,6 +161,7 @@ def wire_r9(
         receipts=receipts,
         ask=_ask(app, s, starters),
         water=CoachWaterLog(nudges) if nudges is not None else None,
+        plate=PlateFile(starters=starters, foods=GroupKey()),
         ask_enabled=s.kitchen_ask_enabled,
         tz=tz,
         now=now,

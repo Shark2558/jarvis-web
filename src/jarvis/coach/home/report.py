@@ -10,6 +10,10 @@ name, so `from jarvis.coach.home.runtime import Tracker, clean_view, needles, ..
   coordinates just seen, which a report may never copy).
 - **One use case's bodies:** `_Use` (its states per body; `feed`), `_Body`, `Look` (what one frame
   gave: points, boxes and labels, never pixels) and `_Window` (a per-minute budget).
+- **R9.1 (S3): checks and regions.** `_Checks` (a use case that looks in checks: `CHECK_LOOKS`
+  looks, once or every `every_s` seconds), a kitchen session's `part` on its `_Use`, `measured`
+  (a measure engine's answer reduced to numbers in the asked regions) and `inside` (an object kept
+  only when its centre is in one of the asked regions: region-only looking, plan section 6).
 
 Kit-safe: the standard library and Pydantic only (the home kit's rule, `jarvis.home.kit`).
 """
@@ -23,10 +27,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from jarvis.coach.home import HomeUseCase
+from jarvis.coach.home import HomeUseCase, MeasureAsk
 from jarvis.coach.home.engines import BODIES_MAX
 from jarvis.coach.usecases import VIEW_KINDS, parse_tally
-from jarvis.home.ports import MAX_TALLY_KEYS, MAX_VIEW
+from jarvis.home.ports import MAX_TALLY_KEYS, MAX_VIEW, KitchenPart
 
 log = logging.getLogger(__name__)
 
@@ -37,6 +41,9 @@ TRACK_MAX = 63
 WORD_MAX = 120
 KEY_MAX = 32
 TORSO = (11, 12, 23, 24)
+CHECK_LOOKS = 3  # R9.1: a check is 3 looks (tiffin, lid clips, the batter's every 5 minutes)
+CHECK_GAP_S = 0.7  # seconds between a check's looks, unless the use case says (`check_gap_s`)
+MAX_NUMBERS = 16  # numbers in one measured value (the edges' 8-bin histogram fits)
 GEOMETRY = frozenset(
     {
         *("x", "y", "z", "w", "h", "width", "height", "left", "top", "right", "bottom"),
@@ -132,12 +139,15 @@ def _floats(obj: object) -> list[float]:
 
 
 def needles(
-    bodies: Sequence[Sequence[Mapping[str, float]]], things: Sequence[Mapping[str, Any]] = ()
+    bodies: Sequence[Sequence[Mapping[str, float]]],
+    things: Sequence[Mapping[str, Any]] = (),
+    regions: Sequence[Sequence[float]] = (),
 ) -> frozenset[float]:
-    """The bodies' x and y coordinates and the things' boxes that could only be copied, never
-    computed by chance (more than three decimals)."""
+    """The bodies' x and y coordinates, the things' boxes and (R9.1) the asked regions' boxes that
+    could only be copied, never computed by chance (more than three decimals)."""
     found = [v for b in bodies for p in b for v in (p["x"], p["y"])]
     found += [float(v) for t in things for v in dict(t.get("box") or {}).values()]
+    found += [float(v) for box in regions for v in box]
     return frozenset(v for v in found if isinstance(v, float) and round(v, 3) != v)
 
 
@@ -182,6 +192,32 @@ class _Body:
     tally_at: float
     view: tuple[dict[str, Any], ...] | None = None
     view_at: float = -math.inf
+    urgent_at: float = -math.inf  # R9.1: the last urgent view (a safety line) that went up
+
+
+@dataclass
+class _Checks:
+    """R9.1 (S3): a use case that looks in checks of `CHECK_LOOKS` looks `gap_s` apart; `every_s`
+    0 is one check (then its tally and the end), else a check that often (the stream is closed
+    between when nothing else looks). Times are the runtime's monotonic clock."""
+
+    every_s: float
+    gap_s: float
+    next_at: float
+    left: int = CHECK_LOOKS
+    began: float = 0.0
+
+    def looked(self, now: float) -> bool:
+        """One look taken; True when it ended a check (the next is scheduled, if any)."""
+        if self.left == CHECK_LOOKS:
+            self.began = now
+        self.left -= 1
+        if self.left > 0:
+            self.next_at = now + self.gap_s
+            return False
+        self.left = CHECK_LOOKS
+        self.next_at = self.began + self.every_s if self.every_s > 0 else math.inf
+        return True
 
 
 @dataclass
@@ -189,6 +225,9 @@ class _Use:
     id: str
     case: HomeUseCase
     states: dict[int, _Body] = field(default_factory=dict)
+    part: KitchenPart | None = None  # R9.1: its kitchen session (None: an R8 coach)
+    checks: _Checks | None = None  # R9.1: None = live (every look, at the use cases' rate)
+    done: bool = False  # R9.1: its one check ended; nothing more until a new session part
 
     @property
     def tasks(self) -> tuple[str, ...]:
@@ -244,6 +283,47 @@ class Look:
     bodies: tuple[tuple[int, str, tuple[dict[str, float], ...]], ...]  # (track, who, points)
     objects: tuple[dict[str, Any], ...] | None
     aspect: float | None = None  # R8 I1: the frame's width / height (never the frame)
+    measures: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)  # R9.1: use -> regions
+
+
+def _number(v: object) -> bool:
+    return isinstance(v, int | float) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def measured(raw: object, asks: Sequence[MeasureAsk]) -> dict[str, dict[str, Any]]:
+    """R9.1: a measure engine's answer as the use case gets it: only the asked regions, and in
+    each only short keys with a finite number, a flag or a few numbers (never an array of pixels,
+    which the engine must not return anyway)."""
+    names = {a.region for a in asks}
+    out: dict[str, dict[str, Any]] = {}
+    if not isinstance(raw, Mapping):
+        return out
+    for region, values in raw.items():
+        if region not in names or not isinstance(values, Mapping):
+            continue
+        keep: dict[str, Any] = {}
+        for k, v in values.items():
+            if not isinstance(k, str) or len(k) > KEY_MAX or str(k).lower() in GEOMETRY:
+                continue
+            if _number(v) or isinstance(v, bool):
+                keep[k] = v
+            elif isinstance(v, list | tuple) and len(v) <= MAX_NUMBERS and all(map(_number, v)):
+                keep[k] = [float(x) for x in v]
+        out[str(region)] = keep
+    return out
+
+
+def inside(thing: Mapping[str, Any], asks: Sequence[MeasureAsk]) -> bool:
+    """R9.1: the object's box centre is inside one of the asked regions (region-only looking)."""
+    box = thing.get("box") if isinstance(thing, Mapping) else None
+    if not isinstance(box, Mapping):
+        return False
+    try:
+        cx = float(box["x"]) + float(box["w"]) / 2
+        cy = float(box["y"]) + float(box["h"]) / 2
+    except (KeyError, TypeError, ValueError):
+        return False
+    return any(x <= cx <= x + w and y <= cy <= y + h for x, y, w, h in (a.box for a in asks))
 
 
 class _Window:
@@ -266,6 +346,8 @@ class _Window:
 
 
 __all__ = [
+    "CHECK_GAP_S",
+    "CHECK_LOOKS",
     "GEOMETRY",
     "KEY_MAX",
     "LOST_S",
@@ -278,5 +360,7 @@ __all__ = [
     "Tracker",
     "clean_tally",
     "clean_view",
+    "inside",
+    "measured",
     "needles",
 ]

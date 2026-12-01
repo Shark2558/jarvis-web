@@ -50,7 +50,21 @@ R8 I1 (the join, C's and the coordinator's asks):
   before; a parked state that stays away longer ends with its tally.
 
 R9.1 I0 (S3, docs/plans/r9-1-kitchen-camera.md 4.3): the tracks, the report checks and the
-per-body bookkeeping moved to `report.py` unchanged; their names are re-exported here.
+per-body bookkeeping moved to `report.py` unchanged; their names are re-exported here. Then the
+kitchen camera's needs (one runtime per home camera; the kitchen's has no pose and no faces):
+- **Engines by need.** It waits only for the engines the wanted use cases need: pose for a pose
+  coach, `measure` (`MeasureEngine`, builder F) for a measure coach; `objects` is never waited for.
+- **His sessions only.** A kitchen coach runs only with its session (`CoachState.kitchen`, D6) and
+  until the session's `until`; its Results carry `setup` (the session and the laptop's set-up for
+  its slot, `setup_of`) and, without pose, `who` "me" (so are its tallies: never a guest).
+- **Regions.** Before a look a measure coach's `measure_asks(state, setup)` (checked, at most
+  `MAX_ASKS`) go to the measure engine with the frame; the coach gets {"regions": numbers}; an
+  object outside its asked regions is dropped in the same step; the regions' boxes are needles.
+- **Checks.** `once`: `CHECK_LOOKS` looks `CHECK_GAP_S` apart, then its tally and the end;
+  `every_s`: a check that often, the stream closed between when nothing else looks (views and
+  tallies still kept up from the state); `tally_every_s` and `view_every_s` are the coach's own.
+- **Urgent views.** A view holding a safety line (`kitchen_words.SAFETY_LINES`) goes up at once,
+  outside the view pacing, at most one in `URGENT_EVERY_S`.
 """
 
 from __future__ import annotations
@@ -66,7 +80,15 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from jarvis.coach.home import HOME_USE_CASES, REGISTRY, HomeUseCase
+from jarvis.coach.home import (
+    HOME_USE_CASES,
+    KITCHEN_HOME_USES,
+    MAX_ASKS,
+    REGISTRY,
+    HomeUseCase,
+    MeasureAsk,
+    MeasureEngine,
+)
 from jarvis.coach.home.engines import (
     READY,
     Frame,
@@ -77,24 +99,30 @@ from jarvis.coach.home.engines import (
     quality_of,
 )
 from jarvis.coach.home.identify import Identifier, NoOne
+from jarvis.coach.home.kitchen_words import is_safety
 
 # R9.1 I0 (S3): moved to report.py unchanged; re-exported here so every import keeps working
 from jarvis.coach.home.report import (
+    CHECK_GAP_S,
+    CHECK_LOOKS,
     GEOMETRY,
     LOST_S,
     TRACK_MAX,
     Look,
     Tracker,
     _Body,
+    _Checks,
     _floats,
     _Use,
     _Window,
     clean_tally,
     clean_view,
+    inside,
+    measured,
     needles,
 )
 from jarvis.coach.usecases import BY_ID
-from jarvis.home.ports import CoachReport, CoachState, HomeVisionPart
+from jarvis.home.ports import CoachReport, CoachState, HomeVisionPart, KitchenPart
 
 log = logging.getLogger(__name__)
 
@@ -112,7 +140,41 @@ AWAY_VIEW: dict[str, Any] = {"kind": "paused", "why": "Not in view."}  # a parke
 WHO_RETRY_S = 5.0  # an unknown body's face is looked at again this often
 WHO_RECHECK_S = 60.0  # a named body's, this often
 ONE = 0  # the state key of a use case that asked for no pose (none of R8's home ones)
+URGENT_EVERY_S = 10.0  # R9.1: at most one urgent view (a safety line) in this long, per body
+OPEN_WAIT_S = 10.0  # R9.1: a check further off than this: the stream is closed until it is due
+NO_MEASURE = "the laptop's measure is not installed: update the home kit"
+NO_POSE = "this camera has no pose model"
 Sink = Callable[[CoachReport], Awaitable[bool]]
+SetupOf = Callable[[KitchenPart], Mapping[str, Any] | None]  # the laptop's set-up for a slot
+
+
+def _num(case: object, name: str, default: float) -> float:
+    """A use case's optional numeric hook (a positive finite number), else `default`."""
+    v = getattr(case, name, None)
+    ok = isinstance(v, int | float) and not isinstance(v, bool) and 0 < v < float("inf")
+    return float(v) if ok else default  # type: ignore[arg-type]
+
+
+def _urgent(view: tuple[dict[str, Any], ...]) -> bool:
+    return any(is_safety(v) for w in view for v in w.values())
+
+
+def _checks(case: object, part: KitchenPart | None, now: float) -> _Checks | None:
+    """How a use case looks: live (None), one check, or a check every `every_s` (its session's
+    `once` and `every_s` win over the case's own)."""
+    once = bool(part.once) if part is not None and part.once else bool(getattr(case, "once", 0))
+    every = float(part.every_s) if part is not None and part.every_s else _num(case, "every_s", 0)
+    if not once and every <= 0:
+        return None
+    gap = _num(case, "check_gap_s", CHECK_GAP_S)
+    return _Checks(every_s=0.0 if once else every, gap_s=gap, next_at=now)
+
+
+def _restarts(old: KitchenPart | None, new: KitchenPart | None) -> bool:
+    """A new session for a running kitchen coach: another slot, or a new check."""
+    if old is None or new is None or old == new:
+        return False
+    return old.slot != new.slot or new.once
 
 
 def new_session() -> str:
@@ -127,10 +189,12 @@ class HomeRuntime:
         self,
         camera: str,
         source: FrameSource,
-        pose: PoseEngine,
+        pose: PoseEngine | None,
         sink: Sink,
         *,
         objects: ObjectEngine | None = None,
+        measure: MeasureEngine | None = None,  # R9.1 (S3): the laptop's measure (builder F)
+        setup_of: SetupOf | None = None,  # R9.1 (S3): the laptop's set-ups (builder F's store)
         identifier: Identifier | None = None,
         registry: Mapping[str, Callable[[], HomeUseCase]] | None = None,
         wall: Callable[[], float] = time.time,
@@ -146,6 +210,8 @@ class HomeRuntime:
         self._source = source
         self._pose = pose
         self._objects = objects
+        self._measure = measure
+        self._setup_of = setup_of
         self._who_of = identifier or NoOne()
         self._registry = REGISTRY if registry is None else registry
         self._sink = sink
@@ -191,7 +257,14 @@ class HomeRuntime:
         return tuple(
             u for u in asked
             if u in HOME_USE_CASES and u in self._registry and BY_ID[u].source == "home"
+            and (u not in KITCHEN_HOME_USES or self._session_of(u) is not None)
         )  # fmt: skip
+
+    def _session_of(self, use: str) -> KitchenPart | None:
+        """R9.1: his running session of a kitchen coach (D6), until its end; else None."""
+        coach = self._coach
+        part = next((k for k in coach.kitchen if k.use == use), None) if coach else None
+        return part if part is not None and self._wall() < part.until else None
 
     def _picks(self, who: str) -> bool:
         coach = self._coach
@@ -213,12 +286,13 @@ class HomeRuntime:
         while self._looks and now - self._looks[0] >= 60.0:
             self._looks.popleft()
         if not self._looking:
-            return HomeVisionPart(running=False, uses=self.wanted()[:4])
+            return HomeVisionPart(running=False, uses=self.wanted()[:4], camera=self.camera)
         return HomeVisionPart(
             running=True,
-            model=self._pose.model,
+            model=self._pose.model if self._pose is not None else None,
             fps=round(min(60.0, len(self._looks) / 60.0), 2),
             uses=self.wanted()[:4],
+            camera=self.camera,
         )
 
     # ---- running -------------------------------------------------------------------------------
@@ -241,6 +315,12 @@ class HomeRuntime:
             await self._close_stream()
             await self._pause(self._idle_s)
             return
+        wait = self._wait_s(self._mono())
+        if wait is None or wait > OPEN_WAIT_S:  # R9.1: a check done, or the next one far off
+            await self._close_stream()
+            await self._keep_up(self._wall())
+            await self._pause(self._idle_s if wait is None else min(wait, self._idle_s))
+            return
         if not await self._ready():
             await self._close_stream()
             await self._pause(self._retry_s)
@@ -249,7 +329,7 @@ class HomeRuntime:
         if not self.wanted():  # "cameras off" came while the models were made ready
             return
         try:
-            frame = await self._call(self._source.read, self._next_at, self._stop)
+            frame = await self._call(self._source.read, self._mono() + wait, self._stop)
         except Exception as exc:  # noqa: BLE001 - SourceDown, or the decoder's own fault
             down = str(exc) if isinstance(exc, SourceDown) else "unreadable"
             self.why = f"the home camera's stream: {down}"
@@ -259,16 +339,89 @@ class HomeRuntime:
             return
         if frame is None or not self.wanted():
             return  # stopped, or switched off while the frame was read: it is not looked at
+        due = self._due(self._mono())
+        asks = self._asks(due)
         try:
-            look = await self._call(self._look, frame)
+            look = await self._call(self._look, frame, asks, due)
         except Exception as exc:  # noqa: BLE001 - one frame the models couldn't look at
             log.info("a frame could not be looked at", extra={"error": type(exc).__name__})
             return
         finally:
             del frame  # the only picture: gone before anything is reported
-        await self._use(look)
-        gap = max(1.0 / self._rate(), 2.0 * look.ms / 1000.0)
-        self._next_at = self._mono() + gap
+        await self._use(look, due, asks)
+        await self._after(due, look)
+
+    # ---- R9.1: live coaches and checks ---------------------------------------------------------
+
+    def _live(self) -> list[_Use]:
+        return [u for u in self._uses.values() if u.checks is None and not u.done]
+
+    def _wait_s(self, now: float) -> float | None:
+        """Seconds until the next look any coach wants (0: now); None when none wants one."""
+        times = [self._next_at] if self._live() else []
+        times += [u.checks.next_at for u in self._uses.values() if u.checks and not u.done]
+        return max(0.0, min(times) - now) if times else None
+
+    def _due(self, now: float) -> list[_Use]:
+        """The coaches that take this look: the live ones at their rate, a check at its turn."""
+        live = self._live() if self._next_at <= now + 1e-6 else []
+        return live + [
+            u for u in self._uses.values()
+            if u.checks is not None and not u.done and u.checks.next_at <= now + 1e-6
+        ]  # fmt: skip
+
+    def _setup(self, use: _Use) -> dict[str, Any] | None:
+        """A kitchen session's `setup`: the session (numbers), the laptop's set-up for its slot."""
+        if use.part is None:
+            return None
+        slot: Mapping[str, Any] | None = None
+        if self._setup_of is not None:
+            try:
+                slot = self._setup_of(use.part)
+            except Exception as exc:  # noqa: BLE001 - no set-up is "not set up", never a crash
+                log.info("a kitchen set-up could not be read", extra={"error": type(exc).__name__})
+        return {"session": use.part.model_dump(mode="json"), "slot": slot}
+
+    def _asks(self, due: list[_Use]) -> dict[str, tuple[MeasureAsk, ...]]:
+        """Each due measure coach's regions for this look (`measure_asks(state, setup)`)."""
+        out: dict[str, tuple[MeasureAsk, ...]] = {}
+        for use in due:
+            ask = getattr(use.case, "measure_asks", None)
+            if "measure" not in use.tasks or "pose" in use.tasks or not callable(ask):
+                continue
+            body = use.states.get(ONE)
+            try:
+                raw = list(ask(body.state if body else None, self._setup(use)))
+            except Exception as exc:  # noqa: BLE001
+                log.info("a home use case failed", extra={"use": use.id,
+                         "error": type(exc).__name__})  # fmt: skip
+                raw = []
+            out[use.id] = tuple(a for a in raw if isinstance(a, MeasureAsk) and a.ok())[:MAX_ASKS]
+        return out
+
+    async def _after(self, due: list[_Use], look: Look) -> None:
+        now = self._mono()
+        if any(u.checks is None for u in due):
+            gap = max(1.0 / self._rate(), 2.0 * look.ms / 1000.0)
+            self._next_at = now + gap
+        for use in due:
+            if use.checks is not None and use.checks.looked(now) and use.checks.every_s <= 0:
+                await self._end_all(use)  # one check: its tally, and the end
+                use.done = True
+                self._forget(use.id)
+
+    async def _keep_up(self, now: float) -> None:
+        """Views and tallies kept up from the coaches' states while the stream is closed."""
+        for use in self._uses.values():
+            for key, body in list(use.states.items()):
+                await self._report(use, key, body, now)
+
+    def _forget(self, use: str) -> None:
+        if self._measure is not None:
+            try:
+                self._measure.forget(use)
+            except Exception:  # noqa: BLE001
+                log.info("measure could not forget a session", extra={"use": use})
 
     async def _call(self, fn: Callable[..., Any], *args: Any) -> Any:
         """Blocking work on a worker thread; on cancel, the thread is told to stop and awaited
@@ -289,10 +442,16 @@ class HomeRuntime:
             pass
 
     async def _ready(self) -> bool:
-        why = await self._call(self._pose.status)
-        if why != READY:
-            self.why = why
-            return False
+        """R9.1: only the engines the wanted coaches need (a kitchen camera has no pose)."""
+        needs = {t for u in self._uses.values() if not u.done for t in u.tasks}
+        engines = (("pose", self._pose, NO_POSE), ("measure", self._measure, NO_MEASURE))
+        for task, engine, missing in engines:
+            if task not in needs:
+                continue
+            why = missing if engine is None else await self._call(engine.status)
+            if why != READY:
+                self.why = why
+                return False
         if not self._open:
             try:
                 await self._call(self._source.open)
@@ -309,9 +468,9 @@ class HomeRuntime:
             await asyncio.wait({self._inflight}, timeout=10.0)
         if self._open or self._looking:
             self._source.close()
-            self._pose.close()
-            if self._objects is not None:
-                self._objects.close()
+            for engine in (self._pose, self._objects, self._measure):
+                if engine is not None:
+                    engine.close()  # measure: every signature dropped (plan 4.4)
         self._open = self._looking = False
 
     async def _wind_down(self) -> None:
@@ -325,17 +484,28 @@ class HomeRuntime:
     async def _sync(self, wanted: tuple[str, ...]) -> None:
         for uid in [u for u in self._uses if u not in wanted]:
             await self._end_all(self._uses.pop(uid))
+            self._forget(uid)
         for uid in wanted:
-            if uid not in self._uses:
-                try:
-                    self._uses[uid] = _Use(uid, self._registry[uid]())
-                except Exception as exc:  # noqa: BLE001
-                    log.info("a home use case could not start", extra={"use": uid,
-                             "error": type(exc).__name__})  # fmt: skip
+            part = self._session_of(uid) if uid in KITCHEN_HOME_USES else None
+            use = self._uses.get(uid)
+            if use is not None and _restarts(use.part, part):
+                await self._end_all(self._uses.pop(uid))  # R9.1: a new check, or another slot
+                self._forget(uid)
+                use = None
+            if use is not None:
+                use.part = part  # R9.1: "Keep watching" moves `until` on, the state goes on
+                continue
+            try:
+                case = self._registry[uid]()
+                checks = _checks(case, part, self._mono())
+                self._uses[uid] = _Use(uid, case, part=part, checks=checks)
+            except Exception as exc:  # noqa: BLE001
+                log.info("a home use case could not start", extra={"use": uid,
+                         "error": type(exc).__name__})  # fmt: skip
 
     def _rate(self) -> float:
-        rates = [BY_ID[u.id].rate for u in self._uses.values()]
-        for use in self._uses.values():
+        rates = [BY_ID[u.id].rate for u in self._live()]
+        for use in self._live():
             hint = getattr(use.case, "wanted_rate", None)  # R8 I1: C's hook name
             if not callable(hint):
                 continue
@@ -348,11 +518,18 @@ class HomeRuntime:
                     rates.append(float(asked))
         return max(0.2, min(LIVE_MAX_FPS, max(rates, default=1.0)))
 
-    def _look(self, frame: Frame) -> Look:
-        """On the worker thread: the only code that touches the frame."""
+    def _look(
+        self,
+        frame: Frame,
+        asks: Mapping[str, tuple[MeasureAsk, ...]] | None = None,
+        due: Sequence[_Use] | None = None,
+    ) -> Look:
+        """On the worker thread: the only code that touches the frame (R9.1: and `measure`, in
+        the asked regions only)."""
         start = time.perf_counter()
-        wants = {t for u in self._uses.values() for t in u.tasks}
-        raw = self._pose.bodies(frame) if "pose" in wants else []
+        wants = {t for u in (self._uses.values() if due is None else due) for t in u.tasks}
+        pose = self._pose if "pose" in wants else None
+        raw = pose.bodies(frame) if pose is not None else []
         tracks = self._tracker.assign(raw, frame.at)
         live = self._tracker.live()
         self._who = {t: v for t, v in self._who.items() if t in live}
@@ -363,10 +540,17 @@ class HomeRuntime:
         things: tuple[dict[str, Any], ...] | None = None
         if "objects" in wants and self._objects is not None and self._objects.status() == READY:
             things = tuple(self._objects.objects(frame))
+        measures: dict[str, dict[str, dict[str, Any]]] = {}
+        for uid, regions in (asks or {}).items():
+            if regions and self._measure is not None:
+                try:
+                    measures[uid] = measured(self._measure.measure(frame, regions, uid), regions)
+                except Exception as exc:  # noqa: BLE001 - one coach's regions, not the look
+                    log.info("measure failed", extra={"use": uid, "error": type(exc).__name__})
         quality = quality_of(frame)
         ms = int((time.perf_counter() - start) * 1000)
         aspect = frame.width / frame.height if frame.width > 0 and frame.height > 0 else None
-        return Look(frame.at, ms, quality, bodies, things, aspect)
+        return Look(frame.at, ms, quality, bodies, things, aspect, measures)
 
     def _name(self, frame: Frame, track: int, points: Sequence[Mapping[str, float]],
               n: int) -> str:  # fmt: skip
@@ -385,34 +569,51 @@ class HomeRuntime:
             self._who[track] = (face, alone, frame.at)
         return self._as_who(face, alone)
 
-    async def _use(self, look: Look) -> None:
+    async def _use(self, look: Look, due: Sequence[_Use] | None = None,
+                   asks: Mapping[str, tuple[MeasureAsk, ...]] | None = None) -> None:  # fmt: skip
         now = look.at
+        asks = asks or {}
         self._looks.append(self._mono())
-        self._needles = needles([pts for _, _, pts in look.bodies], look.objects or ())
+        regions = [a.box for r in asks.values() for a in r]
+        self._needles = needles([pts for _, _, pts in look.bodies], look.objects or (), regions)
         base = {"at": int(now), "ms": look.ms, "device": "home", "ok": True,
                 "quality": look.quality, "aspect": look.aspect}  # fmt: skip
         picked = [(t, w, p) for t, w, p in look.bodies if self._picks(w)]
-        for use in self._uses.values():
+        for use in self._uses.values() if due is None else due:
             if "pose" in use.tasks:
                 for track, who, points in picked:
                     pose = {**base, "task": "pose", "v": 2, "data": {"points": list(points)},
                             "track": track, "who": who}  # fmt: skip
                     use.feed(track, pose, who, now)
-            if look.objects is not None and "objects" in use.tasks:
-                things = {**base, "task": "objects", "v": 1,
-                          "data": {"objects": list(look.objects)}}  # fmt: skip
-                keys = list(use.states) if "pose" in use.tasks else [ONE]
-                for key in keys:
-                    body = use.states.get(key)
-                    use.feed(key, things, body.who if body else "", now,
-                             seen="pose" not in use.tasks)  # fmt: skip
+            self._feed_rest(use, look, base, asks.get(use.id, ()))
         for use in self._uses.values():
             for key, body in list(use.states.items()):
-                away = now - body.seen > LOST_S
+                away = "pose" in use.tasks and now - body.seen > LOST_S
                 if away and not self._parks(use, body, now):
                     await self._end(use, key)
                     continue
                 await self._report(use, key, body, now, quiet=away)
+
+    def _feed_rest(self, use: _Use, look: Look, base: Mapping[str, Any],
+                   asks: Sequence[MeasureAsk]) -> None:  # fmt: skip
+        """Objects (R8) and the regions' numbers (R9.1) into a use case's states. R9.1: without
+        pose a coach follows no one, so its Results are his ("me"), in its one state; a kitchen
+        session's carry `setup`, and only the objects inside its asked regions (dropped here)."""
+        now, posed = look.at, "pose" in use.tasks
+        extra: dict[str, Any] = {} if posed else {"who": "me"}
+        if use.part is not None:
+            extra["setup"] = self._setup(use)
+        if look.objects is not None and "objects" in use.tasks:
+            found = [t for t in look.objects if use.part is None or inside(t, asks)]
+            things = {**base, "task": "objects", "v": 1, "data": {"objects": found}, **extra}
+            for key in list(use.states) if posed else [ONE]:
+                body = use.states.get(key)
+                use.feed(key, things, body.who if body else ("" if posed else "me"), now,
+                         seen=not posed)  # fmt: skip
+        if "measure" in use.tasks and not posed:
+            regions = dict(look.measures.get(use.id, {}))
+            got = {**base, "task": "measure", "v": 1, "data": {"regions": regions}, **extra}
+            use.feed(ONE, got, "me", now)
 
     def _parks(self, use: _Use, body: _Body, now: float) -> bool:
         """R8 I1: an all-day coach keeps a known body's state while it is out of view."""
@@ -428,12 +629,15 @@ class HomeRuntime:
 
     async def _report(self, use: _Use, key: int, body: _Body, now: float, *,
                       quiet: bool = False) -> None:  # fmt: skip
-        """Its 15-minute tally (an all-day coach) and its view; `quiet`: out of view (parked), so
-        no view goes up but its tally's, which says so."""
+        """Its 15-minute tally (an all-day coach; R9.1: or its own `tally_every_s`) and its view;
+        `quiet`: out of view (parked), so no view goes up but its tally's, which says so. R9.1: an
+        urgent view (a safety line) goes up at once, at most one in `URGENT_EVERY_S`; a coach's
+        own `view_every_s` refreshes its view."""
         out = self._summary(use, body)
         if quiet:
             out = {**out, "view": [dict(AWAY_VIEW)]}
-        if use.id in ALL_DAY and now - body.tally_at >= TALLY_EVERY_S:
+        every = TALLY_EVERY_S if use.id in ALL_DAY else _num(use.case, "tally_every_s", 0.0)
+        if every > 0 and now - body.tally_at >= every:
             body.tally_at = now
             if await self._send(use, key, body, out, now, with_tally=True):
                 kept = getattr(use.case, "kept", None)
@@ -446,8 +650,14 @@ class HomeRuntime:
         if quiet:
             return  # out of view: the pane says "Not in view" once the last view ages out
         view = clean_view(out.get("view"))
+        if view is not None and _urgent(view):
+            if now - body.urgent_at >= URGENT_EVERY_S:
+                body.urgent_at = now
+                await self._send(use, key, body, out, now, with_tally=False)
+            return
         changed = view is not None and view != body.view
-        due = now - body.view_at >= (VIEW_EVERY_S if changed else VIEW_REFRESH_S)
+        refresh = max(VIEW_EVERY_S, _num(use.case, "view_every_s", VIEW_REFRESH_S))
+        due = now - body.view_at >= (VIEW_EVERY_S if changed else refresh)
         if due and self._views.take(self._mono()):
             await self._send(use, key, body, out, now, with_tally=False)
 
@@ -505,6 +715,10 @@ class HomeRuntime:
 
 __all__ = [
     "ALL_DAY",
+    "CHECK_GAP_S",
+    "CHECK_LOOKS",
+    "NO_MEASURE",
+    "URGENT_EVERY_S",
     "GEOMETRY",
     "LIVE_MAX_FPS",
     "AWAY_KEEP_S",

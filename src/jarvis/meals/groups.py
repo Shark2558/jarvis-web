@@ -76,9 +76,9 @@ KEY: Mapping[str, tuple[str, ...]] = MappingProxyType(
             "cornflakes,dalia,dosa batter,finger millet,flattened rice,flour,foxtail millet,"
             "idiyappam,idli batter,idli rava,jowar,kodo millet,kulcha,little millet,macaroni,maida,"
             "maize,matta rice,millet,muesli,muri,murmura,naan,noodle,oat,paratha,pasta,pav,"
-            "pearl millet,poha,puffed rice,puttu podi,quinoa,ragi,ragi flour,rava,raw rice,red rice,"
-            "rice,rice flour,roti,rusk,semiya,semolina,sevai,sona masoori,sooji,sorghum,spaghetti,"
-            "suji,vermicelli,wheat,wheat flour"
+            "pearl millet,poha,puffed rice,puttu podi,quinoa,ragi,ragi flour,rava,raw rice,"
+            "red rice,rice,rice flour,roti,rusk,semiya,semolina,sevai,sona masoori,sooji,sorghum,"
+            "spaghetti,suji,vermicelli,wheat,wheat flour"
         ),
         "pulses_meat": _words(
             "anchovy,arhar,beef,bengal gram,besan,black eyed pea,black gram,chana,chana dal,"
@@ -107,9 +107,9 @@ KEY: Mapping[str, tuple[str, ...]] = MappingProxyType(
             "chocolate,cinnamon,cleaner,clove,cocoa,coconut water,coffee,coffee bean,cola,"
             "condensed milk,cookie,cookies,coriander powder,cumin,cumin seed,curry powder,"
             "custard powder,detergent,dishwash,donut,doughnut,elaichi,fennel,fennel seed,"
-            "fenugreek,foil,garam masala,green tea,gur,hing,honey,hot dog,ice cream,incense,jaggery,"
-            "jam,jeera,juice,kasundi,ketchup,kokum,masala,mineral water,mithai,mixture,mustard,"
-            "mustard seed,namkeen,papad,pastry,pepper,pickle,pizza,popcorn,rock salt,salt,"
+            "fenugreek,foil,garam masala,green tea,gur,hing,honey,hot dog,ice cream,incense,"
+            "jaggery,jam,jeera,juice,kasundi,ketchup,kokum,masala,mineral water,mithai,mixture,"
+            "mustard,mustard seed,namkeen,papad,pastry,pepper,pickle,pizza,popcorn,rock salt,salt,"
             "sandwich,sauce,saunf,shampoo,soap,soda,soft drink,spice,squash,sugar,sweet,syrup,"
             "tamarind,tea,tissue,toothpaste,turmeric,vinegar,water,yeast"
         ),

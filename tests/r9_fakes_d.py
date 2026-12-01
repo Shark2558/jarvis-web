@@ -158,9 +158,12 @@ BASKET_TRUTH: dict[str, Any] = {
 # jar fixtures: a label's OCR text, its main words (what must be said), and how it is read
 JAR_LABELS: tuple[dict[str, Any], ...] = (
     {"text": "TOOR DAL\nUnpolished\nNet Wt 1 kg\nMRP Rs 165.00", "main": "Toor Dal"},
-    {"text": "SPICE HUT\nTurmeric Powder\nNet Wt 200 g\nBest before 12 months", "main": "Turmeric Powder"},
-    {"text": "GOLDEN\nHARVEST\nSona Masoori Rice\nPacked on 01/11/2026", "main": "Sona Masoori Rice"},
-    {"text": "Ingredients: sugar, cocoa\nMANGO PICKLE\nFSSAI Lic No 10014011000123", "main": "Mango Pickle"},
+    {"text": "SPICE HUT\nTurmeric Powder\nNet Wt 200 g\nBest before 12 months",
+     "main": "Turmeric Powder"},
+    {"text": "GOLDEN\nHARVEST\nSona Masoori Rice\nPacked on 01/11/2026",
+     "main": "Sona Masoori Rice"},
+    {"text": "Ingredients: sugar, cocoa\nMANGO PICKLE\nFSSAI Lic No 10014011000123",
+     "main": "Mango Pickle"},
     {"text": "~~ | ::\nGARAM MASALA\nMfd by Hill Spices", "main": "Garam Masala"},
     {"text": "Ghee\n500 ml", "main": "Ghee"},
 )  # fmt: skip

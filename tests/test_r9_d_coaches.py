@@ -25,7 +25,6 @@ from r9_fakes_d import (
     JAR_LABELS,
     JAR_NOISE,
     OATS,
-    STEP_S,
     UNKNOWN_LINES,
     basket,
     codes,
@@ -83,7 +82,7 @@ def _marked(js: str, name: str) -> Any:
     return json.loads(m.group(1))
 
 
-# ==== row 251 · the server's key: item -> food group ===============================================
+# ==== row 251 · the server's key: item -> food group ==============================================
 @pytest.mark.parametrize(("line", "group"), GROCERY_LINES)
 def test_every_grocery_line_maps_to_its_food_group(line: str, group: str | None) -> None:
     key = G.GroupKey()
@@ -157,7 +156,7 @@ def test_the_keys_words_and_labels_pass_the_kitchen_scan() -> None:
     assert scan(lines) == []
 
 
-# ==== row 251 · the console's copy of the key ======================================================
+# ==== row 251 · the console's copy of the key =====================================================
 def test_the_consoles_key_is_the_servers() -> None:
     js = _read(BASKET_JS)
     assert {g: tuple(p) for g, p in _marked(js, "GROUPKEY").items()} == dict(G.KEY)
@@ -170,7 +169,8 @@ def test_the_console_groups_every_line_as_the_server_does() -> None:
     phrases = [p for ps in G.KEY.values() for p in ps]
     lines = [*(ln for ln, _ in GROCERY_LINES), *UNKNOWN_LINES, *phrases,
              *(p + "s" for p in phrases), *(p.upper() + " 500 g" for p in phrases[::7]),
-             "Masala Dosa Batter", "Fish Curry Masala", "Banana Chips", "Ginger Garlic Paste"]  # fmt: skip
+             "Masala Dosa Batter", "Fish Curry Masala", "Banana Chips",
+             "Ginger Garlic Paste"]  # fmt: skip
     key = G.GroupKey()
     got = groups_js(lines)
     assert [g["line"] for g in got] == lines
@@ -226,7 +226,9 @@ def test_his_ticks_and_group_changes_always_win_and_are_counted() -> None:
     setup = {"products": [OATS], "items": ["Glitter Pens 10 pcs"]}
     first = basket([dict(s, setup=setup) for s in BASKET_PHOTO])
     assert first["tally"]["corrected"] == 0
-    out = basket([*(dict(s, setup=setup) for s in BASKET_PHOTO), codes(setup={**setup, "edits": edits})])
+    out = basket(
+        [*(dict(s, setup=setup) for s in BASKET_PHOTO), codes(setup={**setup, "edits": edits})]
+    )
     items = _items(out)
     assert items["carrot"]["ticked"] is False and items["carrot"]["ok"] is False
     assert items["toned milk"]["group"] == "other" and not items["toned milk"]["ask"]
@@ -259,7 +261,11 @@ def test_shares_are_by_weight_when_every_item_says_its_grams() -> None:
     assert _widget(out["view"], "line")["text"] == "By weight: about 1000 g."
     edits = {**setup, "edits": [{"name": "Toor dal", "grams": 1000}]}
     more = basket([codes(oats["barcode"], GHEE["barcode"], setup=edits)])
-    assert (more["tally"]["cereals"], more["tally"]["fats"], more["tally"]["pulses_meat"]) == (25, 25, 50)
+    assert (more["tally"]["cereals"], more["tally"]["fats"], more["tally"]["pulses_meat"]) == (
+        25,
+        25,
+        50,
+    )
     mixed = basket([codes(oats["barcode"], setup=setup), text("Toor dal", setup=setup)])
     assert _widget(mixed["view"], "line")["text"] == "By count: 2 items."  # one without grams
 
@@ -283,7 +289,9 @@ def test_the_basket_takes_only_its_tasks_and_survives_odd_setup() -> None:
         {"items": ["Toor dal"] * 3000},
     ]
     for setup in odd:
-        out = basket([codes("1", setup=setup), {"task": "pose", "data": {"points": []}, "setup": setup}])
+        out = basket(
+            [codes("1", setup=setup), {"task": "pose", "data": {"points": []}, "setup": setup}]
+        )
         assert out["tally"] is None or parse_tally("basket", out["tally"]) is not None
     alien = basket([{"task": "pose", "data": {"text": "Toor dal"}, "setup": {"items": ["Rice"]}}])
     assert alien["tally"] is None  # a task it never asked for tells it nothing
@@ -295,7 +303,12 @@ def test_the_basket_takes_only_its_tasks_and_survives_odd_setup() -> None:
 
 def test_basket_views_hold_only_the_fixed_widgets_and_say_nothing_medical() -> None:
     runs = [
-        basket([dict(s, setup={"products": [OATS], "items": list(UNKNOWN_LINES)}) for s in BASKET_PHOTO]),
+        basket(
+            [
+                dict(s, setup={"products": [OATS], "items": list(UNKNOWN_LINES)})
+                for s in BASKET_PHOTO
+            ]
+        ),
         basket([codes(setup={"items": [ln for ln, _ in GROCERY_LINES]})]),
         basket([]),
     ]
@@ -384,12 +397,14 @@ def test_the_jar_keeps_nothing_and_shows_its_stop() -> None:
     for view in out["views"] + [out["view"]]:
         assert all(w["kind"] in VIEW_KINDS for w in view) and len(view) <= 8
         texts = _texts(view)
-        assert any("stop looking" in t for t in texts) and any("Nothing is kept" in t for t in texts)
+        assert any("stop looking" in t for t in texts) and any(
+            "Nothing is kept" in t for t in texts
+        )
         assert scan(t for t in texts if not t.startswith("The label says")) == []
     assert max(out["widgets"]) <= 8
 
 
-# ==== both · the guard and the house rules =========================================================
+# ==== both · the guard and the house rules ========================================================
 @pytest.mark.parametrize("name", [BASKET_JS, JAR_JS])
 def test_both_modules_pass_the_guard_and_the_house_rules(name: str) -> None:
     js = _read(name)
@@ -407,3 +422,17 @@ def test_each_module_registers_its_registry_id_and_tasks(name: str, use: str) ->
     out = basket([]) if use == "basket" else jar([])
     assert out["id"] == use and tuple(out["tasks"]) == BY_ID[use].tasks
     assert BY_ID[use].module == name and "not built" not in json.dumps(out["view"])
+
+
+def test_the_d_eval_is_gated_in_the_mock_run() -> None:
+    import importlib.util
+
+    root = STATIC.parents[3]
+    spec = importlib.util.spec_from_file_location(
+        "run_all_mock_r9d", root / "evals" / "run_all_mock.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    gated = {str(cmd[-1]): g for _, cmd, g in mod.SUITES}
+    assert gated.get(str(root / "evals" / "r9" / "basket_jar.py")) is True

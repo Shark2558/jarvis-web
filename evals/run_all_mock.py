@@ -152,6 +152,9 @@ SUITES = [
     ("r8_1 flow (gated)", [sys.executable, str(HERE / "r8_1" / "flow.py")], True),
     ("r8_1 dynamic (gated)", [sys.executable, str(HERE / "r8_1" / "dynamic.py")], True),
     ("r8_1 care (gated)", [sys.executable, str(HERE / "r8_1" / "care.py")], True),
+    # R9 D: "Kitchen & nutrition vision" -- the basket's food-group mix and the spoken jar helper,
+    # on synthetic data through the real modules; each control must fail its case
+    ("r9 basket_jar (gated)", [sys.executable, str(HERE / "r9" / "basket_jar.py")], True),
 ]
 
 

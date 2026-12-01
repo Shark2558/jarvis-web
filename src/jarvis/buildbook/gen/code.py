@@ -187,30 +187,48 @@ def _fields(cls: ast.ClassDef) -> list[ast.AnnAssign]:
     return [n for n in cls.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)]
 
 
-def _base_class(repo: Repo, module: ast.Module, name: str) -> ast.ClassDef | None:
-    """A base class `config.py` imports from a `jarvis` module (R18: `config_calls.CallsConfig`)."""
+BASE_DEPTH = 4  # config.py -> config_coach.CoachConfig -> KitchenVisionConfig (R9) is depth 2
+
+
+def _base_class(
+    repo: Repo, module: ast.Module, name: str
+) -> tuple[ast.ClassDef, ast.Module] | None:
+    """A base class and the module it lives in: one the module defines itself (R9:
+    `config_coach.KitchenVisionConfig` under `CoachConfig`) or imports from a `jarvis` module
+    (R18: `config_calls.CallsConfig`)."""
+    own = _find(module.body, name)
+    if isinstance(own, ast.ClassDef):
+        return own, module
     for node in module.body:
         if not (isinstance(node, ast.ImportFrom) and (node.module or "").startswith("jarvis.")):
             continue
         if any(a.name == name and a.asname is None for a in node.names):
             other = tree(repo, module_path(repo, str(node.module).removeprefix("jarvis.")))
             cls = _find(other.body, name) if other else None
-            return cls if isinstance(cls, ast.ClassDef) else None
+            return (cls, other) if isinstance(cls, ast.ClassDef) and other else None
     return None
+
+
+def _class_fields(
+    repo: Repo, module: ast.Module, cls: ast.ClassDef, depth: int = 0
+) -> list[ast.AnnAssign]:
+    """A class's fields in Pydantic's order: its `jarvis` base classes' first (reversed MRO: the
+    last base first, each base's own bases before it), then its own."""
+    out: list[ast.AnnAssign] = []
+    for base in reversed(cls.bases) if depth < BASE_DEPTH else ():
+        found = _base_class(repo, module, base.id) if isinstance(base, ast.Name) else None
+        out += _class_fields(repo, found[1], found[0], depth + 1) if found is not None else []
+    return out + _fields(cls)
 
 
 def settings_nodes(repo: Repo) -> list[ast.AnnAssign]:
     """Every `Settings` field in Pydantic's order: its `jarvis` base classes' first (reversed
-    MRO: the last base first), then its own."""
+    MRO: the last base first, and a base's own bases before it), then its own."""
     module = tree(repo, module_path(repo, "config"))
     cls = _find(module.body, "Settings") if module else None
     if module is None or not isinstance(cls, ast.ClassDef):
         return []
-    out: list[ast.AnnAssign] = []
-    for base in reversed(cls.bases):
-        found = _base_class(repo, module, base.id) if isinstance(base, ast.Name) else None
-        out += _fields(found) if found is not None else []
-    return out + _fields(cls)
+    return _class_fields(repo, module, cls)
 
 
 def settings_fields(repo: Repo) -> tuple[tuple[str, str], ...]:

@@ -2,47 +2,197 @@
   "title": "From a camera to a kept result",
   "dir": "down",
   "nodes": [
-    {"id": "tap", "label": "You switch a coach on", "kind": "person", "rank": 0, "col": 0,
-     "ref": "src/jarvis/api/static/console-coach-desk.js"},
-    {"id": "switches", "label": "Camera and room switches", "kind": "guard", "rank": 1, "col": 0,
-     "ref": "src/jarvis/camera/spots.py"},
-    {"id": "check", "label": "No-cloud camera check", "kind": "guard", "rank": 1, "col": 1,
-     "ref": "src/jarvis/homebridge/camcheck.py"},
-    {"id": "webcam", "label": "Webcam, in the browser", "kind": "step", "rank": 2, "col": 0,
-     "ref": "src/jarvis/api/static/console-vision.js"},
-    {"id": "home", "label": "Home camera, on the laptop", "kind": "step", "rank": 2, "col": 1,
-     "ref": "src/jarvis/coach/home/runtime.py"},
-    {"id": "phone", "label": "Tripod phone, full screen", "kind": "step", "rank": 2, "col": 2,
-     "ref": "src/jarvis/api/static/console-coach-workout.js"},
-    {"id": "rules", "label": "Fixed rules: views, tallies", "kind": "step", "rank": 3, "col": 0,
-     "ref": "src/jarvis/coach/usecases.py"},
-    {"id": "faces", "label": "Enrolled faces only", "kind": "guard", "rank": 3, "col": 1,
-     "ref": "src/jarvis/coach/home/identify.py"},
-    {"id": "target", "label": "Everyone, you or one", "kind": "guard", "rank": 4, "col": 0,
-     "ref": "src/jarvis/coach/target.py"},
-    {"id": "confirm", "label": "You confirm a reading", "kind": "person", "rank": 4, "col": 1,
-     "ref": "src/jarvis/coach/bp.py"},
-    {"id": "store", "label": "Sealed results, Privacy", "kind": "store", "rank": 5, "col": 0,
-     "ref": "src/jarvis/coach/store.py"},
-    {"id": "nudge", "label": "Posture note, only you", "kind": "step", "rank": 5, "col": 1,
-     "ref": "src/jarvis/helpers/nudges/posture.py"},
-    {"id": "day", "label": "Your day and the brief", "kind": "step", "rank": 6, "col": 0,
-     "ref": "src/jarvis/coach/day.py"}
+    {
+      "id": "tap",
+      "label": "You switch a coach on",
+      "kind": "person",
+      "rank": 0,
+      "col": 0,
+      "ref": "src/jarvis/api/static/console-coach-desk.js"
+    },
+    {
+      "id": "switches",
+      "label": "Camera and room switches",
+      "kind": "guard",
+      "rank": 1,
+      "col": 0,
+      "ref": "src/jarvis/camera/spots.py"
+    },
+    {
+      "id": "check",
+      "label": "No-cloud camera check",
+      "kind": "guard",
+      "rank": 1,
+      "col": 1,
+      "ref": "src/jarvis/homebridge/camcheck.py"
+    },
+    {
+      "id": "webcam",
+      "label": "Webcam, in the browser",
+      "kind": "step",
+      "rank": 2,
+      "col": 0,
+      "ref": "src/jarvis/api/static/console-vision.js"
+    },
+    {
+      "id": "home",
+      "label": "Home camera, on the laptop",
+      "kind": "step",
+      "rank": 2,
+      "col": 1,
+      "ref": "src/jarvis/coach/home/runtime.py"
+    },
+    {
+      "id": "phone",
+      "label": "Tripod phone, full screen",
+      "kind": "step",
+      "rank": 2,
+      "col": 2,
+      "ref": "src/jarvis/api/static/console-coach-workout.js"
+    },
+    {
+      "id": "rules",
+      "label": "Fixed rules: views, tallies",
+      "kind": "step",
+      "rank": 3,
+      "col": 0,
+      "ref": "src/jarvis/coach/usecases.py"
+    },
+    {
+      "id": "faces",
+      "label": "Enrolled faces only",
+      "kind": "guard",
+      "rank": 3,
+      "col": 1,
+      "ref": "src/jarvis/coach/home/identify.py"
+    },
+    {
+      "id": "target",
+      "label": "Everyone, you or one",
+      "kind": "guard",
+      "rank": 4,
+      "col": 0,
+      "ref": "src/jarvis/coach/target.py"
+    },
+    {
+      "id": "confirm",
+      "label": "You confirm what is kept",
+      "kind": "person",
+      "rank": 4,
+      "col": 1,
+      "ref": "src/jarvis/coach/bp.py"
+    },
+    {
+      "id": "store",
+      "label": "Sealed results, Privacy",
+      "kind": "store",
+      "rank": 5,
+      "col": 0,
+      "ref": "src/jarvis/coach/store.py"
+    },
+    {
+      "id": "nudge",
+      "label": "Posture note, only you",
+      "kind": "step",
+      "rank": 5,
+      "col": 1,
+      "ref": "src/jarvis/helpers/nudges/posture.py"
+    },
+    {
+      "id": "day",
+      "label": "Your day and the brief",
+      "kind": "step",
+      "rank": 6,
+      "col": 0,
+      "ref": "src/jarvis/coach/day.py"
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen phone, one photo",
+      "kind": "step",
+      "rank": 2,
+      "col": 3,
+      "ref": "src/jarvis/api/static/console-coach-kitchen.js"
+    }
   ],
   "edges": [
-    {"from": "tap", "to": "switches"},
-    {"from": "check", "to": "home", "label": "it passed", "style": "side"},
-    {"from": "switches", "to": "webcam", "label": "the webcam"},
-    {"from": "switches", "to": "home", "label": "the home camera"},
-    {"from": "switches", "to": "phone", "label": "the tripod phone"},
-    {"from": "phone", "to": "rules"},
-    {"from": "home", "to": "faces"},
-    {"from": "faces", "to": "rules", "label": "who it is"},
-    {"from": "webcam", "to": "rules"},
-    {"from": "rules", "to": "target"},
-    {"from": "rules", "to": "nudge", "label": "a held slouch", "style": "side"},
-    {"from": "confirm", "to": "store", "label": "only when confirmed", "style": "side"},
-    {"from": "target", "to": "store"},
-    {"from": "store", "to": "day"}
+    {
+      "from": "tap",
+      "to": "switches"
+    },
+    {
+      "from": "check",
+      "to": "home",
+      "label": "it passed",
+      "style": "side"
+    },
+    {
+      "from": "switches",
+      "to": "webcam",
+      "label": "the webcam"
+    },
+    {
+      "from": "switches",
+      "to": "home",
+      "label": "the home camera"
+    },
+    {
+      "from": "switches",
+      "to": "phone",
+      "label": "the tripod phone"
+    },
+    {
+      "from": "phone",
+      "to": "rules"
+    },
+    {
+      "from": "home",
+      "to": "faces"
+    },
+    {
+      "from": "faces",
+      "to": "rules",
+      "label": "who it is"
+    },
+    {
+      "from": "webcam",
+      "to": "rules"
+    },
+    {
+      "from": "rules",
+      "to": "target"
+    },
+    {
+      "from": "rules",
+      "to": "nudge",
+      "label": "a held slouch",
+      "style": "side"
+    },
+    {
+      "from": "confirm",
+      "to": "store",
+      "label": "only when confirmed",
+      "style": "side"
+    },
+    {
+      "from": "target",
+      "to": "store"
+    },
+    {
+      "from": "store",
+      "to": "day"
+    },
+    {
+      "from": "tap",
+      "to": "kitchen",
+      "label": "a kitchen photo",
+      "style": "side"
+    },
+    {
+      "from": "kitchen",
+      "to": "confirm",
+      "label": "nothing before",
+      "style": "side"
+    }
   ]
 }

@@ -3,7 +3,7 @@ page: pg_service_cloud_scheduler
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/api/app.py": "a594ed1200f7745a"
+  "src/jarvis/api/app.py": "a4a598e8cfceebba"
   "src/jarvis/config.py": "0f6fa49bfcc52f56"
 ---
 ## In plain words

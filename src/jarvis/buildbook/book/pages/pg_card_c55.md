@@ -3,7 +3,7 @@ page: pg_card_c55
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "src/jarvis/__init__.py": "29949cf845d13fd6"
+  "src/jarvis/__init__.py": "6fb6d0648998f7d3"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"
   "src/jarvis/vitals/INTEGRATION-r51.md": "d438580f7e609bae"

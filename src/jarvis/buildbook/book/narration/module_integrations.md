@@ -1,10 +1,10 @@
 ---
 chapter: module_integrations
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
   "pg_module_integrations": "e8592d04e7c04dd9"
-  "pg_card_c04": "f6a82df6ba6e7b1d"
+  "pg_card_c04": "6266e8ef45d84529"
   "pg_card_c20": "f3c2b7750c25dcf6"
   "pg_card_c22": "48c312e679640db7"
   "pg_card_c29": "45f0468381e94e87"
@@ -53,7 +53,7 @@ pages:
 - And at a free allowance's stop, JARVIS says the service is used up until it renews.
 - [page:pg_card_c04] [show:title] The first part is Telegram, your second front door.
 - [show:plain] Bot chats sit on Telegram's servers, not locked end to end, so your private reads stay off there until you switch them on.
-- Those private reads include your health numbers and the camera coaches' kept results.
+- Those private reads include your health numbers, the camera coaches' kept results and the meals you logged.
 - [count:{{fact:src/jarvis/telegram/pairing.py:CODE_LEN}}] Pairing uses a code of {{fact:src/jarvis/telegram/pairing.py:CODE_LEN}} characters, alive {{fact:src/jarvis/telegram/pairing.py:CODE_TTL_S}} seconds and void after {{fact:src/jarvis/telegram/pairing.py:MAX_TRIES}} wrong tries.
 - [show:overview] Here is a message, from your phone to the reply.
 - [node:tg] [edge:tg>secret] [count:{{fact:src/jarvis/api/telegram.py:WEBHOOK_BODY_BYTES}}] Telegram delivers it, and JARVIS answers only when the secret header matches and the message is at most {{fact:src/jarvis/api/telegram.py:WEBHOOK_BODY_BYTES}} bytes.

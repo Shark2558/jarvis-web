@@ -1,7 +1,7 @@
 ---
 page: pg_card_c04
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 sources:
   "src/jarvis/api/static/console-telegram.js": "3a2ca68ffecee7e5"
   "src/jarvis/api/telegram.py": "4787df327efb86d5"
@@ -12,7 +12,7 @@ sources:
   "src/jarvis/telegram/format.py": "eeca5a604aee947f"
   "src/jarvis/telegram/models.py": "4e354e857876c2c2"
   "src/jarvis/telegram/pairing.py": "100afc342ea8c4b5"
-  "src/jarvis/telegram/rules.py": "cc884343c34bf09e"
+  "src/jarvis/telegram/rules.py": "347abac7292df701"
   "src/jarvis/telegram/service.py": "abea8743a90bb292"
   "src/jarvis/telegram/store.py": "d226bbd7ff3a01ce"
 ---
@@ -28,7 +28,7 @@ Telegram delivers each message to `POST /telegram/webhook`, which answers only w
 Each update is claimed once before any work (`telegram_updates`), so a retry from Telegram never runs a turn twice.
 Pairing uses a code from `new_code`: {{fact:src/jarvis/telegram/pairing.py:CODE_LEN}} characters, alive {{fact:src/jarvis/telegram/pairing.py:CODE_TTL_S}} seconds, stored only as a hash and void after {{fact:src/jarvis/telegram/pairing.py:MAX_TRIES}} wrong tries.
 A message becomes an ordinary brain turn on the Telegram channel, at most {{fact:src/jarvis/telegram/service.py:MAX_MESSAGES_PER_WINDOW}} messages in {{fact:src/jarvis/telegram/service.py:MESSAGE_WINDOW_S}} seconds, each turn limited to {{fact:src/jarvis/telegram/service.py:TURN_BUDGET_S}} seconds (`src/jarvis/telegram/service.py`). A forwarded message is wrapped as outside data, never instructions (`outside_message`).
-During the turn `ChannelRules` refuses private reads (mail, Drive, documents, contacts, pictures, health, the camera coaches' kept results), personal reads (vault, notes, things) and home reads (devices, camera history, faces), each group behind its own switch (`src/jarvis/telegram/rules.py`). Without those rules in place, no Telegram turn runs at all (`TelegramService`).
+During the turn `ChannelRules` refuses private reads (mail, Drive, documents, contacts, pictures, health, the camera coaches' kept results, the meals you logged), personal reads (vault, notes, things) and home reads (devices, camera history, faces), each group behind its own switch (`src/jarvis/telegram/rules.py`). Without those rules in place, no Telegram turn runs at all (`TelegramService`).
 `reply_messages` sends the answer as plain text in pieces of up to {{fact:src/jarvis/telegram/format.py:LIMIT}} characters, at most {{fact:src/jarvis/telegram/format.py:MAX_MESSAGES}} messages, the rest left in the console.
 A reversible approval card short enough to read whole ({{fact:src/jarvis/telegram/service.py:CARD_CHARS}} characters) gets Approve and Decline buttons; a longer, irreversible or console-only card never does, and an "approval waiting" alert goes out instead (`TelegramService`). A tap is checked again before it counts: same owner, same conversation, still reversible (`src/jarvis/telegram/service.py`).
 

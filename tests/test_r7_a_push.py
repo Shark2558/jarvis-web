@@ -58,7 +58,8 @@ def test_an_unknown_kind_opens_the_console_and_the_payload_stays_small() -> None
 
 
 def test_the_launch_reader_allows_the_four_words_and_every_dock_panel() -> None:
-    assert links_words() == ["talk", "look", "sos", "shared", "desk", "workout", "cameras"]  # R8
+    words = ["talk", "look", "sos", "shared", "desk", "workout", "cameras", "kitchen"]  # R8, R9
+    assert links_words() == words
     assert links_panels() == dock_panels()
 
 

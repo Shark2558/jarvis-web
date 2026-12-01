@@ -206,6 +206,7 @@ async def linked_gateway(undo: UndoBin | None = None) -> Gateway:
         r13=r13_tools(docs),  # R13 I0 seam 6: the wardrobe's tools, as the app builds them
         r18=r18_tools(docs, ring),  # R18 I1: calls_place (R3) and calls_answer_mode
         r8=r8_tools(docs, ring),  # R8 review (G44): the coaches' coach_results (R1)
+        r9=r9_tools(docs, ring),  # R9 I1: the kitchen's meals (R1)
     )
 
 
@@ -219,6 +220,19 @@ def r8_tools(docs: Any, ring: Keyring) -> tuple[Any, ...]:
     app = FastAPI()
     wire_r8(app, get_settings(), docs, ring, lambda: datetime(2026, 11, 30, 6, 30, tzinfo=UTC))
     return tuple(coach_tools(app))
+
+
+def r9_tools(docs: Any, ring: Keyring) -> tuple[Any, ...]:
+    """R9's one tool as the app registers it (`api/r9_wiring.wire_r9` then `r9_tools`), so the
+    register's `meals` name (no longer `planned`) and the Telegram guards see it."""
+    from fastapi import FastAPI
+
+    from jarvis.api.r9_wiring import r9_tools as tools
+    from jarvis.api.r9_wiring import wire_r9
+
+    app = FastAPI()
+    wire_r9(app, get_settings(), docs, ring, lambda: datetime(2026, 12, 1, 6, 30, tzinfo=UTC))
+    return tuple(tools(app))
 
 
 def r4_parts(google: Any, docs: Any, ring: Keyring) -> R4Parts:

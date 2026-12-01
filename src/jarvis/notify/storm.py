@@ -48,6 +48,7 @@ MAX_SOFT_URGENT_PER_HOUR = 6
 NUDGE_KINDS = frozenset(
     {"nudge_standup", "nudge_hydrate", "nudge_activity", "nudge_free_time", "nudge_focus"}
     | {"nudge_posture"}  # R8 S15
+    | {"nudge_expiry"}  # R9 S13
 )
 NUDGE_GAP = timedelta(minutes=20)
 MAX_NUDGES_PER_HOUR = 8

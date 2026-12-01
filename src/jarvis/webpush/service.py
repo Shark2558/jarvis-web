@@ -59,6 +59,7 @@ _HELPERS = (
     "nudge_free_time",
     "nudge_focus",
     "nudge_posture",  # R8 S15
+    "nudge_expiry",  # R9 S13: Helpers -> Kitchen's "Use soon"
     "weather_note",
     "watch_stale",  # Helpers -> Watch
 )

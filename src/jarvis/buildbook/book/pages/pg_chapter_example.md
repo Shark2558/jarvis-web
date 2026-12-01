@@ -73,7 +73,7 @@ sources:
   "src/jarvis/tools/registry.py": "41c4ea0f5dade1a6"
   "src/jarvis/tools/reminders.py": "71b05fbd96e5a679"
   "src/jarvis/tools/reply_cards.py": "97b29df16f9aceb2"
-  "src/jarvis/tools/setup.py": "295c68bc91ecceb4"
+  "src/jarvis/tools/setup.py": "38254a8f440ec394"
   "src/jarvis/tools/tasks_cards.py": "18cb6c64d784d443"
   "src/jarvis/voice/catalogue.py": "a7d5423e32e6e4ec"
   "src/jarvis/voice/commands.py": "5ca394b92b9316c6"

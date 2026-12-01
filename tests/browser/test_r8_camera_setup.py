@@ -442,10 +442,11 @@ def test_the_cameras_pane_passes_the_visual_gate(
         c.close()
 
 
-def test_the_six_tabs_are_three_by_two_and_this_device_has_one_switch(
+def test_the_seven_tabs_are_four_and_three_and_this_device_has_one_switch(
     browser: Any, b_url: str, token: str
 ) -> None:
-    """R8 I1 (the join's visual fixes): the Camera panel's six tabs sit 3 x 2 (the mockup), and
+    """R8 I1 (the join's visual fixes), with R9's Kitchen tab: the Camera panel's seven tabs sit
+    4 + 3 (R9's approved mockup; R8's six sat 3 x 2), and
     once this device is in the list its row is its one switch: the panel's own "This device"
     row (the device's lock) hides; it shows again while this device isn't listed."""
     c = opened(browser, b_url, token)
@@ -454,8 +455,8 @@ def test_the_six_tabs_are_three_by_two_and_this_device_has_one_switch(
             "() => [...document.querySelectorAll('#p-camera .hp-tabs .hp-tab')]"
             ".map((b) => Math.round(b.getBoundingClientRect().top))"
         )
-        assert len(tops) == 6 and tops[0] == tops[1] == tops[2] and tops[3] == tops[4] == tops[5]
-        assert tops[3] > tops[0]
+        assert len(tops) == 7 and len(set(tops[:4])) == 1 and len(set(tops[4:])) == 1
+        assert tops[4] > tops[0]
         switches = (
             "() => [...document.querySelectorAll('#camp-cameras button')].filter((b) =>"
             " b.offsetParent !== null && /^(Switch off|Allow)$/.test(b.textContent.trim())).length"

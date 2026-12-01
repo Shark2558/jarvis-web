@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "about": "R9 builder A (docs/plans/r9-kitchen.md D9): ICMR-NIN's 'My Plate for the Day' for about 2,000 kcal, copied once. The guide gives each food group's raw grams for a whole day (Guideline 1, Figure 1.3 and Table 1.2a); a share here is that group's part of the day's raw weight (about 1,197 g), rounded to whole per cents. Nuts and seeds join fats and oils, as on JARVIS's plate. A comparison, never advice: the card says so.",
+ "source": "\"My Plate for the Day\", ICMR-National Institute of Nutrition, Dietary Guidelines for Indians (2024), Guideline 1, Figure 1.3 (page 6) and Table 1.2a (page 7)",
+ "url": "https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf",
+ "grams": {
+  "vegetables": 400,
+  "fruits": 100,
+  "cereals": 250,
+  "pulses": 85,
+  "milk_curd": 300,
+  "nuts_seeds": 35,
+  "fats_oils": 27
+ },
+ "shares": {
+  "veg_fruit": 0.42,
+  "cereals": 0.21,
+  "pulses_meat": 0.07,
+  "milk_curd": 0.25,
+  "fats": 0.05
+ }
+}

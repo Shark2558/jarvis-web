@@ -38,7 +38,7 @@ def test_the_console_sizes_hold() -> None:
     assert not (STATIC / "console-book-pages.js").exists()  # R6.4 D1
     assert _lines(STATIC / "console-book-reader.js") <= 270
     assert _lines(STATIC / "book.html") <= 130
-    assert _lines(API / "console.py") <= 473
+    assert _lines(API / "console.py") <= 474  # R9 I0 +1: console_r9_assets
 
 
 def test_the_panel_loads_neither_the_old_full_book_nor_the_writer() -> None:

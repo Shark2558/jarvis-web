@@ -32,7 +32,7 @@ sources:
   "src/jarvis/tools/registry.py": "41c4ea0f5dade1a6"
   "src/jarvis/tools/reminders.py": "71b05fbd96e5a679"
   "src/jarvis/tools/reply_cards.py": "97b29df16f9aceb2"
-  "src/jarvis/tools/setup.py": "295c68bc91ecceb4"
+  "src/jarvis/tools/setup.py": "38254a8f440ec394"
   "src/jarvis/tools/spoken.py": "1c3db255f7c0e5f8"
   "src/jarvis/tools/taint.py": "fffb2835e3b38bed"
   "src/jarvis/tools/task_marks.py": "86c9e4daa64cb47e"

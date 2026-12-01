@@ -39,6 +39,10 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
         "C93",
         "C94",
         "C95",
+        "C96",
+        "C97",
+        "C98",
+        "C99",
     )
     # R5.2 extends Voice (its laptop parts sit with their domain, as C17, C39 and C77 do)
     voice = next(m for m in modules.MODULES if m.id == "voice")
@@ -50,18 +54,20 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
 def test_every_card_of_the_real_guide_is_in_exactly_one_module() -> None:
     cards = modules.guide_cards(GUIDE.read_text(encoding="utf-8"))
     assert (
-        len(cards) == 95 and cards[0] == "C01" and cards[-1] == "C95"
-    )  # R8: C84-C90; R8.1: C91-C95
+        len(cards) == 99 and cards[0] == "C01" and cards[-1] == "C99"
+    )  # R8: C84-C90; R8.1: C91-C95; R9: C96-C99, the last two-digit id
     modules.check(cards)  # no GenError
     assert modules.module_of("C16") == "brain" and modules.module_of("C57") == "book"
     assert modules.module_of("C76") == "calls" and modules.module_of("C81") == "voice"
     assert modules.module_of("C87") == "coach" and modules.module_of("C90") == "console"  # R8"
     assert modules.module_of("C91") == "coach" and modules.module_of("C95") == "coach"  # R8.1
+    assert modules.module_of("C96") == "coach" and modules.module_of("C99") == "coach"  # R9
 
 
 def test_a_card_in_no_module_fails_the_generator() -> None:
-    with pytest.raises(GenError, match="C96"):  # R8 placed C84-C90, R8.1 C91-C95
-        modules.check(("C01", "C96"))
+    # R9 placed C96-C99, the last two-digit ids: C00, never a card, stands for a new one
+    with pytest.raises(GenError, match="cards in no module.*C00"):
+        modules.check(("C00", "C01"), table=(modules.Module("console", "Console", ("C01",)),))
 
 
 def test_a_card_in_two_modules_fails_the_generator() -> None:

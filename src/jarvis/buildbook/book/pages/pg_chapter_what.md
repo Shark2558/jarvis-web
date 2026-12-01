@@ -4,11 +4,11 @@ written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
   "README.md": "8f3d449131471024"
-  "src/jarvis/__init__.py": "29949cf845d13fd6"
+  "src/jarvis/__init__.py": "6fb6d0648998f7d3"
   "src/jarvis/api/book.py": "856e2f5276d6cb59"
   "src/jarvis/api/book_pages.py": "cfe9fd9ab5712b04"
   "src/jarvis/api/book_read.py": "3681ad948c006e52"
-  "src/jarvis/api/console.py": "da02800cbd82bc6e"
+  "src/jarvis/api/console.py": "ccd939bc98377864"
   "src/jarvis/api/r6_wiring.py": "933facfd96a82b79"
   "src/jarvis/api/static/book-read-reader.css": "fa82f28854915f3d"
   "src/jarvis/api/static/book-read.css": "e35f4fae32cd8663"
@@ -61,7 +61,7 @@ sources:
   "src/jarvis/buildbook/gen/facts_values.py": "ecf67d312625ec15"
   "src/jarvis/buildbook/gen/inventory.py": "ac5493391a2b37d9"
   "src/jarvis/buildbook/gen/loc.py": "72deb29b5ea46235"
-  "src/jarvis/buildbook/gen/modules.py": "ae5d85bb5783e7f5"
+  "src/jarvis/buildbook/gen/modules.py": "0949d5b529baccdc"
   "src/jarvis/buildbook/gen/narration_cli.py": "391a57476632a8d1"
   "src/jarvis/buildbook/gen/pages_cli.py": "396d8bacb1a01500"
   "src/jarvis/buildbook/gen/pages_index.py": "94f193a0b07136a3"

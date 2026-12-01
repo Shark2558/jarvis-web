@@ -92,6 +92,7 @@ async def test_the_view_lists_every_nudge_off_by_default(settings: Settings) -> 
             "free_time",
             "focus",
             "posture",  # R8 S15
+            "use_soon",  # R9 S13: the expiry nudge, off until he switches it on (R9 review)
         ]
         assert not any(n["on"] for n in view["nudges"])
         water = view["nudges"][1]

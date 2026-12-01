@@ -1,16 +1,16 @@
 ---
 chapter: module_console
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
   "pg_module_console": "eb182e3ab3428c9b"
   "pg_card_c01": "131c1db66abf0a18"
-  "pg_card_c02": "b4315f9f90f59aa0"
+  "pg_card_c02": "a2b254555783ee3b"
   "pg_card_c03": "773a566ba7590934"
   "pg_card_c41": "9cd53fc6bf0dfa5f"
   "pg_card_c90": "0fbe164141a8b21e"
   "pg_screen_construct": "199bad85a6e6ff3a"
-  "pg_service_firestore": "2635eb14e1487439"
+  "pg_service_firestore": "8533dc130fc598b4"
   "pg_service_google_sign_in": "fde5db99cea41a26"
   "pg_service_redis": "fb4824e2028bff31"
 ---
@@ -71,7 +71,7 @@ pages:
 - The full book's own page holds no data of its own.
 - A call's live listening opens only with the terminal's token, your sign-in from JARVIS's own page, or a one-use ticket.
 - And the call desk on your laptop must sign its connection before it opens.
-- The camera coaches' routes and the camera setup's need the same sign-in, and while they are switched off they answer status 404.
+- The camera coaches' routes, the camera setup's and the kitchen's need the same sign-in, and while they are switched off they answer status 404.
 - [count:{{fact:src/jarvis/api/body.py:MAX_BODY_BYTES}}] A request over {{fact:src/jarvis/api/body.py:MAX_BODY_BYTES}} bytes is refused before it is read, with larger caps only for uploads.
 - Errors become a short answer with an error code, and an AI vendor's own words stay in the log.
 - [show:example] In the example, a script on a stranger's computer floods the server; after {{fact:settings.rate_limit_per_minute}} requests in that minute it must wait, while your chat carries on.
@@ -120,6 +120,7 @@ pages:
 - [page:pg_service_firestore] [show:title] Now the outside services, starting with Firestore, Google's database in the cloud.
 - [show:plain] It holds what must outlast a restart: conversations, approval cards, the audit trail, memories, the vault, settings, and the Build Book's sealed copies.
 - JARVIS locks private content, such as your vault files, with its own keys before it goes there, so the database never holds them in clear.
+- Since R9 the meals you logged, the dishes JARVIS learned and the products you scanned are sealed there the same way.
 - [show:how] Once you run the one-time backup setup, Google keeps a copy every day, and each month JARVIS restores the newest one into a throw-away database to check it.
 - [count:{{fact:src/jarvis/storage/firestore_admin.py:CALL_S}}] Each call to those copies has a deadline of {{fact:src/jarvis/storage/firestore_admin.py:CALL_S}} seconds, and one aimed at any database but the throw-away one is refused.
 - Phone calls keep their cards, settings and records there as well, with the numbers and each call's recording, transcript and summary sealed by JARVIS's own key.

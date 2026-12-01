@@ -3,7 +3,7 @@ page: pg_service_cloud_run
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
-  "src/jarvis/api/app.py": "a594ed1200f7745a"
+  "src/jarvis/api/app.py": "a4a598e8cfceebba"
   "src/jarvis/api/auth.py": "02a9e121c2585fd8"
   "src/jarvis/api/calldesk_kit.py": "ecfbe8177c5f2a46"
   "src/jarvis/api/calls_routes.py": "4afdecf7fe9949c6"

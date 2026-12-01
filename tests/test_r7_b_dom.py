@@ -159,8 +159,9 @@ def test_an_answer_outside_its_schema_is_dropped() -> None:
     assert out["got"][0]["r"]["data"] == {}
 
 
-def test_the_engine_lists_the_eleven_tasks() -> None:
-    # R7's five, R13 Part D's four wardrobe tasks, photo-only (INTEGRATION-D.md), R8's two
+def test_the_engine_lists_the_twelve_tasks() -> None:
+    # R7's five, R13 Part D's four wardrobe tasks, photo-only (INTEGRATION-D.md), R8's two, and
+    # R9's `measure` (S2, photo-only: plain arithmetic on one photo); R9 review: the pin moves
     tasks = {t["id"]: t for t in run_dom("engine", probe={"n": 1})["tasks"]}
     r8 = {"hands", "digits"}
     assert set(tasks) - {"probe"} == {"text", "code", "objects", "pose", "quality"} | r8 | {
@@ -168,10 +169,12 @@ def test_the_engine_lists_the_eleven_tasks() -> None:
         "colour",
         "person",
         "face",
+        "measure",
     }
     both = ("text", "code", "objects", "pose", "quality", "hands", "digits")
     assert {tasks[t]["input"] for t in both} == {"both"}
-    assert {tasks[t]["input"] for t in ("embed", "colour", "person", "face")} == {"photo"}
+    photo = ("embed", "colour", "person", "face", "measure")
+    assert {tasks[t]["input"] for t in photo} == {"photo"}
 
 
 def test_a_live_run_sends_no_picture_and_keep_sends_the_result_alone() -> None:

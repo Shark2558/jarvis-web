@@ -9,7 +9,7 @@ sources:
   "evals/r13/styling.py": "e389d9c1cbc715f6"
   "src/jarvis/api/outfits.py": "82d01c0c1a75d43f"
   "src/jarvis/api/static/console-helpers-wardrobe.js": "acd25c1703c9f832"
-  "src/jarvis/api/static/console-r7-send.js": "545d6c2abaf1e8c6"
+  "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
   "src/jarvis/api/static/console-vision-r13.js": "257e08f6dbb85e66"
   "src/jarvis/api/static/console-wardrobe-pieces.js": "fc67587233a37088"
   "src/jarvis/api/static/console-wardrobe-scan.js": "abc7558a46e7675d"

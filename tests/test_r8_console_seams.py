@@ -284,7 +284,8 @@ def test_every_coach_module_passes_the_guard_and_geometry_is_the_one_import() ->
 
     names = {p.name for p in use_case_modules()}
     coach = {p.name for p in STATIC.glob("console-coach-*.js")}
-    assert coach - names == set(COACH_PANES) | {"console-coach-geom.js", "console-coach-bp.js"}
+    pure = {"console-coach-geom.js", "console-coach-bp.js", "console-coach-gasket.js"}  # R9: +1
+    assert coach - names == set(COACH_PANES) | pure
     for path in use_case_modules():
         assert use_case_problems(path.read_text(encoding="utf-8")) == [], path.name
     for name in PURE_MODULES:
@@ -311,7 +312,7 @@ def test_the_panes_register_their_modes_and_load_their_use_cases() -> None:
     assert "modes.register('desk'," in desk and "modes.register('workout'," in workout
     assert "modes.register('cameras'," in setup and "import('./console-vision-check.js')" in setup
     for u in USE_CASES:
-        if not u.module.endswith(".js"):
+        if not u.module.endswith(".js") or u.spot == "kitchen":  # R9's pane: test_r9_console_seams
             continue
         pane = desk if u.spot == "desk" else workout
         assert f"'{u.id}': () => import('./{u.module}')" in pane, u.id
@@ -335,7 +336,7 @@ def test_the_deep_links_open_three_panes_and_never_start_the_camera() -> None:
     from jarvis.mobile.ports import LAUNCH_WORDS
 
     assert links_words() == list(LAUNCH_WORDS)
-    assert LAUNCH_WORDS[-3:] == ("desk", "workout", "cameras")
+    assert LAUNCH_WORDS[4:7] == ("desk", "workout", "cameras")  # R9 I0: + kitchen after them
     js = (STATIC / "console-r7-links.js").read_text(encoding="utf-8")
     assert (
         "else if (PANES.includes(l.do)) { if (D) D.open('camera', { focus: true }); "

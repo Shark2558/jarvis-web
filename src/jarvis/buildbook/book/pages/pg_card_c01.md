@@ -3,7 +3,7 @@ page: pg_card_c01
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "src/jarvis/api/console.py": "da02800cbd82bc6e"
+  "src/jarvis/api/console.py": "ccd939bc98377864"
   "src/jarvis/api/static/console-3d-scenes.js": "80d2691e8bb110de"
   "src/jarvis/api/static/console-3d.js": "b590fd5947ccb313"
   "src/jarvis/api/static/console-deck.js": "9068fb0d30f872de"

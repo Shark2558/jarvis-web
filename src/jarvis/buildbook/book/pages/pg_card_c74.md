@@ -17,7 +17,7 @@ sources:
   "src/jarvis/api/static/console-calls-vitals.js": "63efa45173e7bab2"
   "src/jarvis/api/static/console-calls.css": "44de438f9258bf00"
   "src/jarvis/api/static/console-calls.js": "5820e269aee5d868"
-  "src/jarvis/api/static/console-r7.js": "7b9198d04dbdbb5d"
+  "src/jarvis/api/static/console-r7.js": "ffeeb5cdbb5b69a0"
   "src/jarvis/calls/__init__.py": "afbf055224f4680d"
   "src/jarvis/calls/answering.py": "5989d95eb22c5baf"
   "src/jarvis/calls/approvals.py": "ef3d31ed553e2584"

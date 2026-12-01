@@ -69,13 +69,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name ------------------------------------------------
 def test_the_version_is_thirteen() -> None:
-    assert jarvis.__version__ == "8.1.1"  # R8.1 hotfix 1 (8.1.0 at R8.1; nothing compares)
+    assert jarvis.__version__ == "9.0.0"  # R9 I0 (8.1.1 at R8.1 hotfix 1; nothing compares)
 
 
 def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R8.1"  # R8 at R8, R18 at R18
-    assert plans.plan_paths(repo)[0] == "docs/plans/r8-vision.md"
+    assert plans.release_label(repo) == "R9"  # R8.1 at R8.1, R18 at R18
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 
@@ -83,7 +83,7 @@ def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
 def test_four_kinds_make_fifty_six() -> None:
     every = get_args(AlertKind)
     assert R13_ALERT_KINDS == KINDS13
-    assert len(every) == len(set(every)) == 57 and set(DEFAULT_URGENCY) == set(every)  # R8 + 1
+    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R9 + 1
     assert [DEFAULT_URGENCY[k] for k in KINDS13] == ["important"] * 3 + ["info"]
     # the three important ones ring by day and are held at night, never dropped like a nudge
     assert set(KINDS13[:3]) <= DAYTIME_RING_KINDS and "wardrobe_review" not in DAYTIME_RING_KINDS
@@ -446,7 +446,7 @@ def test_the_scan_request_bounds_what_a_phone_sends() -> None:
 def test_the_wardrobe_tasks_are_checked_but_never_kept() -> None:
     from jarvis.vision.results import TASKS, WARDROBE_TASKS, parse_result
 
-    assert TASKS == (*("text", "code", "objects", "pose", "quality"), "hands", "digits")  # R8 + 2
+    assert TASKS == (*("text", "code", "objects", "pose", "quality"), "hands", "digits", "measure")
     assert WARDROBE_TASKS == ("embed", "colour", "person", "face")
     base = {"v": 1, "at": 1763000000, "ms": 70, "device": "phone", "ok": True}
     base["quality"] = {"light": 0.5, "sharp": 0.7}
@@ -486,15 +486,19 @@ def test_vision_assets_know_the_wardrobe_release() -> None:
 PANELS = ("console-camera-panel.js", "console-wardrobe-scan.js", "console-tryon-photo.js")
 # R8 I0 (S19): Camera -> Desk, Workout and the Cameras pane's setup (it runs the setup test)
 PANELS += ("console-coach-desk.js", "console-coach-workout.js", "console-camera-setup.js")
+# R9 I0 (S11): Camera -> Kitchen and its two parts (they hand his photo to JarvisVision.still)
+PANELS += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
+PANELS += ("console-coach-kitchen-measure.js",)
 ENGINE = ("console-vision.js", "console-camera.js")  # the port and the camera's own door
 ENGINE += ("console-vision-r8.js", "console-vision-check.js")  # R8: A's task bodies, setup test
+ENGINE += ("console-vision-r9.js",)  # R9 I0 (S3): measure's body (C)
 # the drawing modules that use canvas APIs on their OWN canvases (never a camera frame); R13.1's
 # figure engine and its textures (B) too, held to their own rules in tests/test_r131_seams.py
 DRAWING = ("console-fx.js", "console-3d.js", "console-r111-files.js")
 DRAWING += ("console-tryon-3d.js", "console-tryon-cloth.js")
 PIXEL_APIS = ("drawImage", "getImageData", "toBlob", "createImageBitmap", "captureStream")
-_CALLS = re.compile(
-    r"(?:JarvisVision|Vis\(\)|parts\s*\.\s*vision)\s*\.\s*(?:run|stream)\s*\("
+_CALLS = re.compile(  # R9 I0 (S11): + live and still, the drivers only a pixel pane calls
+    r"(?:JarvisVision|Vis\(\)|parts\s*\.\s*vision)\s*\.\s*(?:run|stream|live|still)\s*\("
     r"|(?:JarvisCamera|Cam\(\)|parts\s*\.\s*camera)\s*\.\s*(?:frame|photo)\s*\("
 )
 
@@ -553,7 +557,7 @@ def test_the_camera_panel_mounts_one_wardrobe_mode_and_stops_it() -> None:
     assert "['wardrobe', 'Wardrobe']" in js and "window.JarvisCameraModes = Object.freeze(" in js
     # R8 I0 (S16): + Desk, Workout (pixel panes) and the Cameras pane's setup, each once
     assert "['desk', 'Desk'], ['workout', 'Workout']" in js
-    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras']" in js
+    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen']" in js  # R9
     assert "if (!MODE_IDS.includes(id) || MODES[id]" in js
     assert "stopLive(); stopModes(); clear();" in js  # the panel hidden: the mode stops too
     assert "if (PIXEL_MODES.includes(S.tab)) stopLive(); stopModes(S.tab);" in js
@@ -604,7 +608,7 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 741  # R18 I1 +4; R5.2 I1 +1; R8 I0 +2 (routes)
+    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):
@@ -735,8 +739,9 @@ def test_the_register_files_the_18_wardrobe_tools_in_three_groups() -> None:
 
     reg = SkillRegister(load_catalogue())
     cat = reg.catalogue
-    # I1 emptied `planned`; R18 I0 lists its two call tools there until R18's I1 builds them
-    assert cat.planned <= {"calls_place", "calls_answer_mode"}
+    # I1 emptied `planned`; R18 I0 lists its two call tools there until R18's I1 builds them; R9
+    # I0 lists `meals` until R9's I1 registers it
+    assert cat.planned <= {"calls_place", "calls_answer_mode", "meals"}
     assert NO_AI_TOOLS <= cat.no_ai and not set(TOOL_OWNER) & set(cat.telegram_open)
     for tool in TOOL_OWNER:
         assert len(reg.filed(tool)) == 1, tool

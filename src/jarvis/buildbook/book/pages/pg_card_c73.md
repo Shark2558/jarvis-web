@@ -7,7 +7,7 @@ sources:
   "src/jarvis/api/r13_status.py": "af7163933e6796e4"
   "src/jarvis/api/seeme.py": "7e11a9d91c1d664c"
   "src/jarvis/api/static/console-r111-files.js": "1fec6c5ad6de99be"
-  "src/jarvis/api/static/console-r7-send.js": "545d6c2abaf1e8c6"
+  "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
   "src/jarvis/api/static/console-tryon-me.js": "88bc303d9c049cc3"
   "src/jarvis/api/static/console-tryon-photo.js": "2a921f5c94ec59bd"
   "src/jarvis/api/tryon_wiring.py": "47536713ac1021b3"

@@ -28,6 +28,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import jarvis.api.r7_wiring as r7
 import jarvis.api.r8_wiring as r8
+import jarvis.api.r9_wiring as r9
 import jarvis.api.r13_wiring as r13
 import jarvis.api.r14_wiring as r14
 import jarvis.api.r18_wiring as r18
@@ -381,6 +382,7 @@ def _build_tool_gateway(
         r13=r13.r13_tools(app.state.r13_parts),  # R13: the wardrobe's 18 tools
         r18=r18.r18_tools(app.state.r18_parts),  # R18: calls_place (R3), calls_answer_mode
         r8=r8.coach_tools(app),  # R8: coach_results (R1, read-only)
+        r9=r9.r9_tools(app),  # R9 I1: meals (R1, read-only)
         pictures=app_guard(lambda name: getattr(app.state, name, None)),  # R11.1 D21-D
     )
 
@@ -505,6 +507,7 @@ def _lifespan(
             await r13.wire_r13(app, s, docs, audit)  # R13: the wardrobe (A-D), before the gateway
             await r18.wire_r18(app, s, docs, audit)  # R18: calls, before the gateway (its tools)
             r8.join_r8(app, s, docs)  # R8 I1: coaches, cameras, the home views (its tool, rows)
+            r9.join_r9(app, s, docs, audit)  # R9 I1: the kitchen (A-D's ports over R11's parts)
             closers.register_new()
             _wire_gateway(app, s, inj, built, docs, audit)
             closers.register_new()
@@ -699,6 +702,7 @@ def _include_routers(app: FastAPI, s: Settings, verifier: GoogleOIDCVerifier | N
     r13.install_r13_routes(app)  # R13: /v1/r13, /v1/wardrobe, /v1/laundry, /v1/outfits
     install_calls_routes(app)  # R18: /v1/calls (501 until I1 wires the parts), its 2 sockets
     r8.install_r8_routes(app)  # R8: /v1/coach (+ /day), /v1/camera (wired at join_r8)
+    r9.install_r9_routes(app)  # R9 I0: /v1/kitchen (404 kitchen_off until I1 wires it)
     _mount_scheduler(app, s, verifier)
     app.include_router(console_router)
 

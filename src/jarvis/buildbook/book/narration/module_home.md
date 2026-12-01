@@ -1,15 +1,15 @@
 ---
 chapter: module_home
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
   "pg_module_home": "fa63017004bff55e"
   "pg_card_c38": "71fd1bc7bf43fb20"
   "pg_card_c39": "611c619cdc3f9092"
   "pg_card_c40": "b8a8f56fd4f45bc5"
-  "pg_card_c63": "db3be521d7e2876f"
+  "pg_card_c63": "86452046ffa85b22"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "d6402e2f9c5583e0"
+  "pg_screen_camera": "f52534b31e31b1d7"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"
@@ -80,6 +80,7 @@ pages:
 - [show:plain] It reads text, scans a QR code or barcode, checks if a picture is sharp, and, once their files are installed, spots objects or a pose.
 - The picture never leaves the device unless you press a button that sends it, and JARVIS never keeps a frame.
 - [show:how] Only one part of the console ever asks for the camera, only on your tap, and it stops when the page is hidden, unless a session's small window on top is open.
+- Since R9 the Camera panel has a Kitchen pane too, and its paid dish check sends its one photo through the same picture door, which counts it.
 - [count:{{fact:src/jarvis/vision/results.py:TEXT_MAX}}] A kept result is checked against its task's shape, with text of at most {{fact:src/jarvis/vision/results.py:TEXT_MAX}} characters, and anything else is dropped.
 - [count:{{fact:src/jarvis/vision/store.py:PER_DAY_MAX}}] Results are sealed, at most {{fact:src/jarvis/vision/store.py:PER_DAY_MAX}} a day, for {{fact:settings.vision_keep_days}} days, and the brain reads them fenced off as outside text.
 - [show:example] In the example, you scan the QR code on a gas bill and keep its link, and later JARVIS lists it, marked as text other people wrote.
@@ -103,7 +104,7 @@ pages:
 - [show:plain] It looks through this device's camera, or at a photo you choose, and that camera has its own off switch.
 - [show:how] In Look you pick what to look for; Keep saves only the result, and Results lists what you kept, each with Delete.
 - In Cameras you give each camera a spot and a room, switch any of them off, and check that a home camera works with no cloud service.
-- The desk coaches have their own pane here, and so do the workout coaches, for a phone on a tripod.
+- The desk coaches have their own pane here, so do the workout coaches, for a phone on a tripod, and since R9 the kitchen coaches have a Kitchen tab.
 - [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, you set up your desk webcam, and later "Jarvis, cameras off" stops every camera while the alarm stays armed.
 - [show:costs] Looking is free, and asking the AI about a photo shows its rough price in rupees first.
 - [show:fails] If the camera is blocked, busy in another app or missing, the panel says so in plain words.

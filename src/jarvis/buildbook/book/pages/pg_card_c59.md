@@ -3,7 +3,7 @@ page: pg_card_c59
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "evals/run_all_mock.py": "abafbfc2aad9a194"
+  "evals/run_all_mock.py": "4aac07bb08bdd3ff"
   "evals/run_real.py": "ce0ae50e362c19f3"
   "scripts/arch_coverage.py": "16b033ee883f89d6"
   "scripts/ui_snapshots.py": "f7ee1329fa9806d1"

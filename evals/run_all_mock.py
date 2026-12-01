@@ -152,6 +152,21 @@ SUITES = [
     ("r8_1 flow (gated)", [sys.executable, str(HERE / "r8_1" / "flow.py")], True),
     ("r8_1 dynamic (gated)", [sys.executable, str(HERE / "r8_1" / "dynamic.py")], True),
     ("r8_1 care (gated)", [sys.executable, str(HERE / "r8_1" / "care.py")], True),
+    # R9 A: "Kitchen & nutrition vision" -- meals and dish learning (row 241), the balanced plate
+    # (row 245) and the paid dish check (D4), through the real modules on synthetic data; each
+    # negative control must fail its case
+    ("r9 meals (gated)", [sys.executable, str(HERE / "r9" / "meals.py")], True),
+    # R9 B: "Kitchen & nutrition vision" -- the label scanner (242), the pantry from a photo and
+    # receipts (175) and the stock rules (176), on synthetic data through the real modules; each
+    # suite's negative controls must fail it
+    ("r9 labels (gated)", [sys.executable, str(HERE / "r9" / "labels.py")], True),
+    ("r9 pantry (gated)", [sys.executable, str(HERE / "r9" / "pantry.py")], True),
+    # R9 C: "Kitchen & nutrition vision" -- the measure coaches (fill level, ripeness, trim yield,
+    # browning, the door seal) on synthetic photos through the real modules; each control must fail
+    ("r9 measures (gated)", [sys.executable, str(HERE / "r9" / "measures.py")], True),
+    # R9 D: "Kitchen & nutrition vision" -- the basket's food-group mix and the spoken jar helper,
+    # on synthetic data through the real modules; each control must fail its case
+    ("r9 basket_jar (gated)", [sys.executable, str(HERE / "r9" / "basket_jar.py")], True),
 ]
 
 

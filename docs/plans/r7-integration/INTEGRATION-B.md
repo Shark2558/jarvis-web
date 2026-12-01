@@ -1,4 +1,4 @@
-Version v8.0.1 · 28 Nov 2026, 04:20 IST · Release R8 · Status: Current · Owner: 🛠 Mark XXVI
+Version v9.0.1 · 1 Dec 2026, 13:30 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
 
 # R7 — Part B integration notes (camera and the vision engine)
 
@@ -94,6 +94,22 @@ brain ─▶ gateway ─▶ vision_results (R1) ─▶ kept results, read text f
   Part B's block; their bodies live in `console-vision-r8.js` (R8 builder A; `digits` with D),
   imported on first use like R13's `console-vision-r13.js`. The new core's SHA-256 is pinned by
   `tests/test_r7_b_console.py::test_the_port_core_is_the_agreed_one_byte_for_byte`.
+- **R9 I0's contract lines (1 Dec 2026, `docs/plans/r9-kitchen.md` v9.0.1 section 4.2, seams S1,
+  S2 and S3; ADR-65; `docs/plans/r9-integration/I0-SEAMS.md`).** `vision/results.py` gains one
+  task, `measure` v1 (`MeasureData`): plain arithmetic on one photo's pixels inside the engine,
+  returning numbers only, in exactly one of four shapes: `{shares: [{band, share}]}` (bands from
+  `MEASURE_BANDS`, at most `SHARES_MAX` 16, each once, summing to at most 1), `{lab: {l, a, b}}`
+  (l 0..100, a and b -128..127), `{level, sure}` (0..1 each, always together) or `{area}` (0..1);
+  never a point, a box or a pixel. `TASKS` lists all eight; `console-vision.js`'s
+  `CHECKS.measure` matches it. The port core changes by one contract line: **(7)**
+  `JarvisVision.still(taskIds, photo, {uses, setup, onError}) -> Promise<void>` runs each named
+  task ONCE on one photo (a frame taken on his tap, or a photo he picked; at most 4 tasks and 4
+  uses), tells **only the use cases named in `uses`** one Result each (with `setup` as in
+  `live()`; a task also gets `{setup, box: setup.box}` as its options), lets the photo go, and
+  says a task that cannot load or run through `onError` (that task's Result is never told). The
+  `measure` shell is registered before the seal in the R9 block; its body lives in
+  `console-vision-r9.js` (R9 builder C), imported on first use like R8's and R13's modules (at I0
+  it says "not installed"). The new core's SHA-256 is pinned by the same test.
 - The port core of `console-vision.js`: **changed in v7.0.2 by two contract lines** (the Workshop's
   decisions on the reviews), now SHA-256 `f26e439a…0860` (I0's was `9e5ae773…82c6`), pinned by
   `tests/test_r7_b_console.py::test_the_port_core_is_the_agreed_one_byte_for_byte`. Part B's tasks
@@ -338,6 +354,7 @@ engine and guard, `dc7aba6` eval and Part B tests, `976853a` browser tests.
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.1 | 1 Dec 2026, 13:30 IST | R9 | R9 I0: the contract lines section 3 requires for the `measure` task (`MeasureData`: shares, lab, level or area, numbers only), the one-photo driver `still()` (only the named use cases, once) and the R9 task shell | 🛠 Mark XXVII |
 | v8.0.1 | 28 Nov 2026, 04:20 IST | R8 | R8 I0: the contract lines section 3 requires for the `hands` and `digits` tasks, `pose` v2's `bodies` (the owner's D6), the live driver (`live` with a tracking target, one body at a time, `tally`, `tracks`, `reset`, results only to the named use cases, `stream`'s `opts.rate`) and the R8 task shells | 🛠 Mark XXVI |
 | v13.0.1 | 15 Nov 2026, 18:40 IST | R13 | R13 I0: the contract lines section 3 requires for the wardrobe tasks, the `r13-1` release and the two named pixel panels (plan review H6) | 🛠 Mark XXI |
 | v7.0.3 | 13 Nov 2026, 23:40 IST | R7 | I1: section 5's restart line dropped, since `vision_files` is now checked again whenever the folder changes (Needs I1 item 12, done at I1) | 🛠 Mark XVII |

@@ -37,10 +37,10 @@ def _load(path: Path, name: str) -> ModuleType:
 # ---- 1 · the version and the release ------------------------------------------------------------
 def test_the_version_is_six_point_three() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 6.3.2 at R6.3.1); the persona is unchanged
-    assert jarvis.__version__ == "8.1.1"  # R8.1 hotfix 1 (8.1.0 at R8.1, 8.0.0 at R8)
+    assert jarvis.__version__ == "9.0.0"  # R9 I0 (8.1.1 at R8.1 hotfix 1, 8.0.0 at R8)
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R8.1"  # R8 at R8, R5.2 at R5.2
-    assert plans.plan_paths(repo)[0] == "docs/plans/r8-vision.md"
+    assert plans.release_label(repo) == "R9"  # R8.1 at R8.1, R5.2 at R5.2
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
 
 
 # ---- 12 · the staged eval runner ----------------------------------------------------------------
@@ -82,13 +82,13 @@ def test_the_keyring_keeps_its_27_purposes() -> None:
 
 # ---- the size guards -----------------------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") == 741  # R18 +2 (routes), I1 +4; R5.2 I1 +1; R8 I0 +2
+    assert _lines(SRC / "api" / "app.py") == 745  # R18 +2, I1 +4; R5.2 +1; R8 +2; R9 I0 +2, I1 +2
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") == 713  # not edited
     assert _lines(SRC / "config.py") == 793  # R18 +2, R5.2 +1, R8 +1 (the base classes' imports)
     assert _lines(STATIC / "console.html") == 782
     assert _lines(SRC / "api" / "r6_wiring.py") <= 300
-    assert _lines(SRC / "api" / "console.py") <= 473
+    assert _lines(SRC / "api" / "console.py") <= 474  # R9 I0 +1: console_r9_assets
     assert _lines(SRC / "buildbook" / "model.py") <= 420
     assert _lines(SRC / "buildbook" / "service.py") <= 400
     assert _lines(SRC / "buildbook" / "tour_model.py") <= 200

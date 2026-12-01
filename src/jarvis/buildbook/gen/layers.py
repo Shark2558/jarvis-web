@@ -43,6 +43,7 @@ LAYER_OF: Mapping[str, str] = MappingProxyType(
         "whatsapp": "L5",
         "calls": "L5",  # R18: the Communication skill's phone calls (cards, records, the desk)
         "coach": "L5",  # R8: Health & Wellbeing's camera coaches (registry, tallies, people, BP)
+        "meals": "L5",  # R9: Health & Wellbeing's meal log, dish library, products (sealed)
         "kb": "L5",
         "belongings": "L5",
         "groceries": "L5",

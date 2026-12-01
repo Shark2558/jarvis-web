@@ -214,11 +214,11 @@ INVENTORY_FILES: dict[str, str] = {
 
 # the plan's "The tour's facts" table, on this branch (the release's own values)
 TOUR = {
-    "release.label": "R8.1",  # R8.1 (R8 at R8, R5.2 at R5.2, R18 at R18)
-    "release.version": "v8.1.1",  # R8.1 hotfix 1 (v8.1.0 at R8.1, v8.0.0 at R8, v5.2.0 at R5.2)
-    # R8 and R8.1: their one plan (R8.1 has none of its own: own_label); R5.2's was "Your voice"
-    "release.new": "Vision core, your desk camera and your workout spot: the plan",
-    "cards.count": 95,  # R18: C74-C78; R5.2: C79-C83 (in Voice); R8: C84-C90; R8.1: C91-C95
+    "release.label": "R9",  # R9 (R8.1 at R8.1, R8 at R8, R5.2 at R5.2, R18 at R18)
+    "release.version": "v9.0.0",  # R9 I0 (v8.1.1 at R8.1 hotfix 1, v8.0.0 at R8, v5.2.0 at R5.2)
+    # R9: its own plan (R8 and R8.1's was "Vision core, your desk camera and your workout spot")
+    "release.new": "Kitchen & nutrition vision: the plan",
+    "cards.count": 99,  # R18 C74-C78, R5.2 C79-C83 (Voice), R8 C84-C90, R8.1 C91-C95, R9 C96-C99
     "modules.count": 20,  # R18: Phone calls; R8: Camera coaches and vision
     "modules.else_count": 13,
     "layers.count": 8,
@@ -241,9 +241,9 @@ TOUR = {
     "seeme.month_cap_inr": "₹300",
     "costs.rate": 95.24,
     # the guide's roadmap after this release (R6.3.1's row went at R6.3.1, R6.4's at R6.4,
-    # "Phone calls" at R18, "R5.2 Voice" at R5.2, "R8 Home cameras" at R8 and "R8.1 Fitness coach"
-    # at R8.1: built)
-    "roadmap.next": "R9, Kitchen",
+    # "Phone calls" at R18, "R5.2 Voice" at R5.2, "R8 Home cameras" at R8, "R8.1 Fitness coach"
+    # at R8.1 and "R9 Kitchen" at R9: built; R9.1 is the kitchen camera, its own pull request)
+    "roadmap.next": "R9.1, Your kitchen camera",
     "roadmap.after": "Later",
 }
 

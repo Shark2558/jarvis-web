@@ -1,13 +1,13 @@
 ---
 page: pg_card_c91
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 sources:
   "src/jarvis/api/coach.py": "32b204731fbaebf8"
-  "src/jarvis/api/static/console-camera-panel.js": "aa6ebd2a0f798da7"
-  "src/jarvis/api/static/console-coach-workout.js": "02b916a15818698a"
+  "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"
+  "src/jarvis/api/static/console-coach-workout.js": "62f49504baf60309"
   "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
-  "src/jarvis/api/static/console-vision.js": "463a46bc9eeb15ba"
+  "src/jarvis/api/static/console-vision.js": "32fc798d5529118e"
   "tests/browser/test_r81_workout_pane.py": "257080aaac45f9dd"
   "tests/fixtures/r8/driver.mjs": "05b6d1364da07b75"
   "tests/test_r81_i1_join.py": "161d7a034f07faab"
@@ -24,11 +24,11 @@ Check my position and Check the space each take a short look with the space chec
 A handstand, shadowboxing, agility, a partner stretch, the walk, tai chi and dance first ask for their setup, and nothing starts until you pick it (`src/jarvis/api/static/console-coach-workout.js`).
 A session starts only from your tap: the front camera, this phone's switches in Cameras, then `GET /v1/coach/usecases` to confirm each coach is a phone coach (`coach_usecases`).
 The engine then runs the session's coaches with its setup on every Result, so a choice reaches only them (`src/jarvis/api/static/console-vision.js`).
-The view is drawn from fixed widgets only, big tiles, a meter, a tip card and a checklist, and the browser's own voice says each new count, tip and pause such as "Come down now." unless you press Voice off (`src/jarvis/api/static/console-coach-workout.js`).
-The body lines are the pane's own reader: it keeps only the newest points of each body it follows in the page's memory, draws them as lines scaled to the frame's shape and mirrored for the front camera, and drops them when the look pauses or ends (`src/jarvis/api/static/console-coach-workout.js`).
+The view is drawn from fixed widgets only, big tiles, a meter, a tip card and a checklist, and the browser's own voice says each new count, tip and pause; with Voice off only the handstand's safety lines, "Come down now." among them, are still said (`src/jarvis/api/static/console-coach-workout.js`).
+The body lines are the pane's own reader: it keeps each followed body's newest points in the page's memory, draws them scaled to the frame and mirrored for the front camera, and drops them when the look pauses or ends (`src/jarvis/api/static/console-coach-workout.js`).
 `tests/browser/test_r81_workout_pane.py` checks that no point is in any request, beacon, socket or browser storage.
 For band work you tap the band's anchor once; the pane compares that small patch's brightness with how it looked, in memory only, and says at once when the anchor is out of sight (`src/jarvis/api/static/console-coach-workout.js`).
-Pause stops the camera and keeps the counts, and only a tap resumes; a camera stopped under it pauses it too (`src/jarvis/api/static/console-coach-workout.js`).
+Pause stops the camera and keeps the counts, and only a tap resumes; a camera stopped under it pauses it (`src/jarvis/api/static/console-coach-workout.js`).
 Stop sends each body's tally with `POST /v1/coach/results`, counts, times and scores only; a partner stretch keeps only yours (`coach_results`).
 A recording, the body recorded longest, is saved with `PUT /v1/coach/routines/{rid}` as joint angles only (`coach_routine_put`).
 `tests/test_r81_i1_join.py` runs a handstand through the real engine: it times nothing without a wall or a spotter.

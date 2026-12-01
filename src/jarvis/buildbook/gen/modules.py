@@ -4,10 +4,12 @@ the guide (`docs/architecture/JARVIS-Architecture.md`, `#### Cnn · …`) belong
 the 20 modules below, Phase A's 17 plus Wardrobe & Try-on (C69-C73, R13 and R13.1), Phone calls
 (C74-C78, R18) and Camera coaches and vision (C84-C89, R8); R5.2's C79-C83 extend Voice, as R13.1
 extended Wardrobe (a laptop part sits with its domain: C17 in brain, C39 in home, C77 in calls, C88
-in coach), R8's C90, the bar's editor, extends the console, and R8.1's C91-C95 (the Workout pane on
-the tripod phone and its coaches) extend the camera coaches. The full book has a chapter page
-for each module (`pg_module_<id>`) with its cards' pages under it; the tour's "what else" scene
-(T14) lists the modules that are not one of his seven highlights.
+in coach), R8's C90, the bar's editor, extends the console, R8.1's C91-C95 (the Workout pane on
+the tripod phone and its coaches) and R9's C96-C99 (the kitchen: the `meals` package's meal log and
+dish learning, labels and the pantry's stock, the kitchen measures and the Kitchen pane) extend the
+camera coaches. C99 is the last two-digit card id the guide's `Cnn` headings can take. The full
+book has a chapter page for each module (`pg_module_<id>`) with its cards' pages under it; the
+tour's "what else" scene (T14) lists the modules that are not one of his seven highlights.
 
 `check(cards)` is the generator's gate: a card in no module, a card in two, or a module naming a
 card the guide does not have is a `GenError`, so a new card must be placed here before its
@@ -70,6 +72,7 @@ MODULES: tuple[Module, ...] = (
         "Camera coaches and vision",
         *(84, 85, 86, 87, 88, 89),  # R8: vision core, the desk
         *(91, 92, 93, 94, 95),  # R8.1: the Workout pane on the tripod phone and its coaches
+        *(96, 97, 98, 99),  # R9: the kitchen (meals, labels and stock, measures, the pane)
     ),
 )
 # his seven highlights (the tour's T07-T13), as modules, in his order

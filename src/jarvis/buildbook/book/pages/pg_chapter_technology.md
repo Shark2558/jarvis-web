@@ -13,7 +13,7 @@ sources:
   "deploy/home/docker-compose.yml": "ac45cc68052dbd05"
   "deploy/run-real-evals.sh": "3e7d08fb0a07cf43"
   "docs/github-backfill.tsv": "08260a54febc5a52"
-  "pyproject.toml": "9444b848ad331d79"
+  "pyproject.toml": "ec57e5aee3fea3d0"
   "render.yaml": "f4d4dcab2c0f7920"
   "requirements.lock": "9c015550bb6a8ae7"
   "scripts/check_doc_versions.py": "c0b0c0420638b540"

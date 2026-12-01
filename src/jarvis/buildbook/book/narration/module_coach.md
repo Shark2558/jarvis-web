@@ -1,27 +1,32 @@
 ---
 chapter: module_coach
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
-  "pg_module_coach": "950c57c916168612"
-  "pg_card_c84": "e03033a283e3a5b8"
+  "pg_module_coach": "65c8e041cfe48b1b"
+  "pg_card_c84": "6d8fd97b2507e133"
   "pg_card_c85": "4ad7f3dea318a6b5"
   "pg_card_c86": "096c1d7c3f2206cd"
-  "pg_card_c87": "794506c79ca59db1"
+  "pg_card_c87": "bd530ae14ca816bc"
   "pg_card_c88": "e9fa33a70f4efff2"
   "pg_card_c89": "bd5e1902aaa160d1"
-  "pg_card_c91": "52e6ebfc7f99bbe7"
+  "pg_card_c91": "61b62056af1bd0bc"
   "pg_card_c92": "8ddfced87dda6a38"
   "pg_card_c93": "9395ff8dd32ddc3b"
   "pg_card_c94": "9189df338f043642"
   "pg_card_c95": "1dfb288fd1bf4596"
+  "pg_card_c96": "6434711242275569"
+  "pg_card_c97": "fd18c0316410fe7f"
+  "pg_card_c98": "ffc0b392fd6352c2"
+  "pg_card_c99": "b166ec4731a117e5"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
-- [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk and at your workout spot, all on your own devices.
+- [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, at your workout spot and in your kitchen, all on your own devices.
 - [show:plain] The home camera sees the whole of you at the desk, and its pictures are looked at on the home laptop only.
 - The laptop's webcam is for short sessions with your face and hands, and for reading your blood-pressure monitor.
 - A phone on a tripod is your trainer for strength, flow, dynamic moves and gentler practice measures.
-- Posture notes, a strip of your day, screen time, short exercises and that reading all come from fixed rules, never from an AI.
+- And your phone in the kitchen logs meals, reads labels, lists your pantry and measures food.
+- Posture notes, a strip of your day, screen time, short exercises, that reading and the kitchen's measures all come from fixed rules, never from an AI.
 - Nothing is recorded: only counts, times and scores are kept, sealed, and you can export or delete them in the Privacy panel.
 - [show:overview] Here is the whole path, from a camera to a kept result.
 - [node:tap] It starts with you, switching a coach on.
@@ -31,20 +36,24 @@ pages:
 - [count:{{fact:src/jarvis/vision/results.py:BODIES_MAX}}] It now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands, and reads a monitor's digits.
 - [edge:switches>phone] On the tripod phone, a session fills the screen, and the phone's own browser does the looking for the workout coaches.
 - [edge:switches>home] On the home camera, the home laptop reads the smaller stream, looks at each frame and drops it.
+- [edge:tap>kitchen] [node:kitchen] In the kitchen, your phone looks once at a photo you take.
 - [node:faces] Who a body is comes only from faces enrolled with consent; anyone else is a guest of that session.
 - [node:rules] Fixed rules then turn what was seen into short views and tallies, never a picture.
 - [edge:rules>nudge] A slouch held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds brings one quiet posture note, if you switched it on, and it goes only to you.
 - [node:target] The coaches follow everyone, only you, or one enrolled person, set by voice or on screen.
-- [edge:confirm>store] A blood-pressure reading is kept only once you have confirmed it.
+- [edge:kitchen>confirm] [edge:confirm>store] A meal, a label or a blood-pressure reading is kept only once you have confirmed it.
 - [node:store] [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] Kept results are sealed under their own key, and swept after {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days.
 - [edge:store>day] From them comes your day, a strip of your hours, and a line in the next morning's brief.
 - [show:example] In the made-up example, the home camera learns how you sit upright, and a quiet note asks you to sit back after you lean in.
+- At lunch you photograph your plate, and the phone suggests rice and dal from your past meals.
 - A friend who sits beside you is kept as a guest, and a breathing session runs in a small window on top while you read your mail.
 - [show:costs] It all costs nothing: the coaches run on your own laptop and phone with no AI call, and the model files are free downloads.
+- The one paid step is asking Claude about a dish, a few paise a tap, priced before you tap.
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Kept results are a few small writes a day, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}, inside the database's free use.
 - [show:fails] A model file whose bytes differ from its pin is never loaded, so the coaches that need it don't start.
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
-- The workout coaches read the picture's shape, so the tripod phone may stand upright.
+- A kitchen photo a coach can't read says why and keeps nothing.
+- And the workout coaches haven't yet run on a real upright phone.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
 - [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
 - [show:how] The live driver runs only during a look you started with a tap, and hands each result, one body at a time, to the coaches that look named.
@@ -55,6 +64,7 @@ pages:
 - Before its first use, it reads a known display through the device's own canvas, so a browser that changes pixels is found, never trusted.
 - The model files were pinned by an automatic check on GitHub, from two downloads that agreed, and a file is served only when its bytes match its recorded fingerprint.
 - A setup test measures frames a second, and keeps the full pose model only where pose still runs at its full rate with it.
+- Since R9 a one-photo driver looks once at a photo you took and tells only the kitchen coaches it names, and a new measure task gives numbers only.
 - [show:example] In the example, the setup test finds the laptop too slow for the full model, so it keeps the lighter one.
 - Later a second person's breaths are counted apart from yours, and neither of you is named on the laptop.
 - [show:costs] It costs nothing: no cloud vision service and no AI call, and the model files are free under Apache's open-source licence.
@@ -96,6 +106,7 @@ pages:
 - [show:plain] On the webcam there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice.
 - On the home camera there is seated movement, and a checklist for sitting right before a reading.
 - Every coach says only fixed sentences: practice only, never a diagnosis or a dose.
+- The same list holds the workout coaches and, since R9, the kitchen coaches, which have parts of their own.
 - [show:how] One list holds every coach, its camera, its tasks, and the one shape its kept numbers must fit; a tally that doesn't fit is dropped.
 - The reaction game times each touch of a lit circle, and the breathing pacer estimates your breaths a minute from your shoulders, as practice only.
 - The water counter counts a sip when a cup in your hand reaches your lips and comes down again.
@@ -159,6 +170,7 @@ pages:
 - [node:coaches] The engine hands each frame's points only to that session's coaches, with your setup on every one.
 - [edge:coaches>lines] The body lines keep only each body's newest points, in the phone's memory, and drop them when the look pauses or ends.
 - [node:view] Counts and times show as big tiles, a slip in form as a tip, and the browser's own voice says each new count and tip.
+- With Voice off, only the handstand's safety lines, such as come down now, are still said.
 - [edge:view>pause] Pause stops the camera and keeps the counts, and only a tap starts it again.
 - [edge:view>keep] Stop keeps each body's tally: counts, times and scores only, and for a partner stretch only yours.
 - [edge:view>routine] A tai chi or dance recording is saved as joint angles only, never as a result.
@@ -200,6 +212,47 @@ pages:
 - [show:example] In the example, your stretches are kept and nothing about your partner, and the walk counts its laps along your course.
 - [show:costs] It costs nothing: fixed rules on the phone.
 - [show:fails] Without the consent tap every body stays frozen, and without a course length the walk counts nothing.
+- [page:pg_card_c96] [show:title] The twelfth part is the meal log, and how JARVIS learns your dishes.
+- [show:plain] You photograph your plate, and the phone turns the photo into a fingerprint, a list of numbers that can't show the picture.
+- It compares that fingerprint with the dishes you confirmed before, and suggests your own dishes, the most likely first.
+- Nothing is kept until you press Confirm, and your correction always teaches the next suggestion.
+- [show:how] A meal's numbers are worked out on the server, from your saved recipe, a scanned label or the starter list, and a dish it doesn't know keeps none.
+- [count:{{fact:src/jarvis/meals/models.py:DISHES_MAX}}] Your library holds at most {{fact:src/jarvis/meals/models.py:DISHES_MAX}} dishes, each with its newest {{fact:src/jarvis/meals/models.py:PRINTS_MAX}} fingerprints.
+- The plate check sets your plate's food groups beside the National Institute of Nutrition's guide, as a picture of your plate, never advice.
+- Meals are sealed as health data, and the brain reads them only through one read-only tool.
+- [show:example] In the example, the phone suggests rice, dal and cabbage thoran first, and the plate shows more cereals and fewer vegetables than the guide's day.
+- [show:costs] It costs nothing, except asking Claude about a dish: a few paise a tap, priced before you tap, and the photo is never stored.
+- [show:fails] A photo too dark or blurred suggests nothing, and a dish it can't match says name this dish, never a guess.
+- [page:pg_card_c97] [show:title] The thirteenth part is labels, your pantry and your shopping.
+- [show:plain] Point the phone at a packet's nutrition table, and it reads the numbers for you to confirm or correct.
+- Photograph a fridge shelf, and it lists what it read or recognised, for you to tick into your pantry.
+- [show:how] A confirmed product is checked against what a printed table can say, and a wrong one is refused, naming the number to fix.
+- Each pantry item may carry how much is left and a best-before day, and a meal cooked from a saved recipe takes its ingredients down.
+- [count:{{fact:src/jarvis/helpers/kitchen/stock.py:SOON_DAYS}}] An item is marked from {{fact:src/jarvis/helpers/kitchen/stock.py:SOON_DAYS}} days before its best-before day, and your morning brief names what is running low.
+- A basket photo shows the share of each food group you bought, and your ticks always win.
+- The jar helper reads a label aloud on the first clear read, and after a few unclear reads says it can't read it.
+- [show:example] In the example, a biscuit packet's protein is corrected before Confirm, and the toor dal goes down after a cooked dal.
+- [show:costs] It costs nothing: everything is read on the phone, and no product database is asked.
+- [show:fails] A label it can't read asks you to retake it or type it, and without the token key no stock is kept.
+- [page:pg_card_c98] [show:title] The fourteenth part is the kitchen measures.
+- [show:plain] They are plain arithmetic on a photo you take, with no AI and no model file.
+- Set up a bottle once, and a later photo tells you about how much is left; a drink you tick joins your water count, with Undo.
+- [show:how] Ripeness reads a fruit's skin colour and its dark spots, and always says it judges colour only.
+- Trim yield compares a bunch of greens before and after trimming, and browning scores how far a cut fruit has browned since it was cut.
+- The door seal check is a paper test at each side, and asks for a technician when more than one side fails.
+- [show:example] In the example, a glass bottle's level is read and one glass joins the water count, and a cut apple's browning is scored.
+- [show:costs] It costs nothing: every measure runs in your phone's browser.
+- [show:fails] A dark, blurred or tilted photo is refused, never guessed, and without a white reference the colours are only about.
+- [page:pg_card_c99] [show:title] The fifteenth part is the Kitchen pane itself, where all of this happens.
+- [show:plain] Camera, Kitchen lists the coaches in groups: meals and labels, pantry and shopping, and measure and check.
+- A coach fills the phone's screen, and the camera starts only from your tap.
+- [show:how] Taking the photo copies one frame and stops the camera, and the photo is dropped on Confirm, Retake or Back.
+- Asking Claude about a dish shows its price first, and only Send once sends the photo, through the door that counts every picture.
+- Helpers, Kitchen adds today's meals, your plate beside the guide, and the pantry's markers.
+- The pane speaks only through one helper, so a safety line is said even with Voice off.
+- [show:example] In the example, a plate of dosa is confirmed, a jar of garam masala is read aloud, and a sweet is sent once to Claude.
+- [show:costs] It costs nothing, except the paid dish check, priced on its button.
+- [show:fails] A blocked camera says how to allow it, and a photo a coach can't read keeps nothing.
 - [page:pg_service_google_cloud_storage] [show:title] Last, Google Cloud Storage, the one outside service in this chapter.
 - [show:plain] It is Google's file store, where MediaPipe publishes the model files the home laptop's coaches use.
 - Nothing of yours ever goes to it: no picture, no result and no account detail.

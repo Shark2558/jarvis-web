@@ -57,17 +57,18 @@ KEY = bytes(range(1, 33))
 def test_the_version_is_eleven() -> None:
     # 11.x at R11; R7 I0 made it 7.0.0 (nothing compares it, D26), R14 I0 14.0.0, R6.2 6.2.0,
     # R13 I0 13.0.0, R13.1 I0 13.1.0, R6.3 I0 6.3.0, R18 I0 18.0.0, R5.2 I0 5.2.0, R8 I0 8.0.0,
-    # R8.1 I1 8.1.0; the
+    # R8.1 I1 8.1.0, R9 I0 9.0.0; the
     # exact number: test_about.py
-    assert jarvis.__version__.startswith("8.1.")
+    assert jarvis.__version__.startswith("9.0.")
 
 
 # ---- alert kinds (D5) ---------------------------------------------------------------------------
 def test_thirteen_helper_kinds_make_thirty_six_and_each_belongs_to_one_part() -> None:
     every = get_args(AlertKind)
     assert len(R11_ALERT_KINDS) == 13 and set(R11_ALERT_KINDS) <= set(every)
-    assert len(every) == len(set(every)) == 57 and set(DEFAULT_URGENCY) == set(every)  # R7..R8
-    assert kinds.part_kinds() == frozenset(R11_ALERT_KINDS) | {"nudge_posture"}  # R8 S15: part C
+    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R7..R9
+    # R8 S15 and R9 S13: the posture and expiry nudges are part C's kinds too
+    assert kinds.part_kinds() == frozenset(R11_ALERT_KINDS) | {"nudge_posture", "nudge_expiry"}
     owners = [p for k in R11_ALERT_KINDS for p in kinds.PARTS if k in kinds.KINDS_OF[p]]
     assert len(owners) == 13  # exactly one part each
     assert set(kinds.NUDGE_KINDS) == EPHEMERAL_KINDS == NUDGE_KINDS
@@ -126,8 +127,9 @@ def test_the_alerts_card_lists_the_helper_kinds_in_order() -> None:
     block = js[js.index("const KINDS = [") : js.index("];", js.index("const KINDS = ["))]
     listed = re.findall(r"\['([a-z_]+)', '", block)
     # R11.1 added its two kinds after them (tests/test_r11_1_seams.py), R7 five more, R14 eleven
-    # rows (its nine kinds and R5.1's two systems rings; tests/test_r14_seams.py), R13 four, R8 one
-    assert listed[-36:-23] == list(R11_ALERT_KINDS) and len(listed) == len(set(listed))
+    # rows (its nine kinds and R5.1's two systems rings; tests/test_r14_seams.py), R13 four, R8 one,
+    # R9 one (nudge_expiry)
+    assert listed[-37:-24] == list(R11_ALERT_KINDS) and len(listed) == len(set(listed))
 
 
 # ---- storm control (D5) -------------------------------------------------------------------------

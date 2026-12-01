@@ -1,7 +1,7 @@
 ---
 chapter: module_voice
-written_by: Workshop · Mark XXV
-written_on: 2026-11-27
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
   "pg_module_voice": "9f3fde1d8de0b729"
   "pg_card_c05": "a4b3efc3b7afacce"
@@ -11,7 +11,7 @@ pages:
   "pg_card_c81": "a5a560fee2896999"
   "pg_card_c82": "de40e90ec2469e91"
   "pg_card_c83": "60379190837d546e"
-  "pg_screen_voice": "6df6420826d63d2f"
+  "pg_screen_voice": "934546f9dd976ae5"
   "pg_service_google_cloud_speech_to_text": "0fbd15f4ef36ad77"
   "pg_service_google_cloud_text_to_speech": "f46603ef5546c3ba"
 ---
@@ -141,6 +141,7 @@ pages:
 - The session comes in blocks with a break after each, and every clip goes on to your laptop; scoring it names the engine JARVIS now listens with.
 - After a scored session, the Train buttons have your laptop train your wake word from your recordings, and Delete my recordings asks first.
 - Speaker check keeps a voice print, encrypted in this browser and never uploaded; with it on, only your voice stops JARVIS, and it approves nothing.
+- With Voice off, a camera coach's pane still says a line from one fixed safety list, such as the handstand's come down now, and nothing else.
 - [show:costs] The cloud voice uses Google's speech service in your own Google Cloud project, and the panel shows the allowance used, with a rupee estimate beyond it.
 - The browser's own recognition and voice cost nothing, though your audio then goes to the browser's maker.
 - The voice session's comparison uses Google's free listening minutes; past them it shows the rupees first, and Google hears more only after you type YES.

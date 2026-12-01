@@ -1,59 +1,61 @@
 ---
 chapter: story_planned
-written_by: Workshop · Mark XXVI
-written_on: 2026-11-30
+written_by: Workshop · Mark XXVII
+written_on: 2026-12-01
 pages:
-  "pg_chapter_planned": "9d3a2c3ed596e2bc"
+  "pg_chapter_planned": "e7e845305e5459d1"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
 - Every other page of this book describes the code as it runs now. This one looks ahead.
-- But first, what has just left the list: this release, {{fact:release.label}}, the fitness coach at your workout spot, is built.
-- It brings the Workout pane on a phone on a tripod, with strength and form, flow and balance, and dynamic moves.
-- It also brings a partner stretch, a walk, sit to stand and your meal pace, all practice only.
-- It follows R8, the vision core and your desk camera, built just before it.
-- Next comes the kitchen vision uses, in R9.
-- Later come care, smart-home extras, subscription releases, a Health and Wellbeing skill, a trading desk and deeper tracing.
-- A few things still wait: the object model's licence, and a try on the real home camera and a real upright phone.
-- And before any public launch, your own wake-word model, with freely licensed parts under it.
+- But first, what has just left the list: this release, {{fact:release.label}}, kitchen and nutrition vision, is built.
+- Your phone in the kitchen logs a meal from a photo, and sets your plate beside an Indian dietary guide.
+- It reads a packet's label, lists your pantry from a fridge photo, and says what is running low or near its best-before day.
+- It also measures a bottle, a fruit, a bunch of greens and cut fruit, all on the phone.
+- All of it is reached from the Camera panel's Kitchen pane, drawn from the mockups you approved.
+- Next comes the kitchen camera, in R9.1.
+- Later come care, smart-home extras, subscription releases, a trading desk and deeper tracing.
 - None of it is built yet, and plans change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
 - So a reader never mistakes a plan for a feature.
 - Its roadmap lists the next releases in the order you set, with what each one holds, and says plainly that nothing in it is built.
 - Each release has a plan, which says what it holds and what it leaves for later.
-- This release has none of its own: the plan before it holds both, first the desk camera, then the workout coaches.
+- This release's plan holds two releases: the rows for the phone in your hand, built now, and the rows that need a camera fixed in the kitchen, left for R9.1.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
-- [node:built] It starts with {{fact:release.label}}, built: your workout spot.
-- The guide's cards for its parts, and for the desk camera's, call them built and joined, though not yet deployed, so this book describes them as built.
+- [node:built] It starts with {{fact:release.label}}, built: the kitchen, by phone.
+- The guide's cards for the meal log, the labels and pantry stock, the kitchen measures and the Kitchen pane call them built and joined, though not yet deployed.
 - [edge:built>left] The plan's known limits record what is still open.
-- [node:left] The model files are trusted on first use, the object model's licence may not be permissive, and the desk coaches are proved on the real home camera only after it arrives.
-- So the pose and hands models are pinned from two downloads that agreed, with no fingerprint from their maker to compare them with.
-- The guide adds that the workout coaches haven't yet run on a real upright phone.
+- [node:left] Indian mixed dishes are hard to tell apart from a photo, and the object model knows few foods.
+- Kitchen light changes colours, labels on shiny packs read badly, and the receipts' item lines are unproven until a real grocery mail arrives.
+- The guide adds that the kitchen coaches are proved on made-up photos only.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.
 - [node:tour] It reads its next and after-that lines from the top rows of the roadmap.
-- [edge:guide>kitchen] First on the roadmap now comes the kitchen.
-- [node:kitchen] R9 brings the kitchen vision uses, on the same engine on your devices.
+- [edge:guide>kitchen] First on the roadmap now comes the kitchen camera.
+- [node:kitchen] R9.1 reads a camera fixed in the kitchen on your home laptop.
+- It brings a tiffin packing check, a prep checklist from a saved recipe, cooking-step guidance, the batter's rise and the tiffin's lid clips.
+- And a boil-over early warning that is an extra warning only, never a fire or gas detector, and always spoken.
 - [edge:kitchen>later] Beyond that, the list goes on.
 - [node:later] Later come R10, with care uses and a fitness coach, and R12, with smart-home extras.
 - Then the subscription releases, and a new core skill for Health and Wellbeing.
 - R19 is a trading desk, with the decision about it left for later, and there is deeper tracing with OpenTelemetry.
 - And only when you ask for them: a Simple or Technical toggle, an interactive architecture map, print views and a guest-safe full book.
 - [edge:guide>launch] One thing on the way needs you.
-- [node:launch] Before any public launch, you train your own wake-word model on the laptop, and it needs a freely licensed source for the feature models it reads.
+- [node:launch] Before any public launch, you need your own wake-word model, with freely licensed parts under it.
 - The guide adds that the speaker check's model slot is still empty.
 - [show:example] In the made-up example, Priya opens the Book on her phone one evening.
-- She wonders whether JARVIS counts her squats yet.
-- She opens this chapter, and finds the workout coach is no longer on the list: it was built in this release, and the kitchen is now at the top.
-- So she turns to the Camera coaches chapter, which tells her how to set the phone up on its tripod and what each session counts.
+- She wonders whether JARVIS reads her fridge yet.
+- She opens this chapter, and finds the kitchen is no longer on the list: it was built in this release, and the kitchen camera is now at the top.
+- So she turns to the Camera coaches chapter, and reads how a fridge photo becomes ticks for her pantry.
 - She presses Play to hear it, and makes a note to look here again after the next release.
 - [show:costs] Reading this list costs nothing.
 - What a release on it would cost is worked out in that release's own plan, before any work starts, and is not guessed here.
-- This release and the one before it did exactly that: their plan priced them at nothing a month.
-- All the looking happens on your own devices, the coaches use fixed rules instead of AI calls, the counts are spoken in the browser's own voice, and there is no new account or key.
+- This release did exactly that: its plan priced it at nothing a month, with all the looking on your phone and fixed rules instead of AI calls.
+- The one exception is asking Claude about a dish: a few paise a tap, priced before each tap, and sent only when you tap it.
+- For R9.1, the kitchen camera is a purchase of your own, priced in the same plan.
 - [show:fails] A roadmap row goes out of date when plans change.
 - The guide is updated with each release, and its change log at the end says what moved.
-- A plan's own change log says what changed in it after approval, as this plan records the answers that changed its decisions.
+- A plan's own change log says what changed in it after approval, as this plan records your answers at its approval stop.
 - The roadmap follows the order relayed from your release plan, which isn't kept with the code, so a change there reaches this chapter only when the guide is updated.
 - That is the road ahead: in your order, honestly marked, and never mistaken for what runs today.

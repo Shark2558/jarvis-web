@@ -17,6 +17,11 @@
 //                                             only while it is the only one in view of this device. R8 I1: `setup` (plain
 //                                             data, e.g. a recorded routine) rides on every Result the look hands its use
 //                                             cases as `r.setup` (frozen once, the same object each time)
+//   JarvisVision.still(taskIds, photo, {uses, setup, onError}) -> Promise<void>   R9 (INTEGRATION-B section 3, ADR-65)
+//                                             the one-photo driver: each named task ONCE on one photo (a frame taken on his
+//                                             tap, or a photo he picked; at most 4 tasks and 4 uses), only the use cases named
+//                                             in `uses` told one Result each (`setup` as in live(); a task gets {setup, box:
+//                                             setup.box}); a task that cannot load or run is said through onError, never told
 //   JarvisVision.tally(id, track?) -> {view, tally, who}   frozen plain data from summary(state); view: fixed widgets only
 //   JarvisVision.tracks(id) -> [{track, who}]  the bodies a use case holds a state for; reset(id) clears them all
 //   Result = {task, v, at, ms, device: 'phone'|'browser'|'home', ok, data, quality: {light, sharp}, aspect}
@@ -24,7 +29,8 @@
 //            angle is true only with x scaled by it (console-coach-geom.js angle(a, b, c, aspect))
 // A Result is a frozen copy of plain data: a task's answer that fails its own check is dropped (ok: false, data {}),
 // and a use case receives Results only, never a frame, never the task, never the source, and only during a live() that
-// names it (R8: run() and stream() tell no use case). This file holds no frame after run() returns. A use case's module
+// names it (R8: run() and stream() tell no use case) or a still() that names it (R9). This file holds no frame after
+// run() returns. A use case's module
 // may not read pixels or send bytes (Part B's static test lists the APIs).
 const M = window.JarvisMobile;
 const TASK_ID = /^[a-z][a-z-]{1,20}$/;
@@ -207,7 +213,29 @@ function tracks(id) {
 }
 function reset(id) { const u = uses.get(id); if (u) u.states.clear(); return !!u; }
 
-const api = Object.freeze({ tasks: list, run, stream, register, use, live, tally, tracks, reset });
+// ---- R9: the one-photo driver (docs/plans/r9-kitchen.md 4.2, ADR-65; R7 INTEGRATION-B section 3) ----------------------
+const STILL_MAX = 4;
+const isBox = (b) => !!b && typeof b === 'object' && ['x', 'y', 'w', 'h'].every((k) => unit(b[k]) === b[k]);
+async function still(taskIds, photo, opts) { // a photo coach: once per task, only the named use cases, then nothing kept
+  const o = opts || {};
+  const fail = (e) => { if (typeof o.onError === 'function') { try { o.onError(e); } catch (_) {} } };
+  const ok = (x) => typeof x === 'string' && tasks.has(x) && tasks.get(x).input !== 'live';
+  const ids = Array.isArray(taskIds) ? [...new Set(taskIds.filter(ok))].slice(0, STILL_MAX) : [];
+  const names = Array.isArray(o.uses) ? [...new Set(o.uses.filter((x) => typeof x === 'string' && uses.has(x)))].slice(0, STILL_MAX) : [];
+  if (!ids.length || !names.length) { fail(new Error(NOT_THERE)); return; }
+  if (!photo) { fail(new Error(NO_PICTURE)); return; }
+  const setup = o.setup === undefined || o.setup === null ? undefined : plain(o.setup, 0, SETUP_ITEMS);
+  const given = Object.freeze({ setup, box: setup && isBox(setup.box) ? setup.box : undefined });
+  const look = { target: { kind: 'all', person: '' }, seen: Object.freeze([]) };
+  for (const id of ids) {
+    let r = null;
+    try { r = await run(id, photo, given); } catch (e) { fail(e); continue; } // a task that can't run is said, never told
+    if (setup !== undefined) r = Object.freeze(Object.assign({}, r, { setup }));
+    tell(r, names, bodiesOf(r, look));
+  }
+}
+
+const api = Object.freeze({ tasks: list, run, stream, register, use, live, still, tally, tracks, reset });
 window.JarvisVision = api;
 if (M) M.part('vision', api);
 
@@ -278,7 +306,22 @@ const CHECKS = {
   // R8 I0 (D7): a seven-segment display's lines, top to bottom (the server's DigitsData)
   digits: (d) => only(d, ['lines']) && Array.isArray(d.lines) && d.lines.length <= 4
     && d.lines.every((l) => only(l, ['value', 'score']) && Number.isInteger(l.value) && l.value >= 0 && l.value <= 999 && inUnit(l.score)),
+  // R9 I0 (S1, ADR-65): numbers only, exactly one shape (the server's MeasureData)
+  measure: (d) => measureOk(d),
 };
+const MEASURE_BANDS = Object.freeze(/*BANDS-BEGIN*/['green', 'light_green', 'yellow_green', 'yellow', 'orange', 'red', 'pink',
+  'purple', 'brown', 'dark', 'white', 'cream', 'other']/*BANDS-END*/);
+function measureOk(d) {
+  if (!only(d, ['shares', 'lab', 'level', 'sure', 'area'])) return false;
+  const has = (k) => d[k] !== undefined && d[k] !== null;
+  if (has('level') !== has('sure') || ['shares', 'lab', 'level', 'area'].filter(has).length !== 1) return false;
+  if (has('lab')) return only(d.lab, ['l', 'a', 'b']) && num(d.lab.l, 0, 100) && num(d.lab.a, -128, 127) && num(d.lab.b, -128, 127);
+  if (has('level')) return inUnit(d.level) && inUnit(d.sure);
+  if (has('area')) return inUnit(d.area);
+  const s = d.shares;
+  return Array.isArray(s) && s.length <= 16 && s.every((x) => only(x, ['band', 'share']) && MEASURE_BANDS.includes(x.band) && inUnit(x.share))
+    && new Set(s.map((x) => x.band)).size === s.length && s.reduce((t, x) => t + x.share, 0) <= 1.001;
+}
 
 // ---- frames: whatever the camera or a photo gives, drawn into this run's own canvases ---------------------------------
 function sizeOf(f) {
@@ -672,9 +715,37 @@ function unload8() { // the page left: A's landmarkers go; the next use loads th
 }
 window.addEventListener('pagehide', unload8);
 
+// ==== R9 I0: measure (docs/plans/r9-kitchen.md 4.2, seams S2 and S3; ADR-65; INTEGRATION-B section 3) =================
+// Its shell (id, v, input, check) is here and registered before the seal; its body lives in console-vision-r9.js (R9
+// builder C), imported on first use like R8's and R13's modules: a failed import is not kept (the next use tries again)
+// and is "could not load" for measure only. That module's API, called only from here:
+//   loadMeasure(kit), runMeasure(frame, opts, kit) -> {data, quality}, unload()
+// `measure` is plain arithmetic on one photo's pixels (no model file): opts.setup names its mode (bands, mean, level,
+// area) and the region he tapped (opts.box, 0..1); it returns numbers only (CHECKS.measure). KIT9 is the engine's own
+// helpers; a use case never sees it.
+let R9 = null, r9Load = null;
+const r9 = () => {
+  if (!r9Load) r9Load = import('./console-vision-r9.js').then((m) => { R9 = m; return m; }, () => { r9Load = null; throw new Error(NO_LOAD); });
+  return r9Load;
+};
+const KIT9 = Object.freeze({ NOT_INSTALLED, NO_PICTURE, MEASURE_BANDS, look, qualityOf, clamp, drawn, sized });
+const measureTask = {
+  id: 'measure', v: 1, input: 'photo',
+  load: guard(async () => { await r9(); await R9.loadMeasure(KIT9); }),
+  run: (frame, opts) => R9.runMeasure(frame, opts || {}, KIT9),
+  check: CHECKS.measure,
+};
+function unload9() { // the page left: the next use loads it again
+  const t = tasks.get('measure');
+  if (t) { t.ready = false; t.loading = null; }
+  if (R9 && typeof R9.unload === 'function') { try { R9.unload(); } catch (_) {} }
+}
+window.addEventListener('pagehide', unload9);
+
 [textTask, codeTask, objectsTask, poseTask, qualityTask].forEach((t) => register(t));
 [embedTask, colourTask, personTask, faceTask].forEach((t) => register(t)); // R13 D: before the seal
 [handsTask, digitsTask].forEach((t) => register(t)); // R8 I0: before the seal
+[measureTask].forEach((t) => register(t)); // R9 I0: before the seal
 sealRegistry();
 
 // When the page is left, the worker and the landmarkers are let go (a phone keeps no 100 MB it no longer needs); the

@@ -100,9 +100,10 @@ Dial = Callable[[str, int], tuple[str, int]]
 
 W_ONVIF_OK = "JARVIS can find and name it (ONVIF)."
 W_ONVIF_NO = "ONVIF didn't answer. Switch ONVIF on in the camera's own app, then check again."
-W_LOGIN_NEED = (
-    "It wants its user name and password: type them on your home laptop's camera check page "
-    "(they stay on the laptop), then check again."
+W_LOGIN_NEED = (  # R10 (plan 7.4 item 1): the set-up step writes the login this check reads
+    "It wants its user name and password. Run its set-up step on your home laptop first "
+    "(setup-windows.ps1 -KitchenCamera, or -HomeCamera for a desk camera) with its user name and "
+    "password, then check again."
 )
 W_LOGIN_BAD = "It refused the user name and password the laptop has for it."
 W_PROFILES_OK = "It offers a main and a smaller sub-stream (ONVIF Profile S)."

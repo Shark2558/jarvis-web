@@ -129,7 +129,7 @@ const ICONS = Object.freeze({
 });
 function icon(name) { const [a, b] = ICONS[name]; return svg(a, b); }
 function iconButton(name, text, cls, fn) { const b = button(text, cls, fn); b.prepend(icon(name)); return b; }
-function chip(kind, text) { return mk('span', 'vt-chip' + (kind ? ' ' + kind : ''), text); }
+function chip(kind, text) { const c = mk('span', 'vt-chip', text); if (kind) c.dataset.status = kind; return c; } // R9.1 D15: the console's data-status (amber shows amber)
 function promise(lead, rest) {
   const p = mk('p', 'r8-promise'), span = mk('span', '');
   span.append(mk('b', '', lead), document.createTextNode(' ' + rest));

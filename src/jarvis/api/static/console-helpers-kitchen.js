@@ -294,7 +294,7 @@ if (H) {
     if (!st) return null;
     const low = new Set((st.low || []).map((x) => String(x).toLowerCase())), soon = new Set((st.soon || []).map((x) => String(x).toLowerCase()));
     const by = new Map((st.stock || []).map((x) => [String(x.name).toLowerCase(), x]));
-    const sum = H.mk('div', 'r9-sum'), chip = (kind, t) => H.mk('span', 'vt-chip' + (kind ? ' ' + kind : ''), t);
+    const sum = H.mk('div', 'r9-sum'), chip = (kind, t) => { const c = H.mk('span', 'vt-chip', t); if (kind) c.dataset.status = kind; return c; }; // R9.1 D15
     const nLow = items.filter((n) => low.has(n.toLowerCase())).length, nSoon = items.filter((n) => soon.has(n.toLowerCase())).length;
     if (nLow) sum.append(chip('amber', nLow + ' running low'));
     if (nSoon) sum.append(chip('amber', nSoon + ' to use soon'));

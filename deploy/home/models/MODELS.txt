@@ -21,3 +21,11 @@ ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0  229738  MIT  f
 # size are also pinned in jarvis/coach/home/engines.py (POSE_MODELS).
 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1  9398198  Apache-2.0  pose_landmarker_full.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a  5777746  Apache-2.0  pose_landmarker_lite.task  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+#
+# R9.1 (the kitchen camera's object model on this laptop, docs/plans/r9-1-kitchen-camera.md 4.4,
+# D2): SSD-MobileNet v1 int8 from the ONNX Model Zoo (MIT; its weights from the TensorFlow Object
+# Detection API, Apache-2.0: the licence of LICENSE-sface-Apache-2.0.txt beside this file), the
+# same file as the browser's R13 one (src/jarvis/api/static/vendor/vision/r13-1/MANIFEST.json);
+# the bridge loads it only when its SHA-256 and size are also pinned in
+# jarvis/coach/home/objects_onnx.py (SSD_MODEL).
+2b79e6a7fb1ec6a33f332b9b10d82d9de4b7b49dcd26b5946921bb356895c954  9540809  MIT  ssd_mobilenet_v1_12-int8.onnx  https://media.githubusercontent.com/media/onnx/models/c5cae0f1942c8d7727372c7b1f6b485aa39e4421/validated/vision/object_detection_segmentation/ssd-mobilenetv1/model/ssd_mobilenet_v1_12-int8.onnx

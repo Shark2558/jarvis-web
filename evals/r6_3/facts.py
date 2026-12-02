@@ -183,8 +183,9 @@ def index() -> list[str]:
     }
     out = _need(ix.paths == tuple(sorted({S.clean(f) for f in rp.files})), "paths")
     # R18: CallsConfig's settings (179 -> 197); R5.2: LocalSpeechConfig's 7 (197 -> 204); R8:
-    # CoachConfig's 2 (204 -> 206); R9: KitchenVisionConfig's 2 (206 -> 208)
-    out += _need(set(ix.symbols) == tops, "symbols") + _need(len(ix.settings) == 208, "settings")
+    # CoachConfig's 2 (204 -> 206); R9: KitchenVisionConfig's 2 (206 -> 208); R9.1:
+    # KitchenCameraConfig's 1 (208 -> 209)
+    out += _need(set(ix.symbols) == tops, "symbols") + _need(len(ix.settings) == 209, "settings")
     out += [
         f"{f} not sorted"
         for f in FactIndex.model_fields

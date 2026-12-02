@@ -14,7 +14,8 @@ each under the keyring's own `care` purpose (never `coach`).
 No keyring: `CareOff`, nothing written (never in clear). A document that won't open is
 `CareUnavailable` and never overwritten; a day that won't open never hides the others. At most
 `PER_DAY_MAX` 200 readings a day and `SKIN_MAX` results a person. The morning sweep deletes
-readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings).
+readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings; the
+setting `care_keep_days` gives the readings' days until he sets his own).
 Removing a person deletes their readings and skin first, then the person (their yes) last. Logs
 carry class names and counts only: never a name, a number or a person id.
 """
@@ -29,8 +30,12 @@ from typing import Any, TypeVar
 from pydantic import ValidationError
 
 from jarvis.coach.care.models import (
+    KEEP_DAYS_RANGE,
     READING_ID,
+    READINGS_KEEP_DAYS,
     CarePeople,
+    CareSettings,
+    Keep,
     Reading,
     SkinResult,
     is_person,
@@ -84,8 +89,12 @@ class CareStore:
         prefix: str = "jarvis_",
         now: Callable[[], datetime],
         tz: str = "Asia/Kolkata",
+        keep_days: int = READINGS_KEEP_DAYS,
     ) -> None:
         self._docs, self._ring, self._prefix, self._now, self._tz = docs, keyring, prefix, now, tz
+        days = min(KEEP_DAYS_RANGE[1], max(KEEP_DAYS_RANGE[0], int(keep_days)))
+        # the setting `care_keep_days`: his readings' days until he sets his own in Care, Settings
+        self._fresh = CarePeople(settings=CareSettings(keep_days=Keep(readings=days)))
 
     @property
     def sealed(self) -> bool:
@@ -135,7 +144,7 @@ class CareStore:
 
     def _open_people(self, uid: str, doc: Doc | None) -> CarePeople:
         if not doc:
-            return CarePeople()
+            return self._fresh
         try:
             return CarePeople.model_validate(self._unseal(f"{PEOPLE}/{uid}/v1", doc))
         except ValidationError:

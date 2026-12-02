@@ -23,6 +23,15 @@ base of `KitchenVisionConfig`, for the same reason:
 - `kitchen_camera_enabled`: the kitchen camera's routes and store are offered (a camera still
   looks only in a session he starts, after its no-cloud check; off here, the routes answer 404
   `kitchen_camera_off` and no kitchen session reaches the laptop).
+
+R10 I0 (docs/plans/r10-care.md v10.0.1 section 7.1, seam S9): `CareConfig`, a base of
+`KitchenCameraConfig`, for the same reason:
+
+- `care_enabled`: Camera -> Care's routes, store and Privacy rows are offered (each check still
+  starts only from his tap; nothing is kept without the token key, before Confirm, or for a person
+  without their own yes; off here, every route answers 404 `care_off`).
+- `care_keep_days`: how long readings are kept until he sets his own in Care -> Settings (D4: 90
+  days, 7 to 365; skin keeps its own 30 days there).
 """
 
 from __future__ import annotations
@@ -31,9 +40,17 @@ from pydantic import BaseModel, Field
 
 COACH_KEEP_DAYS = 90
 COACH_KEEP_RANGE = (7, 365)
+CARE_KEEP_DAYS = 90
 
 
-class KitchenCameraConfig(BaseModel):
+class CareConfig(BaseModel):
+    care_enabled: bool = True
+    care_keep_days: int = Field(
+        default=CARE_KEEP_DAYS, ge=COACH_KEEP_RANGE[0], le=COACH_KEEP_RANGE[1]
+    )
+
+
+class KitchenCameraConfig(CareConfig):
     kitchen_camera_enabled: bool = True
 
 
@@ -50,8 +67,10 @@ class CoachConfig(KitchenVisionConfig):
 
 
 __all__ = [
+    "CARE_KEEP_DAYS",
     "COACH_KEEP_DAYS",
     "COACH_KEEP_RANGE",
+    "CareConfig",
     "CoachConfig",
     "KitchenCameraConfig",
     "KitchenVisionConfig",

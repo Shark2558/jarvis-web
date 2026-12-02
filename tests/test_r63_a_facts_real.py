@@ -64,8 +64,9 @@ def test_row379_facts_index_holds_every_path_symbol_constant_setting_collection_
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
     assert set(ix.symbols) == tops
-    # R18 + 18, R5.2 + 7, R8 + 2 (config_*), R9 + 2 (config_coach's KitchenVisionConfig), R9.1 + 1
-    assert len(ix.settings) == len(pack.settings) == 209
+    # R18 + 18, R5.2 + 7, R8 + 2 (config_*), R9 + 2 (config_coach's KitchenVisionConfig), R9.1 + 1,
+    # R10 + 2 (config_coach's CareConfig: care_enabled, care_keep_days)
+    assert len(ix.settings) == len(pack.settings) == 211
     assert ix.collections == pack.collections and len(pack.collections) == _checker().collections
     assert ix.routes == tuple(sorted({f"{r.method} {r.path}" for r in pack.routes}))
     for field in ("paths", "symbols", "constants", "settings", "collections", "routes"):

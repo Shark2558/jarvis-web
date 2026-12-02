@@ -263,6 +263,7 @@ async def test_tick_jobs_have_unique_names_none_of_the_ticks_own(on: App) -> Non
     r18 = ["calls_retention"]  # R18 I1: the calls' 30 days (his Keep aside)
     r18 += ["coach_sweep"]  # R8 I1: kept coach results past coach_keep_days (keyring on)
     r18 += ["meals_sweep"]  # R9 I1: meals past coach_keep_days (keyring on)
+    r18 += ["care_sweep"]  # R10 I0: Care's readings and skin past his keep days (keyring on)
     assert names == [
         *r2,
         "vitals_poll",

@@ -205,6 +205,17 @@ async def test_people_are_sealed_under_care_never_coach_and_never_in_clear() -> 
     assert got.rev == 1 and got.people[0].name == "Amma Devi"
 
 
+async def test_the_setting_gives_his_readings_days_until_he_sets_his_own() -> None:
+    store = CareStore(MemoryDocs(), Keyring(KEY), now=Clock(), keep_days=120)
+    assert (await store.people(UID)).settings.keep_days.readings == 120
+    await _with_people(store, _person())
+    assert (await store.people(UID)).settings.keep_days.readings == 120  # kept with his record
+    assert (
+        CareStore(MemoryDocs(), None, now=Clock(), keep_days=3)._fresh.settings.keep_days.readings
+        == 7
+    )
+
+
 async def test_without_a_key_care_keeps_nothing() -> None:
     store = _store(ring=None)
     with pytest.raises(CareOff):

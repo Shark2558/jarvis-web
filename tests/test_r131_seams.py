@@ -903,7 +903,8 @@ def test_the_book_knows_the_mannequins_licences() -> None:
 
 # ---- size guards, "no real clock", ₹ only ------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 749  # R13.1 732; R18 +4, R5.2 +1, R8 +2, R9 +4, R9.1 4
+    # R13.1 732; R18 +4, R5.2 +1, R8 +2, R9 +4, R9.1 4, R10 3
+    assert _lines(SRC / "api" / "app.py") <= 752
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") <= 741  # not edited (713)
     assert _lines(SRC / "config.py") <= 793  # R18 +2, R5.2 +1, R8 +1: the base classes' imports

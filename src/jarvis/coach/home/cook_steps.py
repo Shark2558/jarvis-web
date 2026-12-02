@@ -22,8 +22,9 @@ always work on the screen (local phrases, E). The words never say food is done o
 tell him to leave the stove (`kitchen_words.VERDICTS`).
 
 **The D11 gate:** visual step-watching ships only if `evals/r9_1/cook_steps.py` passes (step
-event F1 >= 0.8, every prompt within 5 s of its event on the screen, 0 safety misclassifications
-on the fixtures); `VISUAL` holds the recorded answer (held equal to the eval's record by a test).
+event F1 >= 0.8 on held-out scenes the thresholds were never tuned on, every prompt within 5 s of
+its event on the screen, 0 safety misclassifications); `VISUAL` holds the recorded answer (held
+equal to the eval's record by a test).
 When `VISUAL` is False, or he picks it, or the recipe has no visual step, the steps are
 voice-guided: the view says "Watching the pot isn't reliable enough yet, so I go step by step when
 you say 'Jarvis, next'." and nothing is measured for steps. Tally {steps, done, prompts,
@@ -46,10 +47,12 @@ from jarvis.coach.home.kitchen_words import VOICE_GUIDED
 ID = "cook-steps"
 TASKS: tuple[str, ...] = ("measure",)
 # D11: visual step-watching ships only if the eval (`evals/r9_1/cook_steps.py`) passes its gate;
-# the recorded answer, held equal to the eval's `RECORDED` by tests/test_r91_h_steps.py. Passed on
-# 2 Dec 2026 (F1 0.815, worst prompt 4.1 s on the screen, 0 safety misclassifications); the
-# screen still offers voice-guided steps whenever he picks them.
-VISUAL = True
+# the recorded answer, held equal to the eval's `RECORDED` by tests/test_r91_h_steps.py. Off since
+# the R9.1 review (2 Dec 2026): F1 0.815 was measured on the scenes the thresholds were tuned on;
+# on held-out scenes it is 0.775 (below 0.8; worst prompt 4.1 s on the screen, 0 safety
+# misclassifications), so the steps are voice-guided ("Jarvis, next") and the screen says so. His
+# first week's footage may tune and gate it again (a fixed-number change with its eval).
+VISUAL = False
 VISUAL_EVENTS = frozenset({"added", "stirring", "boiling", "lid_on", "lid_off"})
 ADDED_DE = 4.0  # Delta E of the pot's mean colour from the step's start: food added
 ADDED_HOLD_S = 1  # ... held this long, settled (a hand passing keeps changing it)

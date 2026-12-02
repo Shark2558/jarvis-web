@@ -6,7 +6,8 @@
 # kitchen camera (Add, Allow the kitchen coaches), Camera -> Kitchen -> Kitchen camera starts each coach through
 # H's sessions and the join's gate, the tiffin check with one missing item and "Please look" (his answer kept
 # with the check), the lid clips, the prep ticks, the batter's chart, the boil-over banner said with Voice off,
-# the visual and the voice-guided cooking steps ("Jarvis, next" never undone by the laptop's refresh). At
+# the voice-guided cooking steps ("Jarvis, next" never undone by the laptop's refresh; the D11 gate is off since
+# the R9.1 review, so a recipe with camera steps is voice-guided too). At
 # 1920 x 1080 and 390 x 844, Night and Day; with R91_SMOKE_SHOTS set, each state is saved there as a PNG (the
 # join's are looked at beside the approved mockups, outside the repo). Made-up data only.
 # ruff: noqa: E501, F811 -- the test server's program reads best whole; R8's browser fixture is shared
@@ -365,7 +366,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         doc = api(c, "/v1/kitchen/camera")
         assert (
             doc["camera"]["passed"] is True
-            and doc["camera"]["visual"] is True
+            and doc["camera"]["visual"] is False  # D11: voice-guided since the R9.1 review
             and len(doc["camera"]["setups"]) == 4
         )
         card(c, "#r91-cam")
@@ -500,48 +501,34 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         report(url, "boil-over", calm)
         assert boil.is_visible()
 
-        # cooking steps (with boil-over on the same pot): visual, then "Jarvis, next" never undone by the laptop
+        # cooking steps (with boil-over on the same pot): the gate is off (the R9.1 review, D11), so even a recipe with
+        # camera steps goes step by step on "Jarvis, next", and the laptop's refresh never undoes his step
         tap(p, "Start Cooking steps")
         started(c, p, "cook-steps")
-        report(url, "cook-steps", [{"kind": "big", "n": 1, "word": "step of 6"}])
+        report(url, "cook-steps", [{"kind": "line", "text": VOICE_GUIDED}])
         steps = card(c, "#r91-steps")
         until(
             c.page,
             lambda: (
-                "WATCHING" in steps.inner_text().upper()
+                VOICE_GUIDED in steps.inner_text()
+                and "VOICE-GUIDED" in steps.inner_text().upper()
                 and "STEP 1 OF 6" in steps.inner_text().upper()
             ),
-            "visual step 1",
+            "voice-guided step 1",
         )
-        report(
-            url, "cook-steps", [{"kind": "big", "n": 2, "word": "step of 6"}]
-        )  # the camera saw step 1 done
-        until(c.page, lambda: "STEP 2 OF 6" in steps.inner_text().upper(), "the laptop's step 2")
-        got = c.page.evaluate(
-            "() => window.JarvisVoiceCommands.handle('Jarvis, next', {source: 'voice', state: 'listening'})"
-        )
-        assert got["handled"] is True and got["id"] == "kitchen.next"
-        until(c.page, lambda: "STEP 3 OF 6" in steps.inner_text().upper(), "his Jarvis, next")
+        for want in ("STEP 2 OF 6", "STEP 3 OF 6"):
+            got = c.page.evaluate(
+                "() => window.JarvisVoiceCommands.handle('Jarvis, next', {source: 'voice', state: 'listening'})"
+            )
+            assert got["handled"] is True and got["id"] == "kitchen.next"
+            until(
+                c.page, lambda w=want: w in steps.inner_text().upper(), f"his Jarvis, next: {want}"
+            )
         report(url, "boil-over", calm)
-        report(
-            url, "cook-steps", [{"kind": "big", "n": 2, "word": "step of 6"}]
-        )  # the laptop's refresh, still step 2
+        report(url, "cook-steps", [{"kind": "line", "text": VOICE_GUIDED}])  # the laptop's refresh
         c.page.wait_for_timeout(4500)  # two polls
         assert "STEP 3 OF 6" in steps.inner_text().upper()  # never undone
-        shot(c, f"4-steps-visual-{name}")
-        api(c, f"/v1/kitchen/camera/steps/{RECIPE['id']}", "PUT", {"events": ["none"] * 6})
-        tap(p, "Stop Cooking steps")
-        report(url, "boil-over", calm)
-        tap(p, "Start Cooking steps")
-        report(url, "cook-steps", [{"kind": "tip", "text": VOICE_GUIDED}])
-        steps = card(c, "#r91-steps")
-        until(
-            c.page,
-            lambda: (
-                VOICE_GUIDED in steps.inner_text() and "VOICE-GUIDED" in steps.inner_text().upper()
-            ),
-            "voice-guided",
-        )
+        assert "WATCHING" not in steps.inner_text().upper()
         shot(c, f"4-steps-voice-{name}")
         assert c.errors == [] and c.csp_violations() == []
     finally:

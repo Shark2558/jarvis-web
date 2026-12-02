@@ -10,20 +10,25 @@ report says which). No public dataset, so none needs a licence.
     python evals/r9_1/cook_steps.py      the cases, the gate and the controls; exit 1 on a fail
 
 Cases (each {"id": "cook_steps:<case>", "passed", "failures", "metrics"}):
-  events       step event F1 over every recipe x I0's VARIATIONS (a step shown within 1 s before
-               to 5 s after its event is truly seen counts)
-  timing       every prompt reaches the screen within 5 s of its event: the laptop's own delay
-               (the event to the view sent, pacing included) + under 1 s for the signed event + up
-               to 2 s for the screen's poll, so the laptop's share must be at most 2 s
+  events       THE GATE'S F1 (R9.1 review): step event F1 over every recipe x I0's VARIATIONS on
+               HELD-OUT scenes (`HELD_OUT_BASES`: seeds the thresholds were never tuned on; a step
+               shown within 1 s before to 5 s after its event is truly seen counts)
+  events_tuned the same F1 on the scenes the thresholds were tuned on (`TUNED_BASE`): reported,
+               never the gate (a rule always scores best on its own tuning scenes)
+  timing       every prompt (tuned and held-out scenes) reaches the screen within 5 s of its
+               event: the laptop's own delay (the event to the view sent, pacing included) + under
+               1 s for the signed event + up to 2 s for the screen's poll, so the laptop's share
+               must be at most 2 s
   safety       0 safety misclassifications: milk foaming up while a step waits never takes a step
                (a boil-over is never read as a step, never as "boiling"), and no view says food is
                done or safe or tells him to leave the stove (kitchen_words.VERDICTS)
-  gate         D11: visual steps ship only when events, timing and safety all pass; the answer
-               must equal `RECORDED["visual"]`, which `cook_steps.VISUAL` is held equal to
-               (tests/test_r91_h_steps.py). A changed answer fails here until both are updated.
+  gate         D11: visual steps ship only when events (held out), timing and safety all pass;
+               the answer must equal `RECORDED["visual"]`, which `cook_steps.VISUAL` is held
+               equal to (tests/test_r91_h_steps.py). A changed answer fails here until both are
+               updated.
 
 Negative controls (each must make its case fail, or the suite proves nothing):
-  any_motion     a step taken on any motion (no thresholds, no quarters)
+  any_motion     a step taken on any motion (no thresholds, no quarters): events_tuned fails
   late_prompt    a prompt only 8 s after its event
   foam_boiling   the foam guard off: a boil-over can be read as a step
 """
@@ -57,12 +62,24 @@ F1_MIN = 0.8
 SCREEN_S = 5.0  # the event to the step on the screen
 TRANSIT_S, POLL_S = 1.0, 2.0  # plan 4.7: under 1 s for the signed event, up to 2 s for the poll
 EARLY_S = 1.0  # a step shown this long before its event still counts (the looks' own seconds)
-# D11's answer, recorded from this eval (2 Dec 2026, builder H): the same on the stand-in and on
-# F's LaptopMeasure (a scratch merge of r9-1-f @ cb78168): F1 0.815 (53 seen, 5 wrong, 19 missed),
-# the worst prompt 1.1 s on the laptop (4.1 s on the screen), 0 safety misclassifications. The join
-# re-runs it on the merged measure; a different answer fails `gate` until both are updated.
-RECORDED: dict[str, Any] = {"visual": True, "f1": 0.815, "worst_s": 1.1, "unsafe": 0}
+# D11's answer. Builder H recorded F1 0.815 (53 seen, 5 wrong, 19 missed) on the scenes the
+# thresholds were tuned on (`TUNED_BASE`), and the join re-ran the same. The R9.1 review (2 Dec
+# 2026, F's LaptopMeasure) measured the same rule on held-out scenes (`HELD_OUT_BASES`, seeds never
+# used to tune): 0.772 (base 1005) and 0.778 (base 2005), 0.775 together (98 seen, 11 wrong, 46
+# missed), below the bar; the worst prompt 1.1 s on the laptop (4.1 s on the screen) and 0 safety
+# misclassifications on both. So visual step-watching does not ship: the steps are voice-guided
+# ("Jarvis, next") and the screen says so (D11). A different answer fails `gate` until both
+# `RECORDED` and `cook_steps.VISUAL` are updated (tests/test_r91_h_steps.py holds them equal).
+RECORDED: dict[str, Any] = {
+    "visual": False,
+    "f1_held_out": 0.775,
+    "f1_tuned": 0.815,
+    "worst_s": 1.1,
+    "unsafe": 0,
+}
 C = H.load("cook_scenes")
+TUNED_BASE = C.TUNED_BASE  # the seeds the thresholds were tuned on: reported, never the gate
+HELD_OUT_BASES = (1005, 2005)  # the gate's scenes: the same recipes and looks, unseen seeds
 Case = dict[str, Any]
 FAST = "--fast" in sys.argv
 MAKE: dict[str, Callable[[], Any]] = {"rule": lambda: cook_steps.CookSteps(visual=True)}
@@ -138,12 +155,12 @@ def _score(ck: Any, got: dict[str, Any]) -> tuple[int, int, int, list[float], li
     return tp, fp, fn, delays, notes
 
 
-async def _recipes() -> dict[str, Any]:
+async def _recipes(bases: tuple[int, ...] = (TUNED_BASE,)) -> dict[str, Any]:
     looks = K.scenes().VARIATIONS[:3] if FAST else None
     tp = fp = fn = 0
     delays: list[float] = []
     notes: list[str] = []
-    for ck in C.recipes(looks):
+    for ck in (ck for base in bases for ck in C.recipes(looks, base=base)):
         a, b, c, d, n = _score(ck, await _cook(ck))
         tp, fp, fn = tp + a, fp + b, fn + c
         delays += d
@@ -152,9 +169,11 @@ async def _recipes() -> dict[str, Any]:
     return {"tp": tp, "fp": fp, "fn": fn, "f1": round(f1, 3), "delays": delays, "notes": notes}
 
 
-def events(r: dict[str, Any]) -> Case:
+def events(r: dict[str, Any], name: str = "events", scenes: str = "held-out") -> Case:
     failures = [] if r["f1"] >= F1_MIN else [f"F1 {r['f1']} < {F1_MIN}", *r["notes"][:6]]
-    return _case("events", failures, f1=r["f1"], tp=r["tp"], fp=r["fp"], fn=r["fn"])
+    gated = "the gate" if name == "events" else "reported, not the gate"
+    return _case(name, failures, f1=r["f1"], scenes=scenes, gate=gated, tp=r["tp"], fp=r["fp"],
+                 fn=r["fn"])  # fmt: skip
 
 
 def timing(r: dict[str, Any]) -> Case:
@@ -193,11 +212,13 @@ def _case(name: str, failures: list[str], **metrics: Any) -> Case:
 
 
 async def _all() -> list[Case]:
-    r = await _recipes()
+    tuned = await _recipes()
+    held = await _recipes(HELD_OUT_BASES)
     s = await _safety()
-    r["texts"] = []
-    out = [events(r), timing(r), safety(r, s)]
-    visual = all(c["passed"] for c in out)
+    both = {**held, "delays": [*tuned["delays"], *held["delays"]], "texts": []}
+    gates = [events(held), timing(both), safety(both, s)]
+    visual = all(c["passed"] for c in gates)
+    out = [*gates, events(tuned, "events_tuned", f"tuned (seed base {TUNED_BASE})")]
     gate = [] if visual == RECORDED["visual"] else [
         f"the gate says visual={visual}; RECORDED and cook_steps.VISUAL say {RECORDED['visual']}"
     ]  # fmt: skip
@@ -236,9 +257,9 @@ class _Late(cook_steps.CookSteps):
 
 def _controls() -> list[tuple[str, Callable[[], Any], Callable[[], Any]]]:
     def recipes_with(**values: Any) -> Any:
-        async def run() -> Case:
+        async def run() -> Case:  # on the tuned scenes, where the rule itself passes
             with _patched(**values):
-                return events(await _recipes())
+                return events(await _recipes(), "events_tuned", "tuned")
 
         return run
 
@@ -282,10 +303,16 @@ async def control() -> dict[str, Any]:
 
 def main() -> int:
     print(f"measure: {ENGINE_NAME}{' (fast)' if FAST else ''}")
+    print(
+        f"the gate (D11): F1 on held-out scenes (seed bases {HELD_OUT_BASES}) >= {F1_MIN}, "
+        f"prompts <= {SCREEN_S:g} s, 0 unsafe; the tuned scenes' F1 is reported only"
+    )
     with H.steady_looks():
         results = asyncio.run(_all())
         for r in results:
-            print(("PASS " if r["passed"] else "FAIL ") + r["id"] + f"  {r['metrics']}"
+            below = not r["passed"] and not r["id"].endswith(":gate") and not RECORDED["visual"]
+            word = "PASS " if r["passed"] else "BELOW (voice-guided, D11) " if below else "FAIL "
+            print(word + r["id"] + f"  {r['metrics']}"
                   + ("" if r["passed"] else f"  {r['failures'][:6]}"))  # fmt: skip
         ctl = asyncio.run(control())
     print(("PASS " if ctl["suite_failed"] else "FAIL ")

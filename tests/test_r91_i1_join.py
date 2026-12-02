@@ -154,7 +154,7 @@ async def test_every_kitchen_route_answers_for_real_and_none_says_not_built(
         cam = (await call("GET", "")).json()["camera"]
         assert {"id", "on", "passed", "coach", "looking", "seen_at", "fps", "visual",
                 "setups"} <= set(cam)  # fmt: skip
-        assert cam["id"] == CAM and cam["passed"] is True and cam["visual"] is True
+        assert cam["id"] == CAM and cam["passed"] is True and cam["visual"] is False  # D11 (review)
         items = [{"name": "rice", "compartment": 1}, {"name": "dal", "compartment": 2},
                  {"name": "spoon", "beside": 1}]  # fmt: skip
         await call("PUT", "/lists/1", json={"box": 1, "label": "School tiffin", "items": items})

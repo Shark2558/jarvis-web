@@ -10,6 +10,9 @@
 #                  own definitions: food added when it lands, stirring after 5 s of it, boiling
 #                  after 10 s of it, the lid when it goes on or comes off; `none` is voice only.
 #   RECIPES        the recipes the D11 gate is measured on (with I0's `VARIATIONS`)
+#   recipes(base)  RECIPES x VARIATIONS from seed `base`: `TUNED_BASE` is the scenes the rule's
+#                  thresholds were tuned on; the R9.1 review's gate reads other bases only (held
+#                  out: evals/r9_1/cook_steps.py `HELD_OUT_BASES`), so F1 is never a tuned number
 from __future__ import annotations
 
 import importlib.util
@@ -56,6 +59,7 @@ class Cook:
     seen_at: tuple[float | None, ...]
     foam: tuple[float, float] | None
     seconds: float
+    seed: int = 0  # R9.1 review: which seeded scene (the held-out gate's seeds never overlap)
 
 
 def cooking(seed: int, plan: tuple[tuple[str, float, float], ...], *, steps: tuple[str, ...],
@@ -104,7 +108,7 @@ def cooking(seed: int, plan: tuple[tuple[str, float, float], ...], *, steps: tup
         return S.finish(img, look, i, seed)
 
     return Cook(_name(seed, steps, look, foam), frame, {"pot": POT, "rim": RIM, "s1": BOWL},
-                steps, _seen(plan, steps), foam, seconds)  # fmt: skip
+                steps, _seen(plan, steps), foam, seconds, seed)  # fmt: skip
 
 
 def _seen(
@@ -161,11 +165,14 @@ SAFETY: tuple[tuple[Plan, tuple[str, ...], tuple[float, float]], ...] = (
 )  # fmt: skip
 
 
-def recipes(looks: tuple[Any, ...] | None = None) -> list[Cook]:
+TUNED_BASE = 5  # the seeds builder H tuned the thresholds on (5 .. 5 + 10 x 5 + 3)
+
+
+def recipes(looks: tuple[Any, ...] | None = None, *, base: int = TUNED_BASE) -> list[Cook]:
     out = []
     for n, look in enumerate(looks if looks is not None else S.VARIATIONS):
         for m, (plan, steps, seconds) in enumerate(RECIPES):
-            out.append(cooking(5 + 10 * n + m, plan, steps=steps, look=look, seconds=seconds))
+            out.append(cooking(base + 10 * n + m, plan, steps=steps, look=look, seconds=seconds))
     return out
 
 
@@ -186,5 +193,5 @@ def lid_frame(seed: int = 5) -> Any:
     return S.finish(img, S.Look(), 0, seed)
 
 
-__all__ = ["BOIL_S", "RECIPES", "SAFETY", "STIR_S", "Cook", "boil_overs", "cooking", "lid_frame",
-           "recipes"]  # fmt: skip
+__all__ = ["BOIL_S", "RECIPES", "SAFETY", "STIR_S", "TUNED_BASE", "Cook", "boil_overs", "cooking",
+           "lid_frame", "recipes"]  # fmt: skip

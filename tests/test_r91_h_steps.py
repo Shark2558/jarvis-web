@@ -70,6 +70,21 @@ def test_visual_is_the_gates_recorded_answer() -> None:
         assert C.make().summary(None)["view"] == [{"kind": "line", "text": VOICE_GUIDED}]
 
 
+def test_the_gate_is_measured_on_held_out_scenes_its_thresholds_were_never_tuned_on() -> None:
+    """R9.1 review (row 1, HIGH): the thresholds were tuned on the recipes' own seeded scenes, so
+    F1 there (0.815) is not a test. The gate is F1 on scenes of seed ranges never used to tune
+    (0.772 and 0.778 at the review): below the bar, so the steps are voice-guided (D11)."""
+    ev = _eval()
+    tuned = {ck.seed for ck in S.recipes()}
+    held = {ck.seed for base in ev.HELD_OUT_BASES for ck in S.recipes(base=base)}
+    assert ev.TUNED_BASE == S.TUNED_BASE and held and not held & tuned
+    assert len(held) == len(ev.HELD_OUT_BASES) * len(S.recipes())  # every recipe, every look
+    r = ev.RECORDED
+    assert r["f1_held_out"] < ev.F1_MIN <= r["f1_tuned"]  # the review's numbers, 2 Dec 2026
+    assert r["visual"] is (r["f1_held_out"] >= ev.F1_MIN and r["unsafe"] == 0)
+    assert r["visual"] is False and C.VISUAL is False  # D11: voice-guided, and it says so
+
+
 def test_voice_guided_steps_say_so_measure_nothing_and_keep_a_voice_only_tally() -> None:
     ck = S.cooking(5, S.DAL, steps=("added", "stirring", "boiling"))
     rule = C.CookSteps(visual=False)

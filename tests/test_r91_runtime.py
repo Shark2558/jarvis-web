@@ -232,7 +232,7 @@ def test_no_kitchen_rule_is_a_stub() -> None:
     assert tiffin.Tiffin.once and latch.Latch.once and batter.Batter.every_s == 300.0
     assert batter.Batter.tally_every_s == 3600.0
     assert boil_over.BoilOver.view_every_s == 4.0  # builder H's contract line (3 s -> 4 s)
-    assert cook_steps.VISUAL is True  # D11: the join's gate passed (I1-NOTES.md)
+    assert cook_steps.VISUAL is False  # D11: the review's held-out gate (F1 0.775 < 0.8)
 
 
 def test_the_runtime_stays_under_800_lines() -> None:

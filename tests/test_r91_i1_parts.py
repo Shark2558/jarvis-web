@@ -106,7 +106,8 @@ def test_the_screen_reads_the_camera_as_e_asked_in_every_state() -> None:
     assert keys <= set(ready)
     assert ready["id"] == CAM and ready["on"] is True and ready["passed"] is True
     assert ready["coach"] is True and ready["looking"] is False and ready["fps"] is None
-    assert ready["seen_at"] == NOW - 120 and ready["visual"] is cook_steps.VISUAL is True
+    assert ready["seen_at"] == NOW - 120
+    assert ready["visual"] is cook_steps.VISUAL is False  # D11, the R9.1 review
     assert [s["kind"] for s in ready["setups"]] == ["box", "pot", "jar", "prep"]
     assert "why" not in ready
     watching = W.screen_camera(view(st=status(part(running=True))))

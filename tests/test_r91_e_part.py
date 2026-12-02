@@ -84,7 +84,10 @@ else if (scenario === 'repeats') { // a warning that lasts 70 s: said at once, a
   mod.setVoice(false); const off = arg.lines.map((l) => mod.speak(l));
   mod.setVoice(true); const on = arg.lines.map((l) => mod.speak(l));
   out = { off, on, said };
-} else if (scenario === 'names') out = arg.ids.map((id) => mod.nameOf(id, arg.ctx));
+} else if (scenario === 'steps') { // each case: [the screen's step, the laptop's step now, its step in the last view or null]
+  out = arg.cases.map(([cur, now, before]) => mod.stepAfter(cur, now, before));
+} else if (scenario === 'visual') out = arg.cases.map(([cam, tag]) => mod.visualFor(cam, tag));
+else if (scenario === 'names') out = arg.ids.map((id) => mod.nameOf(id, arg.ctx));
 else if (scenario === 'items') out = mod.items(arg.view);
 else if (scenario === 'rows') {
   const ctxOf = (c) => Object.assign({ sess: {}, view: {}, sets: [], lists: [], held: {}, tally: {}, ticks: new Set(), step: 0, recipe: null, cook: null, plan: null, alarm: null },
@@ -127,6 +130,28 @@ def _code(path: Path) -> str:
 
 def _strings(path: Path) -> list[str]:
     return [t.text for t in tokens(path.read_text("utf-8")) if t.kind in ("str", "tmpl")]
+
+
+# ---- R9.1 I1: the laptop's refresh never undoes his "Jarvis, next" --------------------------------------------------
+def test_the_screen_moves_to_the_laptops_step_only_forward_and_only_when_it_rose() -> None:
+    cases = [
+        [0, 1, None],  # the first view, step 1 of n: the screen is there already
+        [2, 2, 2],  # he said "Jarvis, next" twice; the laptop's 30 s refresh still says step 2: stays on 3
+        [2, 1, 1],  # the same, step 1 on the laptop: stays
+        [0, 2, 1],  # the camera saw step 1 done: the screen moves to step 2
+        [3, 3, 2],  # the camera saw step 2 done, but he is ahead already: stays on 4
+        [1, 3, 3],  # he went back a step; the laptop's view is the same as before: stays
+        [0, 4, None],  # the screen opened mid-recipe: it catches up, forward
+    ]
+    assert node("steps", cases=cases) == [None, None, None, 1, None, None, 3]
+
+
+def test_cooking_steps_say_watching_only_when_the_gate_passed_and_the_recipe_has_a_camera_step() -> None:
+    on, off = {"visual": True}, {"visual": False}
+    tagged = {"recipe": "upma0001", "events": ["none", "added", "stirring"]}
+    voice = {"recipe": "upma0001", "events": ["none", "none"]}
+    cases = [[on, tagged], [on, voice], [on, None], [off, tagged], [None, tagged]]
+    assert node("visual", cases=cases) == [True, False, False, False, False]
 
 
 # ---- D7: the warning is said through the safety helper even with Voice off, every 20 s, at most 3 times ---------------

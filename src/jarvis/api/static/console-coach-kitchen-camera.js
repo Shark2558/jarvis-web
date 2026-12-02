@@ -249,8 +249,20 @@ async function pollLive() {
 function heard(use, x, old) { // a new view: the lines said with Voice on (the safety lines go through the guard)
   if (use === 'boil-over' && holds(x.view, LID_ON) && !(old && holds(old.view, LID_ON))) speak(LID_ON);
   if (use === 'batter' && holds(x.view, DOUBLED) && !(old && holds(old.view, DOUBLED))) speak(DOUBLED);
-  if (use === 'cook-steps') { const b = bigs(x.view).find((w) => w.word.includes('step')); if (b && b.n - 1 !== S.step) { S.step = Math.max(0, b.n - 1); sayStep(); } }
+  if (use === 'cook-steps') { const at = stepAfter(S.step, stepIn(x.view), old ? stepIn(old.view) : null); if (at !== null) { S.step = at; sayStep(); } }
   if (use === 'batter') { const b = bigs(x.view)[0]; if (b) S.rise = (S.rise || []).concat([{ t: x.at, n: b.n }]).slice(-400); }
+}
+/** R9.1 I1: the laptop's step (a `big` whose word holds "step", 1-based) moves the screen only FORWARD and only when it
+ *  rose since its last view, so the laptop's refresh never undoes his "Jarvis, next" (or "back"). The new 0-based step, or null. */
+/** R9.1 I1: "Watching" only when D11's gate passed AND this recipe has a step the camera can see (cook_steps.py goes
+ *  voice-guided otherwise, and its view says so). */
+const SEEN_EVENTS = Object.freeze(['added', 'stirring', 'boiling', 'lid_on', 'lid_off']);
+function visualFor(cam, tag) { return !!(cam && cam.visual === true && tag && arr(tag.events).some((e) => SEEN_EVENTS.includes(e))); }
+function stepIn(view) { const b = bigs(view).find((w) => w.word.includes('step')); return b ? b.n : null; }
+function stepAfter(cur, now, before) {
+  if (now === null || (before !== null && now <= before)) return null;
+  const at = Math.max(0, now - 1);
+  return at > cur ? at : null;
 }
 const running = () => arr(S.doc && S.doc.sessions).filter((s) => s && s.until > nowS());
 const signedIn = () => !!(S.K && (typeof S.K.signedIn !== 'function' || S.K.signedIn()) && M());
@@ -583,8 +595,8 @@ function boilCard(c) {
   return cd;
 }
 function stepsCard(c) {
-  const r = c.cook, list = arr(r && r.steps), n = list.length, i = Math.min(S.step, Math.max(0, n - 1)), visual = c.cam && c.cam.visual === true;
-  const tag = arr(S.doc && S.doc.tags).find((t) => r && t.recipe === r.id);
+  const r = c.cook, list = arr(r && r.steps), n = list.length, i = Math.min(S.step, Math.max(0, n - 1));
+  const tag = arr(S.doc && S.doc.tags).find((t) => r && t.recipe === r.id), visual = visualFor(c.cam, tag);
   const cd = card('r91-steps', 'Cooking steps', '', visual ? 'Watching' : 'Voice-guided');
   if (!visual) { const p = mk('p', 'bnote r91-voice'); p.append(icon('mic'), mk('span', '', VOICE_GUIDED)); cd.append(p); }
   const st = mk('p', 'r91-step'); st.append(mk('b', '', 'Step ' + (i + 1) + ' of ' + n), document.createTextNode(' '), mk('span', '', '\u00b7 say ' + NEXT));
@@ -692,4 +704,4 @@ function stop() {
   if (S.el && S.el.alarm) S.el.alarm.remove();
   S.el = null; S.views = new Map(); S.sigs = {}; S.rise = []; S.pendingCheck = 0; S.lastAlarm = ''; // numbers only, dropped with the screen
 }
-export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, mount, stop };
+export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, mount, stop };

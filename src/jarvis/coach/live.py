@@ -42,6 +42,7 @@ from jarvis.home.ports import (
     CoachState,
     HomeCaller,
     HomeUnavailable,
+    KitchenPart,
 )
 from jarvis.logging import get_logger
 
@@ -54,13 +55,19 @@ STATE_PATH = "/bridge/v1/state"
 
 @dataclass(frozen=True)
 class Wanted:
-    """What the owner switched on for the home cameras (the content of the coach part)."""
+    """What the owner switched on for the home cameras (the content of the coach part). R9.1 I1:
+    his running kitchen sessions (`KitchenPart`s: numbers and fixed labels), the home cameras that
+    may look now (the set-up still) and Privacy's `forget_rev`; a change to any of them is a new
+    rev, so the laptop applies it."""
 
     uses: tuple[tuple[str, tuple[str, ...]], ...] = ()
     target: str = "all"
     person: str | None = None
     all_off: bool = False
     me: str | None = None  # R8 review (G36): his own enrolled face's fp_ id
+    kitchen: tuple[KitchenPart, ...] = ()
+    allowed: tuple[str, ...] = ()
+    forget_rev: int = 0
 
     @classmethod
     def of(
@@ -69,6 +76,10 @@ class Wanted:
         target: TrackTarget,
         all_off: bool,
         me: str | None = None,
+        *,
+        kitchen: Sequence[KitchenPart] = (),
+        allowed: Sequence[str] = (),
+        forget_rev: int = 0,
     ) -> Wanted:
         return cls(
             tuple(
@@ -78,6 +89,9 @@ class Wanted:
             target.person,
             bool(all_off),
             me,
+            tuple(kitchen),
+            tuple(dict.fromkeys(str(c) for c in allowed)),
+            int(forget_rev),
         )
 
     def on(self, camera: str, use: str) -> bool:
@@ -190,6 +204,9 @@ class HomeLive:
             person=wanted.person,
             all_off=wanted.all_off,
             me=wanted.me,
+            kitchen=wanted.kitchen,
+            allowed=wanted.allowed,
+            forget_rev=wanted.forget_rev,
         )
 
     async def _wanted(self, uid: str) -> Wanted | None:
@@ -209,7 +226,11 @@ class HomeLive:
         all_off: bool,
         me: str | None = None,
     ) -> None:
-        state = self._state(uid, Wanted.of(uses, target, all_off, me))
+        await self.send(uid, Wanted.of(uses, target, all_off, me))
+
+    async def send(self, uid: str, wanted: Wanted) -> None:
+        """R9.1 I1: the whole coach part (the kitchen's fields with it) to the laptop at once."""
+        state = self._state(uid, wanted)
         if self._caller is None:
             return
         try:

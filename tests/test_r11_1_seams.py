@@ -246,7 +246,7 @@ def test_the_line_budgets_leave_the_builders_room() -> None:
     assert _lines(SRC / "core" / "brain.py") <= 770  # 779 at R11 (guard < 800): Part A made it 704
     assert _lines(SRC / "tools" / "gateway.py") <= 760  # no part may grow it
     # guard 750; R11.1 I1 made it 731 (the brief's governed inbox read, the one turn guard)
-    assert _lines(SRC / "api" / "app.py") <= 747  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1, R9.1 +2
+    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
     # guard < 800: 798 at R11, 795 at R11.1, 782 at R7 I0 (console-dock.js builds the More sheet)
     assert _lines(STATIC / "console.html") <= 782
 

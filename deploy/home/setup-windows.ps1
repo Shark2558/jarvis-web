@@ -12,8 +12,11 @@
 # Later, when the home camera for the desk coaches is set up in its own app (R8), or to stop that:
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HomeCamera
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HomeCamera -Off
+# Later, when the kitchen camera over the counter has passed Check a camera (R9.1), or to stop it:
+#   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera
+#   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera -Off
 # Safe to run again: every step checks first and skips what is already done.
-param([switch]$HaToken, [switch]$Update, [string]$PhotosDir, [switch]$HomeCamera, [switch]$Off)
+param([switch]$HaToken, [switch]$Update, [string]$PhotosDir, [switch]$HomeCamera, [switch]$KitchenCamera, [switch]$Off)
 $ErrorActionPreference = 'Stop'
 $Kit = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Distro = 'Ubuntu-24.04'
@@ -29,6 +32,30 @@ function AskSecret($text) { # typed without echo
 function Yes($text) { return ((Read-Host "$text (Y/N)") -match '^[Yy]') }
 function InWsl($command) { wsl -d $Distro -- bash -lc $command; if ($LASTEXITCODE -ne 0) { throw 'A step inside Ubuntu failed. Read the lines above and tell Claude.' } }
 function WslPath($path) { return (wsl -d $Distro -- wslpath -a ($path -replace '\\', '/')).Trim() }
+# R9.1: the kitchen camera the kitchen coaches look through (never Frigate), on this laptop only.
+# Asked by -KitchenCamera and after -Update; $TurnOff takes it out. Nothing is returned (InWsl's
+# lines go to the screen); a bad address sets $script:KitchenFailed.
+function KitchenCameraStep($TurnOff) {
+    $env:KITCHEN_CAMERA_URL = 'off'
+    $env:KITCHEN_CAMERA_ID = ''
+    if (-not $TurnOff) {
+        Say 'The kitchen camera for the kitchen coaches'
+        Write-Host 'Its pictures are looked at on this laptop only, and only while a kitchen coach you started runs. Its address and password stay in bridge.env here.'
+        Write-Host 'First run JARVIS -> Camera -> Cameras -> Check a camera: it must say Passed with the camera''s internet blocked.'
+        $addr = (Ask 'The kitchen camera''s sub-stream address (rtsp://192.168.x.x:554/...)').Trim()
+        if (-not $addr.StartsWith('rtsp://')) { Write-Host 'The address starts with rtsp:// - nothing changed.'; $script:KitchenFailed = $true; return }
+        $user = (Ask 'The kitchen camera''s user name (often admin)').Trim()
+        $pass = AskSecret 'The kitchen camera''s password (some cameras print it on their label)'
+        $id = (Ask 'A short id for it, a-z, 0-9 and _ (press Enter for kitchen_camera)').Trim()
+        if (-not $id) { $id = 'kitchen_camera' }
+        $env:KITCHEN_CAMERA_URL = 'rtsp://' + [Uri]::EscapeDataString($user) + ':' + [Uri]::EscapeDataString($pass) + '@' + $addr.Substring(7)
+        $env:KITCHEN_CAMERA_ID = $id
+    }
+    $savedWslEnv = $env:WSLENV
+    $env:WSLENV = 'KITCHEN_CAMERA_URL:KITCHEN_CAMERA_ID'
+    try { InWsl 'bash ~/jarvis-home/setup-wsl.sh kitchen-camera' }
+    finally { $env:WSLENV = $savedWslEnv; Remove-Item Env:KITCHEN_CAMERA_URL, Env:KITCHEN_CAMERA_ID -ErrorAction SilentlyContinue }
+}
 
 # 0. Administrator (a right-click on the script does not give it) ------------------------------
 $me = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -38,6 +65,7 @@ if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     if ($HaToken) { Write-Host '  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HaToken' }
     elseif ($Update) { Write-Host '  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -Update' }
     elseif ($HomeCamera) { Write-Host '  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HomeCamera' }
+    elseif ($KitchenCamera) { Write-Host '  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera' }
     elseif ($PhotosDir) { Write-Host "  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -PhotosDir `"$PhotosDir`"" }
     else { Write-Host '  powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1' }
     exit 1
@@ -65,6 +93,8 @@ if ($Update) {
     $env:WSLENV = 'KIT_DIR'
     try { InWsl 'bash "$KIT_DIR/setup-wsl.sh" update' }
     finally { $env:WSLENV = $savedWslEnv; Remove-Item Env:KIT_DIR -ErrorAction SilentlyContinue }
+    # R9.1 (owner step 3): the kitchen camera, once its Check a camera has passed (asked, never assumed)
+    if (Yes 'Add or change the kitchen camera for the kitchen coaches now (only once Check a camera said Passed)?') { KitchenCameraStep $false }
     exit 0
 }
 
@@ -87,6 +117,14 @@ if ($HomeCamera) {
     $env:WSLENV = 'HOME_CAMERA_URL:HOME_CAMERA_ID'
     try { InWsl 'bash ~/jarvis-home/setup-wsl.sh home-camera' }
     finally { $env:WSLENV = $savedWslEnv; Remove-Item Env:HOME_CAMERA_URL, Env:HOME_CAMERA_ID -ErrorAction SilentlyContinue }
+    exit 0
+}
+
+# Later, optional (R9.1): the kitchen camera the kitchen coaches look through, on this laptop only ---
+if ($KitchenCamera) {
+    KitchenCameraStep $Off
+    if ($script:KitchenFailed) { exit 1 }
+    if (-not $Off) { Write-Host 'Then mark your kitchen spots on this laptop: http://localhost:8098/kitchen' }
     exit 0
 }
 

@@ -143,6 +143,9 @@ class KitchenCamera(_Strict):
     plans: tuple[PrepPlan, ...] = Field(default=(), max_length=PLANS_MAX)
     tags: tuple[StepTag, ...] = Field(default=(), max_length=TAGS_MAX)
     sessions: tuple[Session, ...] = Field(default=(), max_length=SESSIONS_MAX)
+    # R9.1 I1 (contract line, S8): Privacy's last "Forget" of the laptop's set-ups, centiseconds
+    # since 1970 (so it only grows, even after this document is deleted); 0: never
+    forget_rev: Annotated[int, Field(ge=0, le=10**12, strict=True)] = 0
 
     @model_validator(mode="after")
     def _once(self) -> KitchenCamera:

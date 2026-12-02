@@ -452,6 +452,7 @@ _CLOSABLES: tuple[tuple[str, str], ...] = (
     ("push", "aclose"),  # R3 D11: Web Push's pinned client
     ("github", "aclose"),  # R4 C: the GitHub client's one httpx client
     ("r18_parts", "aclose"),  # R18: the call hub, the language check, the speech client
+    ("kitchen_join", "aclose"),  # R9.1 I1: a held tiffin check is kept as it was
 )
 
 
@@ -509,6 +510,7 @@ def _lifespan(
             await r18.wire_r18(app, s, docs, audit)  # R18: calls, before the gateway (its tools)
             r8.join_r8(app, s, docs)  # R8 I1: coaches, cameras, the home views (its tool, rows)
             r9.join_r9(app, s, docs, audit)  # R9 I1: the kitchen (A-D's ports over R11's parts)
+            r91.join_r91(app, s, docs)  # R9.1 I1: the kitchen camera (E-H over R8's home path)
             closers.register_new()
             _wire_gateway(app, s, inj, built, docs, audit)
             closers.register_new()

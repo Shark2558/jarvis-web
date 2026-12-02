@@ -37,7 +37,9 @@ final: `prep` takes `objects measure` (`text` is not ported to the laptop, D2) a
 or every 5 minutes for the batter), boil-over and cooking steps 2 looks a second. Their tallies
 gain `unsure` (tiffin, latch), `dismissed` (boil-over: his "Not boiling over" taps) and the
 batter's `per_hour` with `rise` widened to 0..300 % (a doubled batter is +100 %).
-`KITCHEN_HOME_USES` are the six, in row order. `waits` stays until R9.1's I1 join.
+`KITCHEN_HOME_USES` are the six, in row order. R9.1 I1: all six built, so none `waits` any more
+(each still starts only from his session on a kitchen camera he allowed, D6; `KITCHEN_CAMERA` is
+kept for the words).
 """
 
 from __future__ import annotations
@@ -457,11 +459,11 @@ def _kit(uid: str, row: int, tasks: str, health: bool, module: str) -> UseCase:
                    "still")  # fmt: skip
 
 
-def _wait(uid: str, row: int, tasks: str, mode: Mode, rule: str, rate: float = 0.0) -> UseCase:
-    """An R9.1 use case: the kitchen camera through the home laptop; listed, never offered until
-    R9.1's I1 join. A `still` one is a check (3 looks, `once` or every 5 minutes: rate 0)."""
+def _cam(uid: str, row: int, tasks: str, mode: Mode, rule: str, rate: float = 0.0) -> UseCase:
+    """An R9.1 use case: the kitchen camera through the home laptop (offered since R9.1's I1
+    join). A `still` one is a check (3 looks, `once` or every 5 minutes: rate 0)."""
     return UseCase(uid, row, "R9.1", "kitchen", "home", tuple(tasks.split()), rate, False,
-                   f"jarvis.coach.home.{rule}", mode, KITCHEN_CAMERA)  # fmt: skip
+                   f"jarvis.coach.home.{rule}", mode)  # fmt: skip
 
 
 def _js(name: str) -> str:
@@ -521,13 +523,13 @@ USE_CASES: tuple[UseCase, ...] = (
     _kit("trim", 256, "measure", False, _js("trim")),
     _kit("browning", 258, "measure", False, _js("browning")),
     # R9.1 (6 rows): the fixed kitchen camera, read on the home laptop (D1 option b); R9.1 I0 S1:
-    # final (prep objects measure at 1 a second, cook-steps measure only; D9's rates)
-    _wait("tiffin", 243, "objects measure", "still", "tiffin"),
-    _wait("prep", 244, "objects measure", "live", "prep", 1.0),
-    _wait("cook-steps", 246, "measure", "live", "cook_steps", 2.0),
-    _wait("boil-over", 249, "measure", "live", "boil_over", 2.0),
-    _wait("batter", 257, "measure", "still", "batter"),
-    _wait("latch", 259, "measure", "still", "latch"),
+    # final (prep objects measure at 1 a second, cook-steps measure only; D9's rates); I1: offered
+    _cam("tiffin", 243, "objects measure", "still", "tiffin"),
+    _cam("prep", 244, "objects measure", "live", "prep", 1.0),
+    _cam("cook-steps", 246, "measure", "live", "cook_steps", 2.0),
+    _cam("boil-over", 249, "measure", "live", "boil_over", 2.0),
+    _cam("batter", 257, "measure", "still", "batter"),
+    _cam("latch", 259, "measure", "still", "latch"),
 )
 BY_ID: Mapping[str, UseCase] = MappingProxyType({u.id: u for u in USE_CASES})
 ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)

@@ -659,7 +659,7 @@ def test_new_css_stays_small() -> None:
 
 def test_the_line_budgets_hold() -> None:
     assert _lines(SRC / "tools" / "gateway.py") <= 760
-    assert _lines(SRC / "api" / "app.py") <= 747  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1, R9.1 +2
+    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
     for path in STATIC.glob("console*.js"):
         assert _lines(path) <= 800, path.name
 

@@ -215,8 +215,8 @@ async def test_cameras_off_ends_every_kitchen_session_within_one_frame() -> None
     assert w.measure.closed >= 1 and not w.measure.signatures  # the grey copies are gone
 
 
-# ---- the registry's six stub rules -------------------------------------------------------------
-def test_the_six_kitchen_rules_are_registered_stubs_that_say_not_built_yet() -> None:
+# ---- the registry's six rules: none is a stub any more (R9.1 I1) -------------------------------
+def test_no_kitchen_rule_is_a_stub() -> None:
     assert KITCHEN_HOME_USES == u.KITCHEN_HOME_USES and set(KITCHEN_HOME_USES) <= set(
         HOME_USE_CASES
     )
@@ -224,16 +224,15 @@ def test_the_six_kitchen_rules_are_registered_stubs_that_say_not_built_yet() -> 
         rule = REGISTRY[uid]()
         assert rule.id == uid and tuple(rule.tasks) == u.BY_ID[uid].tasks, uid
         out = rule.summary(None)
-        assert out["tally"] is None, uid  # nothing is kept before a look, stub or built
+        assert out["tally"] is None, uid  # nothing is kept before a look
         assert tuple(rule.measure_asks(None, None)) == (), uid  # type: ignore[attr-defined]
-        if out["view"] != [{"kind": "paused", "why": NOT_BUILT}]:
-            continue  # R9.1 builders G and H: a built rule (its own tests hold it)
-        assert rule.on_result({"task": "measure", "data": {"regions": {}}}, None) is None
+        assert {"kind": "paused", "why": NOT_BUILT} not in out["view"], uid  # built (G and H)
     from jarvis.coach.home import batter, boil_over, cook_steps, latch, tiffin
 
     assert tiffin.Tiffin.once and latch.Latch.once and batter.Batter.every_s == 300.0
-    assert batter.Batter.tally_every_s == 3600.0 and boil_over.BoilOver.view_every_s == 3.0
-    assert cook_steps.VISUAL is False  # D11: voice-guided until the join's gate passes
+    assert batter.Batter.tally_every_s == 3600.0
+    assert boil_over.BoilOver.view_every_s == 4.0  # builder H's contract line (3 s -> 4 s)
+    assert cook_steps.VISUAL is True  # D11: the join's gate passed (I1-NOTES.md)
 
 
 def test_the_runtime_stays_under_800_lines() -> None:

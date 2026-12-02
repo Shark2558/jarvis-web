@@ -14,14 +14,16 @@ through the coach part (`push`, I1's `HomeLive.push`), and never any home device
 - **The gate** (I1 wires it, `Gate`): may this camera look now for this coach and slot? Its own
   plain words when not ("The kitchen camera hasn't passed the no-cloud check yet.", a room marked
   "never", a slot not set up on the laptop), raised as `Refused` (the route shows them).
-- **Stop** ends one coach; stopping boil-over ends cooking steps too (they run together).
+- **Stop** ends one coach; stopping boil-over ends cooking steps too (they run together). R9.1 I1:
+  a stopped session is ENDED (its `until` now), not forgotten, so the laptop stops it while its
+  last tally (prep's Done, the watch's minutes) is still taken for the join's short grace.
 - **His answers** `{use, part, answer}` (E's screen: `part` a place's id, "c4", "b1", "k3", "s6",
   "i6"): tiffin "there" or "missing", lid clips "shut" or "open", prep ticks "there" and unticks
   "missing"; kept in memory for the screen and counted (`asked`); prep's count as corrections.
 - **"Not boiling over"** (`dismiss`): counted per watch (the live false-alert count); `amend`
   writes the count into the watch's tally when the laptop sends it (`dismissed`), before it is
-  kept (and prep's ticks into its `corrected`). The warning itself is never silenced: the laptop
-  decides when the pot is clear.
+  kept (and, R9.1 I1, prep's ticks and unticks through builder G's `prep.fold_answers`). The
+  warning itself is never silenced: the laptop decides when the pot is clear.
 
 Every change pushes the coach part at once. His words are never read here: lists and recipes are
 referred to by number and id only.
@@ -35,6 +37,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from jarvis.coach.home.prep import fold_answers
 from jarvis.coach.kitchen.models import RECIPE_ID, KitchenCamera, Session
 from jarvis.coach.kitchen.ports import Refused
 from jarvis.coach.kitchen.store import KitchenCameraStore
@@ -144,7 +147,7 @@ class Sessions:
         self._push = push
         self._now = now
         self._answers: dict[tuple[str, str], dict[str, str]] = {}
-        self._ticks: dict[str, int] = {}  # uid -> his prep ticks and unticks (corrections)
+        self._ticks: dict[str, tuple[int, int]] = {}  # uid -> his prep (ticks, unticks)
         self._dismissed: dict[str, tuple[float, int]] = {}  # uid -> (the watch's start, taps)
 
     async def _pushed(self, uid: str) -> None:
@@ -169,6 +172,8 @@ class Sessions:
             return self._started(cur, ask, slot, now)
 
         got = await self._store.change(uid, change)
+        if ask.use == "prep":
+            self._ticks.pop(uid, None)  # a new checklist: his ticks start again
         await self._pushed(uid)
         return got
 
@@ -236,7 +241,11 @@ class Sessions:
             running = _running(cur, now)
             if use not in running:
                 return None, False
-            kept = tuple(s for s in cur.sessions if s.use not in gone and s.until > now)
+            kept = tuple(
+                s.model_copy(update={"until": max(now, s.started + 0.001)})
+                if s.use in gone else s
+                for s in cur.sessions if s.until > now
+            )  # fmt: skip
             return cur.model_copy(update={"sessions": kept}), True
 
         stopped = await self._store.change(uid, change)
@@ -259,7 +268,8 @@ class Sessions:
         book = self._answers.setdefault((uid, str(use)), {})
         book[place] = str(answer)
         if use == "prep":
-            self._ticks[uid] = self._ticks.get(uid, 0) + 1
+            ticks, unticks = self._ticks.get(uid, (0, 0))
+            self._ticks[uid] = (ticks + (answer == "there"), unticks + (answer == "missing"))
         return {"use": use, "part": raw.get("part"), "answer": answer, "asked": len(book)}
 
     def answers(self, uid: str, use: str) -> dict[str, str]:
@@ -288,12 +298,10 @@ class Sessions:
         if report.tally is None:
             return report
         if report.use == "prep":
-            ticks = self._ticks.pop(uid, 0)
-            laptop = report.tally.get("corrected")
-            count = max(ticks, laptop if isinstance(laptop, int) else 0)
-            return report.model_copy(
-                update={"tally": {**report.tally, "corrected": min(500, count)}}
-            )
+            ticks, unticks = self._ticks.pop(uid, (0, 0))
+            folded = fold_answers(report.tally, ticks, unticks)  # builder G's (R9.1 I1)
+            folded["corrected"] = min(500, int(folded["corrected"]))
+            return report.model_copy(update={"tally": folded})
         if report.use != "boil-over":
             return report
         _, taps = self._dismissed.pop(uid, (0.0, 0))

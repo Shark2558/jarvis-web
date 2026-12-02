@@ -80,7 +80,7 @@ router = APIRouter(
         Depends(write_limit("kitchen_camera", WRITES_PER_MINUTE)),
     ],
 )
-CameraView = Callable[[str], Awaitable[dict[str, Any]]]
+CameraView = Callable[[str], Awaitable[dict[str, Any] | None]]  # None: no kitchen camera
 LiveViews = Callable[[str], Awaitable[list[dict[str, Any]]]]
 
 

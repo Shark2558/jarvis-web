@@ -103,6 +103,22 @@ ready. Your camera, passwords, Home Assistant token and link are kept.
     It downloads the two face model files once (about 40 MB) and restarts only the bridge.
  4. Wait for "Updated." JARVIS -> Integrations -> Home says Online again within two minutes.
 
+Kitchen camera (optional, R9.1)
+-------------------------------
+A camera fixed over the kitchen counter for the kitchen coaches (tiffin and lid clips, prep,
+boil-over watch, batter, cooking steps). Its pictures are looked at on this laptop only, and only
+while a kitchen coach you started runs; it is never added to Frigate and records nothing.
+ 1. In JARVIS: Camera -> Cameras -> Check a camera. It must say Passed with the camera's internet
+    blocked in your router.
+ 2. In PowerShell as administrator, in C:\JARVIS-Home (or answer Y when -Update asks):
+        powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera
+    Paste its sub-stream address, user name and password (they stay in bridge.env here).
+ 3. In JARVIS: Camera -> Cameras -> the kitchen camera -> Add, spot Kitchen, room Kitchen, then
+    Allow the kitchen coaches.
+ 4. Mark your spots once on this laptop: http://localhost:8098/kitchen (the Faces page's code).
+ To stop it: powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera -Off
+ Boil-over watch is an extra warning only. It is not a fire or gas detector.
+
 Photos and faces
 ----------------
 This laptop can look at still photos and group the faces in them, so you name each person once.

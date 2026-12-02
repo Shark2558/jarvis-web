@@ -5,6 +5,9 @@
                                   bridge_version, dropped_disarmed, outage_alerted,
                                   outage_kind (R5.1: "idle" | "armed" | None), rev}
         blob = AES-GCM(JSON {bridge_url, seed}) under the `home` key, AAD `home/config/{uid}/v1`
+        vision = AES-GCM(JSON {homevision, homevisions}) under the `home` key, AAD
+                 `home/vision/{uid}/v1` (R9.1 review, G89: the camera runtimes' heartbeat parts,
+                 which kitchen coaches run now and the kitchen set-ups' counts, never in `parts`)
     {prefix}home_devices/{uid}   {rev, v, kid, blob}  blob = AES-GCM(JSON [entry...]), AAD
                                   `home/devices/{uid}/v1`  (entity ids and the owner's labels)
     {prefix}home_link/{uid}      {code_hash, expires_at, tries}      one pending code
@@ -53,6 +56,7 @@ WRONG_CLIENTS_MAX = 1000
 UNKNOWN_IDS_MAX = 512  # forged home ids remembered (bounded, oldest out)
 UNKNOWN_ID_TTL_S = 60.0
 UNAVAILABLE = "JARVIS couldn't open your home link just now. Try again in a minute."
+VISION_PARTS = ("homevision", "homevisions")  # R9.1 review (G89): sealed, never in clear
 _STATES = ("linked", "online", "offline", "degraded")
 
 
@@ -122,6 +126,21 @@ class HomeStore:
             raise ValueError("record")
         return HomeRecord(home_id=str(home_id), bridge_url=raw["bridge_url"], seed=seed)
 
+    def _seal_vision(self, uid: str, parts: dict[str, Any]) -> str:
+        plain = json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
+        return self._ring.cipher("home").encrypt(plain, aad=f"home/vision/{uid}/v1")
+
+    def _open_vision(self, uid: str, blob: object) -> dict[str, Any]:
+        """The sealed camera-runtime parts; {} when none or unreadable (the link still reads)."""
+        if not isinstance(blob, str):
+            return {}
+        try:
+            raw = json.loads(self._ring.cipher("home").decrypt(blob, aad=f"home/vision/{uid}/v1"))
+        except Exception as exc:  # noqa: BLE001 - a health part, never the link: left out
+            log.warning("home vision parts unreadable", extra={"error": type(exc).__name__})
+            return {}
+        return {k: v for k, v in raw.items() if k in VISION_PARTS} if isinstance(raw, dict) else {}
+
     async def _get(self, path: str) -> dict[str, Any] | None:
         try:
             return await self._d.get(path)
@@ -147,12 +166,14 @@ class HomeStore:
         try:
             state: HomeState = doc["state"] if doc.get("state") in _STATES else "linked"
             parts = doc.get("parts")
+            parts = {**(parts if isinstance(parts, dict) else {})}
+            parts.update(self._open_vision(uid, doc.get("vision")))
             return HomeStatus(
                 home_id=str(doc["home_id"]),
                 state=state,
                 linked_at=float(doc.get("linked_at", 0.0)),
                 last_seen_at=self._last_seen(uid, doc.get("last_seen_at")),
-                parts=parts if isinstance(parts, dict) else {},
+                parts=parts,
                 bridge_version=doc.get("bridge_version")
                 if isinstance(doc.get("bridge_version"), str)
                 else None,
@@ -307,12 +328,19 @@ class HomeStore:
         stale = now - self._written.get(uid, 0.0) >= SEEN_WRITE_EVERY_S
         changed = status.state != state or status.parts != parts or status.last_seen_at is None
         if stale or changed or status.bridge_version != bridge_version:
+            clear = {k: v for k, v in parts.items() if k not in VISION_PARTS}
+            vision = {k: v for k, v in parts.items() if k in VISION_PARTS}
+            sealed = self._seal_vision(uid, vision) if vision else None
 
             def change(doc: dict[str, Any]) -> None:
+                if sealed is None:
+                    doc.pop("vision", None)
+                else:
+                    doc["vision"] = sealed
                 doc.update(
                     state=state,
                     last_seen_at=now,
-                    parts=parts,
+                    parts=clear,
                     bridge_version=bridge_version,
                     outage_alerted=False,
                     outage_kind=None,

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -146,7 +147,9 @@ class Cam:
         if (
             self.ticking and "boil-over" in self.views
         ):  # the laptop's boil-over view refreshes (D8's watchdog stays quiet)
-            self.at["boil-over"] = self.now()
+            # PR #54: the machine's own clock (the browser's is the same, never pinned here), not
+            # page.evaluate: a poll still in flight when its page closes must not fail the next test
+            self.at["boil-over"] = time.time()
         return 200, {
             "views": [
                 {
@@ -202,6 +205,11 @@ class Cam:
 
     def now(self) -> float:
         return float(self.page.evaluate(NOW_JS))
+
+    def close(self) -> None:
+        """Drop the pretend routes first, so no poll in flight outlives its page (PR #54)."""
+        self.page.unroute_all(behavior="ignoreErrors")
+        self.c.close()
 
     def results(self) -> list[dict[str, Any]]:
         if not self.doc["sessions"]:
@@ -318,7 +326,7 @@ def test_kitchen_opens_on_the_kitchen_camera_and_photo_coaches_is_r9s_pane(
         assert k.page.locator("#p-camera .r91-camhost").is_hidden()
         assert k.writes() == [] and k.c.errors == [] and k.c.csp_violations() == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_the_ready_rows_and_set_ups_say_the_mockups_words(
@@ -357,7 +365,7 @@ def test_the_ready_rows_and_set_ups_say_the_mockups_words(
         )
         assert k.c.errors == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_what_they_found_names_places_from_his_list_never_from_the_laptop(
@@ -394,7 +402,7 @@ def test_what_they_found_names_places_from_his_list_never_from_the_laptop(
         ]
         assert pictures == [] and k.c.errors == [] and k.c.csp_violations() == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_please_look_at_a_clip_asks_him_and_keeps_his_answer(
@@ -413,7 +421,7 @@ def test_please_look_at_a_clip_asks_him_and_keeps_his_answer(
             {"use": "latch", "part": "k3", "answer": "shut"},
         ) in k.writes()
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_the_boil_over_banner_is_said_with_voice_off_and_not_boiling_over_is_counted(
@@ -452,7 +460,7 @@ def test_the_boil_over_banner_is_said_with_voice_off_and_not_boiling_over_is_cou
         r9.until(k.page, lambda: alarm.is_hidden(), "the banner goes")
         assert k.c.errors == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_the_watchdog_says_it_cant_see_the_pot_with_voice_off(
@@ -472,7 +480,7 @@ def test_the_watchdog_says_it_cant_see_the_pot_with_voice_off(
         assert k.page.evaluate("window.__said") == [LOST_POT]
         assert "No view of the pot" in k.text() and LOST_POT in k.text()
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_cooking_steps_go_by_voice_next_back_and_jarvis_next(
@@ -502,7 +510,7 @@ def test_cooking_steps_go_by_voice_next_back_and_jarvis_next(
         assert k.page.locator("#r91-steps .r9-steps li[aria-current='step']").count() == 1
         assert k.writes() == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def test_helpers_tiffin_lists_keep_his_words_and_the_steps_tags(
@@ -552,7 +560,7 @@ def test_helpers_tiffin_lists_keep_his_words_and_the_steps_tags(
         assert tag[2] == {"events": ["added", "none", "none", "none", "none", "none"]}
         assert k.c.errors == []
     finally:
-        k.c.close()
+        k.close()
 
 
 def helpers_tiffin(k: Cam) -> None:
@@ -620,4 +628,4 @@ def test_every_new_screen_passes_the_visual_gate(
             k.page.screenshot(path=str(Path(shots) / f"r91-{state}-{size}-{surface}.png"))
         assert k.c.errors == [] and k.c.csp_violations() == []
     finally:
-        k.c.close()
+        k.close()

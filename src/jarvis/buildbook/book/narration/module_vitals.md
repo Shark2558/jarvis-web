@@ -3,11 +3,11 @@ chapter: module_vitals
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
-  "pg_module_vitals": "df6c2bc317fe5733"
+  "pg_module_vitals": "14cc5e93fd5e08f8"
   "pg_card_c44": "82626a80cc75e907"
   "pg_card_c54": "c0fb0155b89ba5f3"
-  "pg_card_c55": "aa2b1e589cb43b64"
-  "pg_card_c56": "807204726a181f73"
+  "pg_card_c55": "53faf10e45591cf0"
+  "pg_card_c56": "b995e75091ee8f7a"
   "pg_card_c67": "d886a2ba380e16b0"
   "pg_screen_vitals": "2b2d7e74f855e8af"
   "pg_service_frankfurter": "26a4c9bbb6febe14"
@@ -30,7 +30,7 @@ pages:
 - [edge:told>board] [node:board] And the Vitals board shows it too.
 - [node:check] [edge:check>board] Whenever you ask for a systems check, its result reaches the board as well.
 - [show:how] The board is filled with no model call: the brains' last call, the Google link, the last systems check, the web search vendor's usage and the home link, among others.
-- Once you set it up, the laptop speech kit's engine line is there too, and since {{fact:release.label}} one line for each camera you registered, and a screen-time line.
+- Once you set it up, the laptop speech kit's engine line is there too, and since R8 one line for each camera you registered, the kitchen camera's too since R9.1, and a screen-time line.
 - [count:{{fact:settings.selfwatch_brief_grace_min}}] The watch notices a brief more than {{fact:settings.selfwatch_brief_grace_min}} minutes late, and more than {{fact:settings.selfwatch_errors_per_hour}} error lines in an hour.
 - [count:₹{{fact:settings.selfwatch_spike_min_inr}}] It warns when a day's AI spend is over {{fact:settings.selfwatch_spike_factor}} times the recent daily average, and at least ₹{{fact:settings.selfwatch_spike_min_inr}}.
 - The About line at the board's foot shows the running version and its build day.
@@ -100,7 +100,7 @@ pages:
 - [count:{{fact:src/jarvis/health/changes.py:RECOVERY_CHECKS}}] A recovery needs {{fact:src/jarvis/health/changes.py:RECOVERY_CHECKS}} clear checks.
 - [show:how] [count:{{fact:src/jarvis/health/tick.py:CHECK_EVERY_S}}] In the background, the check runs at most every {{fact:src/jarvis/health/tick.py:CHECK_EVERY_S}} seconds for an owner with a linked home, and on the morning tick for everyone.
 - What Vitals tracks of JARVIS's own connections, which the briefing reads, includes the laptop speech kit's engine line, at no cost.
-- Since {{fact:release.label}} it includes each registered camera's line and the screen-time line too.
+- Since R8 it includes each registered camera's line and the screen-time line too.
 - [show:example] In the example, you ask for a check one evening, and every system turns green except Telegram.
 - JARVIS says alerts and Telegram chat won't reach you, offers a reminder to fix it, and you pick tomorrow morning for your calendar.
 - [show:costs] It costs nothing: the brain probe only reads what JARVIS already knows.

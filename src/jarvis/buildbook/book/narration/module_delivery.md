@@ -7,7 +7,7 @@ pages:
   "pg_card_c49": "680c426e27d8e66d"
   "pg_card_c50": "8d10c4707cf79f68"
   "pg_card_c58": "6cf39816086b3a9e"
-  "pg_card_c59": "92e0cdfbd7f301ed"
+  "pg_card_c59": "fe00eda5aa0460af"
   "pg_card_c66": "c86cb20aa78e3fe9"
   "pg_service_cloud_run": "4de48cc894d8aa97"
   "pg_service_cloud_scheduler": "dfd852efa753ba2d"
@@ -21,7 +21,7 @@ pages:
 - [edge:pr>tests] The change goes straight to the checks.
 - [node:tests] The unit tests run on both supported Python versions, beside a Firestore emulator, the browser tests, the mock evals and the visual gate.
 - The mock evals include the phone calls' language check, run scripted, with no network and no paid speech.
-- They also check your own wake word's training, on made-up sounds, and the camera and workout coaches, on made-up data.
+- They also check your own wake word's training, on made-up sounds, and the camera, workout and kitchen camera coaches, on made-up data.
 - [edge:tests>blocked] When any check fails, the merge is blocked until the change is fixed.
 - [edge:tests>build] Once every check passes and the change is merged, it moves on to be built.
 - [node:build] The new image is built with the exact package versions written in a locked list.

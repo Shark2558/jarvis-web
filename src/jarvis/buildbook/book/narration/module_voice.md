@@ -3,9 +3,9 @@ chapter: module_voice
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
-  "pg_module_voice": "9f3fde1d8de0b729"
-  "pg_card_c05": "a4b3efc3b7afacce"
-  "pg_card_c06": "d97c7b4c4b44e3c2"
+  "pg_module_voice": "9d3f5d7db7de0bde"
+  "pg_card_c05": "c08c07025462d748"
+  "pg_card_c06": "44c20ebe0b8f1e87"
   "pg_card_c79": "a393a229fd1fb629"
   "pg_card_c80": "bdc27ce698cb4f24"
   "pg_card_c81": "a5a560fee2896999"
@@ -18,7 +18,7 @@ pages:
 - [page:pg_module_voice] [show:title] This chapter is about voice: how you talk to JARVIS, and how JARVIS talks back.
 - [show:plain] In the console, on laptop or phone, say "Hey Jarvis" and it listens; the wake word is spotted on your own device.
 - Its replies become speech through Google's cloud voices, inside their free allowance, with the browser's voice standing in when Google's is off.
-- Since {{fact:release.label}}, once you install a speech kit on your own laptop, the laptop listens first, for free.
+- Since R5.2, once you install a speech kit on your own laptop, the laptop listens first, for free.
 - A voice session tunes listening to your voice and trains your own "Hey Jarvis", and a speaker check lets only your voice interrupt, once its model is installed.
 - [show:example] In the made-up example, Meenu, cooking, asks about her afternoon; her laptop's kit hears her for free, and "stop" quietens JARVIS at once.
 - [show:how] Now, how it works.
@@ -33,6 +33,7 @@ pages:
 - [edge:stt>browser] [node:browser] And when Google's voice is off too, the browser's own recogniser listens instead.
 - [edge:laptop>cmd] [edge:stt>cmd] [edge:browser>cmd] Whichever engine heard you, your corrections apply, and the words are checked first for a local command.
 - [node:cmd] [edge:cmd>local] "Mic off", "stop" and "switch to my earphones" are done right there on the device, with or without the AI.
+- Since R9.1 the kitchen camera's phrases, such as "check the tiffin" or "watch the pot", are local too, and each opens Camera, Kitchen first.
 - [edge:cmd>chat] [node:chat] Everything else goes to the chat like typed text, and JARVIS writes the reply.
 - [edge:chat>clean] [node:clean] The reply is made fit to read aloud: formatting, code and tables are stripped out, and a web address becomes "the link on screen".
 - [edge:clean>gate] [node:gate] Before any priced call, JARVIS checks the free allowance and your monthly limit, then meters what Google bills.

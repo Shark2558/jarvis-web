@@ -81,7 +81,8 @@ Purpose = Literal[
     # (bound to the session being unlocked)
     "phone_link",
     "device_unlock",
-    # R10 D5 (docs/plans/r10-care.md 4.5): open one person's skin tracking (bound to that person)
+    # R10 D5 (docs/plans/r10-care.md 4.5): open one person's skin tracking (bound to that person,
+    # or to "me": the Workshop's decision, R10 builder C's contract line on S4)
     "care_open",
 ]
 # The purposes whose challenge is bound to (owner, purpose, target); checked by `check_purpose`.
@@ -102,7 +103,8 @@ BOOK_OPEN_TARGET = r"^(owner|guest)$"  # R6 D8: who the session is for
 BOOK_LOCK_TARGET = r"^bl_[0-9a-f]{12}$"  # R6 D10: the guest lock being lifted
 PHONE_LINK_TARGET = r"^pl_[0-9a-f]{12}$"  # R7 D5: the link code being shown (never the code)
 DEVICE_UNLOCK_TARGET = r"^ss_[A-Za-z0-9_-]{24}$"  # R7 D21: the session being unlocked
-CARE_OPEN_TARGET = r"^cp_[0-9a-f]{12}$"  # R10 D5: the person in Care whose skin is opened
+# R10 D5: whose skin tracking is opened: "me" or a person in Care (C's contract line on S4)
+CARE_OPEN_TARGET = r"^(me|cp_[0-9a-f]{12})$"
 
 
 class ChallengeRequest(_In):

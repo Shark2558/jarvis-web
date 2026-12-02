@@ -29,6 +29,9 @@ ME = "me"
 # Q3's default (the approval stop): Care is for him until he adds a person, each with their own yes
 DEFAULT_WHO = ME
 PERSON_ID = re.compile(r"^cp_[0-9a-f]{12}$")
+# whose skin tracking (R10 builder C's contract line on S2: the Workshop decided skin works for
+# "Me" too, under the same strict rules: the passkey every time, the 5-minute door, the audit)
+SKIN_WHO = re.compile(r"^(me|cp_[0-9a-f]{12})$")
 FACE_ID = re.compile(r"^fp_[0-9a-f]{12}$")  # a person in Faces (R3), only to fill in the name
 READING_ID = re.compile(r"^cr_[0-9a-f]{12}$")
 SKIN_ID = re.compile(r"^sk_[0-9a-f]{12}$")
@@ -198,11 +201,12 @@ class Reading(_Frozen):
 
 
 class SkinResult(_Frozen):
-    """One skin result (`care_skin`, ADR-77): the eight reaches, the change, the reviewer."""
+    """One skin result (`care_skin`, ADR-77): the eight reaches, the change, the reviewer; mine
+    or a person's in Care."""
 
     id: str = Field(pattern=SKIN_ID.pattern)
     at: str = Field(min_length=10, max_length=40)
-    who: str = Field(pattern=PERSON_ID.pattern)
+    who: str = Field(pattern=SKIN_WHO.pattern)
     tally: dict[str, Any]
 
     @model_validator(mode="after")
@@ -251,6 +255,7 @@ __all__ = [
     "READING_USES",
     "SKIN_KEEP_DAYS",
     "SKIN_USE",
+    "SKIN_WHO",
     "AgeGroup",
     "CarePeople",
     "CarePerson",

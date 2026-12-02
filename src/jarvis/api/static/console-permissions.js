@@ -128,7 +128,7 @@
     // R3: home_disarm, bound to "<home_id>:<arm rev>" (the Home panel's Disarm)
     // R6: book_open, bound to the audience ("owner" | "guest"); book_resume, bound to the lock id ("bl_<12 hex>")
     // R7: phone_link, bound to the link code's id ("pl_<12 hex>"); device_unlock, to the session ("ss_<24>")
-    // R10: care_open, bound to the person in Care whose skin tracking opens ("cp_<12 hex>")
+    // R10: care_open, bound to whose skin tracking opens ("me" or a person in Care, "cp_<12 hex>")
     prove: (purpose, target) => {
       if (!['vault_unlock', 'privacy_delete', 'privacy_export', 'home_disarm', 'book_open', 'book_resume',
         'care_open', 'phone_link', 'device_unlock'].includes(purpose)) return Promise.reject(plain(FAILED));

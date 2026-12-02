@@ -114,6 +114,7 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 
 | Seam | The change | Test |
 |---|---|---|
+| S2, S4, S5 (builder C) | **Skin works for "Me" too** (the Workshop's decision on I0's open point, the ⚠ row above): `models.SKIN_WHO` `^(me|cp_[0-9a-f]{12})$` is a `SkinResult`'s `who`; the store's skin document, AAD and Privacy row take "me" (`care_skin/{uid}_me`, AAD `care_skin/{uid}/me/v1`; counts, export, delete and the sweep include it; removing every person keeps mine); `CARE_OPEN_TARGET` `^(me|cp_[0-9a-f]{12})$` (S4, the service's binding and the console's comment); `POST /v1/care/skin/open`, `GET` and `POST /v1/care/skin` take "me" (S5). The same strict rules: a fresh passkey every time bound to whose skin it is, the 5-minute door, every open audited, numbers only, never a picture | `tests/test_r10_c_skin.py` (red first: the owner opens his own skin with his passkey); I0's pins moved in `test_r10_seams.py` (S4), `test_r10_care.py`, `test_r10_routes.py` |
 
 ## Change log
 

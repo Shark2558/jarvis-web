@@ -147,8 +147,9 @@ def test_a_reading_is_kept_only_confirmed_and_only_as_its_checks_tally() -> None
             M.reading_of(use, who, raw, NOON.isoformat(), confirmed=confirmed)
     s = M.skin_of(PID, _skin(), NOON.isoformat())
     assert s.id.startswith("sk_") and s.tally["change_d10"] == 58
+    assert M.skin_of("me", _skin(), NOON.isoformat()).who == "me"  # C's contract line: me too
     with pytest.raises(M.Dropped):
-        M.skin_of("me", _skin(), NOON.isoformat())  # the skin door is bound to a cp_ person
+        M.skin_of("fp_0123456789ab", _skin(), NOON.isoformat())  # never someone in Faces
     with pytest.raises(M.Dropped):
         M.skin_of(PID, {**_skin(), "points": [[0.4, 0.5]]}, NOON.isoformat())
 
@@ -283,8 +284,9 @@ async def test_skin_is_its_own_collection_bound_to_the_person() -> None:
     docs._data[f"jarvis_care_skin/{UID}_{KID}"] = {**doc, "who": KID}  # moved to another person
     with pytest.raises(CareUnavailable):
         await store.skin(UID, KID)
+    assert await store.skin(UID, "me") == []  # mine is its own (C's contract line on S2)
     with pytest.raises(ValueError):
-        await store.skin(UID, "me")
+        await store.skin(UID, "fp_0123456789ab")
 
 
 async def test_removing_a_person_deletes_everything_of_theirs_and_their_yes_last() -> None:

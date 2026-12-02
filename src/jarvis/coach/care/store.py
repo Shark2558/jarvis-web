@@ -7,9 +7,10 @@ each under the keyring's own `care` purpose (never `coach`).
                                           CarePeople), AAD "care_people/{uid}/v1"
     {prefix}care_readings/{uid}_{yyyymmdd} uid, day, v, kid, n, updated_at, blob = AES-GCM(JSON
                                           {day, items: [Reading]}), AAD "care_readings/{uid}/v1"
-    {prefix}care_skin/{uid}_{cp}          uid, who, v, kid, n, updated_at, blob = AES-GCM(JSON
+    {prefix}care_skin/{uid}_{who}         uid, who, v, kid, n, updated_at, blob = AES-GCM(JSON
                                           {who, items: [SkinResult]}), AAD
-                                          "care_skin/{uid}/{cp}/v1" (the AAD binds the person)
+                                          "care_skin/{uid}/{who}/v1" (the AAD binds the person;
+                                          `who` is "me" or a `cp_` id: C's contract line on S2)
 
 No keyring: `CareOff`, nothing written (never in clear). A document that won't open is
 `CareUnavailable` and never overwritten; a day that won't open never hides the others. At most
@@ -39,6 +40,7 @@ from jarvis.coach.care.models import (
     Reading,
     SkinResult,
     is_person,
+    is_who,
 )
 from jarvis.integrations.vault import VaultError
 from jarvis.keyring import KEY_ID, Keyring
@@ -265,8 +267,8 @@ class CareStore:
 
     # ---- skin (its own collection, one document a person) ----------------------------------------
     def _skin_path(self, uid: str, who: str) -> str:
-        if not is_person(who):
-            raise ValueError("not a person in Care")
+        if not is_who(who):  # "me" too (R10 C's contract line on S2)
+            raise ValueError("not me or a person in Care")
         return f"{self._col(SKIN)}/{_uid(uid)}_{who}"
 
     def _open_skin(self, uid: str, who: str, doc: Doc | None) -> list[SkinResult]:
@@ -308,7 +310,7 @@ class CareStore:
         return sorted(found, key=lambda r: r.at, reverse=True)
 
     async def _skin_rows(self, uid: str) -> list[tuple[str, Doc]]:
-        return [(i, d) for i, d in await self._rows(SKIN, uid) if is_person(d.get("who"))]
+        return [(i, d) for i, d in await self._rows(SKIN, uid) if is_who(d.get("who"))]
 
     async def drop_skin(self, uid: str, who: str | None = None) -> int:
         """Every skin result of one person (or of everyone); the number gone."""

@@ -15,8 +15,9 @@ text. Care is on the console only: no AI tool, Telegram, brief, push or nudge re
     POST   /v1/care/readings           {use, who, tally, confirmed: true}: nothing before Confirm
     DELETE /v1/care/readings/{rid}
     POST   /v1/care/skin/open          {who, proof}: the console only (a bearer token: 403), a
-                                       fresh passkey check each time (`care_open`, bound to the
-                                       person) -> a view token for 5 minutes (C's `Skin`; audited)
+                                       fresh passkey check each time (`care_open`, bound to "me"
+                                       or the person: R10 C's contract line on S5) -> a view
+                                       token for 5 minutes (C's `Skin`; audited)
     GET    /v1/care/skin?who=          the view token in `X-Care-View`
     POST   /v1/care/skin               {who, tally}: the view token in `X-Care-View`
     PUT    /v1/care/settings           keep days per kind, the unit (A's `People.settings`)
@@ -51,6 +52,7 @@ from jarvis.coach.care.models import (
     KEEP_DAYS_RANGE,
     PERSON_ID,
     READING_ID,
+    SKIN_WHO,
     is_who,
 )
 from jarvis.coach.care.ports import (
@@ -342,7 +344,7 @@ async def care_skin_open(request: Request, uid: str = Depends(current_user)) -> 
             return refused
         body = await _body(request)
         who = str(body.get("who", ""))
-        if not PERSON_ID.match(who):
+        if not SKIN_WHO.match(who):  # "me" or a person in Care
             raise ValueError(BAD)
         refused = await _prove(request, uid, "care_open", who, body.get("proof"))
         if refused is not None:
@@ -357,7 +359,7 @@ async def care_skin_open(request: Request, uid: str = Depends(current_user)) -> 
 @router.get("/skin", response_model=None)
 async def care_skin(
     request: Request,
-    who: str = Query(pattern=PERSON_ID.pattern),
+    who: str = Query(pattern=SKIN_WHO.pattern),
     token: str = Header(default="", alias=VIEW_HEADER, max_length=128),
     uid: str = Depends(current_user),
 ) -> JSONResponse:
@@ -385,7 +387,7 @@ async def care_skin_keep(
             return refused
         body = await _body(request)
         who = str(body.get("who", ""))
-        if not PERSON_ID.match(who):
+        if not SKIN_WHO.match(who):
             raise ValueError(BAD)
         if a.skin is None:
             return _not_built()

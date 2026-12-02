@@ -136,14 +136,14 @@ def test_care_is_its_own_key_never_the_coachs() -> None:
 # ---- S4 · the passkey purpose `care_open` --------------------------------------------------------
 def test_care_open_is_a_targeted_purpose_bound_to_one_person() -> None:
     assert "care_open" in get_args(Purpose) and "care_open" in TARGETED_PURPOSES
-    assert CARE_OPEN_TARGET == r"^cp_[0-9a-f]{12}$"
+    assert CARE_OPEN_TARGET == r"^(me|cp_[0-9a-f]{12})$"  # C's contract line: "me" too
     assert purpose_binding("u", "care_open", PERSON)
     other = purpose_binding("u", "care_open", "cp_ba9876543210")
     assert other != purpose_binding("u", "care_open", PERSON)  # one person's proof only
 
 
 @pytest.mark.parametrize(
-    "target", [None, "", "me", "fp_0123456789ab", "cp_0123456789AB", "cp_0123", "pl_0123456789ab"]
+    "target", [None, "", "ME", "fp_0123456789ab", "cp_0123456789AB", "cp_0123", "pl_0123456789ab"]
 )
 def test_care_open_refuses_any_other_target(target: str | None) -> None:
     with pytest.raises(PermissionRejected):

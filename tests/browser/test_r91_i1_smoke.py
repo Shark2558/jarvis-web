@@ -528,7 +528,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         report(url, "cook-steps", [{"kind": "line", "text": VOICE_GUIDED}])  # the laptop's refresh
         c.page.wait_for_timeout(4500)  # two polls
         assert "STEP 3 OF 6" in steps.inner_text().upper()  # never undone
-        assert "WATCHING" not in steps.inner_text().upper()
+        assert "WATCHING" not in steps.inner_text().replace(VOICE_GUIDED, "").upper()  # no chip
         shot(c, f"4-steps-voice-{name}")
         assert c.errors == [] and c.csp_violations() == []
     finally:

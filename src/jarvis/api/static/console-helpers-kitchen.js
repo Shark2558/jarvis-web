@@ -18,7 +18,7 @@ if (H) {
   const SPICE = ['Not spicy', 'Mild', 'Medium', 'Hot'];
   const OIL = ['Very little oil', 'Normal oil', 'Rich'];
   const SHORT = { veg: 'vegetarian', egg: 'with eggs', nonveg: 'non-veg' };
-  const UI = { host: null, body: null, note: null, view: null, busy: false, kv: null };
+  const UI = { host: null, body: null, note: null, view: null, busy: false, kv: null, kc: null, listNo: null }; // R9.1 E: kc, listNo
   const KV = '/v1/kitchen';
   const PLATE = () => import('./console-coach-kitchen-meal.js'); // the plate card (the Camera pane's own)
   const USDA = 'US reference values (USDA FoodData Central); Indian recipes differ.';
@@ -182,6 +182,7 @@ if (H) {
     if (window.JarvisDeck) window.JarvisDeck.open('camera', { focus: true });
     const p = window.JarvisMobile && window.JarvisMobile.parts && window.JarvisMobile.parts.panel;
     if (p && typeof p.choose === 'function') p.choose('kitchen');
+    document.dispatchEvent(new CustomEvent('jarvis:kitchen-photos')); // R9.1 E: the pane's Photo coaches (a meal, a plate, the pantry)
   }
   async function kitchenVision() {
     const get = (path) => H.api(path).catch(() => null);
@@ -323,14 +324,122 @@ if (H) {
     return box;
   }
 
+  // ---- R9.1 E: the kitchen camera's packing lists and what it looks for in a recipe's steps (/v1/kitchen/camera) ---------
+  // (docs/plans/r9-1-kitchen-camera.md v9.1.2 4.9; the approved mockups' screen 2, "Tiffin lists"). His words are sealed in
+  // JARVIS and shown with textContent; the home laptop gets only numbers. Both are left out when the camera is off here.
+  const KC = '/v1/kitchen/camera';
+  const FIXED = ['rice', 'chapati', 'dal', 'sabzi', 'curry', 'curd', 'salad', 'fruit', 'sweet', 'snack', 'pickle', 'spoon', 'fork', 'water bottle', 'napkin'];
+  const BY_NAME = ['spoon', 'fork', 'water bottle', 'fruit']; // the kitchen camera's object model may find these by name
+  const EVENTS = [['none', 'Nothing to watch: say \u201cJarvis, next\u201d'], ['added', 'A bowl goes into the pot'], ['stirring', 'Stirring'],
+    ['boiling', 'Boiling'], ['lid_on', 'The lid goes on'], ['lid_off', 'The lid comes off']];
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function camCss() {
+    if (document.querySelector('link[href="/static/console-kitchen-camera.css"]')) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/static/console-kitchen-camera.css'; document.head.append(l);
+  }
+  function openCamera(detail) { // Camera, Kitchen, Kitchen camera: a check starts there, where its Stop is
+    if (window.JarvisDeck) window.JarvisDeck.open('camera', { focus: true });
+    const p = window.JarvisMobile && window.JarvisMobile.parts && window.JarvisMobile.parts.panel;
+    if (p && typeof p.choose === 'function') p.choose('kitchen');
+    document.dispatchEvent(new CustomEvent('jarvis:kitchen-camera'));
+    if (detail) document.dispatchEvent(new CustomEvent('jarvis:kitchen-camera-do', { detail }));
+  }
+  async function sendKc(path, method, body, done) {
+    UI.busy = true;
+    try { await H.api(KC + path, { method, body }); say('ok', done || 'Saved.'); } catch (e) { failed(e); return; } finally { UI.busy = false; }
+    UI.kc = await H.api(KC).catch(() => null);
+    draw(UI.view);
+  }
+  function placeSelect(where, boxSet) { // Not packed, each compartment, each spot beside the box
+    const parts = boxSet && boxSet.parts ? boxSet.parts : 8, beside = boxSet && boxSet.parts ? boxSet.beside : 4;
+    const opts = [['', 'Not packed']];
+    for (let k = 1; k <= parts; k += 1) opts.push(['c' + k, 'Compartment ' + k]);
+    for (let k = 1; k <= beside; k += 1) opts.push(['b' + k, 'Beside spot ' + k]);
+    return select(opts, where || '');
+  }
+  function tiffinLists() {
+    const d = UI.kc;
+    if (!d) return [];
+    camCss();
+    const lists = Array.isArray(d.lists) ? d.lists : [], boxes = ((d.camera && d.camera.setups) || []).filter((x) => x && x.kind === 'box');
+    const cur = UI.listNo === 0 ? null : lists.find((l) => l.n === UI.listNo) || lists[0] || null;
+    const n = cur ? cur.n : [1, 2, 3, 4, 5].find((k) => !lists.some((l) => l.n === k));
+    const s = H.section('Tiffin lists');
+    s.id = 'r91-lists'; s.classList.add('r91-kit', 'r91-lists');
+    if (lists.length > 1 || (UI.listNo === 0 && lists.length)) {
+      const pick = select([...lists.map((l) => [l.n, H.txt(l.label || 'List ' + l.n, 40)]), ...(n && !cur ? [[n, 'A new list']] : [])], n);
+      pick.addEventListener('change', () => { UI.listNo = lists.some((l) => l.n === Number(pick.value)) ? Number(pick.value) : 0; draw(UI.view); });
+      s.append(field('Your lists', pick));
+    }
+    const label = input('text', cur && cur.label ? cur.label : '', 40), boxNos = boxes.length ? boxes.map((b) => b.slot) : [1, 2, 3, 4, 5];
+    label.placeholder = 'School tiffin';
+    const box = select(boxNos.map((k) => [k, 'Box ' + k]), cur ? cur.box : boxNos[0]), head = H.mk('div', 'r91-listhead');
+    head.append(field('List', label), field('Box', box));
+    s.append(head, H.mk('p', 'sfine', 'Tick what goes in the box and where. Pick from the list or type your own words.'));
+    const rows = [], vlist = H.mk('div', 'vlist'), setOf = () => boxes.find((b) => b.slot === Number(box.value));
+    const used = () => new Set(rows.filter((r) => r.on.checked && r.where.value).map((r) => r.where.value));
+    const free = () => { const u = used(), b = setOf(); for (let k = 1; k <= (b && b.parts ? b.parts : 8); k += 1) if (!u.has('c' + k)) return 'c' + k; return ''; };
+    function row(name, where) {
+      if (rows.length >= 12 || rows.some((r) => r.name.toLowerCase() === name.toLowerCase())) return;
+      const k = rows.length, id = 'r91-item-' + k, l = H.mk('label', 'vopt'), on = H.mk('input', 'vin'), lab = H.mk('span', 'vlab');
+      const fixed = FIXED.includes(name.toLowerCase()), sel = placeSelect(where, setOf());
+      l.htmlFor = id; on.type = 'checkbox'; on.id = id; on.checked = !!where;
+      lab.append(H.mk('b', '', cap(H.txt(name, 40))), H.mk('small', '', fixed ? 'From the list' + (BY_NAME.includes(name.toLowerCase()) ? ' \u00b7 found by name too' : '') : 'Your words'));
+      sel.setAttribute('aria-label', 'Where ' + H.txt(name, 40) + ' goes');
+      on.addEventListener('change', () => { if (on.checked && !sel.value) sel.value = free(); if (!on.checked) sel.value = ''; });
+      sel.addEventListener('change', () => { on.checked = !!sel.value; });
+      l.append(on, lab, sel); vlist.append(l);
+      rows.push({ name, on, where: sel });
+    }
+    (cur ? cur.items : []).forEach((it) => row(it.name, it.compartment ? 'c' + it.compartment : 'b' + it.beside));
+    const add = input('text', '', 40), list = H.mk('datalist', '');
+    list.id = 'r91-fixed'; FIXED.forEach((f) => { const o = H.mk('option', ''); o.value = f; list.append(o); });
+    add.placeholder = 'napkin, fruit, a sweet'; add.setAttribute('list', list.id);
+    add.addEventListener('change', () => { add.value.split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => row(x.slice(0, 40), free())); add.value = ''; });
+    const save = btn('Save list', () => {
+      const items = rows.filter((r) => r.on.checked && r.where.value).map((r) => (r.where.value[0] === 'c'
+        ? { name: r.name, compartment: Number(r.where.value.slice(1)) } : { name: r.name, beside: Number(r.where.value.slice(1)) }));
+      UI.listNo = n;
+      sendKc('/lists/' + n, 'PUT', { box: Number(box.value), label: label.value.trim() || null, items }, 'Saved.');
+    }, 'primary');
+    const check = btn('Check the tiffin now', () => openCamera({ list_no: n }));
+    check.disabled = !cur;
+    const more = lists.length && lists.length < 5 && cur ? btn('New list', () => { UI.listNo = 0; draw(UI.view); }) : null;
+    s.append(vlist, field('Add an item', add), list, acts(save, check, ...(more ? [more] : [])),
+      H.mk('p', 'sfine', 'Your words stay sealed in JARVIS. The home laptop gets only the numbers: which compartments to check.'));
+    return [s];
+  }
+  function cameraSteps(v) {
+    const d = UI.kc, list = Array.isArray(v.recipes) ? v.recipes : [];
+    if (!d || !list.length) return [];
+    camCss();
+    const s = H.section('What the camera looks for');
+    s.id = 'r91-tags'; s.classList.add('r91-kit');
+    s.append(H.mk('p', 'sfine', 'For Cooking steps on the kitchen camera: what it watches for at the end of each step. Until watching the pot is reliable enough, it goes step by step when you say \u201cJarvis, next\u201d.'));
+    list.forEach((r) => {
+      const tag = (d.tags || []).find((t) => t && t.recipe === r.id), det = H.mk('details', 'hp-full'), steps = (r.steps || []).slice(0, 10);
+      det.append(H.mk('summary', 'snote', H.txt(r.title, 60) + (tag ? ' \u00b7 set' : ' \u00b7 not set yet')));
+      const sels = steps.map((st, i) => {
+        const sel = select(EVENTS, tag && tag.events && tag.events[i] ? tag.events[i] : 'none');
+        sel.setAttribute('aria-label', 'Step ' + (i + 1) + ': what the camera looks for');
+        det.append(field('Step ' + (i + 1) + ': ' + H.txt(st, 80), sel));
+        return sel;
+      });
+      if (sels.length) det.append(acts(named(btn('Save', () => sendKc('/steps/' + encodeURIComponent(r.id), 'PUT', { events: sels.map((x) => x.value) })), 'Save what the camera looks for in ' + r.title)));
+      s.append(det);
+    });
+    return [s];
+  }
+
   function draw(v) {
     UI.view = v;
     if (!UI.body) return;
     if (v && v.sealed === false) { UI.body.replaceChildren(H.empty(v.detail || 'The kitchen is off on this server.')); return; }
-    UI.body.replaceChildren(...mealsToday(), ...plateBalance(), pantry(v), tastes(v), recipes(v), spend(v), blocks(v));
+    UI.body.replaceChildren(...mealsToday(), ...plateBalance(), ...tiffinLists(), pantry(v), tastes(v), recipes(v), ...cameraSteps(v), spend(v), blocks(v)); // R9.1 E: + 2
   }
   async function load() {
     UI.kv = await kitchenVision();
+    UI.kc = await H.api(KC).catch(() => null); // R9.1 E: off or not wired: its two sections are left out
     try { draw(await H.api(P)); } catch (e) {
       if (e && e.status === 404) { UI.body.replaceChildren(H.empty('The kitchen helper is off on this server.')); return; }
       failed(e);

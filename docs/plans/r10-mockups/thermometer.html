@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R10 mockup: Care, thermometer reading</title>
+<!-- docs/plans/r10-mockups/thermometer.html -- Screen 3. Care -> Thermometer (row 260), a check that fills the phone
+     like a Kitchen coach: the camera from Start, the corners on the live picture; "Is this right? 37.8 °C" with Confirm,
+     Correct and Retake; Correct (typed, °C or °F); can't read it; letters on the screen; not a body temperature; kept,
+     with the person's last 10 readings and the NHS's band line with its source; a baby: the age group asked again and
+     the NHS's urgent row first (D6, 4.6, 6.2). The picture is a drawing; no photo is ever kept.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=take|confirm|correct|unread|letters|implausible|kept|baby -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const C = window.R10C;
+  const STATES = ['take', 'confirm', 'correct', 'unread', 'letters', 'implausible', 'kept', 'baby'];
+  const st = STATES.includes(P.st) ? P.st : 'confirm';
+  const panel = { id: 'camera', title: 'Camera', icon: 'camera', meta: st === 'take' ? 'Camera on' : '', metaCls: st === 'take' ? 'ok' : '', bodyId: 'cameraBody', body: camFrame('care', C.thermometer(st)) };
+  const chip = st === 'take' ? 'Camera on' : '';
+  if (P.v === 'phone') phone({ panel, full: true, chip });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 600, y: 116, w: 420, h: 876 })], log: 'Camera, Care: thermometer', chip });
+  requestAnimationFrame(() => {
+    if (P.v === 'phone' && st !== 'take') scrollTo('r10-th', 8);
+    if (P.v === 'phone' && st === 'kept') scrollTo('r10-th', 4);
+  });
+}());
+</script>
+</body>
+</html>

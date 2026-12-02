@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R10 mockup: Camera, Care (home)</title>
+<!-- docs/plans/r10-mockups/care-home.html -- Screen 1. The Camera panel's eighth tab, Care, laid 4 + 4 under the
+     console's own rule (the R10 plan's D1): the two fixed lines (6.2), whose care (Me and the people he added, each with
+     their own yes: D2; the empty state; a yearly yes that is due), the checks in two groups with Start (D3: the
+     thermometer and fall hazards for everyone; the set-up and skin checks "for someone at home who uses one"), the way
+     to Readings and Settings (screen 8), and the 112 line with its source (D12).
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=empty|me|person|due|footer -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const C = window.R10C;
+  const STATES = ['empty', 'me', 'person', 'due', 'footer'];
+  const st = STATES.includes(P.st) ? P.st : 'me';
+  const panel = { id: 'camera', title: 'Camera', icon: 'camera', meta: '', bodyId: 'cameraBody', body: camFrame('care', C.home(st === 'footer' ? 'person' : st)) };
+  if (P.v === 'phone') phone({ panel });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 600, y: 116, w: 420, h: 876 })], log: 'Camera, Care open' });
+  requestAnimationFrame(() => {
+    if (st === 'due') scrollTo('r10-who', 6);
+    if (st === 'footer') scrollTo('r10-g2', 6);
+  });
+}());
+</script>
+</body>
+</html>

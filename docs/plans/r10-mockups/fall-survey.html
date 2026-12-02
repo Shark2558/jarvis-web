@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R10 mockup: Care, fall hazards at home</title>
+<!-- docs/plans/r10-mockups/fall-survey.html -- Screen 4. Care -> Fall hazards (row 261), a check that fills the phone:
+     "This is not a safety inspection." on every survey screen (D7, 6.2); the room picker; the photo with faces and
+     personal things blurred on the pane's own canvas (4.3), the floor line and the path he can drag; what the camera can
+     see, each with "Yes, a hazard" and "Not a hazard", and "dim" asked as a question; the CDC's STEADI questions for the
+     room that the camera can't answer, each tip shown once ticked, with the source; kept (the photos gone).
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=room|photo|findings|ticks|kept -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo } = window.R9;
+  const C = window.R10C;
+  const STATES = ['room', 'photo', 'findings', 'ticks', 'kept'];
+  const st = STATES.includes(P.st) ? P.st : 'photo';
+  const panel = { id: 'camera', title: 'Camera', icon: 'camera', meta: '', bodyId: 'cameraBody', body: camFrame('care', C.survey(st)) };
+  if (P.v === 'phone') phone({ panel, full: true });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 600, y: 116, w: 420, h: 876 })], log: 'Camera, Care: fall hazards' });
+  requestAnimationFrame(() => {
+    if (st === 'findings') scrollTo('r10-finds', P.v === 'phone' ? 6 : 10);
+    if (st === 'ticks') scrollTo('r10-ticks', 6);
+  });
+}());
+</script>
+</body>
+</html>

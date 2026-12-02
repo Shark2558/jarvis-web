@@ -1,0 +1,164 @@
+/* docs/plans/r10-mockups/tools/r10-common.css -- the NEW places the R10 Care screens add (mockups only; builder D's
+   console-care.css). Everything else on the page is the console's own CSS, copied verbatim by tools/kit.py:
+   console.css, console-deck.css, console-memory.css, console-voice.css, console-vitals.css, console-helpers.css,
+   console-camera.css, console-wardrobe.css, console-coach.css, console-camera-setup.css, console-kitchen.css (R9's
+   coach pieces, which the Care pane reuses: .r9-head, .r9-stage, .r9-corners, .r9-cap, .r9-hint, .r9-ctl, .r9-shot,
+   .r9-tips, .r9-steps) and console-kitchen-camera.css. Every colour, font, radius and shadow below is a console token or
+   a mix the console already makes; the scoped rules under .r10-care repeat the Kitchen pane's own .r9-kit rules (button
+   icons, the hidden radio, 44 px fields and buttons) so the Care pane looks the same without borrowing its root class.
+   The only colours that are not tokens are inside the drawn pictures (tools/carepics.js): they stand for what the
+   camera sees. Prefix: r10- (r9- for the mock chrome R9 already had). Nothing here moves. */
+
+/* ---- mock chrome, R9's: what console-fx.js derive() sets inline for the Workshop theme; the canvas grid; the radar --- */
+html[data-surface="night"]{--accent-ink:#2190FF}
+html[data-surface="day"]{--accent-ink:#0064C9}
+.r9-field{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
+  background:linear-gradient(color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px,
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px}
+html[data-surface="day"] .r9-field{opacity:.28}
+.r9-radar{position:absolute;inset:4%;color:var(--accent-2)}
+.r9-radar svg{width:100%;height:100%;overflow:visible}
+.r9-radar .g{fill:none;stroke:currentColor;stroke-width:.7;opacity:.55}
+.r9-radar text{font:400 4px/1 var(--tech);fill:var(--ink-3);letter-spacing:.1em}
+#p-chat .r9-empty{flex:1}
+
+/* ---- the Care pane's root: the Kitchen pane's .r9-kit rules, repeated for .r10-care ---------------------------------- */
+.care-pane{display:block}
+.r10-care .btn svg{flex:none;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.r10-care .opt-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.r10-care .seg-opt{min-height:44px;padding:0 4px;font-size:11.5px;letter-spacing:.08em;line-height:1.2}
+.r10-care label.hp-field{display:block;margin:10px 0 0}
+.r10-care label.hp-field > .snote{display:block;margin:0 0 4px}
+.r10-care .minput{height:44px}
+.r10-care .sacts .btn.sact{height:44px}
+.r10-care .r8-sess .hp-txt b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.r10-care .r8-sess .vt-chip{margin-top:0;font-size:10.5px}
+.r10-care .r8-sess .hp-acts .btn{height:44px}
+.r10-care .hp-sec.r8-add{margin-top:14px}
+.r10-care .vlist{margin:0}
+.r10-care .vopt{min-height:44px;padding:6px 0;align-items:start}
+.r10-care .vopt .vin{margin-top:2px}
+.r10-care .r8-card .sacts .btn.sact{height:44px}
+.r10-soft{font-weight:400;color:var(--ink-3)}
+.r10-nw{white-space:nowrap}
+
+/* the two fixed lines on every Care screen (6.2): the coaches' promise box, one line each */
+.r10-care .r8-promise{margin:10px 0}
+.r10-care .r8-promise svg{width:16px;height:16px}
+.r10-promise > span > span{display:block}
+.r10-promise > span > span + span{margin-top:3px}
+.r10-check > .r8-promise{margin-top:0}
+
+/* ---- screen 1: whose care, the checks, the 112 line ------------------------------------------------------------------ */
+.r10-who{margin:0}
+.r10-who .seg.r10-people{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 0}
+.r10-who .r10-wholine{margin:6px 0 0}
+.r10-who .sacts{margin-top:8px}
+.r10-who .r10-empty{margin:2px 0 0}
+.r10-care .r10-group .hp-row{min-height:56px}
+.r10-for{margin:-2px 0 2px}
+#r10-due{margin:12px 0 0}
+.r10-sos{margin:16px 0 4px;color:var(--ink)}
+.r10-sos b{font-weight:600}
+
+/* ---- screen 2: add a person and their yes ---------------------------------------------------------------------------- */
+.r10-fs{min-width:0;margin:10px 0 0;padding:0;border:0}
+.r10-fs > legend{display:block;padding:0;margin:0 0 4px}
+.r10-linknote{margin:6px 0 0}
+.seg.r10-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 0}
+.r10-agenote{margin:6px 0 0}
+.r10-yes{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-yes .sfine{margin:0}
+/* the statement: Faces' own statement look (console-faces.css .fstmt: a 3 px rule on its left), a touch larger: he reads it aloud */
+.r10-stmt{margin:8px 0 6px;padding:8px 10px;border-left:3px solid var(--line);font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.r10-tick{border-top:0;padding:8px 0}
+.r10-tick.r10-bad{box-shadow:inset 2px 0 0 var(--bad-line)}
+.r10-tick .vin[aria-invalid="true"]{outline:2px solid var(--bad-line);outline-offset:1px}
+.r10-yes .lerr{margin:2px 0 0}
+.r10-rules{margin:10px 0 0}
+.r10-remove{margin:16px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-remove .sfine{margin:0}
+/* the confirm dialog: the console's .bdialog as showModal() draws it, with its own backdrop colour */
+.r10-scrim{position:fixed;inset:0;z-index:94;background:var(--scrim,rgba(4,8,16,.55))}
+dialog.bdialog.r10-dlg{position:fixed;z-index:96;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);animation:none}
+.r10-dlg .actions .btn{height:44px}
+
+/* ---- screen 3: the thermometer --------------------------------------------------------------------------------------- */
+.r10-stage > svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.r9-corners.r10-wide{left:25%;top:30%;width:52%;height:42%}
+.r10-status{text-align:center}
+.r10-thumb{overflow:hidden}
+.r10-thumb svg{display:block;width:100%;height:100%}
+.r10-ask{margin-top:10px}
+/* the reading, large: the BP card's .r8-bpnum look, one tile */
+.r10-temp{margin-top:10px;padding:12px 10px 10px;border-radius:var(--r-sm);background:var(--well-2);border:1px solid var(--line-2);text-align:center}
+.r10-temp .k{display:block}
+.r10-temp b{display:block;margin-top:6px;font:400 52px/1 var(--tech);letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r10-temp b span{margin-left:6px;font-size:26px;color:var(--ink-2)}
+.r10-temp small{display:block;margin-top:6px;font:400 11px/1.3 var(--tech);letter-spacing:.08em;color:var(--ink-2)}
+.r10-typed{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:2px}
+.r10-typed .minput{height:56px;font:400 26px/1 var(--tech);letter-spacing:.04em;text-align:center}
+.r10-unit .snote{display:block;margin:0 0 4px}
+.r10-unit .seg{height:56px;box-sizing:border-box}
+.r10-unit .seg-opt{font-size:15px}
+.r10-doc{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.r10-agenow .seg.r10-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r10-th .r8-bp-cat + .r10-doc{margin-top:4px}
+.r10-trend .r10-sum{margin:0 0 2px}
+
+/* ---- screen 4: the fall survey --------------------------------------------------------------------------------------- */
+/* "This is not a safety inspection.": always on screen, words first (the .bnote with the warning mark, in the ink) */
+.r10-inspect{display:flex;align-items:flex-start;gap:8px;margin:0 0 4px;color:var(--ink)}
+/* it stays in view while the survey scrolls (the .bnote's own solid well colour) */
+.r10-check .r10-inspect{position:sticky;top:0;z-index:2}
+.r10-inspect svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--amber-ink)}
+.r10-inspect b{font-weight:600}
+.r10-room .seg.r10-rooms{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 0}
+.r10-plan{margin-top:10px}
+.r10-room .r10-blurred{margin:8px 0 0}
+.r9-ctl.r10-one .btn.primary{grid-column:1/-1}
+.r9-ctl.r10-one .btn:not(.primary){grid-column:1/-1}
+/* the photo: blurred on the pane's own canvas; the floor line and the path he drags; the findings' numbers */
+.r10-still{position:relative;margin:10px 0 0;border-radius:var(--r-md);border:1px solid var(--line-2);overflow:hidden;background:var(--well-2)}
+.r10-still > svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.r10-still figcaption{position:absolute;left:8px;top:8px;padding:3px 7px 2px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 10.5px/1.2 var(--tech);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.r10-marks{position:absolute;inset:0;pointer-events:none}
+.r10-floor{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--accent-2)}
+.r10-tag{position:absolute;padding:3px 6px 2px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 10.5px/1.2 var(--tech);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.r10-floor .r10-tag{left:8px;top:-24px}
+.r10-grab{position:absolute;right:10px;top:-15px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel-solid);border:2px solid var(--accent-2);color:var(--accent-ink)}
+.r10-grab svg{width:16px;height:16px}
+.r10-path{position:absolute;bottom:0;box-sizing:border-box;border-left:2px dashed var(--accent-2);border-right:2px dashed var(--accent-2);
+  background:color-mix(in srgb,var(--accent-2) 12%,transparent)}
+.r10-path .r10-pathtag{left:50%;top:6px;transform:translateX(-50%)}
+.r10-num{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
+  font:400 12px/1 var(--tech);font-style:normal;color:var(--ink);background:var(--panel-solid);border:2px solid var(--amber)}
+.r10-blurred{margin:8px 0 0}
+/* what the camera can see: each its number (as on the photo), its words, and his answer (.seg.two) */
+.r10-finds-sec{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-finds{list-style:none;margin:4px 0 0;padding:0}
+.r10-finds > li{padding:10px 0;border-top:1px dashed var(--line-2)}
+.r10-finds > li:first-child{border-top:0;padding-top:4px}
+.r10-fhead{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.r10-fhead .r10-num{position:static;margin:0}
+.r10-fhead .r10-q{border-color:var(--ink-3)}
+.r10-fhead b{display:block;font:600 14px/1.3 var(--hud);color:var(--ink)}
+.r10-fhead small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.r10-finds .seg.r10-ans{margin:8px 0 0 34px}
+/* his ticks: the CDC's questions, each tip once ticked, the source */
+.r10-ticks .r10-cant{margin:2px 0 6px;color:var(--ink)}
+.r10-ticks .vlab small{margin-top:4px;color:var(--ink)}
+.r10-tip{font:400 10.5px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-ink)}
+.r10-src{margin:8px 0 0}
+#r10-fk .r8-checks small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--ink-2)}
+#r10-fk .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#p-camera #r10-fk h4.r8-sub-h{margin:14px 0 2px}
+
+/* the phone: the console's 44 px targets. Nothing here moves: the console's own motion rules (and Motion Off) stand. */
+@media (max-width:899px){
+  .r10-care .btn.sact{min-height:44px}
+  .r10-grab{width:44px;height:44px;top:-23px}
+}

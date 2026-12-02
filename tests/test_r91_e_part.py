@@ -139,9 +139,13 @@ def _strings(path: Path) -> list[str]:
 
 
 # ---- R9.1 review (row 4): the Camera panel's header says "Kitchen camera on" while it looks ------------------------
-def test_the_section_tells_the_camera_panel_when_the_kitchen_camera_starts_and_stops_looking() -> None:
+def test_the_section_tells_the_panel_when_the_kitchen_camera_starts_and_stops_looking() -> None:
     got = node("looking", calls=[True, True, False, False, True])
-    assert got == [["jarvis:kitchen-looking", True], ["jarvis:kitchen-looking", False], ["jarvis:kitchen-looking", True]]
+    assert got == [
+        ["jarvis:kitchen-looking", True],
+        ["jarvis:kitchen-looking", False],
+        ["jarvis:kitchen-looking", True],
+    ]
 
 
 # ---- R9.1 I1: the laptop's refresh never undoes his "Jarvis, next" --------------------------------------------------

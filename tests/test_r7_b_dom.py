@@ -390,8 +390,8 @@ def test_a_lock_or_idle_stop_updates_the_words_and_the_stage() -> None:
     assert out["meta"] == "Switched off"
 
 
-def test_the_header_says_kitchen_camera_on_while_the_kitchen_camera_looks_and_this_device_is_off() -> None:
-    # R9.1 review (row 4): the header was "Off" (this device) while a kitchen coach showed live results
+def test_the_header_says_kitchen_camera_on_while_it_looks_and_this_device_is_off() -> None:
+    # R9.1 review (row 4): the header said "Off" (this device) beside live kitchen results
     kitchen = {"op": "kitchen", "looking": True}
     assert run_dom("look", steps=[{"op": "open"}, kitchen])["meta"] == "Kitchen camera on"
     done = run_dom("look", steps=[{"op": "open"}, kitchen, {"op": "kitchen", "looking": False}])

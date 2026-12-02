@@ -126,6 +126,7 @@
     return out;
   }
   const count = (type) => S.marks.filter((m) => m.type === type).length;
+  const many = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
   const limit = (type) => (TYPES[S.tab].find((t) => t[0] === type) || [0, 0, 0])[2];
   function add(mark) {
     if (limit(mark.type) === 1) S.marks = S.marks.filter((m) => m.type !== mark.type);
@@ -148,7 +149,8 @@
   const at = (e) => { const r = figure.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   figure.addEventListener('pointerdown', (e) => {
     if (!S.still || e.button !== 0) return;
-    const [x, y] = at(e), hit = e.target.closest ? e.target.closest('.k-mark') : null;
+    const handle = e.target.closest ? e.target.closest('.k-badge, .k-tag, .k-line') : null; // a mark moves by its handle
+    const [x, y] = at(e), hit = handle ? handle.closest('.k-mark') : null;
     drag = hit ? { move: Number(hit.getAttribute('data-i')), x, y, from: Object.assign({}, S.marks[Number(hit.getAttribute('data-i'))]) } : { x, y, nx: x, ny: y };
     figure.setPointerCapture(e.pointerId);
     e.preventDefault();
@@ -267,12 +269,12 @@
     const st = S.still || S.marks.some((m) => !m.saved);
     if (S.tab === 'box') {
       out.push(steps([['Put the empty box on its spot, open', 'Mark the spot on the counter with tape', st ? 'done' : 'now'], ['Take a still', 'Held in memory only', S.still ? 'done' : ''],
-        ['Drag round the box, then each compartment and each spot beside it', count('comp') + ' compartments and ' + count('beside') + ' spots beside', S.still ? 'now' : '']]),
+        ['Drag round the box, then each compartment and each spot beside it', many(count('comp'), 'compartment') + ' and ' + many(count('beside'), 'spot') + ' beside', S.still ? 'now' : '']]),
       seg(), checks([['Box outline', 'On its counter spot', has('outline')], ['Compartments', count('comp') ? '1 to ' + count('comp') : 'Up to 8', has('comp')], ['Spots beside', 'For a spoon, a fork, a bottle or a fruit', has('beside')]]),
       mk('p', 'bnote', 'What goes where is your packing list, in JARVIS, Helpers, Kitchen, Tiffin lists. This page never sees its words: it keeps only the numbers.'));
     } else if (S.tab === 'clips') {
       const shut = S.stage === 'shut';
-      out.push(steps([['Close the box, every clip shut', '', st || !shut ? 'done' : 'now'], ['Take a still and drag a box round each clip', count('clip') + ' clips', shut ? now(false) : 'done'],
+      out.push(steps([['Close the box, every clip shut', '', st || !shut ? 'done' : 'now'], ['Take a still and drag a box round each clip', many(count('clip'), 'clip'), shut ? now(false) : 'done'],
         ['Open every clip and take a second still', 'So I know open from shut on your box', shut ? '' : 'now']]),
       checks(S.marks.filter((m) => m.type === 'clip').map((m, i) => ['Clip ' + (i + 1), shut ? 'Shut still' : 'Open still next', true]).concat([['Every clip open', 'The second still', !shut && S.saved]])),
       mk('p', 'sfine', 'A clip too small in the picture is refused: bring the box closer, or use the camera\u2019s main stream.'));

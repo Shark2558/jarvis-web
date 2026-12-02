@@ -169,7 +169,8 @@ html[data-surface="night"] .r9-steps b{font:400 12.5px/1.3 var(--tech);letter-sp
   font:400 10.5px/1.2 var(--tech);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
 .k-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:14px;color:var(--ink-2)}
 .k-marks{position:absolute;inset:0}
-.k-box{position:absolute;box-sizing:border-box;border:2px dashed var(--accent-2);border-radius:6px;background:color-mix(in srgb,var(--accent-2) 10%,transparent);padding:0;cursor:move}
+.k-box{position:absolute;box-sizing:border-box;border:2px dashed var(--accent-2);border-radius:6px;background:color-mix(in srgb,var(--accent-2) 10%,transparent);padding:0;pointer-events:none}
+.k-box .k-badge,.k-box .k-tag{pointer-events:auto;cursor:move} /* a mark moves by its number or its word; a drag elsewhere draws */
 .k-box.outline{border-style:solid;background:transparent}
 .k-box.saved{border-color:color-mix(in srgb,var(--accent-2) 60%,transparent)}
 .k-box.small{border-color:var(--amber)}

@@ -13,6 +13,8 @@
 // handed to the camera's door (JarvisCamera.recheck) so THIS device stops at once; other devices read it within a minute.
 // Only a tap switches a camera back on; no voice does. The burglar alarm is never changed here. Nothing is recorded: no
 // picture leaves the device (the setup test looks on the device and sends three numbers). textContent only; ASCII.
+// R9.1 builder F: the spot Kitchen for the home kit's kitchen camera (added to the Kitchen spot and room) and its own
+// coach switch, "Allow the kitchen coaches" (a camera that comes to the kitchen is saved with it off: spots.py).
 const CHECK = () => import('./console-vision-check.js');
 // R8 I1 (D4; A's choose): the pose model this device's setup test kept ('full' only where it held 15 a second), put
 // back in use when the pane mounts; the test tries the full model each time it runs
@@ -28,6 +30,12 @@ const POLL_MS = 4000;
 const TEST_SECONDS = 20;
 const DAY_S = 24 * 3600;
 const SPOT_WORDS = [['desk', 'Desk'], ['workout', 'Workout spot'], ['table', 'Table'], ['room', 'The whole room'], ['none', 'No spot']];
+// R9.1 builder F (docs/plans/r9-1-kitchen-camera.md 4.3, G75): the kitchen spot is a home camera's only (the kitchen
+// camera is read on the home laptop); it has its own coach switch, off until he taps "Allow the kitchen coaches"
+const SPOT_NAMES = SPOT_WORDS.concat([['kitchen', 'Kitchen']]);
+const KITCHEN_LABEL = 'Kitchen camera'; // the home kit's name for its kitchen runtime (jarvis.api.r91_wiring)
+const KITCHEN_WAITS = 'Its kitchen coaches wait for your tap. It looks only while a kitchen coach you start is running, and only inside the spots you mark on the home laptop.';
+const KITCHEN_ALLOWED = 'Kitchen coaches allowed. It looks only while a kitchen coach you start is running.';
 const PROMISE = 'Nothing is recorded: no video and no photos. Only counts, times and scores are kept, sealed.';
 const VOICE = 'Or say \u201cJarvis, cameras off\u201d. Every camera stops; only a tap starts one again. The burglar alarm is not changed.';
 const ROOM_FINE = 'A room switched off stops every camera in it. Only a tap switches it back on.';
@@ -217,7 +225,7 @@ function health(c) { // [dot, words, chip status, chip word, row status]
 }
 function where(c, mine) {
   const room = (S.view.rooms || []).find((r) => r.id === c.room);
-  const spot = (SPOT_WORDS.find(([k]) => k === c.spot) || ['', ''])[1];
+  const spot = (SPOT_NAMES.find(([k]) => k === c.spot) || ['', ''])[1];
   const kind = mine ? 'This device' : c.kind === 'home' ? 'Through the home kit' : c.source === 'phone' ? 'A phone' : 'A computer\u2019s camera';
   return [kind, spot && c.spot !== 'none' ? spot + (room ? ', in the ' + room.label.toLowerCase() : '') : room ? 'In the ' + room.label.toLowerCase() : ''].filter(Boolean).join(' \u00b7 ');
 }
@@ -243,6 +251,12 @@ function cameraRow(c) {
   more.append(button('Forget', '', () => forget(c.id), 'forget-' + c.id));
   if (mine && S.tested) wide.append(mk('p', 'sfine', S.tested));
   if (c.kind === 'home') wide.append(mk('p', 'sfine', 'Home kit id: ' + c.id));
+  if (c.kind === 'home' && c.spot === 'kitchen') { // R9.1: the kitchen camera's own coach switch (G75)
+    const waits = c.coach === false;
+    wide.append(mk('p', waits ? 'bnote' : 'sfine', waits ? KITCHEN_WAITS : KITCHEN_ALLOWED));
+    more.prepend(waits ? button('Allow the kitchen coaches', 'primary', () => setCamera(c.id, { coach: true }), 'coach-' + c.id)
+      : button('Stop the kitchen coaches', '', () => setCamera(c.id, { coach: false }), 'coach-' + c.id));
+  }
   wide.append(more);
   row.append(wide);
   return row;
@@ -281,9 +295,11 @@ function addThisForm() {
 }
 function homeOffer(h) {
   const row = mk('div', 'hp-row r8-cam'), txt = mk('div', 'hp-txt');
-  txt.append(mk('b', '', clean(h.label) || h.id), mk('span', 'r8-sub', 'A camera in the home kit, not set up here yet'));
+  txt.append(mk('b', '', clean(h.label) || h.id), mk('span', 'r8-sub', clean(h.label) === KITCHEN_LABEL
+    ? 'The kitchen camera in the home kit, not set up here yet: it joins the Kitchen spot' : 'A camera in the home kit, not set up here yet'));
   const acts = mk('div', 'hp-acts');
-  acts.append(button('Add', '', () => addCamera({ id: h.id, label: h.label, spot: 'desk', room: '' }, 'home'), 'home-' + h.id));
+  const kitchen = clean(h.label) === KITCHEN_LABEL; // R9.1: the kitchen camera goes to the kitchen spot and room
+  acts.append(button('Add', '', () => addCamera({ id: h.id, label: h.label, spot: kitchen ? 'kitchen' : 'desk', room: kitchen ? 'Kitchen' : '' }, 'home'), 'home-' + h.id));
   row.append(txt, acts);
   return row;
 }

@@ -21,20 +21,22 @@ from jarvis.home.ports import SetupCount
 # ---- S4 · measure on the laptop (builder F's shell) ---------------------------------------------
 
 
-def test_the_laptop_measure_names_every_mode_and_says_it_is_not_installed() -> None:
+def test_the_laptop_measure_names_every_mode_and_is_ready() -> None:
+    # builder F filled the shell (tests/test_r91_f_measure.py holds the numbers): it is ready now
     assert set(M.MODE_NUMBERS) == set(MEASURE_MODES) and len(MEASURE_MODES) == 8
     geometry = {"x", "y", "w", "h", "box", "points", "pixels", "image", "crop"}
     assert not {n for names in M.MODE_NUMBERS.values() for n in names} & geometry
     m = M.LaptopMeasure()
-    assert m.status() == M.NOT_INSTALLED != "ready"
-    assert m.measure(object(), [MeasureAsk("c1", "fill", K.BOX)], "tiffin") == {}
+    assert m.status() == "ready" != M.NOT_INSTALLED
+    frame = K.plain()(0)
+    assert m.measure(frame, [MeasureAsk("c1", "fill", K.BOX)], "tiffin") == {}  # no reference
     m.forget("tiffin")
     m.close()
     assert M.SIGNATURE_SIDE == 32 and M.SIGNATURE_KEEP_S == 10.0  # plan 4.4's signature rule
 
 
-async def test_a_kitchen_camera_with_the_shell_measure_waits_and_says_why() -> None:
-    w = K.kitchen(K.plain(), K.KitchenRule("boil-over"), measure=M.LaptopMeasure())
+async def test_a_kitchen_camera_whose_measure_is_not_installed_waits_and_says_why() -> None:
+    w = K.kitchen(K.plain(), K.KitchenRule("boil-over"), measure=K.FakeMeasure(M.NOT_INSTALLED))
     w.rt.apply(K.coach(1, K.part("boil-over")))
     await K.steps(w, 3)
     assert w.src.reads == 0 and w.rt.why == M.NOT_INSTALLED

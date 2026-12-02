@@ -22,7 +22,7 @@
   const CHANGED = 'This changed - check again.';
   const CONFIRM_WORD = 'DELETE';
   const STALE_MS = 30 * 1000;
-  const MAX_CARDS = 60;
+  const MAX_CARDS = 120; // R9.1 (PR #54): the server's real rows reached 60; keep room for more
   const S = { data: null, loadedAt: 0, loading: null, busy: false };
   let root = null, listEl = null, noteEl = null, sumEl = null, allBtn = null, dlg = null;
 

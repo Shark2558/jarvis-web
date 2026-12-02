@@ -205,6 +205,7 @@ def test_a_still_is_refused_with_his_words_when_the_camera_may_not_look(tmp_path
 def test_the_still_is_one_jpeg_in_memory_never_written_logged_or_sent(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
+    pytest.importorskip("cv2")  # the still is a JPEG made by OpenCV, as on the kit
     caplog.set_level(logging.DEBUG)
     data = tmp_path / "data"
     data.mkdir()
@@ -246,6 +247,7 @@ def _mark_box(c: TestClient, csrf: dict[str, str], scene: Any) -> Any:
 
 
 def test_his_marks_become_reference_numbers_measured_on_the_still(tmp_path: Path) -> None:
+    pytest.importorskip("cv2")  # the still is a JPEG made by OpenCV, as on the kit
     from jarvis.coach.home import measure as M
 
     scene = SC.tiffin(1)
@@ -269,6 +271,7 @@ def test_his_marks_become_reference_numbers_measured_on_the_still(tmp_path: Path
 def test_clips_take_a_shut_still_then_an_open_one_and_a_tiny_clip_is_refused(
     tmp_path: Path,
 ) -> None:
+    pytest.importorskip("cv2")  # the still is a JPEG made by OpenCV, as on the kit
     from jarvis.coach.home.kitchen_words import TOO_SMALL
 
     tiffin = SC.tiffin(1)
@@ -297,6 +300,7 @@ def test_clips_take_a_shut_still_then_an_open_one_and_a_tiny_clip_is_refused(
 
 
 def test_the_pot_the_jar_and_the_prep_spots_and_forgetting_one(tmp_path: Path) -> None:
+    pytest.importorskip("cv2")  # the still is a JPEG made by OpenCV, as on the kit
     pot, jar = SC.pot(4, kind="rolling"), SC.jar(3)
     k = FakeKitchen(tmp_path, image=pot.frame(0))
     c = _client(tmp_path, k)

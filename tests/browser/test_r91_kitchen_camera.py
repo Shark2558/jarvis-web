@@ -18,7 +18,6 @@ from typing import Any
 
 import pytest
 import test_r9_kitchen_pane as r9
-from playwright.sync_api import Error as PlaywrightError
 from test_console import PHONE, Console
 from test_r9_kitchen_pane import WIDE, wo
 from test_ui_audit import NAMELESS_JS, WRAP_JS, _assert_clean
@@ -578,6 +577,8 @@ SHOT_STATES = ("none", "ready", "live", "unsure", "warn", "steps", "lists")
 def _scroll(k: Cam, css: str) -> None:
     """Scroll a card into view, again if it was redrawn meanwhile (PR #54: the camera's details
     arrive just after the section opens, and the card is redrawn once with them)."""
+    from playwright.sync_api import Error as PlaywrightError  # never at the top (test_r131_i1_ci)
+
     loc = k.page.locator(css)
     for attempt in range(3):
         loc.wait_for()

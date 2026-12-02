@@ -265,3 +265,22 @@ def test_the_contract_line_names_digits_v2() -> None:
     contract = doc[doc.index("## 3. Contract files") : doc.index("## Change log")]
     assert "R10 I0's contract lines" in contract and "`digits` v2" in contract
     assert "| v10.0.1 |" in doc[doc.index("## Change log") :]
+
+
+# ---- S13 · the seams notes and the rows' words ---------------------------------------------------
+def test_the_seams_notes_and_the_rows_are_written() -> None:
+    import re
+
+    notes = ROOT / "docs" / "plans" / "r10-integration"
+    seams = (notes / "I0-SEAMS.md").read_text(encoding="utf-8")
+    rows = (notes / "ROWS.md").read_text(encoding="utf-8")
+    for text in (seams, rows):
+        assert re.match(r"Version v10\.0\.\d+ · 3 Dec 2026, ", text) and "· Release R10 ·" in text
+        assert "## Change log" in text and "| v10.0.1 |" in text
+    for s in range(1, 15):
+        assert f"### S{s} ·" in seams, s
+    assert "## Contract lines" in seams and "## Differences from the plan" in seams
+    for row, sheet in ((260, "HC-94"), (261, "HC-20"), (264, "HC-117"), (265, "HC-45"),
+                       (273, "HC-110"), (278, "HC-80")):  # fmt: skip
+        assert f"| {row} |" in rows and sheet in rows, row
+    assert "Clinical body photographs require heightened access restrictions." in rows

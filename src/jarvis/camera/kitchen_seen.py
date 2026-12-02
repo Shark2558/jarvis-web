@@ -68,7 +68,18 @@ def _parts(raw: Mapping[str, Any] | None) -> list[HomeVisionPart]:
     return out
 
 
-def _is_kitchen(part: HomeVisionPart) -> bool:
+def home_camera_of(raw: Mapping[str, Any] | None) -> str | None:
+    """R9.1 I1: the home camera's runtime (`homevision`), which a kit of R9.1 always reports: every
+    other runtime is the kitchen's, even before he marks a spot on it. None from an older kit."""
+    found = (raw or {}).get("homevision")
+    return str(found.get("camera") or "") if isinstance(found, Mapping) else None
+
+
+def is_kitchen(part: HomeVisionPart, home: str | None = None) -> bool:
+    """The kitchen's runtime: not the home camera's; from an older kit, one with set-ups or kitchen
+    coaches."""
+    if home is not None:
+        return str(part.camera) != home
     return bool(part.setups) or bool(set(part.uses) & set(KITCHEN_SESSION_USES))
 
 
@@ -108,7 +119,8 @@ def kitchen_view(spots: Spots | None, status: Any, now: float) -> dict[str, Any]
     if cam is not None:
         part = next((p for p in parts if p.camera == cam.id), None)
     else:  # one the kit reports for the kitchen, not added yet
-        part = next((p for p in parts if _is_kitchen(p)), None)
+        home = home_camera_of(getattr(status, "parts", None))
+        part = next((p for p in parts if is_kitchen(p, home)), None)
     state, words = _state(spots, status, part, cam, now)
     if cam is not None:
         camera = {"id": cam.id, "label": cam.label, "on": cam.on, "coach": cam.coach}
@@ -186,5 +198,7 @@ __all__ = [
     "WAITS_ALLOW",
     "camera_view",
     "health_line",
+    "home_camera_of",
+    "is_kitchen",
     "kitchen_view",
 ]

@@ -44,6 +44,7 @@ from pydantic import ValidationError
 from jarvis.api import r8_wiring as r8
 from jarvis.api.kitchen_camera import KitchenCameraApp
 from jarvis.api.kitchen_camera import router as kitchen_camera_router
+from jarvis.camera.kitchen_seen import home_camera_of, is_kitchen
 from jarvis.camera.spots import Spots, home_uses, looking_allowed
 from jarvis.coach.home import cook_steps
 from jarvis.coach.kitchen.lists import ListService
@@ -54,7 +55,6 @@ from jarvis.coach.kitchen.steps import StepTagsService
 from jarvis.coach.kitchen.store import KitchenCameraStore
 from jarvis.coach.live import Wanted
 from jarvis.coach.target import TrackTarget
-from jarvis.coach.usecases import KITCHEN_HOME_USES
 from jarvis.config import Settings
 from jarvis.helpers.kitchen.part import SERVICE as KITCHEN_SERVICE
 from jarvis.helpers.kitchen.service import KitchenService
@@ -200,8 +200,8 @@ def coach_part(
 def kitchen_part(status: Any) -> HomeVisionPart | None:
     """The kitchen camera's runtime in a heartbeat (`HomeStatus`), else None."""
     parts = _vision_parts(getattr(status, "parts", None))
-    home = _home_camera(getattr(status, "parts", None))
-    found = [p for p in parts if _is_kitchen(p, home)]
+    home = home_camera_of(getattr(status, "parts", None))
+    found = [p for p in parts if is_kitchen(p, home)]
     return found[0] if found else None
 
 
@@ -246,27 +246,12 @@ def _vision_parts(parts: Mapping[str, Any] | None) -> list[HomeVisionPart]:
     return [p for p in out if p.camera is not None]
 
 
-def _home_camera(parts: Mapping[str, Any] | None) -> str | None:
-    """The home camera's runtime (R8's `homevision`), when a kit of R9.1 said which it is: the
-    kitchen's runtime is then every other one (even before he marks a spot on it)."""
-    found = (parts or {}).get("homevision")
-    if not isinstance(found, Mapping):
-        return None
-    return str(found.get("camera") or "")
-
-
-def _is_kitchen(p: HomeVisionPart, home: str | None) -> bool:
-    if home is not None:
-        return str(p.camera) != home
-    return bool(p.setups) or bool(set(p.uses) & set(KITCHEN_HOME_USES))
-
-
 def vision_cameras(parts: Mapping[str, Any] | None) -> dict[str, str]:
     """The heartbeat's runtimes' cameras -> a label ("Kitchen camera" for the kitchen's)."""
-    home = _home_camera(parts)
+    home = home_camera_of(parts)
     out: dict[str, str] = {}
     for p in _vision_parts(parts):
-        out[str(p.camera)] = KITCHEN_LABEL if _is_kitchen(p, home) else HOME_LABEL
+        out[str(p.camera)] = KITCHEN_LABEL if is_kitchen(p, home) else HOME_LABEL
     return out
 
 
@@ -275,11 +260,11 @@ def vision_seen(parts: Mapping[str, Any] | None, last_seen_at: float | None) -> 
     wrong (its stream is shut between sessions) -> when the kit last said so."""
     if last_seen_at is None:
         return {}
-    home = _home_camera(parts)
+    home = home_camera_of(parts)
     return {
         str(p.camera): float(last_seen_at)
         for p in _vision_parts(parts)
-        if p.running or (home is not None and _is_kitchen(p, home) and p.why is None)
+        if p.running or (home is not None and is_kitchen(p, home) and p.why is None)
     }
 
 

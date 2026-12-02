@@ -127,6 +127,20 @@ def test_the_screen_reads_the_camera_as_e_asked_in_every_state() -> None:
     assert unknown is not None and unknown["passed"] is None and "update" in unknown["why"]
 
 
+def test_a_new_kitchen_camera_with_nothing_marked_yet_is_the_kitchens_everywhere() -> None:
+    """The kit of R9.1 always says which runtime is the home camera's (`homevision`): every other
+    one is the kitchen's, before he marks a spot on it (Camera -> Cameras and the screen agree)."""
+    bare = {"running": False, "camera": CAM, "setups": [], "uses": []}
+    parts = {"homevision": {"running": False}, "homevisions": [bare]}
+    st = HomeStatus(home_id="h_1", state="online", linked_at=NOW - 86400, last_seen_at=NOW - 60,
+                    parts=parts)  # fmt: skip
+    assert W.vision_cameras(parts) == {CAM: "Kitchen camera"}
+    assert kitchen_view(Spots(), st, NOW)["state"] == "not_added"  # offered on the screen too
+    home = {"running": True, "camera": DESK, "uses": ["posture"], "fps": 1.0}
+    both = {"homevision": home, "homevisions": [home, bare]}
+    assert W.vision_cameras(both) == {DESK: "Home camera", CAM: "Kitchen camera"}
+
+
 # ---- the coach part ------------------------------------------------------------------------------
 def test_his_running_sessions_reach_the_kitchen_camera_with_allowed_and_no_forget() -> None:
     d = doc(session("boil-over"), session("batter", slot=2, until=NOW + 9 * 3600))

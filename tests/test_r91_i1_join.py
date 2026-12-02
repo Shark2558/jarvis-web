@@ -285,3 +285,33 @@ def test_the_windows_setup_asks_for_the_kitchen_camera_and_keeps_it_on_the_lapto
     assert {"KITCHEN_RTSP_URL", "KITCHEN_CAMERA"} <= PLUGIN_ENV_KEYS  # the bridge hands them on
     readme = (ROOT / "deploy" / "home" / "README.txt").read_text()
     assert "setup-windows.ps1 -KitchenCamera" in readme and "localhost:8098/kitchen" in readme
+
+
+# ---- Privacy's two rows answer (I0's leftover) ---------------------------------------------------
+async def test_privacys_two_kitchen_rows_count_export_and_delete(settings: Settings) -> None:
+    async with running(sealed(settings)) as (app, c, home):
+        st, uid = app.state, primary_user_id(app.state.settings)
+        await _kitchen_camera(app, uid)
+        items = [{"name": "rice", "compartment": 1}, {"name": "my own words", "beside": 1}]
+        r = await c.put("/v1/kitchen/camera/lists/1", json={"box": 1, "items": items})
+        assert r.status_code == 200
+        lists, setups = (
+            st.privacy.registry.get("kitchen_camera"),
+            st.privacy.registry.get("kitchen_setups"),
+        )
+        assert lists is not None and setups is not None
+        seen = await lists.describe(uid)
+        assert seen.count == 1 and seen.delete == "passkey" and seen.export
+        laptop = await setups.describe(uid)
+        assert laptop.count == 4 and laptop.delete == "passkey"  # the heartbeat's four set-ups
+        assert (await setups.export_fn(uid))["setups"][0]["kind"] == "box"  # type: ignore[misc]
+        assert await setups.delete_fn(uid) == 4  # type: ignore[misc]  # Forget: told to the laptop
+        state = (await st.coach.home.state_part(uid)).coach
+        assert state is not None and state.forget_rev > 0
+        home.parts[0]["setups"] = []
+        home.seen = time.time() + 1  # the next heartbeat: the laptop deleted its file
+        st.coach_switches._last.clear()  # noqa: SLF001 - past the switches' 10 s read
+        state = (await st.coach.home.state_part(uid)).coach
+        assert state is not None and state.forget_rev == 0  # never sent again
+        assert await lists.delete_fn(uid) == 1  # type: ignore[misc]
+        assert (await lists.describe(uid)).count == 0

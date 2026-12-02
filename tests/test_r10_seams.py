@@ -36,7 +36,8 @@ def test_the_six_care_entries_run_on_the_phone_in_his_hand() -> None:
     want = {
         "thermo": (260, ("digits", "quality"), "still", 0.0, "thermo"),
         "fall-survey": (261, ("objects", "quality"), "still", 0.0, "fallsurvey"),
-        "sleep-setup": (264, ("objects", "pose", "quality", "measure"), "still", 0.0, "sleepcam"),
+        # R10 B (S1 contract line): pose is the pane's own run, handed over in setup.person
+        "sleep-setup": (264, ("objects", "quality", "measure"), "still", 0.0, "sleepcam"),
         "skin": (265, ("measure", "quality"), "still", 0.0, "skin"),
         "bed-incline": (273, ("quality",), "still", 0.0, "incline"),
         "nebuliser": (278, ("pose", "measure"), "live", 5.0, "nebuliser"),

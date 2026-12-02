@@ -38,8 +38,10 @@ def _sure(lines: list[dict[str, Any]]) -> list[tuple[int, int, str]]:
         ({"text": "39.0", "unit": "C", "kind": "blue", "ghost": 0.12}, (390, 1, "C")),
         ({"text": "101.3", "unit": "F"}, (1013, 1, "F")),
         ({"text": "98.6", "unit": "F", "unitStyle": "icon"}, (986, 1, "F")),
-        ({"text": "37.2", "unit": "C", "unitStyle": "icon", "battery": True, "memory": True},
-         (372, 1, "C")),  # fmt: skip
+        (
+            {"text": "37.2", "unit": "C", "unitStyle": "icon", "battery": True, "memory": True},
+            (372, 1, "C"),
+        ),  # fmt: skip
         ({"text": "35.9", "unit": "", "unitStyle": "none"}, (359, 1, "")),
         ({"text": "37.1", "unit": "C"}, (371, 1, "C")),  # a one after the point
         ({"text": "41.7", "unit": "C", "tilt": 6}, (417, 1, "C")),

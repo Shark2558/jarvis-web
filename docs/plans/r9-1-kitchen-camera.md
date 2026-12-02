@@ -1,4 +1,4 @@
-Version v9.1.1 · 2 Dec 2026, 03:40 IST · Release R9.1 · Status: Draft · Owner: 🛠 Mark XXVIII
+Version v9.1.2 · 2 Dec 2026, 04:30 IST · Release R9.1 · Status: Approved · Owner: 🛠 Mark XXVIII
 
 # R9.1 — Your kitchen camera: the plan
 
@@ -54,7 +54,7 @@ No row is added, moved or declined. Row 175's camera half stays with R9's phone 
 |---|---|---|
 | D1 | Where the kitchen camera's pictures are looked at | **On the home laptop, in the home kit's bridge** (Python: OpenCV's FFmpeg reader, NumPy, MediaPipe), as a **second runtime** of R8's home vision plugin beside the home camera's (one runtime per camera, at most two). The kitchen camera is **coach-only**: never added to Frigate (no alarm, no recording, no detection), and the bridge is its only reader |
 | D2 | The tasks on the laptop | **`measure`** is ported to Python (`src/jarvis/coach/home/measure.py`, NumPy, the same numbers as `console-vision-r9.js` on the same arrays) and gains four laptop modes (`fill`, `motion`, `blobs`, `edges`); **`objects`** runs there on R13's already-licensed SSD-MobileNet v1 through `onnxruntime` (MIT, hash-locked in the bridge image), the same pinned file as the browser's (amends ADR-57; R8's activity and BP-posture coaches gain it too); **`text` is not ported** (a camera over the counter can't read a packet; prep uses spots and objects). Every kitchen coach still works without `objects` |
-| D3 | **Where he marks the spots (needs his answer)** | **The laptop's own page**, `http://localhost:8098/kitchen` (the Faces page's server and sign-in code): "Take a still" shows one frame from the kitchen camera on the laptop's screen only, held in memory, never written or sent; his taps are kept on the laptop as numbers. The console shows each set-up as counts ("Tiffin box 1: 3 compartments, 2 clips"). **Alternative (b):** the same page from his phone on the home Wi-Fi (the page also listens on the home network, same sign-in); the picture still never leaves the home, but the bridge's page is reachable by every device on his Wi-Fi |
+| D3 | **Where he marks the spots** (**answered 2 Dec 2026: on the home laptop only**) | **The laptop's own page**, `http://localhost:8098/kitchen` (the Faces page's server and sign-in code): "Take a still" shows one frame from the kitchen camera on the laptop's screen only, held in memory, never written or sent; his taps are kept on the laptop as numbers. The console shows each set-up as counts ("Tiffin box 1: 3 compartments, 2 clips"). **Alternative (b):** the same page from his phone on the home Wi-Fi (the page also listens on the home network, same sign-in); the picture still never leaves the home, but the bridge's page is reachable by every device on his Wi-Fi |
 | D4 | The no-cloud gate | The kitchen camera's coaches start only after "Check a camera" passed **both** stages for its address; the pass is now kept on the laptop (`camcheck` writes it), and the plugin says "the kitchen camera hasn't passed the no-cloud check yet" until then |
 | D5 | Which stream | The **sub-stream** (set to 10 frames a second once in the camera's app); a clip spot smaller than 24 × 24 pixels is refused at set-up with "too small in the picture: bring the box closer or use the main stream" (`KITCHEN_RTSP_URL` may then name the main stream) |
 | D6 | When it looks | **Only in a session he starts** (Camera → Kitchen → Kitchen camera, or a local phrase: "Jarvis, check the tiffin", "Jarvis, watch the pot"), each with an end: tiffin and lid clips one check (3 looks, about 2 s); prep 1 hour; boil-over 2 hours ("Keep watching" adds an hour); batter 16 hours; cooking steps 2 hours. No session: the stream is closed. "Jarvis, cameras off" ends every session at once |
@@ -64,8 +64,9 @@ No row is added, moved or declined. Row 175's camera half stays with R9's phone 
 | D10 | What the tiffin check claims | That each compartment or spot **holds something**, never what it is ("compartment 2 looks empty", never "the dal is missing" unless his list names compartment 2 dal); unsure asks him |
 | D11 | Cooking steps: the gate | The join runs `evals/r9_1/cook_steps.py`: visual step-watching ships only if step-event F1 ≥ 0.8, every prompt ≤ 5 s and 0 safety misclassifications on the fixtures (`src/jarvis/coach/home/cook_steps.py:VISUAL`, held equal to the eval by a test). Otherwise, and always when he picks it, the steps are voice-guided and the screen says "Watching the pot isn't reliable enough yet, so I go step by step when you say 'Jarvis, next'." Cooking steps always run with boil-over watch on the same pot |
 | D12 | What is kept, and whose | Tallies go to `coach_results` as **his** ("me": the kitchen camera follows no one; no pose, no face matching on it), 90 days like every coach result. Tiffin lists, prep plans and step tags are sealed under `kitchen` (`kitchen_camera/{uid}`); set-ups stay on the laptop until he forgets them |
-| D13 | **Mockups (needs his answer)** | The four screens of section 9, on `r9-1-mockups`; E builds from them unless he objects |
+| D13 | **Mockups** (**answered 2 Dec 2026: all four approved**) | The four screens of section 9, on `r9-1-mockups` @ `a89e52f`; E builds exactly from them |
 | D14 | The brief and nudges | One line in the morning brief's kitchen line when a batter session ran in the last 12 hours; no new nudge |
+| D15 | **R9's amber chips** (found by the mockup work; **answered 2 Dec 2026: fix it in R9.1**) | `console-coach-kitchen.js` builds its amber chips with a CSS class instead of `data-status`, so they show uncoloured in the live R9 Kitchen pane; builder E fixes it with a test, in this pull request |
 
 ---
 
@@ -265,6 +266,8 @@ Privacy rows and the Helpers → Kitchen lists use existing patterns (no mockup)
 
 **Approval stop:** this plan and the four mockups go to the owner with **D3** (where he marks the spots) and **D13** (the mockups). Under his 2 Dec instruction the build goes on meanwhile: I0, F, G and H start at once; E builds the screens from the mockups unless he objects; a D3 answer of (b) is one change in F's page binding and its tests.
 
+**The owner's answers (2 Dec 2026, about 04:25 IST):** D13 all four mockups approved; D3 the spots are marked on the home laptop only (`localhost:8098/kitchen`, option (a)); D15 the R9 amber-chip fix goes into R9.1.
+
 ---
 
 ## 10. Owner steps after deploy (plain, numbered)
@@ -320,3 +323,4 @@ Privacy rows and the Helpers → Kitchen lists use existing patterns (no mockup)
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v9.1.1 | 2 Dec 2026, 03:40 IST | R9.1 | First edition: the six rows and their acceptance tests; how home vision works today (read from the code); D1–D14 (D3 and D13 need the owner's answer); the second runtime and the kitchen spot (G41, G75), `measure` ported and `objects` installed on the laptop, set-ups on the laptop's own page, the six coaches' fixed rules, the boil-over warning's path (spoken by the open screen even with Voice off, and pushed), the cloud's lists, sessions and routes, the screens; ADR-69 to be accepted and ADR-71 to ADR-74; privacy and safety; I0 seams S1–S17 (the version pins, the kit, the Book's three-digit card ids), builders F, G, H and E; the made-up footage and the evals with their controls; four mockups and the approval stop; owner steps; ₹0 cost; risks; what checking the code found | 🛠 Mark XXVIII |
+| v9.1.2 | 2 Dec 2026, 04:30 IST | R9.1 | The owner's answers at the approval stop: D13 the four mockups approved (`r9-1-mockups` @ `a89e52f`); D3 option (a), the spots marked on the home laptop only; new D15, the R9 Kitchen pane's amber chips fixed in R9.1 by builder E; status Approved | 🛠 Mark XXVIII |

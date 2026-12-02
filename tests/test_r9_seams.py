@@ -109,12 +109,12 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
     assert u.BY_ID["jar"].keeps is False and u.BY_ID["gasket"].tasks == ()  # a guided test
     assert {c.id for c in r9 if c.health} == {"dish", "plate"}  # meals are health data (ADR-67)
     r91 = [c for c in kitchen if c.release == "R9.1"]
-    assert all(not c.offered and c.waits == u.KITCHEN_CAMERA for c in r91)  # listed until R9.1
+    assert all(c.offered and c.waits == "" for c in r91)  # listed until R9.1; offered since its I1
     # D1 (option b): the fixed kitchen camera, read on the home laptop, a home rule each
     assert all(c.source == "home" and c.module.startswith("jarvis.coach.home.") for c in r91)
     assert "home laptop" in u.KITCHEN_CAMERA
     listed = {r["id"]: r for r in u.listing()}
-    assert listed["dish"]["mode"] == "still" and listed["tiffin"]["offered"] is False
+    assert listed["dish"]["mode"] == "still" and listed["tiffin"]["offered"] is True
 
 
 @pytest.mark.parametrize(

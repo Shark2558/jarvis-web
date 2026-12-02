@@ -241,10 +241,9 @@ class Sessions:
             running = _running(cur, now)
             if use not in running:
                 return None, False
-            kept = tuple(
-                s.model_copy(update={"until": max(now, s.started + 0.001)})
-                if s.use in gone else s
-                for s in cur.sessions if s.until > now
+            kept = tuple(  # ended now (none that started this very moment: nothing to keep)
+                s.model_copy(update={"until": now}) if s.use in gone else s
+                for s in cur.sessions if s.until > now and not (s.use in gone and now <= s.started)
             )  # fmt: skip
             return cur.model_copy(update={"sessions": kept}), True
 

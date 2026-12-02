@@ -5,6 +5,7 @@
 # word of his, a box or a picture on the wire.
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -23,7 +24,7 @@ def _tally(**fields: Any) -> dict[str, Any]:
 
 
 # ---- S1 · the registry ---------------------------------------------------------------------------
-def test_the_six_kitchen_camera_entries_are_final_and_still_wait_until_i1() -> None:
+def test_the_six_kitchen_camera_entries_are_final_and_offered_since_i1() -> None:
     assert u.KITCHEN_HOME_USES == SIX == tuple(u.BY_ID[r].id for r in SIX)
     assert {u.BY_ID[i].row for i in SIX} == set(u.R91_ROWS) == {243, 244, 246, 249, 257, 259}
     want = {
@@ -39,7 +40,7 @@ def test_the_six_kitchen_camera_entries_are_final_and_still_wait_until_i1() -> N
         assert (c.tasks, c.mode, c.rate) == (tuple(tasks.split()), mode, rate), uid
         assert c.source == "home" and c.spot == "kitchen" and c.release == "R9.1"
         assert c.module == "jarvis.coach.home." + uid.replace("-", "_")
-        assert c.waits == u.KITCHEN_CAMERA and not c.offered  # I1 turns `waits` off when built
+        assert c.waits == "" and c.offered  # I1 turned `waits` off: all six are built
         assert "text" not in c.tasks  # D2: `text` is not ported to the laptop
 
 
@@ -234,8 +235,8 @@ def test_the_seams_notes_and_the_rows_are_written() -> None:
     seams = (notes / "I0-SEAMS.md").read_text(encoding="utf-8")
     rows = (notes / "ROWS.md").read_text(encoding="utf-8")
     for text in (seams, rows):
-        assert text.startswith("Version v9.1.1 · 2 Dec 2026, ") and "· Release R9.1 ·" in text
-        assert "## Change log" in text and "| v9.1.1 |" in text
+        assert re.match(r"Version v9\.1\.\d+ · 2 Dec 2026, ", text) and "· Release R9.1 ·" in text
+        assert "## Change log" in text and "| v9.1.1 |" in text  # I1's contract lines: v9.1.2
     for s in range(1, 18):
         assert f"### S{s} ·" in seams, s
     assert "## Contract lines" in seams and "## Differences from the plan" in seams

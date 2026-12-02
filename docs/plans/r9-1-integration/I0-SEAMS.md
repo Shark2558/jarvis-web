@@ -1,4 +1,4 @@
-Version v9.1.1 · 2 Dec 2026, 04:20 IST · Release R9.1 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v9.1.2 · 2 Dec 2026, 09:40 IST · Release R9.1 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R9.1 — the I0 seams (code against these)
 
@@ -126,9 +126,31 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 
 | Seam | The change | Test |
 |---|---|---|
+| S2 (F) | `HomeVisionPart.why: VisionWhy | None` (`not_passed`, `no_stream`): why a runtime isn't looking, a fixed code | `tests/test_r91_f_streams.py`, `tests/test_r91_f_seen.py` |
+| — (F; `homebridge/plugins.py`) | `PLUGIN_ENV_KEYS` + `KITCHEN_RTSP_URL`, `KITCHEN_CAMERA` | `tests/test_r91_f_streams.py`, `tests/test_deploy_home.py`, `tests/test_r91_i1_join.py` |
+| S4 (F) | `measure.py`: + `measure_of`, `reference`, `BANDS`; `LaptopMeasure(clock=)`, `kept()`; `status()` "ready" | `tests/test_r91_f_measure.py`, `tests/test_r91_shells.py` |
+| S5 (F, the store) | + `SetupStore.apply_forget(rev)`, `FORGET_FILE` | `tests/test_r91_f_page.py` |
+| S6 (F) | `/kitchen/{name}` also serves the console's six font files; `StillRefused`, `StillHolder`, `STEPS`, `SLOT_MAX` | `tests/test_r91_f_page.py`, `tests/test_r91_shells.py` |
+| S3 (G; I0's runtime test) | the stub test held only the stubs (I1 then narrowed it: no kitchen rule is a stub) | `tests/test_r91_runtime.py::test_no_kitchen_rule_is_a_stub` |
+| S14 (G, H, I1) | `R91_PY` + G's `lists.py`, `prep_plan.py`; H's `boil_alert.py`, `steps.py`, `sessions.py`, `helpers/kitchen/brief.py`; I1's `api/r91_join.py`, `coach/kitchen/held.py` | `tests/test_r8_not_medical.py` |
+| R9 S13 hook (H; `helpers/kitchen/brief.py`) | `KitchenBrief(spend, *, stock=None, batter=None)`; `BatterLine`, `CoachResults` | `tests/test_r91_h_batter.py`, `tests/test_r9_b_stock.py`, `tests/test_r9_i1_join.py` |
+| S3 (H; stub hook) | `boil_over.BoilOver.view_every_s` 3 s -> 4 s | `tests/test_r91_h_boil.py`, `tests/test_r91_runtime.py` |
+| S13 (E; `console-coach-kitchen.js`) | the pane's two-way choice (Kitchen camera / Photo coaches), `CAMERA` in `.r91-camhost`; D15's `chip()` | `tests/test_r91_e_part.py`, `tests/browser/test_r9_kitchen_pane.py` |
+| — (E; `console-helpers-kitchen.js`) | R9's and R11's lines: `openKitchen()` dispatches `jarvis:kitchen-photos`; `load()` reads `GET /v1/kitchen/camera`; D15's pantry chip | `tests/browser/test_r91_kitchen_camera.py`, `tests/browser/test_r11_d_kitchen.py` |
+| — (E; `tests/browser/test_console.py`) | allow-lists the section's by-design 404/409/501 | `tests/browser/test_console.py` |
+| S1 (I1) | `waits` off for all six (`_cam`; `KITCHEN_CAMERA` kept for its words) | `tests/test_r91_i1_join.py::test_the_app_joins_every_r91_part`, `tests/test_r91_seams.py` |
+| S8 (I1; `models.py`) | `KitchenCamera.forget_rev` (centiseconds, only growing): Privacy's Forget of the laptop's set-ups | `tests/test_r91_i1_parts.py::test_forget_*`, `tests/test_r91_i1_join.py::test_privacys_*` |
+| S8 (I1; H's `sessions.py`) | `stop` ENDS a session (its `until` now) so its last tally is still taken; prep's ticks and unticks through G's `prep.fold_answers` | `tests/test_r91_i1_parts.py::test_stop_*`, `::test_prep_ticks_*`, `tests/test_r91_h_sessions.py` |
+| S9 (I1) | `KitchenCameraApp.camera` may answer None (no kitchen camera) | `tests/test_r91_i1_parts.py::test_the_screen_reads_*` |
+| S10 (I1) | `r91_wiring`: `END_GRACE_S`, `kitchen_wanted`, `forget_pending`, `screen_camera`, `gate_words`, `home_status`, `kitchen_part`, `join_r91`; `vision_cameras`/`vision_seen` and F's `kitchen_view` tell the kitchen's runtime by the home camera's `homevision` (`kitchen_seen.home_camera_of`, `is_kitchen`); the join's own module `api/r91_join.py` | `tests/test_r91_i1_parts.py`, `tests/test_r91_i1_join.py` |
+| — (I1; R8's `coach/live.py`, `api/r8_wiring.py`) | `Wanted` + `kitchen`, `allowed`, `forget_rev`; `HomeLive.send`; `CoachSwitches.kitchen`; `CoachReports.amend` / `.after`; `app.state.coach_switches` / `.coach_reports`; the camera setup's readers are R9.1's (`r91_wiring.home_cameras` / `home_seen`) | `tests/test_r91_i1_join.py`, `tests/test_r8_j_homevision.py`, `tests/test_r8_i1_wiring.py` |
+| — (I1; `api/selfcheck_wiring.py`) | Vitals' camera lines through `r91_join.KitchenCameras` (the kitchen's seen and frames a second) | `tests/test_r91_i1_join.py::test_camera_setup_offers_*` |
+| S15 (I1) | `api/app.py` +2 (the join, its closer): the six size pins 747 -> 749 | `tests/test_r63_seams.py` and the five `<=` pins |
+| — (I1; E's file) | the cooking-steps screen moves to the laptop's step only forward (`stepAfter`); "Watching" only when the gate passed and the recipe has a camera step (`visualFor`) | `tests/test_r91_e_part.py` |
 
 ## Change log
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v9.1.1 | 2 Dec 2026, 04:20 IST | R9.1 | First edition: seams S1–S17 with their files, contracts, owners and tests; the differences from the plan; who owns which file; what each builder must know; what is left for I1 and the Book | 🛠 Mark XXVIII |
+| v9.1.2 | 2 Dec 2026, 09:40 IST | R9.1 | I1: the builders' contract lines (F, G, H, E) and the join's own merged into one table | 🛠 Mark XXVIII |

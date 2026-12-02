@@ -218,7 +218,9 @@ async def test_his_prep_ticks_and_unticks_are_answers_and_count_as_corrections()
         "started_at": int(NOW), "ended_at": int(NOW) + 600, "needed": 4, "seen": 2,
         "corrected": 1, "minutes": 10.0}})  # fmt: skip
     kept = s.amend(UID, report)
-    assert kept.tally is not None and kept.tally["corrected"] == 3
+    # R9.1 I1: folded by builder G's `prep.fold_answers`: each tick and untick is a correction on
+    # top of the laptop's, and the bowl he unticked is not one the camera saw
+    assert kept.tally is not None and kept.tally["corrected"] == 1 + 3 and kept.tally["seen"] == 1
 
 
 def _boil_tally(dismissed: int = 0) -> CoachReport:

@@ -1,4 +1,4 @@
-Version v9.1.1 · 2 Dec 2026, 12:09 IST · Release R9.1 · Status: Draft · Owner: 🛠 Mark XXVIII
+Version v9.1.1 · 2 Dec 2026, 14:28 IST · Release R9.1 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R9.1 "Your kitchen camera": the combined security and code review
 
@@ -83,7 +83,21 @@ header; every page whose cited file changed was read again and restamped (sectio
 
 ## 4. The one final check pass
 
-Running after the fixes (the server restarted during the first whole-suite run; it is run again from the start). Its numbers come in the next edition.
+Run once each, after the fixes, never two heavy runs at once (`flock /tmp/jarvis-heavy.lock`). The
+server restarted during the first whole-suite run (killed at 92 %, no result); it was run again
+from the start.
+
+| Check | Result |
+|---|---|
+| Unit suite, whole, Python 3.12 with coverage (`/tmp/venv-12`, `pytest -q --cov=jarvis` as CI runs it), head `0fb1381` (every code fix; later commits change `pyproject.toml`, the smoke test, the Book and this file) | **23,454 passed, 1 failed, 180 skipped** (53 min 28 s). The one: R14's wheel rule (row 16), fixed; the 22 files that read `pyproject.toml` again: **1,487 passed, 2 skipped** |
+| Coverage | **95.16 %** of 119,308 statements (5,773 missed); `scripts/coverage_floor.txt`: floor 95 %, passes; ECC's target 80 %. R9.1's modules 87 % to 100 % (`home/store.py` 87 %, `coach/home/objects_onnx.py` 90 %, `api/r91_join.py` and `coach/kitchen/store.py` 91 %, `homebridge/kitchen_page.py` and `homevision.py` 94 %, `api/kitchen_camera.py` 96 %, `api/r91_wiring.py` 98 %) |
+| `ruff check src tests evals scripts` | clean (ruff 0.17.6) |
+| `ruff format --check`, every changed Python file | 139 of 141 formatted; the two are main's own (row 12) |
+| `mypy src` | 1 error, the baseline (`memory/redis_store.py:67`), nothing new (1,181 files) |
+| Mock evals (`evals/run_all_mock.py`, `/tmp/venv-b`) | 63 suites: **62 passed**; `r6_3` failed one case (`authored:checkout`: C38's How it works at 2,414 characters after its G89 line, over the 2,400 cap), shortened; `r6_3` again: **30 of 30**, its control fails the suite. **R9.1's six, gated:** `kitchen_camera` 9 of 9 (parity 96 of 96; numbers only; 19 leaky reports refused; the still never kept; 0 frames after "cameras off"; 0 before the no-cloud pass; his tally; region only; 2.84 ms a look); `packing` 9 of 9 (its gate printed first: recall on clear pictures **1.0** gated, every picture 0.867 not gated, caught 1.0, missed 0; false rejection 0.0; unsure 0.0 clean; off its spot 30 of 30; clips 1.0, verification 0.25); `prep` 7 of 7 (clear pictures **0.939** gated, every picture 0.878 not gated; 0 early ticks); `boil_over` 6 of 6 (recall 1.0 on 26 pots, minimum lead 4.4 s; 0 false alerts a 30-minute meal; spoken; the extra-warning words in 1,442 views; no device in 20 modules); `batter` 5 of 5 (worst 1.3 % of the jar; bubble precision 0.904; repeatable); `cook_steps` its gate passes as recorded (**held-out F1 0.775: BELOW, voice-guided**; tuned 0.815 reported; worst prompt 4.1 s on the screen; 0 misread; visual False = `RECORDED` = `VISUAL`). Every negative control fails its case as designed (**22 of 22**: 7, 4, 2, 4, 2, 3) |
+| Docs | `scripts/check_doc_versions.py`: all 38 documents versioned; `scripts/arch_coverage.py`: OK (74 packages and modules, 189 console modules, 2 Scheduler jobs, 36 outside services, 146 Firestore collections); after the restamp, `pages --check` and `pages --narration-check` (strict): **191 pages, 28 narrations, 0 problems** (18 pages and 2 narrations read again and stamped: section 3); `python -m jarvis.buildbook.gen --check`: R9.1 at `42ec93e`, 191 pages written, **two builds byte-identical** (62.0 s); the PR title `v9.1.0 · R9.1 Kitchen camera · Mark XXVIII`: OK |
+| Browser (`JARVIS_BROWSER_TESTS=1`, `/tmp/venv-c`, `-m browser`, head `3139980`): R9.1's three files and every file touching a changed screen (14: `test_r91_camera_setup`, `test_r91_i1_smoke`, `test_r91_kitchen_camera`, `test_r9_i1_smoke`, `test_r9_kitchen_pane`, `test_r11_d_kitchen`, `test_r8_camera_setup`, `test_alerts`, `test_console`, `test_privacy`, `test_r7_b_camera`, `test_r13_d_camera`, `test_r81_workout_pane`, `test_r8_desk_pane`) | **265 passed, 4 failed** (29 min 29 s). The four: the smoke run's new "no Watching" check read the voice-guided line itself ("Watching the pot isn't reliable enough yet"); it now reads the card without that line; `test_r91_i1_smoke.py` again: **8 passed** |
+| Screens | **206** screenshots in `/home/claude/notes/r9-1/review-shots/` (not the repo): the smoke run's 30 and the section's, R9's and R8's panes' 176. R9.1's were looked at as contact sheets beside the approved mockups (`r9-1-mockups` @ `a89e52f`): the ready rows, "Please look at cabbage thoran", the clips, the prep ticks, the batter's chart, the boil-over banner, **the voice-guided steps** (mockup 4's right half: "Watching the pot isn't reliable enough yet …", Step 3 of 6, Back, Next, Repeat the step) and **the header "Kitchen camera on"** while a coach looks ("Off" when none does; in the header's own colour, as the console draws every header word). Night and Day, 1920 × 1080 and 390 × 844. No clash with the mockups or the console's look |
 
 ## 5. Left for the owner and the Workshop
 
@@ -99,4 +113,4 @@ Running after the fixes (the server restarted during the first whole-suite run; 
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v9.1.1 | 2 Dec 2026, 12:09 IST | R9.1 | First edition (draft, before the final check pass): 1 HIGH (the D11 gate on held-out scenes; cooking steps voice-guided) and 1 MEDIUM (G89 sealed) fixed red first, 5 LOW fixed and 8 LOW left with reasons, the recall-gating decision, the held-out checks of the other gates, the guide and Book changes | 🛠 Mark XXVIII |
+| v9.1.1 | 2 Dec 2026, 14:28 IST | R9.1 | First edition (a draft was pushed at 12:09 IST when the server restarted; completed with the final check pass): 1 HIGH (the D11 gate on held-out scenes; cooking steps voice-guided) and 1 MEDIUM (G89 sealed) fixed red first, 6 LOW fixed (the wheel's package data found by the pass among them) and 8 LOW left with reasons, the recall-gating decision, the held-out checks of the other gates, the guide and Book changes, the one final check pass and its numbers | 🛠 Mark XXVIII |

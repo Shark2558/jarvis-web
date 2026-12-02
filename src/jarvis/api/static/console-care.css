@@ -25,7 +25,7 @@
 .r10-care .r8-card .mbar{margin-top:8px;height:8px}
 .r10-care .r8-card > .tiles{margin:10px 0 0}
 .r10-care .r8-bp-key{margin-top:4px}
-#p-camera .r10-care .r8-card h4.r8-sub-h,.r10-care .r8-sub-h{margin:10px 0 2px}
+#p-camera .r10-care .r8-card h4.r8-sub-h,.r10-care .r8-sub-h{margin:12px 0 2px}
 .r10-care .r9-steps > li.r91-now{box-shadow:inset 2px 0 0 var(--accent-2)}
 .r10-care .r9-steps > li.r91-now::before{color:var(--accent-ink);border-color:var(--accent-2)}
 .r10-care .r9-steps > li.r91-now small{color:var(--accent-ink)}

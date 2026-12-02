@@ -92,8 +92,8 @@ function thermo(host, K, st) {
   function urgentBox(lines) { const d = mk('div', 'bnote bad r8-bp-steps'); d.setAttribute('role', 'alert'); d.append(mk('h4', '', 'Read this first'), ...lines.map((t) => mk('p', '', t))); return d; }
   function bandTo(c, lines) { lines.band.forEach((t, i) => c.append(mk('p', i === lines.band.length - 1 && t === L.reading ? 'r10-doc' : 'r8-bp-cat', t))); }
   function ageSeg() {
-    const fs = mk('fieldset', 'r10-fs r10-agenow'), lg = mk('legend', 'snote', K.titleName(who) + '\u2019s age group today ');
-    lg.append(mk('span', 'r10-soft', '(asked at each reading of a baby)'));
+    const fs = mk('fieldset', 'r10-fs r10-agenow'), lg = mk('legend', '');
+    lg.append(mk('span', 'snote', K.titleName(who) + '\u2019s age group today '), mk('span', 'r10-soft', '(asked at each reading of a baby)'));
     fs.append(lg, K.seg({ name: K.titleName(who) + '\u2019s age group today', cls: 'r10-three', value: S.age,
       options: [['baby_under_3m', 'Under 3 months'], ['baby_3_6m', '3 to 6 months'], ['child', 'Child']], onPick: (v) => { S.age = v; propose(S.prop); } }));
     return fs;
@@ -113,8 +113,8 @@ function thermo(host, K, st) {
     ok.focus();
   }
   function cant(res) {
-    const said = K.texts(res.view, ['tip', 'paused', 'line']), kind = said.includes(L.letters) ? 'letters' : said.includes(L.body) ? 'body' : 'unread';
-    const cause = said.find((x) => ![L.letters, L.body, L.unread].includes(x) && !/^Nothing/.test(x)) || (res.error ? K.said(res.error) : '');
+    const n = (x) => String(x).replace(/\u2019/g, '\''), said = K.texts(res.view, ['tip', 'paused', 'line']), has = (line) => said.some((x) => n(x) === n(line)); // either apostrophe
+    const kind = has(L.letters) ? 'letters' : has(L.body) ? 'body' : 'unread', cause = said.find((x) => ![L.letters, L.body, L.unread].map(n).includes(n(x)) && !/^Nothing/.test(x)) || (res.error ? K.said(res.error) : '');
     const c = K.card('Can\u2019t read this one', K.chip('amber', 'Can\u2019t read'), 'r8-warn r10-th', 'status');
     const typeIt = K.button('Type the number', kind === 'unread' ? 'primary' : '', () => typed(false)), re = K.button('Retake', kind === 'unread' ? '' : 'primary', take);
     const choose = K.iconButton('image', K.WORDS.choose, '', async () => { try { const q = await K.pickPhoto(); if (q && st.alive) { clear(); got(q); } } catch (e) { c.append(fine(K.said(e))); } });

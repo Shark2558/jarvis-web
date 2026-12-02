@@ -37,8 +37,8 @@ function person(host, K, was, st) {
   nameIn.type = 'text'; nameIn.maxLength = 40; nameIn.autocomplete = 'off'; nameIn.value = f.name; nameIn.id = 'r10-name';
   const rel = K.select(RELATIONS, f.relation), link = K.select([['', 'Not linked']], f.face), linkNote = fine('', 'r10-linknote');
   rel.id = 'r10-rel'; link.id = 'r10-link';
-  const ages = mk('fieldset', 'r10-fs'), legend = mk('legend', 'snote', 'Age group ');
-  legend.append(mk('span', 'r10-soft', '(the NHS\u2019s rows need it; never a birth date)'));
+  const ages = mk('fieldset', 'r10-fs'), legend = mk('legend', ''); // the legend's words in the field labels' own look
+  legend.append(mk('span', 'snote', 'Age group '), mk('span', 'r10-soft', '(the NHS\u2019s rows need it; never a birth date)'));
   ages.append(legend, K.seg({ name: 'Age group', cls: 'r10-ages', value: f.age, options: AGE_OPTS, onPick: (v) => { f.age = v; f.ticked = false; f.err = ''; yes(); } }));
   const yesBox = mk('div', ''), foot = mk('div', ''), state = mk('p', 'snote');
   state.setAttribute('role', 'status');

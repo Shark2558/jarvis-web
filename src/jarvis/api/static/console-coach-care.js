@@ -253,9 +253,9 @@ function steps(rows) {
   });
   return ol;
 }
-function tick(id, title, small, on, fn) { // a .vopt checkbox row
-  const l = mk('label', 'vopt'), box = mk('input', 'vin'), lab = mk('span', 'vlab');
-  box.type = 'checkbox'; box.id = id; box.checked = !!on; l.htmlFor = id;
+function tick(id, title, small, on, fn) { // a .vopt checkbox row (the Kitchen pane's: the box, then its own label)
+  const l = mk('div', 'vopt'), box = mk('input', 'vin'), lab = mk('label', 'vlab');
+  box.type = 'checkbox'; box.id = id; box.checked = !!on; lab.htmlFor = id;
   lab.append(mk('b', '', title));
   if (small) lab.append(mk('small', '', small));
   l.append(box, lab);

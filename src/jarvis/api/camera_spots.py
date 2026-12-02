@@ -265,7 +265,9 @@ async def _end_kitchen(request: Request, uid: str) -> None:
     try:
         await sessions.end_all(uid)
     except Exception as exc:  # noqa: BLE001 - all_off already holds every camera still
-        log.warning("kitchen sessions not ended by cameras off", extra={"error": type(exc).__name__})
+        log.warning(
+            "kitchen sessions not ended by cameras off", extra={"error": type(exc).__name__}
+        )
 
 
 @router.post("/off", response_model=None)

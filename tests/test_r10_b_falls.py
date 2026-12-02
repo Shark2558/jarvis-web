@@ -188,3 +188,163 @@ def test_get_care_hands_the_console_each_rooms_cdc_questions_with_the_source(
     assert any(s["name"].startswith("Check for Safety") for s in body["sources"])
     with _client(settings) as c:  # the port not wired yet: no checklist, never a made-up one
         assert c.get("/v1/care", headers=AUTH).json()["checklist"] is None
+
+
+# ---- the phone half: console-coach-fallsurvey.js through the REAL port core ----------------------
+SURVEY = "console-coach-fallsurvey.js"
+SHOT = {"room": "bedroom", "shot": 1}
+
+
+def _obj(label: str, x: float, y: float, w: float, h: float, score: float = 0.8) -> dict[str, Any]:
+    return {"label": label, "score": score, "box": {"x": x, "y": y, "w": w, "h": h}}
+
+
+def _photo(objects: list[dict[str, Any]], light: float = 0.6) -> dict[str, Any]:
+    return {
+        "width": 640,
+        "height": 480,
+        "aspect": 4 / 3,
+        "objects": objects,
+        "quality": {"light": light, "sharp": 0.3},
+    }
+
+
+def _drive(steps: list[tuple[list[str], dict[str, Any], dict[str, Any]]]) -> Any:
+    from r10_fakes import FIXTURES, run_node
+
+    plan = [{"tasks": t, "photo": p, "setup": s} for t, p, s in steps]
+    return run_node(
+        FIXTURES / "rooms.mjs", "rooms.drive", {"file": SURVEY, "id": "fall-survey", "steps": plan}
+    )
+
+
+def _look(objects: list[dict[str, Any]], light: float = 0.6, **setup: Any) -> Any:
+    return _drive([(["objects", "quality"], _photo(objects, light), {**SHOT, **setup})])
+
+
+def _items(got: Any) -> list[str]:
+    return [i["text"] for w in got["view"] if w["kind"] == "checklist" for i in w["items"]]
+
+
+def test_the_camera_points_out_only_what_it_can_see_in_the_way_by_the_plans_rules() -> None:
+    cases = [
+        (
+            _obj("chair", 0.36, 0.6, 0.25, 0.3),
+            ["Furniture in the way: a chair covers part of the path."],
+        ),
+        (_obj("chair", 0.0, 0.6, 0.15, 0.3), []),  # against the side wall: not across the path
+        (_obj("chair", 0.25, 0.6, 0.15, 0.3), []),  # across 7 % of the path's width: under 30 %
+        (_obj("backpack", 0.1, 0.8, 0.1, 0.1), ["Something on the floor: a bag on the floor."]),
+        (_obj("backpack", 0.1, 0.2, 0.1, 0.1), []),  # on a shelf: above the floor line
+        (_obj("suitcase", 0.05, 0.5, 0.12, 0.4), []),  # upright, a third of the photo high
+        (_obj("cat", 0.45, 0.8, 0.1, 0.1), ["A pet in the way: a cat on the path."]),
+        (_obj("dog", 0.8, 0.8, 0.1, 0.1), []),  # beside the path
+        (_obj("cup", 0.4, 0.8, 0.05, 0.05, score=0.39), []),  # too doubtful to say
+        (_obj("tv", 0.4, 0.8, 0.1, 0.1), []),  # not a thing it trips on
+    ]
+    for obj, said in cases:
+        got = _look([obj])
+        assert _items(got) == said, obj
+        dots = [w["dots"] for w in got["view"] if w["kind"] == "targets"]
+        assert dots == (
+            [
+                [
+                    {
+                        "x": round(obj["box"]["x"] + obj["box"]["w"] / 2, 3),
+                        "y": round(obj["box"]["y"] + obj["box"]["h"] / 2, 3),
+                    }
+                ]
+            ]
+            if said
+            else []
+        )
+
+
+def test_his_floor_line_and_path_move_the_rules() -> None:
+    chair = _obj("chair", 0.7, 0.6, 0.2, 0.3)
+    assert _items(_look([chair])) == []  # outside the default path, the middle third
+    moved = _look([chair], path=[0.6, 0.95])
+    assert _items(moved) == ["Furniture in the way: a chair covers part of the path."]
+    bag = _obj("handbag", 0.1, 0.42, 0.08, 0.1)  # its bottom at 0.52: above the default floor line
+    assert _items(_look([bag])) == [] and _items(_look([bag], floor=0.45)) != []
+
+
+def test_every_finding_and_a_dim_question_are_answered_before_a_tally() -> None:
+    objects = [_obj("chair", 0.36, 0.6, 0.25, 0.3), _obj("cat", 0.45, 0.8, 0.1, 0.1)]
+    first = _look(objects, light=0.1)
+    texts = [w.get("text") for w in first["view"]]
+    assert W.DIM in texts and first["tally"] is None  # dim is a question, never a finding alone
+    photo = _photo(objects, light=0.1)
+    look = (["objects", "quality"], photo, SHOT)
+    half = _drive([look, (["quality"], photo, {**SHOT, "answers": ["yes", None]})])
+    assert half["tally"] is None
+    done = _drive(
+        [
+            look,
+            (
+                ["quality"],
+                photo,
+                {
+                    **SHOT,
+                    "answers": ["yes", "no"],
+                    "dark": "no",
+                    "ticks": ["rugs", "rugs", "night_path", "Rugs!"],
+                },
+            ),
+        ]
+    )
+    t = done["tally"]
+    assert t is not None and parse_tally("fall-survey", t) is not None
+    assert t["seen"] == {"furniture": 1, "floor": 0, "pet": 1, "dim": True}
+    assert t["said_not"] == 2 and t["ticks"] == ["rugs", "night_path"] and t["photos"] == 1
+    assert set(t) == {"started_at", "ended_at", "room", "seen", "said_not", "ticks", "photos"}
+    assert falls.refusal(t) is None
+    items = [i for w in done["view"] if w["kind"] == "checklist" for i in w["items"]]
+    assert [i["ok"] for i in items] == [True, False]
+
+
+def test_three_photos_a_room_and_a_retake_replaces_its_own_findings() -> None:
+    a, b = (
+        _photo([_obj("chair", 0.36, 0.6, 0.25, 0.3)]),
+        _photo([_obj("book", 0.5, 0.85, 0.06, 0.05)]),
+    )
+    again = _photo([])
+    got = _drive(
+        [
+            (["objects", "quality"], a, {**SHOT, "shot": 1}),
+            (["quality"], a, {**SHOT, "shot": 1, "answers": ["yes"]}),
+            (["objects", "quality"], b, {**SHOT, "shot": 2}),
+            (
+                ["objects", "quality"],
+                again,
+                {**SHOT, "shot": 2},
+            ),  # photo 2 retaken: nothing on the floor now
+        ]
+    )
+    t = got["tally"]
+    assert (
+        t is not None
+        and t["photos"] == 2
+        and t["seen"]["floor"] == 0
+        and t["seen"]["furniture"] == 1
+    )
+    assert W.CANT_SEE in [w.get("text") for w in got["view"]]
+    no_room = _drive([(["objects", "quality"], a, {"shot": 1, "answers": ["yes"]})])
+    assert no_room["tally"] is None
+
+
+def test_every_survey_view_says_it_is_not_a_safety_inspection_and_holds_its_guard() -> None:
+    from r7_fakes_b import use_case_problems
+    from r10_fakes import FIXTURES, STATIC, run_node
+
+    empty = run_node(
+        FIXTURES / "rooms.mjs", "rooms.drive", {"file": SURVEY, "id": "fall-survey", "steps": []}
+    )
+    assert empty["view"] == [{"kind": "tip", "text": W.NOT_INSPECTION}] and empty["tally"] is None
+    for got in (_look([]), _look([_obj("chair", 0.36, 0.6, 0.25, 0.3)], light=0.1)):
+        texts = [w.get("text") for w in got["view"]]
+        assert texts[-1] == W.NOT_INSPECTION and W.CANT_SEE in texts
+        assert W.scan([str(t) for t in texts if t] + _items(got)) == []
+    text = (STATIC / SURVEY).read_text("utf-8")
+    assert use_case_problems(text) == [] and text.isascii() and len(text.splitlines()) < 800
+    assert not any(q.text in text for c in falls.CHECKLIST for q in (c.question, c.tip))  # no copy

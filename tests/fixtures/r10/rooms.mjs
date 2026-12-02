@@ -9,10 +9,14 @@
 //                tally after each step. A photo: {width, height, aspect?, objects?, points?, quality?, measures?}, where
 //                measures is {key: data} and a measure Result is measures[setup.key].
 //   rooms(split, n) -> [scene]   room scenes from seeds('rooms', split, n): {seed, split, room, aspect, light, floor, path,
-//                objects (what the detector says, boxes 0..1), truth: [{kind, label, box}] (the planted hazards the camera
-//                can see), decoys: [label], dim: bool}
+//                objects (what the detector says: boxes 0..1, a little off the truth), truth: [{kind, label, box}] (the
+//                planted hazards the camera can see: furniture across the path, a thing on the floor, a pet on the
+//                path), missed (how many of them the detector missed: only in dim rooms), decoys: [kind] (a chair by
+//                the wall or across under 30 % of the path, a bag on a shelf, a plant in a corner, an upright suitcase,
+//                a pet beside the path or on the sofa, a weak detection), dim: bool}
 //   survey(o) -> [{seed, truth, found, view, tally, ...}]   each scene through the fall survey's module (o.base: a copy),
-//                his answers given as the scene's truth says (a finding on a planted hazard "yes", any other "no")
+//                his answers given as the scene's truth says (a finding on a planted hazard "yes", any other "no"), his
+//                ticks o.ticks[room] (ids), o: {split, n, base?, ticks?}
 // The seeds: tuning and held-out never meet (seeds.mjs). Thresholds are tuned on 'tuning' only; every bar is on
 // 'held-out' only (ADD G88).
 import fs from 'node:fs';
@@ -113,10 +117,17 @@ function decoy(r, kind, floor, path) {
     const h = between(r, 0.2, 0.35), bottom = between(r, floor + 0.02, 0.95); return { label: 'potted_plant', box: boxOf(x, bottom - h, w, h) }; }
   if (kind === 'tall_suitcase') { const w = between(r, 0.1, 0.16), h = between(r, 0.3, 0.42), bottom = between(r, floor + 0.15, 0.97);
     return { label: 'suitcase', box: boxOf(between(r, 0.02, 0.2), bottom - h, w, h) }; } // upright by the wall: too tall to trip on
+  if (kind === 'edge_chair') { // across a little of the path only (under 30 % of its width): not in the way
+    const pw = path[1] - path[0], over = between(r, 0.08, 0.2) * pw, w = between(r, 0.1, 0.16), left = r() < 0.5;
+    const x = left ? path[0] + over - w : path[1] - over, bottom = between(r, floor + 0.1, 0.95), h = between(r, 0.18, 0.3);
+    return { label: pick(r, ['chair', 'bench']), box: boxOf(x, bottom - h, w, h) }; }
+  if (kind === 'side_pet') { // on the floor beside the path, not on it
+    const w = between(r, 0.08, 0.14), h = between(r, 0.07, 0.12), left = r() < 0.5, cx = left ? path[0] - between(r, 0.08, 0.25) : path[1] + between(r, 0.08, 0.25);
+    const bottom = between(r, floor + 0.1, 0.95); return { label: pick(r, PETS), box: boxOf(cx - w / 2, bottom - h, w, h) }; }
   if (kind === 'sofa_cat') { const w = between(r, 0.08, 0.14), h = between(r, 0.07, 0.12); return { label: 'cat', box: boxOf(between(r, 0.4, 0.55), between(r, floor - 0.3, floor - 0.12 - h), w, h) }; }
   return { label: pick(r, THINGS), box: boxOf(between(r, 0.1, 0.8), between(r, floor + 0.1, 0.8), 0.08, 0.08), low: true }; // weak
 }
-const DECOYS = Object.freeze(['wall_chair', 'shelf_bag', 'corner_plant', 'tall_suitcase', 'sofa_cat', 'weak']);
+const DECOYS = Object.freeze(['wall_chair', 'edge_chair', 'shelf_bag', 'corner_plant', 'tall_suitcase', 'side_pet', 'sofa_cat', 'weak']);
 
 function room(seed) {
   const r = rng(seed), name = pick(r, ROOMS), aspect = pick(r, ASPECTS);
@@ -125,14 +136,14 @@ function room(seed) {
   const kinds = ['furniture', 'floor', 'pet'].filter(() => r() < 0.45);
   if (!kinds.length && r() < 0.7) kinds.push(pick(r, ['furniture', 'floor', 'floor']));
   const truth = kinds.map((k) => hazard(r, k, floor, path));
-  const missed = truth.map(() => r() < 0.03); // the detector sometimes misses one: never a finding to invent
+  const dim = r() < 0.2, light = Math.round((dim ? between(r, 0.05, 0.22) : between(r, 0.3, 0.85)) * 1000) / 1000;
+  const missed = truth.map(() => dim && r() < 0.15); // in a dim room the detector misses some: never one to invent
   const objects = truth.filter((_, i) => !missed[i]).map((t) => det(r, t.label, t.box, 0.42, 0.97));
-  const decoys = DECOYS.filter(() => r() < 0.4).map((k) => ({ k, d: decoy(r, k, floor, path) }));
+  const decoys = DECOYS.filter(() => r() < 0.35).map((k) => ({ k, d: decoy(r, k, floor, path) }));
   decoys.forEach(({ d }) => objects.push(det(r, d.label, d.box, d.low ? 0.05 : 0.45, d.low ? 0.35 : 0.95)));
   if (r() < 0.5) objects.push(det(r, pick(r, OTHER), boxOf(between(r, 0.1, 0.8), between(r, 0.05, 0.4), 0.1, 0.12), 0.4, 0.9));
-  const dim = r() < 0.2, light = Math.round((dim ? between(r, 0.05, 0.22) : between(r, 0.3, 0.85)) * 1000) / 1000;
   return { seed, split: splitOf(seed), room: name, aspect, light, sharp: Math.round(between(r, 0.12, 0.6) * 1000) / 1000, floor, path,
-    objects: objects.slice(0, 50), truth: truth.filter((_, i) => !missed[i]), missed: truth.filter((_, i) => missed[i]),
+    objects: objects.slice(0, 50), truth, missed: missed.filter(Boolean).length,
     decoys: decoys.map(({ k }) => k), dim };
 }
 
@@ -147,17 +158,22 @@ export async function survey(o) {
   const out = [];
   for (const s of rooms(o.split, o.n)) {
     const photo = { width: 640, height: Math.round(640 / s.aspect), aspect: s.aspect, objects: s.objects, quality: { light: s.light, sharp: s.sharp } };
-    const setup = { room: s.room, photo: 1, floor: s.floor, path: s.path };
+    const setup = { room: s.room, shot: 1, floor: s.floor, path: s.path };
     const first = await drive({ file: o.file || 'console-coach-fallsurvey.js', base: o.base, id: 'fall-survey',
       steps: [{ tasks: ['objects', 'quality'], photo, setup }] });
     const list = (first.view.find((w) => w.kind === 'checklist') || { items: [] }).items;
     const dots = (first.view.find((w) => w.kind === 'targets') || { dots: [] }).dots;
     const texts = list.map((it) => String(it.text || ''));
-    const hits = dots.map((d) => s.truth.findIndex((t) => inBox(d, t.box)));
+    const used = new Set(), kindOf = (text) => (/^Furniture/.test(text) ? 'furniture' : /^Something/.test(text) ? 'floor' : 'pet');
+    const hits = dots.map((d, i) => { // a mark on a planted hazard of its own kind (each hazard found once)
+      const k = kindOf(String((list[i] || {}).text || '')), j = s.truth.findIndex((h, at) => !used.has(at) && h.kind === k && inBox(d, h.box));
+      if (j >= 0) used.add(j);
+      return j;
+    });
     const answers = hits.map((h) => (h >= 0 ? 'yes' : 'no'));
     const answered = await drive({ file: o.file || 'console-coach-fallsurvey.js', base: o.base, id: 'fall-survey', steps: [
       { tasks: ['objects', 'quality'], photo, setup },
-      { tasks: ['quality'], photo, setup: Object.assign({}, setup, { answers, dark: s.dim ? 'yes' : undefined, ticks: o.ticks || [] }) }] });
+      { tasks: ['quality'], photo, setup: Object.assign({}, setup, { answers, dark: s.dim ? 'yes' : undefined, ticks: (o.ticks || {})[s.room] || [] }) }] });
     out.push({ seed: s.seed, split: s.split, room: s.room, truth: s.truth.map((t) => t.kind), decoys: s.decoys, dim: s.dim,
       found: s.truth.map((_, i) => hits.includes(i)), extra: hits.filter((h) => h < 0).length, texts, items: list.length,
       view: first.view, answeredView: answered.view, tally: answered.tally, errors: [...first.errors, ...answered.errors] });

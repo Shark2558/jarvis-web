@@ -224,9 +224,11 @@ def test_the_six_kitchen_rules_are_registered_stubs_that_say_not_built_yet() -> 
         rule = REGISTRY[uid]()
         assert rule.id == uid and tuple(rule.tasks) == u.BY_ID[uid].tasks, uid
         out = rule.summary(None)
-        assert out == {"view": [{"kind": "paused", "why": NOT_BUILT}], "tally": None}
+        assert out["tally"] is None, uid  # nothing is kept before a look, stub or built
+        assert tuple(rule.measure_asks(None, None)) == (), uid  # type: ignore[attr-defined]
+        if out["view"] != [{"kind": "paused", "why": NOT_BUILT}]:
+            continue  # R9.1 builders G and H: a built rule (its own tests hold it)
         assert rule.on_result({"task": "measure", "data": {"regions": {}}}, None) is None
-        assert tuple(rule.measure_asks(None, None)) == ()  # type: ignore[attr-defined]
     from jarvis.coach.home import batter, boil_over, cook_steps, latch, tiffin
 
     assert tiffin.Tiffin.once and latch.Latch.once and batter.Batter.every_s == 300.0

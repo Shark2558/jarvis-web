@@ -381,9 +381,9 @@ if (H) {
     const free = () => { const u = used(), b = setOf(); for (let k = 1; k <= (b && b.parts ? b.parts : 8); k += 1) if (!u.has('c' + k)) return 'c' + k; return ''; };
     function row(name, where) {
       if (rows.length >= 12 || rows.some((r) => r.name.toLowerCase() === name.toLowerCase())) return;
-      const k = rows.length, id = 'r91-item-' + k, l = H.mk('label', 'vopt'), on = H.mk('input', 'vin'), lab = H.mk('span', 'vlab');
+      const k = rows.length, id = 'r91-item-' + k, l = H.mk('div', 'vopt'), on = H.mk('input', 'vin'), lab = H.mk('label', 'vlab');
       const fixed = FIXED.includes(name.toLowerCase()), sel = placeSelect(where, setOf());
-      l.htmlFor = id; on.type = 'checkbox'; on.id = id; on.checked = !!where;
+      lab.htmlFor = id; on.type = 'checkbox'; on.id = id; on.checked = !!where; on.setAttribute('aria-label', 'Pack ' + H.txt(name, 40));
       lab.append(H.mk('b', '', cap(H.txt(name, 40))), H.mk('small', '', fixed ? 'From the list' + (BY_NAME.includes(name.toLowerCase()) ? ' \u00b7 found by name too' : '') : 'Your words'));
       sel.setAttribute('aria-label', 'Where ' + H.txt(name, 40) + ' goes');
       on.addEventListener('change', () => { if (on.checked && !sel.value) sel.value = free(); if (!on.checked) sel.value = ''; });

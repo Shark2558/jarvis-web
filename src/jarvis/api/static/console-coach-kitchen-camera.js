@@ -216,6 +216,7 @@ async function loadDoc() {
   }
   if (S.doc && S.pending) { const p = S.pending; S.pending = null; act(p); }
   paint();
+  if (running().length) pollLive(); // the views at once, not 2 s later
 }
 async function loadExtras() { // his recipes (names, steps) and today's tallies: cloud words and numbers only
   if (!S.el || !signedIn()) return;

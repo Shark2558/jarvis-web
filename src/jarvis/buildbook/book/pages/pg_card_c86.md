@@ -3,7 +3,7 @@ page: pg_card_c86
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "deploy/home/bridge.env.example": "98a3d831c0edc8fc"
+  "deploy/home/bridge.env.example": "0ad5a61a1dac4b8f"
   "evals/r8/desk.py": "68de99d5a59e127c"
   "src/jarvis/api/coach_day.py": "33854fe0b4f1094e"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
@@ -34,4 +34,4 @@ On Monday you sit down at 9:30 and the first 10 seconds teach the coach your upr
 Nothing: posture and the day strip run on your home laptop with no AI call, and ActivityWatch is free software you install yourself (`src/jarvis/homebridge/activitywatch.py`). The kept tallies are small sealed records of kinds and times only, read back with no AI (`src/jarvis/coach/day.py`).
 
 ## When it fails
-With no home camera set for the desk, the pane says the coach starts once the camera is checked and set (`src/jarvis/api/static/console-coach-desk.js`). Nobody in view: "Not in view of the home camera right now." The laptop's object model isn't installed, so your day has no phone or eating minutes yet (`src/jarvis/coach/home/activity.py`). The laptop asleep or off: those hours show as off (`strip`). No ActivityWatch: Vitals says screen time is off until it is installed; the laptop not answering shows amber (`src/jarvis/vitals/own.py`). Under {{fact:src/jarvis/coach/brief.py:MIN_DESK_S}} seconds at the desk, the brief gets no line (`CoachDayBrief`).
+With no home camera set for the desk, the pane says the coach starts once the camera is checked and set (`src/jarvis/api/static/console-coach-desk.js`). Nobody in view: "Not in view of the home camera right now." Without the laptop's object model, on a home kit older than the kitchen camera's, your day has no phone or eating minutes (`src/jarvis/coach/home/activity.py`). The laptop asleep or off: those hours show as off (`strip`). No ActivityWatch: Vitals says screen time is off until it is installed; the laptop not answering shows amber (`src/jarvis/vitals/own.py`). Under {{fact:src/jarvis/coach/brief.py:MIN_DESK_S}} seconds at the desk, the brief gets no line (`CoachDayBrief`).

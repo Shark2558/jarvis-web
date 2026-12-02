@@ -6,7 +6,7 @@ sources:
   "evals/r7/vision.py": "3ad779c565a4c206"
   "scripts/vision_assets.py": "e8420e012b066755"
   "src/jarvis/api/camera.py": "b1dd8720f99237ef"
-  "src/jarvis/api/console.py": "ccd939bc98377864"
+  "src/jarvis/api/console.py": "f36dfbf911c73fe1"
   "src/jarvis/api/home.py": "cd0a9f3557a74808"
   "src/jarvis/api/home_wiring.py": "47912d10ccd3e249"
   "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"

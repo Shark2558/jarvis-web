@@ -4,18 +4,18 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "src/jarvis/api/coach.py": "32b204731fbaebf8"
-  "src/jarvis/api/r8_wiring.py": "d19ac849b5021764"
+  "src/jarvis/api/r8_wiring.py": "1275c268bc827578"
   "src/jarvis/api/static/console-coach-desk.js": "dd3ade755f4a2858"
   "src/jarvis/coach/people.py": "637a362539ea50ee"
   "src/jarvis/coach/privacy.py": "ee07b8d8b2715c0a"
   "src/jarvis/coach/store.py": "57fe6103c2cb1f35"
   "src/jarvis/coach/target.py": "3f80609880634f1c"
   "src/jarvis/coach/tools.py": "7a093fc91fa0231b"
-  "src/jarvis/config_coach.py": "3269ee226f00e646"
+  "src/jarvis/config_coach.py": "15e79c11d14adb5c"
   "src/jarvis/keyring.py": "e8889b6e959bdfc3"
   "tests/test_r8_i1_track.py": "06a257317f9c9b71"
-  "tests/test_r8_i1_wiring.py": "47674574eabdb912"
-  "tests/test_r8_seams.py": "c7cb3e55b9de7bb5"
+  "tests/test_r8_i1_wiring.py": "200ad189c675aa2d"
+  "tests/test_r8_seams.py": "bee568b3865f52cf"
 ---
 ## In plain words
 When a camera coach counts or times something, it has to know whom to watch. By default it follows everyone in view and keeps everyone's results: yours, those of people you enrolled with consent in Faces, and those of anyone it didn't know, kept as that session's numbered guests. Say "track me" and it follows only you; say "track" and a name and it follows that one enrolled person, on the home camera. There "you" are your own enrolled face, which you pick once in Camera, Desk, Your face; until you do, the person alone in view. Only counts, times, scores and fixed labels are kept, never a picture, sealed with JARVIS's own key. The Privacy panel's Health and fitness section counts, exports and deletes them.

@@ -3,7 +3,7 @@ page: pg_service_redis
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/api/selfcheck_wiring.py": "183373d54461ae32"
+  "src/jarvis/api/selfcheck_wiring.py": "3b315b248cc24176"
   "src/jarvis/config.py": "0f6fa49bfcc52f56"
   "src/jarvis/memory/__init__.py": "b201fcff1ddce9e7"
 ---

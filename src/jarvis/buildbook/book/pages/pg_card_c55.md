@@ -3,7 +3,7 @@ page: pg_card_c55
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "src/jarvis/__init__.py": "6fb6d0648998f7d3"
+  "src/jarvis/__init__.py": "02cdf1929d4472f4"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/static/console-vitals.js": "dd7cc4ee3cec2353"
   "src/jarvis/vitals/INTEGRATION-r51.md": "d438580f7e609bae"
@@ -39,7 +39,7 @@ Your own lines are a `Provider` each, at most {{fact:src/jarvis/vitals/models.py
 `VitalsJob` rides the scheduler's tick, polls each owner at most every {{fact:src/jarvis/vitals/job.py:POLL_EVERY_S}} seconds, and alerts only when a line crosses upwards, remembering the last colour in `vitals_status` (`src/jarvis/vitals/job.py`).
 Lines another part rings for, like the Google link, stay quiet here (`src/jarvis/vitals/own.py`).
 The laptop speech kit's line shows once the kit is set up, with the engines heard and spoken by last (`voice_note`); it never alerts, as a laptop asleep is normal (`src/jarvis/vitals/own.py`).
-Since {{fact:release.label}}, `camera_item` adds one line for each camera you registered, amber when a switched-on camera is unseen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds but never alerting, and a quiet screen-time line says if ActivityWatch on the laptop can be read (`src/jarvis/vitals/own.py`).
+Since R8, `camera_item` adds one line for each camera you registered, amber when a switched-on camera is unseen for {{fact:src/jarvis/vitals/own.py:CAMERA_UNSEEN_S}} seconds but never alerting, and a quiet screen-time line says if ActivityWatch on the laptop can be read (`src/jarvis/vitals/own.py`).
 The morning brief names at most {{fact:src/jarvis/vitals/brief.py:MAX_LINES}} amber or red lines (`vitals_lines`), and the Vitals tools answer by voice (`src/jarvis/vitals/tools.py`).
 `version` and `build_date` give the About line: the version from `src/jarvis/__init__.py`, the date stamped when the image was built, in your time zone (`src/jarvis/about.py`).
 `src/jarvis/api/static/console-vitals.js` draws the board from `GET /v1/vitals`, and you add or remove a line with `PUT /v1/vitals/keys` and `DELETE /v1/vitals/keys/{pid}`.

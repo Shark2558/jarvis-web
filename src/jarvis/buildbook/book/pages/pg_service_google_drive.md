@@ -3,11 +3,11 @@ page: pg_service_google_drive
 written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
-  "src/jarvis/api/app.py": "a4a598e8cfceebba"
+  "src/jarvis/api/app.py": "ad24b4845760fd4e"
   "src/jarvis/api/drive.py": "aab977fe9441f939"
   "src/jarvis/api/feature_wiring.py": "473760847cb35d03"
   "src/jarvis/api/integrations.py": "849076061558773f"
-  "src/jarvis/api/personal.py": "051c84352928d84f"
+  "src/jarvis/api/personal.py": "91b0941cbb9f8fae"
   "src/jarvis/api/startup_log.py": "4ba9e18096e253e1"
   "src/jarvis/api/vault_inbox.py": "26546b663f03b975"
   "src/jarvis/config.py": "0f6fa49bfcc52f56"

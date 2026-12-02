@@ -63,7 +63,7 @@ sources:
   "src/jarvis/watch/store.py": "a1f17396425c6739"
   "src/jarvis/watch/tools.py": "6663e17be1faa847"
   "src/jarvis/watch/words.py": "add145980ba0b8fc"
-  "src/jarvis/webpush/service.py": "1d2d3fd81187469f"
+  "src/jarvis/webpush/service.py": "1ec5d4a8a933e4dd"
   "tests/fixtures/r7/phone_vectors.json": "8609e0c92f7c1280"
 ---
 ## In plain words

@@ -9,7 +9,7 @@ sources:
   "Makefile": "3c446b64c5b9cb98"
   "android/gradle/libs.versions.toml": "eb0839fef229e7ee"
   "deploy/cloudrun.sh": "76721925b3aca87c"
-  "deploy/home/bridge-requirements.txt": "e55a55318266a503"
+  "deploy/home/bridge-requirements.txt": "65711d922348383f"
   "deploy/home/docker-compose.yml": "ac45cc68052dbd05"
   "deploy/run-real-evals.sh": "3e7d08fb0a07cf43"
   "docs/github-backfill.tsv": "08260a54febc5a52"

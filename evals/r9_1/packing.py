@@ -81,6 +81,8 @@ CHANGED_SEEDS = tuple(range(1, 9))
 GLARE_LIGHT = 1.3  # I0's VARIATIONS: light 1.4 (cool) washes the steel box out to white
 # (exported for prep.py's eval: the same clear pictures)
 Case = dict[str, Any]
+WORDS = {"tiffin": {"ok": "seen", "warn": "empty", "wait": "unsure"},
+         "latch": {"ok": "shut", "warn": "open", "wait": "unsure"}}  # fmt: skip
 
 
 def _fixtures() -> Any:
@@ -149,8 +151,10 @@ class Ran:
 
     @property
     def marks(self) -> dict[str, str]:
-        got = [w for w in self.view if w.get("kind") == "checklist"]
-        return {k: str(v) for k, v in (got[0] if got else {}).items() if k != "kind"}
+        """Each place's verdict from the console's widgets ({item, state}: ok, warn, wait)."""
+        words = WORDS["latch" if self.case.part.use == "latch" else "tiffin"]
+        return {str(w.get("item")): words.get(str(w.get("state")), "unsure")
+                for w in self.view if w.get("kind") == "checklist"}  # fmt: skip
 
     @property
     def lines(self) -> list[str]:

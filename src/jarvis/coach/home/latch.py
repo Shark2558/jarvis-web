@@ -19,8 +19,9 @@ one with them open, so each has a shut look and an open look (reference numbers,
   edges' common strength (blur or a fogged lens dims them all), taken as the change that
   explains the most clips (each clip's shut or open look against it now), when it explains at
   least two and more than no change does; a lone clip is never explained away.
-- **What it says and keeps:** a checklist of the clips by number (`k1`..`k6`: "shut", "open",
-  "unsure"), "3 of 4 shut", "Clip 2 looks open.". Tally {clips, open, unsure, asked}: `asked` is
+- **What it says and keeps:** one `checklist` widget per clip ({item: `k1`..`k6`, state: "ok"
+  shut, "warn" open, "wait" unsure}, builder E's reading; the clips that need him first), then "3
+  of 4 shut", "Clip 2 looks open.". Tally {clips, open, unsure, asked}: `asked` is
   True when he was asked about a clip (the human verification rate). Nothing of a region.
 
 Kit-safe: the standard library and Pydantic only (NumPy only inside `measure.py`).
@@ -43,12 +44,14 @@ from jarvis.coach.home.tiffin import (
     Light,
     box_of,
     lab_of,
+    places_view,
     ref_of,
 )
 
 ID = "latch"
 TASKS: tuple[str, ...] = ("measure",)
 SHUT, OPEN = "shut", "open"
+STATE = {SHUT: "ok", OPEN: "warn", UNSURE: "wait"}  # a clip's state in the console's widget
 RATIO = 0.6  # the plan's rule: one look at most 0.6 x as far as the other
 NEAR = 0.8  # shut only this close to its shut look
 OPEN_NEAR = 2.0  # open only this close to its open look
@@ -273,16 +276,16 @@ class Latch:
 
 
 def _view(marks: Sequence[str]) -> list[dict[str, Any]]:
-    view: list[dict[str, Any]] = [
-        {"kind": "checklist", **{f"k{i}": m for i, m in enumerate(marks, start=1)}},
-        {"kind": "big", "n": marks.count(SHUT), "word": f"of {len(marks)} shut"},
+    extra: list[dict[str, Any]] = [
+        {"kind": "big", "n": marks.count(SHUT), "word": f"of {len(marks)} shut"}
     ]
     for i, m in enumerate(marks, start=1):
         if m == OPEN:
-            view.append({"kind": "line", "text": CLIP_OPEN.format(n=i)})
+            extra.append({"kind": "line", "text": CLIP_OPEN.format(n=i)})
         elif m == UNSURE:
-            view.append({"kind": "line", "text": LOOK_AT_CLIP.format(n=i)})
-    return view[:8]  # jarvis.home.ports.MAX_VIEW
+            extra.append({"kind": "line", "text": LOOK_AT_CLIP.format(n=i)})
+    states = {f"k{i}": STATE[m] for i, m in enumerate(marks, start=1)}
+    return places_view(states, extra)
 
 
 def _tally(state: State, marks: Sequence[str]) -> dict[str, Any]:

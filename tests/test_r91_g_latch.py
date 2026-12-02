@@ -53,9 +53,14 @@ def _final(w: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return [dict(v) for v in last.view], dict(last.tally)
 
 
+WORD = {"ok": "shut", "warn": "open", "wait": "unsure"}
+
+
 def _marks(view: list[dict[str, Any]]) -> dict[str, Any]:
-    [c] = [v for v in view if v["kind"] == "checklist"]
-    return {k: v for k, v in c.items() if k != "kind"}
+    """The clips as builder E reads them: one checklist widget each, {item, state}."""
+    clips = [v for v in view if v["kind"] == "checklist"]
+    assert all(set(v) == {"kind", "item", "state"} for v in clips), clips
+    return {v["item"]: WORD[v["state"]] for v in clips}
 
 
 def _lines(view: list[dict[str, Any]]) -> list[str]:

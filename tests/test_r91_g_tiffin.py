@@ -68,9 +68,14 @@ def _final(w: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return [dict(v) for v in last.view], dict(last.tally)
 
 
+WORD = {"ok": "seen", "warn": "empty", "wait": "unsure"}
+
+
 def _checklist(view: list[dict[str, Any]]) -> dict[str, Any]:
-    [c] = [v for v in view if v["kind"] == "checklist"]
-    return {k: v for k, v in c.items() if k != "kind"}
+    """The places as builder E reads them: one checklist widget each, {item, state}."""
+    places = [v for v in view if v["kind"] == "checklist"]
+    assert all(set(v) == {"kind", "item", "state"} for v in places), places
+    return {v["item"]: WORD[v["state"]] for v in places}
 
 
 def _lines(view: list[dict[str, Any]]) -> list[str]:
@@ -389,3 +394,10 @@ def test_the_list_service_fills_the_lists_port() -> None:
 
     service: Lists = ListService(_store())
     assert callable(service.put) and callable(service.delete)
+
+
+def test_a_big_box_shows_the_places_that_need_him_first_within_one_view() -> None:
+    view = T.places_view({f"c{n}": "ok" for n in range(1, 9)} | {"b1": "warn", "b2": "wait"},
+                         [{"kind": "big", "n": 8, "word": "of 10 seen"}])  # fmt: skip
+    assert len(view) == T.MAX_VIEW and [v["item"] for v in view[:2]] == ["b1", "b2"]
+    assert clean_view(view) is not None and len(clean_view(view) or ()) == T.MAX_VIEW

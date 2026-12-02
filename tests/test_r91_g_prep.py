@@ -75,10 +75,9 @@ def _ticks(w: Any) -> dict[str, float]:
     out: dict[str, float] = {}
     for e in w.sink.events:
         for widget in e.view:
-            if widget.get("kind") == "checklist":
-                for k, v in widget.items():
-                    if v == "seen" and k not in out:
-                        out[k] = e.at - K.WALL0
+            item = widget.get("item")
+            if widget.get("kind") == "checklist" and widget.get("state") == "ok":
+                out.setdefault(str(item), e.at - K.WALL0)
     return out
 
 
@@ -87,9 +86,14 @@ def _last(w: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return [dict(v) for v in last.view], dict(last.tally)
 
 
+WORD = {"ok": "seen", "wait": "waiting"}
+
+
 def _marks(view: list[dict[str, Any]]) -> dict[str, Any]:
-    [c] = [v for v in view if v["kind"] == "checklist"]
-    return {k: v for k, v in c.items() if k != "kind"}
+    """The spots as builder E reads them: one checklist widget each, {item, state}."""
+    spots = [v for v in view if v["kind"] == "checklist"]
+    assert all(set(v) == {"kind", "item", "state"} for v in spots), spots
+    return {v["item"]: WORD[v["state"]] for v in spots}
 
 
 # ---- the rule's shape ----------------------------------------------------------------------------

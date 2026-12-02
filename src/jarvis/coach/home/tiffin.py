@@ -20,10 +20,12 @@ spot: its outline, up to 8 compartments and 4 spots beside it, each with its emp
   the majority of the 3 looks. A spoon, fork, bottle or fruit beside the box (the session's
   `things`) counts when `objects` finds it inside that spot with a score >= 0.5 in 2 of the 3
   looks, else by its fill score. D10: it checks that each place holds something, never what.
-- **What it says and keeps.** A checklist of the places by number (`c1`..`c8`, `b1`..`b4`: "seen",
-  "empty", "unsure"; the console names them from his list), "Compartment 2 looks empty.", "Please
-  look at compartment 2." when unsure. Tally {items, missing, unsure, confirmed}: `confirmed` is
-  his Confirm in the console, so the laptop keeps it False. Nothing of a region, a box or a frame.
+- **What it says and keeps.** One `checklist` widget per place by number ({item: `c1`..`c8` or
+  `b1`..`b4`, state: "ok" seen, "warn" looks empty, "wait" unsure}: builder E's cards name them
+  from his list; the places that need him first, at most 8 widgets in a view), then "3 of 4
+  seen", "Compartment 2 looks empty.", "Please look at compartment 2." while there is room.
+  Tally {items, missing, unsure, confirmed}: `confirmed` is his Confirm in the console, so the
+  laptop keeps it False. Nothing of a region, a box or a frame.
 
 `Light`, `fill_score`, `fill_verdict` and `majority` are shared with `prep` (row 244).
 
@@ -49,6 +51,8 @@ from jarvis.coach.home.report import CHECK_LOOKS
 ID = "tiffin"
 TASKS: tuple[str, ...] = ("objects", "measure")
 SEEN, EMPTY, UNSURE = "seen", "empty", "unsure"
+STATE = {SEEN: "ok", EMPTY: "warn", UNSURE: "wait"}  # a place's state in the console's widget
+MAX_VIEW = 8  # jarvis.home.ports.MAX_VIEW: widgets in one view
 FILLED_AT = 12.0  # a fill score this high: the place holds something
 EMPTY_AT = 6.0  # this low: it looks empty; between the two: unsure, he is asked
 SPREAD_WEIGHT = 0.5
@@ -408,23 +412,30 @@ def verdicts(state: State) -> dict[str, str]:
     return out
 
 
+def places_view(states: Mapping[str, str], extra: Sequence[dict[str, Any]] = ()
+                ) -> list[dict[str, Any]]:  # fmt: skip
+    """The console's place widgets (builder E's reading, R8 bp-posture's shape): one `checklist`
+    per place, {item: "c2", state: "ok" | "warn" | "wait"}; the places that need him first, then
+    `extra` while there is room in a view (`MAX_VIEW`)."""
+    order = {"warn": 0, "wait": 1, "ok": 2}
+    ranked = sorted(states.items(), key=lambda kv: order.get(kv[1], 1))
+    view = [{"kind": "checklist", "item": place, "state": state} for place, state in ranked]
+    return [*view, *extra][:MAX_VIEW]
+
+
 def _view(marks: Mapping[str, str]) -> list[dict[str, Any]]:
-    items = len(marks)
     seen = sum(m == SEEN for m in marks.values())
-    view: list[dict[str, Any]] = [
-        {"kind": "checklist", **marks},
-        {"kind": "big", "n": seen, "word": f"of {items} seen"},
-    ]
+    extra: list[dict[str, Any]] = [{"kind": "big", "n": seen, "word": f"of {len(marks)} seen"}]
     for place, mark in marks.items():
         n, in_box = int(place[1:]), place[0] == "c"
         if mark == EMPTY:
-            view.append(
+            extra.append(
                 {"kind": "line", "text": (LOOKS_EMPTY if in_box else SPOT_EMPTY).format(n=n)}
             )
         elif mark == UNSURE:
             ask = LOOK_AT_COMPARTMENT if in_box else LOOK_AT_SPOT
-            view.append({"kind": "line", "text": ask.format(n=n)})
-    return view[:8]  # jarvis.home.ports.MAX_VIEW
+            extra.append({"kind": "line", "text": ask.format(n=n)})
+    return places_view({place: STATE[mark] for place, mark in marks.items()}, extra)
 
 
 def _no_verdict(state: State) -> dict[str, Any]:
@@ -451,6 +462,8 @@ def make() -> Tiffin:
 
 __all__ = [
     "CHECKING",
+    "MAX_VIEW",
+    "STATE",
     "EMPTY",
     "EMPTY_AT",
     "FILLED_AT",
@@ -471,6 +484,7 @@ __all__ = [
     "lab_of",
     "majority",
     "make",
+    "places_view",
     "ref_of",
     "ring_ref",
     "ring_strips",

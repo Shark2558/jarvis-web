@@ -23,8 +23,9 @@ the spot numbers and, for a banana, apple, orange, broccoli or carrot, its COCO 
   spots look like their empty bowls (at least two, and more than the last one did) is taken out
   before a spot is scored; else the last one is kept. A bowl that just filled is never taken for
   the light.
-- **What it says and keeps:** a checklist of the spots by number (`s1`..`s8`: "seen" or
-  "waiting"; the console names them from his recipe and shows his own ticks, which always win),
+- **What it says and keeps:** one `checklist` widget per spot ({item: `s1`..`s8`, state: "ok"
+  seen or "wait"}, builder E's reading: it names them from his recipe and shows his own ticks,
+  which always win),
   "5 of 7 seen", and once every spot is seen, "Every prep bowl on your list has been seen.". The
   view changes only when a spot ticks, so it never spends the laptop's view budget on a clock.
   Tally at the session's end: {needed (his spots), seen (ticked by the camera), corrected (0
@@ -52,12 +53,12 @@ from jarvis.coach.home.tiffin import (
     fill_verdict,
     inside,
     lab_of,
+    places_view,
     ref_of,
 )
 
 ID = "prep"
 TASKS: tuple[str, ...] = ("objects", "measure")
-WAITING = "waiting"
 RUN = 3  # a spot seen filled on this many looks in a row ticks
 OBJECT_LOOKS, OBJECT_WINDOW = 2, 3  # a thing found on 2 of the last 3 looks ticks
 LIGHT_SPOTS = 2  # unticked spots needed to work out the light on a look
@@ -226,14 +227,13 @@ class Prep:
         if not state.set_up:
             return {"view": [{"kind": "paused", "why": NOT_SET_UP}], "tally": None}
         seen = state.seen
-        marks = {f"s{n}": SEEN if n in seen else WAITING for n in state.spots}
-        view: list[dict[str, Any]] = [
-            {"kind": "checklist", **marks},
-            {"kind": "big", "n": len(seen), "word": f"of {len(state.spots)} seen"},
+        states = {f"s{n}": "ok" if n in seen else "wait" for n in state.spots}
+        extra: list[dict[str, Any]] = [
+            {"kind": "big", "n": len(seen), "word": f"of {len(state.spots)} seen"}
         ]
         if state.done_at is not None:
-            view.append({"kind": "line", "text": ALL_SEEN})
-        return {"view": view, "tally": _tally(state)}
+            extra.append({"kind": "line", "text": ALL_SEEN})
+        return {"view": places_view(states, extra), "tally": _tally(state)}
 
 
 def _tally(state: State) -> dict[str, Any]:
@@ -269,7 +269,6 @@ __all__ = [
     "NOT_SET_UP",
     "RUN",
     "TASKS",
-    "WAITING",
     "WATCHING",
     "Prep",
     "State",

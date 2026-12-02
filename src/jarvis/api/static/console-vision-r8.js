@@ -274,7 +274,7 @@ export function ink(px, w, h, stretch = false) {
   for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) { n += 1; if ((px[y * w + x] | 0) <= t0) dark += 1; }
   const flip = dark > n / 2; // most of the middle is dark: bright segments on a dark display
   const v = flip ? px.map((p) => 255 - p) : px;
-  const bg = maxFilter(v, w, h, Math.max(5, Math.round(Math.min(w, h) * 0.35)) | 1);
+  const bg = maxFilter(v, w, h, Math.max(5, Math.round(Math.min(w, h) * (stretch ? 0.12 : 0.35))) | 1); // R10: a glare's narrower
   const norm = new Float32Array(w * h);
   for (let i = 0; i < norm.length; i += 1) norm[i] = Math.min(255, (255 * v[i]) / Math.max(bg[i], 1));
   if (stretch) { // R10: a glare's washed ink stretched to the darkest ink near it (where there is ink near it)

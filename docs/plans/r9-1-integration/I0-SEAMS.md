@@ -1,4 +1,4 @@
-Version v9.1.2 · 2 Dec 2026, 09:40 IST · Release R9.1 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v9.1.2 · 2 Dec 2026, 08:45 IST · Release R9.1 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R9.1 — the I0 seams (code against these)
 
@@ -153,4 +153,4 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v9.1.1 | 2 Dec 2026, 04:20 IST | R9.1 | First edition: seams S1–S17 with their files, contracts, owners and tests; the differences from the plan; who owns which file; what each builder must know; what is left for I1 and the Book | 🛠 Mark XXVIII |
-| v9.1.2 | 2 Dec 2026, 09:40 IST | R9.1 | I1: the builders' contract lines (F, G, H, E) and the join's own merged into one table | 🛠 Mark XXVIII |
+| v9.1.2 | 2 Dec 2026, 08:45 IST | R9.1 | I1: the builders' contract lines (F, G, H, E) and the join's own merged into one table | 🛠 Mark XXVIII |

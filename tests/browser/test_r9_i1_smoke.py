@@ -175,6 +175,12 @@ class Smoke:
         self.page.locator("#p-camera .r9-pick").wait_for()
 
 
+def _photo_coaches(page: Any) -> None:
+    """R9.1 I1: with a token key the Kitchen pane opens on the kitchen camera (builder E's two-way
+    choice, its routes now wired); R9's photo coaches are the other choice, one tap away."""
+    page.locator("#p-camera label.seg-opt", has_text="Photo coaches").click()
+
+
 def _meal(s: Smoke) -> None:
     s.start("Log a meal")
     s.choose("plate")
@@ -209,6 +215,7 @@ def _plate(s: Smoke) -> None:
     cam = s.page.locator("#p-camera")
     cam.get_by_role("tab", name="Results").click()
     cam.get_by_role("tab", name="Kitchen").click()  # the tab shown again: today's meals are read
+    _photo_coaches(s.page)
     s.wait("TODAY: 2 MEALS", "today's meals")
     s.start("Plate check")
     s.choose("plate")
@@ -354,6 +361,7 @@ def test_the_real_modules_run_through_the_pane(
             c.choose_day()
         c.open_panel("camera")
         c.page.locator("#p-camera").get_by_role("tab", name="Kitchen").click()
+        _photo_coaches(c.page)
         c.page.locator("#p-camera .r9-pick .hp-row").first.wait_for()
         s.shot("picker")
         _meal(s)

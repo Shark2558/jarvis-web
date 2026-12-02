@@ -100,7 +100,7 @@ The join's later changes touch no rule; `kitchen_camera` and `boil_over` (whose 
 
 ### 8a. Unit run 2 and the evals' second run
 
-- **Unit, run 2** (55 files: every `tests/test_r91_*.py`, R8's `b_spots`, `b_health`, `i1_wiring`, `review_limits`, `seams`, `b_camcheck`, `review_me_face`, `j_homevision`, R11's `d_*`, R9's `i1_join`, `seams`, `b_stock`, the not-medical scan, the assets test; 2 Dec 09:51–09:56 IST): **1,762 passed, 0 failed**.
+- **Unit, run 2** (45 files: every `tests/test_r91_*.py`, R8's `b_spots`, `b_health`, `i1_wiring`, `review_limits`, `seams`, `b_camcheck`, `review_me_face`, `j_homevision`, R11's `d_*`, R9's `i1_join`, `seams`, `b_stock`, the not-medical scan, the assets test; 2 Dec 09:51–09:56 IST): **1,762 passed, 0 failed**.
 - **The evals again on the final code** (09:57–10:05 IST): `kitchen_camera` all 9 pass, its 7 controls fail (CPU 2.8 ms a look); `boil_over` all 6 pass with the same numbers (recall 1.0 on 26 pots, min lead 4.4 s, 0 false alerts, 1,442 views with the extra-warning words, **no device reached in 20 kitchen modules, the join's `held.py` among them**), its 4 controls fail.
 - **Lint and types on the final code:** `ruff check` and `ruff format --check` on all 80 changed Python files; `mypy` (strict) on all 35 changed `src` files: clean.
 

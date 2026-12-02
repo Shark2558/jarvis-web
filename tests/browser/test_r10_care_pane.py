@@ -35,7 +35,10 @@ until = wo.until
 NOW = datetime.now(UTC)
 AMMA, ACHAN, ANU = "cp_0000000000a1", "cp_0000000000a2", "cp_0000000000a3"
 LOOKS = [{"look": w, "bands": [[60.0, 8.0, 12.0]] * 4} for w in ("off", "on")]
-SIGS = [{"part": p, "shares": [0.1] * 13, "lab": [60.0, 8.0, 12.0]} for p in ("cup", "mask", "tubing", "compressor")]
+SIGS = [
+    {"part": p, "shares": [0.1] * 13, "lab": [60.0, 8.0, 12.0]}
+    for p in ("cup", "mask", "tubing", "compressor")
+]
 
 
 def _person(pid: str, name: str, age: str = "adult", **kw: Any) -> dict[str, Any]:
@@ -48,7 +51,16 @@ def _person(pid: str, name: str, age: str = "adult", **kw: Any) -> dict[str, Any
 
 
 def _people() -> list[dict[str, Any]]:
-    return [_person(AMMA, "Amma", clinician={"bed_from": 30, "bed_to": 45}, references={"parts": SIGS, "mask": LOOKS}), _person(ACHAN, "Achan"), _person(ANU, "Anu", "baby_3_6m", days=60)]
+    return [
+        _person(
+            AMMA,
+            "Amma",
+            clinician={"bed_from": 30, "bed_to": 45},
+            references={"parts": SIGS, "mask": LOOKS},
+        ),
+        _person(ACHAN, "Achan"),
+        _person(ANU, "Anu", "baby_3_6m", days=60),
+    ]
 
 
 URGENT = "The NHS (High temperature (fever) in children, 2024) says a baby this age with this temperature needs urgent medical advice. Talk to your doctor now."
@@ -66,7 +78,11 @@ SOURCES = [
 
 
 def _at(days: float, hour: int = 20) -> str:
-    return (NOW - timedelta(days=days)).replace(hour=hour - 5, minute=40, second=0, microsecond=0).isoformat()
+    return (
+        (NOW - timedelta(days=days))
+        .replace(hour=hour - 5, minute=40, second=0, microsecond=0)
+        .isoformat()
+    )
 
 
 def _readings() -> list[dict[str, Any]]:
@@ -148,12 +164,18 @@ class Rig:
         self.reqs.append((req.method, req.url, body))
 
     def pictures(self) -> list[str]:
-        return [f"{m} {u}" for m, u, b in self.reqs if any(k in b for k in wo.IMAGE_MARKS) or len(b) > 64 * 1024]
+        return [
+            f"{m} {u}"
+            for m, u, b in self.reqs
+            if any(k in b for k in wo.IMAGE_MARKS) or len(b) > 64 * 1024
+        ]
 
     def writes(self, path: str = "") -> list[tuple[str, str, Any]]:
         return [w for w in self.sent if w[0] != "GET" and path in w[1]]
 
-    def _care(self, route: Any) -> None:  # every /v1/care route, answered from this rig's own lists (no page.evaluate here)
+    def _care(
+        self, route: Any
+    ) -> None:  # every /v1/care route, answered from this rig's own lists (no page.evaluate here)
         req = route.request
         path = "/" + req.url.split("//", 1)[-1].split("/", 1)[-1]
         body: Any = None
@@ -173,16 +195,43 @@ class Rig:
                    "mask_live": self.mask_live, "sources": SOURCES}  # fmt: skip
             route.fulfill(status=200, json=out)
         elif base == "/v1/care/readings" and req.method == "GET":
-            route.fulfill(status=200, json={"readings": [r for r in self.readings if r["who"] == who]})
+            route.fulfill(
+                status=200, json={"readings": [r for r in self.readings if r["who"] == who]}
+            )
         elif base == "/v1/care/readings":
-            route.fulfill(status=201, json={"kept": {"id": "cr_0000000000ff", "at": NOW.isoformat(), "use": body["use"], "who": body["who"], "tally": body["tally"]}})
+            route.fulfill(
+                status=201,
+                json={
+                    "kept": {
+                        "id": "cr_0000000000ff",
+                        "at": NOW.isoformat(),
+                        "use": body["use"],
+                        "who": body["who"],
+                        "tally": body["tally"],
+                    }
+                },
+            )
         elif base.startswith("/v1/care/readings/"):
             self.readings = [r for r in self.readings if r["id"] != base.rsplit("/", 1)[-1]]
             route.fulfill(status=200, json={"deleted": True})
         elif base == "/v1/care/people":
-            route.fulfill(status=201, json={"person": _person("cp_0000000000a9", body.get("name") or "Amma", body.get("age_group", "adult"))})
+            route.fulfill(
+                status=201,
+                json={
+                    "person": _person(
+                        "cp_0000000000a9",
+                        body.get("name") or "Amma",
+                        body.get("age_group", "adult"),
+                    )
+                },
+            )
         elif base.startswith("/v1/care/people/"):
-            route.fulfill(status=200, json={"deleted": True} if req.method == "DELETE" else {"person": self.people[0] if self.people else {}})
+            route.fulfill(
+                status=200,
+                json={"deleted": True}
+                if req.method == "DELETE"
+                else {"person": self.people[0] if self.people else {}},
+            )
         elif base == "/v1/care/settings":
             route.fulfill(status=200, json={"settings": body})
         elif base == "/v1/care/skin/open":
@@ -190,14 +239,33 @@ class Rig:
         elif base == "/v1/care/skin" and req.method == "GET":
             route.fulfill(status=200, json={"skin": [s for s in self.skin if s["who"] == who]})
         elif base == "/v1/care/skin":
-            route.fulfill(status=201, json={"kept": {"id": "sk_0000000000ff", "at": NOW.isoformat(), "who": body["who"], "tally": body["tally"]}})
+            route.fulfill(
+                status=201,
+                json={
+                    "kept": {
+                        "id": "sk_0000000000ff",
+                        "at": NOW.isoformat(),
+                        "who": body["who"],
+                        "tally": body["tally"],
+                    }
+                },
+            )
         else:
             route.fulfill(status=404, json={"error": "not_found", "detail": "Not here."})
 
     def routes(self) -> None:
         self.page.route("**/v1/care**", self._care)
-        self.page.route("**/v1/faces", lambda route: route.fulfill(status=200, json={"people": [{"id": "fp_0000000000f1", "name": "Amma", "state": "active"}]}))
-        self.page.route("**/static/console-coach-tilt.js", lambda route: route.fulfill(status=200, content_type="text/javascript", body=TILT))
+        self.page.route(
+            "**/v1/faces",
+            lambda route: route.fulfill(
+                status=200,
+                json={"people": [{"id": "fp_0000000000f1", "name": "Amma", "state": "active"}]},
+            ),
+        )
+        self.page.route(
+            "**/static/console-coach-tilt.js",
+            lambda route: route.fulfill(status=200, content_type="text/javascript", body=TILT),
+        )
 
     def care(self, day: bool = False, path: str = "/") -> None:
         if path == "/":
@@ -215,10 +283,16 @@ class Rig:
         self.page.locator("#p-camera .r10-care #r10-who").wait_for()
         self.page.evaluate(FAKES)
 
-    def text(self) -> str:  # the words as written (inner_text would give the CSS's upper case), hidden ones left out
-        return str(self.page.evaluate("""() => { const root = document.querySelector('#p-camera .r10-care'); if (!root) return '';
+    def text(
+        self,
+    ) -> (
+        str
+    ):  # the words as written (inner_text would give the CSS's upper case), hidden ones left out
+        return str(
+            self.page.evaluate("""() => { const root = document.querySelector('#p-camera .r10-care'); if (!root) return '';
           const out = []; const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) out.push(c.data); else if (c.nodeType === 1 && !c.hidden && getComputedStyle(c).display !== 'none') walk(c); } };
-          walk(root); return out.join(' ').replace(/\\s+/g, ' '); }"""))
+          walk(root); return out.join(' ').replace(/\\s+/g, ' '); }""")
+        )
 
     def live(self) -> bool:
         return bool(self.page.evaluate("window.JarvisCamera.live()"))
@@ -231,7 +305,11 @@ class Rig:
 
     def who(self, name: str) -> None:
         self.page.locator("#p-camera .r10-people label.seg-opt", has_text=name).first.click()
-        until(self.page, lambda: f"Checks for {name if name != 'Me' else 'you'}" in self.text() or name == "Me", "whose care")
+        until(
+            self.page,
+            lambda: f"Checks for {name if name != 'Me' else 'you'}" in self.text() or name == "Me",
+            "whose care",
+        )
 
     def snap(self) -> None:
         until(self.page, self.live, "the camera")
@@ -251,7 +329,13 @@ class Rig:
         self.c.close()
 
 
-def rig(browser: Any, url: str, token: str, viewport: dict[str, int] = PHONE, people: list[dict[str, Any]] | None = None) -> Rig:
+def rig(
+    browser: Any,
+    url: str,
+    token: str,
+    viewport: dict[str, int] = PHONE,
+    people: list[dict[str, Any]] | None = None,
+) -> Rig:
     c = Console(browser, url, token, viewport)
     c.page.add_init_script(wo.VOICE)
     install_mocks(c.page)
@@ -266,30 +350,58 @@ TABS_JS = """() => [...document.querySelectorAll('#p-camera .hp-tabs .hp-tab')].
 
 # ---- Camera -> Care: the tab, the home, the deep link ---------------------------------------------------------------------
 @pytest.mark.parametrize("vp", [PHONE, WIDE], ids=["phone", "wide"])
-def test_care_is_the_eighth_tab_four_and_four_and_its_home_starts_nothing(browser: Any, server_url: str, token: str, vp: dict[str, int]) -> None:
+def test_care_is_the_eighth_tab_four_and_four_and_its_home_starts_nothing(
+    browser: Any, server_url: str, token: str, vp: dict[str, int]
+) -> None:
     r = rig(browser, server_url, token, vp)
     try:
         r.care()
         tabs = r.page.evaluate(TABS_JS)
-        assert [t["t"] for t in tabs] == ["Look", "Results", "Cameras", "Wardrobe", "Desk", "Workout", "Kitchen", "Care"]
+        assert [t["t"] for t in tabs] == [
+            "Look",
+            "Results",
+            "Cameras",
+            "Wardrobe",
+            "Desk",
+            "Workout",
+            "Kitchen",
+            "Care",
+        ]
         tops = [t["top"] for t in tabs]
-        assert len(set(tops)) == 2 and tops.count(min(tops)) == 4 and tops.count(max(tops)) == 4 and all(t["wide"] for t in tabs)
+        assert (
+            len(set(tops)) == 2
+            and tops.count(min(tops)) == 4
+            and tops.count(max(tops)) == 4
+            and all(t["wide"] for t in tabs)
+        )
         text = r.text()
         for words in ("Pictures stay on this device. Only the numbers you confirm are kept.", "Not medical advice. Talk to your doctor about any care decision.",
                       "In an emergency, call 112 (India’s Emergency Response Support System).", "Thermometer reading", "Fall hazards at home",
                       "For someone at home who uses one.", "Sleep-study camera", "Bed incline", "Nebuliser", "Skin", "Readings", "Settings"):  # fmt: skip
             assert words in text, words
         assert r.page.locator("#p-camera button[data-check]").count() == 6
-        assert r.live() is False and r.writes() == [] and r.c.errors == [] and r.c.csp_violations() == []
+        assert (
+            r.live() is False
+            and r.writes() == []
+            and r.c.errors == []
+            and r.c.csp_violations() == []
+        )
     finally:
         r.close()
 
 
-def test_the_deep_link_opens_care_and_never_the_camera(browser: Any, server_url: str, token: str) -> None:
+def test_the_deep_link_opens_care_and_never_the_camera(
+    browser: Any, server_url: str, token: str
+) -> None:
     r = rig(browser, server_url, token)
     try:
         r.care(path="/?do=care")
-        assert r.page.locator("#p-camera").get_by_role("tab", name="Care").get_attribute("aria-selected") == "true"
+        assert (
+            r.page.locator("#p-camera")
+            .get_by_role("tab", name="Care")
+            .get_attribute("aria-selected")
+            == "true"
+        )
         r.page.wait_for_timeout(500)
         assert r.live() is False and r.writes() == [] and r.c.errors == []
     finally:
@@ -297,7 +409,9 @@ def test_the_deep_link_opens_care_and_never_the_camera(browser: Any, server_url:
 
 
 # ---- nothing kept before Confirm, never a picture ------------------------------------------------------------------------------
-def test_the_thermometer_keeps_nothing_before_confirm_and_no_picture_leaves(browser: Any, server_url: str, token: str) -> None:
+def test_the_thermometer_keeps_nothing_before_confirm_and_no_picture_leaves(
+    browser: Any, server_url: str, token: str
+) -> None:
     r = rig(browser, server_url, token)
     try:
         r.care()
@@ -307,20 +421,33 @@ def test_the_thermometer_keeps_nothing_before_confirm_and_no_picture_leaves(brow
         until(r.page, lambda: "37.8" in r.text() and "Is this right?" in r.text(), "the proposal")
         assert r.live() is False  # the camera stops with the photo taken
         still = r.page.evaluate("window.__stills")[0]
-        assert still["ids"] == ["digits", "quality"] and still["uses"] == ["thermo"] and still["setup"]["box"] == {"x": 0.25, "y": 0.3, "w": 0.52, "h": 0.42}
+        assert (
+            still["ids"] == ["digits", "quality"]
+            and still["uses"] == ["thermo"]
+            and still["setup"]["box"] == {"x": 0.25, "y": 0.3, "w": 0.52, "h": 0.42}
+        )
         r.page.wait_for_timeout(400)
         assert r.writes() == []  # nothing kept before Confirm
         r.button("Confirm").click()
         until(r.page, lambda: "Your reading is kept." in r.text(), "the kept card")
         [(method, path, body)] = r.writes()
-        assert method == "POST" and path == "/v1/care/readings" and body["confirmed"] is True and body["tally"]["temp_c10"] == 378
-        assert r.page.evaluate("[...document.querySelectorAll('#p-camera canvas')].every((c) => c.width === 0)")
+        assert (
+            method == "POST"
+            and path == "/v1/care/readings"
+            and body["confirmed"] is True
+            and body["tally"]["temp_c10"] == 378
+        )
+        assert r.page.evaluate(
+            "[...document.querySelectorAll('#p-camera canvas')].every((c) => c.width === 0)"
+        )
         assert r.pictures() == [] and r.c.errors == [] and r.c.csp_violations() == []
     finally:
         r.close()
 
 
-def test_the_survey_runs_the_blur_before_the_photo_shows(browser: Any, server_url: str, token: str) -> None:
+def test_the_survey_runs_the_blur_before_the_photo_shows(
+    browser: Any, server_url: str, token: str
+) -> None:
     r = rig(browser, server_url, token)
     try:
         r.care()
@@ -336,7 +463,9 @@ def test_the_survey_runs_the_blur_before_the_photo_shows(browser: Any, server_ur
         r.close()
 
 
-def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(browser: Any, server_url: str, token: str) -> None:
+def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(
+    browser: Any, server_url: str, token: str
+) -> None:
     r = rig(browser, server_url, token)
     try:
         r.care()
@@ -352,7 +481,10 @@ def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(brow
         until(r.page, lambda: "Open with your passkey" in r.text(), "the door again")
         r.button("Open with your passkey").click()
         until(r.page, lambda: "Only with your agreement." in r.text(), "opened again")
-        assert r.page.evaluate("window.__proves") == [["care_open", "me"], ["care_open", "me"]]  # a fresh passkey every time
+        assert r.page.evaluate("window.__proves") == [
+            ["care_open", "me"],
+            ["care_open", "me"],
+        ]  # a fresh passkey every time
         opens = [w for w in r.sent if w[1] == "/v1/care/skin/open"]
         assert len(opens) == 2 and all(w[2]["proof"]["challenge_id"] == "ch_1" for w in opens)
         assert r.pictures() == [] and r.c.errors == []
@@ -380,9 +512,14 @@ def _home(r: Rig, shot: Callable[[str], None]) -> None:
 
 def _add(r: Rig, shot: Callable[[str], None]) -> None:
     r.button("Add a person").click()
+    r.page.locator("#r10-link option[value='fp_0000000000f1']").wait_for(state="attached")
+    r.page.select_option(
+        "#r10-link", "fp_0000000000f1"
+    )  # linked to Amma in Faces: it fills in the name, never the yes
     r.page.locator("#r10-name").fill("Amma")
     r.page.locator("label[for='r10-yes-tick']").click()
     shot("adult")
+    r.page.select_option("#r10-link", "")
     r.page.locator("#r10-name").fill("Anu")
     r.page.locator("#p-camera .r10-ages label.seg-opt", has_text="Baby, 3 to 6 months").click()
     r.page.locator("label[for='r10-yes-tick']").click()
@@ -415,7 +552,11 @@ def _thermo(r: Rig, shot: Callable[[str], None]) -> None:
     r.button("Correct").click()
     shot("correct")
     r.button("Cancel").click()  # back to the proposal, its photo still in memory
-    for state, words in (("unread", "type the number"), ("letters", "letters, not a number"), ("implausible", "look like a body temperature")):
+    for state, words in (
+        ("unread", "type the number"),
+        ("letters", "letters, not a number"),
+        ("implausible", "look like a body temperature"),
+    ):
         r.set(f"C.thermo = '{state}'")
         r.button("Retake").click()
         r.snap()
@@ -501,6 +642,7 @@ def _sleep_incline(r: Rig, shot: Callable[[str], None]) -> None:
     r.button("Measure").click()
     until(r.page, lambda: "Below the 30" in r.text(), "below", 10)
     shot("incline-below")
+    r.button("Measure again").click()
     r.page.locator("#p-camera .r10-ways label.seg-opt", has_text="Side photo").click()
     r.snap()
     box = r.page.locator("#p-camera .r10-tapc").bounding_box()
@@ -552,12 +694,24 @@ def _nebuliser(r: Rig, shot: Callable[[str], None]) -> None:
     r.set("C.pose = 'jitter'")
     until(r.page, lambda: "Hold still for a second." in r.text(), "hold still")
     shot("mask-still")
-    for mask, words in (("covers", "covers the nose and mouth"), ("low", "sits low"), ("high", "sits high"), ("not_sure", "check the mask in a mirror")):
+    for mask, words in (
+        ("covers", "covers the nose and mouth"),
+        ("low", "sits low"),
+        ("high", "sits high"),
+        ("not_sure", "check the mask in a mirror"),
+    ):
         r.set(f"C.mask = '{mask}'; C.pose = 'in'")
         if mask != "covers":
             r.button("Check again").click()
         until(r.page, lambda w=words: w in r.text(), mask)
-        shot({"covers": "mask-covers", "low": "mask-low", "high": "mask-high", "not_sure": "mask-unsure"}[mask])
+        shot(
+            {
+                "covers": "mask-covers",
+                "low": "mask-low",
+                "high": "mask-high",
+                "not_sure": "mask-unsure",
+            }[mask]
+        )
     r.back()
     r.mask_live = False
     r.page.locator("#p-camera").get_by_role("tab", name="Look").click()
@@ -591,7 +745,7 @@ def _skin(r: Rig, shot: Callable[[str], None]) -> None:
     r.button("Take the photo").click()
     r.snap()
     box = r.page.locator("#p-camera .r10-tapc").bounding_box()
-    for fx, fy in ((0.82, 0.3), (0.4, 0.55), (0.52, 0.55)):
+    for fx, fy in ((0.82, 0.3), (0.38, 0.55), (0.54, 0.55)):
         r.page.mouse.click(box["x"] + box["width"] * fx, box["y"] + box["height"] * fy)
     r.page.locator("#r10-head").scroll_into_view_if_needed()
     shot("photo")
@@ -619,7 +773,9 @@ def _readings_settings(r: Rig, shot: Callable[[str], None]) -> None:
     r.page.locator("#p-camera button[data-view='readings']").click()
     until(r.page, lambda: "Bed incline" in r.text(), "the readings")
     shot("readings")
-    r.page.locator("#p-camera .r10-rd", has_text="Bed incline").get_by_role("button", name="Delete").click()
+    r.page.locator("#p-camera .r10-rd", has_text="Bed incline").get_by_role(
+        "button", name="Delete"
+    ).click()
     r.page.locator("#r10-checks").scroll_into_view_if_needed()
     shot("readings-delete")
     r.back()
@@ -645,7 +801,9 @@ SCREENS: dict[str, tuple[Callable[[Rig, Callable[[str], None]], None], tuple[str
 @pytest.mark.parametrize("surface", ["night", "day"])
 @pytest.mark.parametrize("vp", [PHONE, WIDE], ids=["phone", "wide"])
 @pytest.mark.parametrize("screen", [*SCREENS, "1-care-home-empty"])
-def test_every_state_passes_the_visual_gate(browser: Any, server_url: str, token: str, screen: str, vp: dict[str, int], surface: str) -> None:
+def test_every_state_passes_the_visual_gate(
+    browser: Any, server_url: str, token: str, screen: str, vp: dict[str, int], surface: str
+) -> None:
     size = "phone" if vp is PHONE else "wide"
     empty = screen.endswith("-empty")
     r = rig(browser, server_url, token, vp, people=[] if empty else None)
@@ -658,14 +816,24 @@ def test_every_state_passes_the_visual_gate(browser: Any, server_url: str, token
         r.page.wait_for_timeout(150)
         for sel in (PANE, "dialog.r10-dlg[open]") if state == "remove" else (PANE,):
             res = r.page.evaluate(DOM_CHECKS_JS, sel)
-            found = {k: v for k, v in _problems(res, r.page.evaluate(NAMELESS_JS, sel), r.page.evaluate(WRAP_JS, sel), size).items() if v}
+            found = {
+                k: v
+                for k, v in _problems(
+                    res, r.page.evaluate(NAMELESS_JS, sel), r.page.evaluate(WRAP_JS, sel), size
+                ).items()
+                if v
+            }
             if res.get("missing"):
                 found["missing"] = [sel]
             if found:
                 failed[f"{state} {sel}"] = found
         if shots:
             Path(shots).mkdir(parents=True, exist_ok=True)
-            r.page.screenshot(path=str(Path(shots) / f"{screen.replace('-empty', '')}-{size}-{state}-{surface}.png"))
+            r.page.screenshot(
+                path=str(
+                    Path(shots) / f"{screen.replace('-empty', '')}-{size}-{state}-{surface}.png"
+                )
+            )
         seen.append(state)
 
     try:

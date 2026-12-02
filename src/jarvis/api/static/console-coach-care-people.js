@@ -399,9 +399,9 @@ export function skin(host, P, K) {
     measure.disabled = true;
     const paint = () => {
       const W = cv.clientWidth || 1, H = cv.clientHeight || 1, [w, c, e] = st.taps, out = [];
-      if (w) { const b = mk('span', 'r10-box'); Object.assign(b.style, { left: (Math.max(0, w.x - 0.06) * 100) + '%', top: (Math.max(0, w.y - 0.06) * 100) + '%', width: '12%', height: '12%' }); b.append(mk('em', 'r10-tag', 'White paper')); out.push(b); }
+      if (w) { const b = mk('span', 'r10-box' + (w.x > 0.6 ? ' r10-end' : '')); Object.assign(b.style, { left: (Math.max(0, w.x - 0.06) * 100) + '%', top: (Math.max(0, w.y - 0.06) * 100) + '%', width: '12%', height: '12%' }); b.append(mk('em', 'r10-tag', 'White paper')); out.push(b); }
       if (c && e) { const r = Math.hypot((e.x - c.x) * W, (e.y - c.y) * H), ring = mk('span', 'r10-circle'); Object.assign(ring.style, { left: c.x * 100 + '%', top: c.y * 100 + '%', width: (2 * r / W * 100) + '%', height: (2 * r / H * 100) + '%' }); out.push(ring); }
-      [c, e].forEach((t, i) => { if (!t) return; const s = mk('span', 'r10-spot' + (i === 1 || !e ? ' now' : '')); Object.assign(s.style, { left: t.x * 100 + '%', top: t.y * 100 + '%' }); s.append(mk('i', 'r10-badge', String(i + 1))); out.push(s); });
+      [c, e].forEach((t, i) => { if (!t) return; const s = mk('span', 'r10-spot' + (i === 1 || !e ? ' now' : '') + (i === 0 ? ' r10-lead' : '')); /* the centre's number on its left, the edge's on its right */ Object.assign(s.style, { left: t.x * 100 + '%', top: t.y * 100 + '%' }); s.append(mk('i', 'r10-badge', String(i + 1))); out.push(s); });
       marks.replaceChildren(...out);
       say.textContent = SKIN_TAPS[st.taps.length] || 'Measure when the taps are right, or Retake.';
       list.replaceChildren(K.checks([[w ? 'ok' : '', w ? '\u2713' : '\u00b7', 'The white paper', w ? 'Tapped' : '', w ? 'Done' : 'Next'], [c ? 'ok' : '', c ? '\u2713' : '\u00b7', 'The stoma\u2019s centre', 'Tap 1', c ? 'Done' : 'Next'], [e ? 'ok' : '', e ? '\u2713' : '\u00b7', 'Its edge', 'Tap 2: the radius', e ? 'Done' : 'Next']]));
@@ -474,7 +474,7 @@ export function skin(host, P, K) {
     if (gen !== st.gen || !st.alive) return;
     rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const who2 = { person: K.cap(name), nurse: 'Stoma nurse', owner: 'You' };
-    s.append(fine(rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') + '. Colour change ' + (rows[rows.length - 1].tally.change_d10 / 10).toFixed(1) + ' on ' + K.day(rows[rows.length - 1].at) + ', ' + (rows[0].tally.change_d10 / 10).toFixed(1) + ' on ' + K.day(rows[0].at) + '. Each with its reviewer\u2019s answer.' : 'No results in the last 30 days.'));
+    s.append(fine(rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') + '. Colour change ' + (rows[rows.length - 1].tally.change_d10 / 10).toFixed(1) + ' on ' + K.short(rows[rows.length - 1].at) + ', ' + (rows[0].tally.change_d10 / 10).toFixed(1) + (K.short(rows[0].at) === 'today' ? ' today' : ' on ' + K.short(rows[0].at)) + '. Each with its reviewer\u2019s answer.' : 'No results in the last 30 days.'));
     rows.forEach((r) => {
       const t = r.tally, row = mk('div', 'hp-row r8-sess r10-hist'), mini = mk('span', 'r10-mini'), txt = mk('div', 'hp-txt');
       mini.append(ring(K, t.reach_d10.map((x) => x / 10), true));

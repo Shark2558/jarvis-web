@@ -47,7 +47,7 @@ export function mount(host, P, K) {
 function wipe(el) { if (el && el.querySelectorAll) el.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; }); }
 function frame(host, K, o) {
   const h = K.head(o.title), body = K.mk('div', 'r10-body'), top = [h.el, K.promise()];
-  if (o.inspect) { const p = K.bold('bnote r10-inspect', K.L.inspect[0], K.L.inspect[1].trim()); p.prepend(K.icon('warn', 1.8)); top.push(p); }
+  if (o.inspect) { const p = K.mk('p', 'bnote r10-inspect'); p.append(K.icon('warn', 1.8), K.bold('', K.L.inspect[0], K.L.inspect[1].trim(), 'span')); top.push(p); }
   if (o.who) top.push(K.whoLine(K.who));
   if (o.first) top.push(K.bold('bnote r10-first', o.first[0], o.first[1]));
   host.replaceChildren(...top, body);
@@ -177,8 +177,8 @@ function thermo(host, K, st) {
   take();
 }
 function paintTrend(K, box, rows, u, who) {
-  const { mk } = K, vals = rows.map((r) => r.c10), lo = Math.min(...vals), hi = Math.max(...vals), last = rows[rows.length - 1], end = K.today(last.at).startsWith('today') ? 'today' : K.day(last.at);
-  const words = 'From ' + K.shownTemp(lo, u) + ' to ' + K.shownTemp(hi, u) + ' \u00b0' + u + ' between ' + K.day(rows[0].at) + ' and ' + end + (last.c10 === hi && lo !== hi ? '; ' + (end === 'today' ? 'today\u2019s' : 'the latest') + ' is the highest.' : '.');
+  const { mk } = K, vals = rows.map((r) => r.c10), lo = Math.min(...vals), hi = Math.max(...vals), last = rows[rows.length - 1], end = K.today(last.at).startsWith('today') ? 'today' : K.short(last.at);
+  const words = 'From ' + K.shownTemp(lo, u) + ' to ' + K.shownTemp(hi, u) + ' \u00b0' + u + ' between ' + K.short(rows[0].at) + ' and ' + end + (last.c10 === hi && lo !== hi ? '; ' + (end === 'today' ? 'today\u2019s' : 'the latest') + ' is the highest.' : '.');
   const table = mk('table', 'r8-bp-table'), thead = mk('thead', ''), tr = mk('tr', ''), tbody = mk('tbody', ''), det = mk('details', 'r8-bp-every');
   ['Date', '\u00b0' + u, 'How'].forEach((t) => { const th = mk('th', '', t); th.scope = 'col'; tr.append(th); });
   thead.append(tr);
@@ -329,7 +329,8 @@ function survey(host, K, st) {
     c.id = 'r10-fk';
     const rows = S.finds.flat().map((x) => { const a = S.answers[x.key]; return [a === 'not' ? 'ok' : a === 'yes' ? 'warn' : '', a === 'not' ? '\u2713' : a === 'yes' ? '\u25c6' : '\u00b7', x.text, x.why, a === 'yes' ? 'Yes, a hazard' : a === 'not' ? 'Not a hazard' : 'Not answered']; });
     if (tally.seen.dim) rows.push(['', '\u00b7', 'The photo looked dim', S.dim === 'lighter' ? 'Lighter at night, you said' : S.dim === 'dark' ? 'This dark at night, you said' : '', S.dim === 'dark' ? 'This dark' : S.dim ? 'Not this dark' : 'Not answered']);
-    const ticked = qs.filter((q) => S.ticks.has(q.id)).map((q) => ['warn', '\u25c6', q.question.slice(0, 200), q.tip ? 'CDC tip: ' + String(q.tip).slice(0, 300) : '', 'Ticked']);
+    const tipOf = (q) => { if (!q.tip) return ''; const t = mk('span', ''); t.append(mk('span', 'r10-tip', 'CDC tip'), document.createTextNode(' ' + String(q.tip).slice(0, 300))); return t; };
+    const ticked = qs.filter((q) => S.ticks.has(q.id)).map((q) => ['warn', '\u25c6', q.question.slice(0, 200), tipOf(q), 'Ticked']);
     const more = K.button('Another room', 'primary', () => { Object.assign(S, { n: 0, seen: [], finds: [], answers: {}, dim: '', ticks: new Set() }); st.t0 = K.unix(); roomScreen(); });
     c.append(mk('p', 'r8-lead', K.possessive(who) + ' ' + roomWord().toLowerCase() + ' survey is kept.'), fine('The photos are gone. Kept: the room, your answers and your ticks.'),
       K.tiles([[said.filter((a) => a === 'yes').length, 'hazards you confirmed'], [tally.said_not, 'not a hazard'], [tally.ticks.length, 'you ticked']]),
@@ -357,16 +358,16 @@ function sleep(host, K, st) {
   const clear = () => { Object.values(S.photos).forEach((x) => { K.drop(x.orig); K.drop(x.shown); }); S.photos = {}; wipe(body); };
   st.on(() => { if (S.cur) S.cur.stop(); clear(); });
   const which = () => S.need[S.at];
-  function thumbs(words) {
+  function thumbs(words, but) { // the photos taken (their blurred copies), each its caption and word
     const box = mk('div', 'r10-thumbs');
-    SLEEP.forEach(([id, cap]) => { const x = S.photos[id]; if (!x) return; const fg = mk('figure', 'r9-pic r10-thumb'); fg.append(x.shown ? K.thumb(x.shown, 'r10-tcv') : mk('span', 'r10-tcv'), mk('figcaption', '', cap)); if (words && words[id]) fg.append(mk('em', 'r10-tw', words[id])); box.append(fg); });
+    SLEEP.forEach(([id, cap]) => { const x = S.photos[id]; if (!x || id === but) return; const fg = mk('figure', 'r9-pic r10-thumb'); fg.append(x.shown ? K.thumb(x.shown, 'r10-tcv') : mk('span', 'r10-tcv'), mk('figcaption', '', cap + (but ? ' \u00b7 ' + x.time : ''))); if (but || (words && words[id])) fg.append(mk('em', 'r10-tw', but ? '\u2713 Taken' : words[id])); box.append(fg); });
     return box;
   }
   function take() {
     const id = which(), row = SLEEP.find((r) => r[0] === id), n = SLEEP.indexOf(row) + 1;
     if (S.cur) S.cur.stop();
     S.cur = K.shoot({ hint: row[4], head: f.h, onPhoto: got });
-    const done = SLEEP.filter(([x]) => S.photos[x] && x !== id).length ? [thumbs()] : [];
+    const done = SLEEP.filter(([x]) => S.photos[x] && x !== id).length ? [thumbs(null, id)] : [];
     body.replaceChildren(K.sub('Photo ' + n + ' of 3 \u00b7 ' + row[1]), S.cur.el, fine(row[5]), ...done,
       K.steps(SLEEP.map(([x, , t, s]) => [t, S.photos[x] && x !== id ? 'Taken ' + S.photos[x].time : s, x === id ? 'now' : S.photos[x] ? 'done' : ''])), fine(L.blurred));
   }
@@ -445,12 +446,12 @@ function meter(K, label, now, max, word) { // a 0..max bar with its words (conso
   bar.append(fill); box.append(head, bar);
   return box;
 }
-function keptCard(K, body, lead, rows, more) {
-  const c = K.card('Kept', K.chip('ok', 'Saved')), done = K.button('Back', '', () => K.back());
+function keptCard(K, body, lead, rows, more, again) {
+  const c = K.card('Kept', K.chip('ok', 'Saved')), done = K.button('Back', '', () => K.back()), next = again ? K.button('Another check', 'primary', again) : null;
   c.id = 'r10-kept';
-  c.append(K.mk('p', 'r8-lead', lead), K.checks(rows), ...(more || []), K.acts(done), K.fine('Kept as numbers and your ticks only. Never a picture.'));
+  c.append(K.mk('p', 'r8-lead', lead), K.checks(rows), ...(more || []), K.acts(next, done), K.fine('Kept as numbers and your ticks only. Never a picture.'));
   body.replaceChildren(c);
-  done.focus();
+  (next || done).focus();
 }
 
 // ==== row 273: the bed incline ===========================================================================================
@@ -481,25 +482,11 @@ function incline(host, K, st) {
       }, 100);
     });
   }
-  function guide(onBack, deg) { // the bed side on, in the console's tokens, the phone where it goes
-    const r = (deg || 0) * Math.PI / 180, hx = 150, hy = 120, svg = K.sv('svg', { class: 'r10-guide', viewBox: '0 0 320 160', role: 'img', 'aria-label': onBack ? 'The phone laid flat along the raised backrest' : 'The phone laid flat on the mattress' });
-    const g = K.sv('g', { transform: 'rotate(' + deg + ' ' + hx + ' ' + hy + ')' });
-    g.append(K.sv('rect', { class: 'g-bed', x: hx - 120, y: hy - 10, width: 120, height: 16, rx: 3 }));
-    if (onBack) g.append(K.sv('rect', { class: 'g-phone', x: hx - 98, y: hy - 22, width: 64, height: 12, rx: 3 }));
-    svg.append(K.sv('line', { class: 'g-floor', x1: 10, y1: 150, x2: 310, y2: 150 }), K.sv('rect', { class: 'g-bed', x: hx, y: hy - 10, width: 150, height: 16, rx: 3 }), g,
-      K.sv('line', { class: 'g-leg', x1: hx - 110, y1: hy + 6, x2: hx + 140, y2: hy + 6 }), K.sv('line', { class: 'g-leg', x1: hx - 100, y1: hy + 6, x2: hx - 100, y2: 150 }), K.sv('line', { class: 'g-leg', x1: hx + 130, y1: hy + 6, x2: hx + 130, y2: 150 }));
-    if (onBack) svg.append(K.sv('path', { class: 'g-arc', d: 'M' + (hx - 44) + ' ' + hy + 'A44 44 0 0 1 ' + (hx - 44 * Math.cos(r)).toFixed(1) + ' ' + (hy - 44 * Math.sin(r)).toFixed(1) }));
-    else svg.append(K.sv('rect', { class: 'g-phone', x: hx + 50, y: hy - 22, width: 64, height: 12, rx: 3 }));
-    svg.append(K.sv('circle', { class: 'g-hinge', cx: hx, cy: hy, r: 4 }));
-    const fg = mk('figure', 'r10-guidebox');
-    fg.append(svg, mk('figcaption', '', onBack ? 'Step 2 \u00b7 the phone along the backrest' : 'Step 1 \u00b7 the phone flat on the mattress'));
-    return fg;
-  }
   function sensorWay(msg) {
     const zeroed = S.zero !== null, live = mk('div', ''), btn = K.button(zeroed ? 'Measure' : 'Zero', 'primary', () => go(btn)), ctl = mk('div', 'r9-ctl r10-one');
     ctl.append(btn);
     const said = mk('p', 'snote', msg || ''); said.setAttribute('role', 'status');
-    body.replaceChildren(ways(), ...clinLine(), guide(zeroed, zeroed ? 32 : 0), live,
+    body.replaceChildren(ways(), ...clinLine(), K.bedGuide(zeroed, zeroed ? 32 : 0), live,
       K.steps([['Zero', zeroed ? 'Zeroed: the mattress tilts ' + (S.zero / 10).toFixed(1) + '\u00b0, taken out' : 'Lay the phone flat on the mattress (or the floor), tap Zero, hold still for 2 s', zeroed ? 'done' : 'now'],
         ['Measure', 'Lay it flat along the backrest, tap Measure, hold still for 2 s', zeroed ? 'now' : '']]), ctl, said,
       fine('The tilt sensor is read only after your tap, for 2 s, and never kept: only the angle is.'));
@@ -516,18 +503,6 @@ function incline(host, K, st) {
       result({ angle_d10: Math.max(0, Math.min(900, Math.round(d10))), way: 'sensor', zeroed: true, inside: insideOf(d10) }, (S.zero / 10).toFixed(1));
     }
   }
-  function gauge(deg) { // the angle against his clinician's range: a bullet chart 0-80 deg, its key in words
-    const W = 360, H = 62, Lx = 14, R = 14, x = (d) => Lx + (W - Lx - R) * Math.min(80, d) / 80, y0 = 16, y1 = 36;
-    const svg = K.sv('svg', { class: 'r8-bp-chart r10-gauge', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'The backrest at about ' + deg + ' degrees' + (clin ? ', against the ' + clin.from + ' to ' + clin.to + ' degrees your clinician set' : ', no clinician range set') });
-    svg.append(K.sv('rect', { class: 'r10-track', x: Lx, y: y0 + 7, width: W - Lx - R, height: 6, rx: 3 }));
-    if (clin) svg.append(K.sv('rect', { class: 'r10-band', x: x(clin.from), y: y0, width: x(clin.to) - x(clin.from), height: y1 - y0, rx: 3 }));
-    [0, 10, 20, 30, 40, 50, 60, 70, 80].forEach((d) => { svg.append(K.sv('line', { class: 'r8-bp-grid', x1: x(d), x2: x(d), y1: y1 + 2, y2: y1 + (d % 20 ? 6 : 9) })); if (!(d % 20)) svg.append(K.sv('text', { x: x(d), y: H - 4, 'text-anchor': 'middle' }, d + '\u00b0')); });
-    svg.append(K.sv('line', { class: 'r10-mark', x1: x(deg), x2: x(deg), y1: y0 - 4, y2: y1 + 4 }), K.sv('path', { class: 'r10-markhead', d: 'M' + (x(deg) - 6) + ' ' + (y0 - 12) + 'h12l-6 8z' }));
-    const key = mk('ul', 'r8-bp-key r10-gkey');
-    if (clin) { const li = mk('li', ''), sw = mk('i', 'r10-sw band'); sw.setAttribute('aria-hidden', 'true'); li.append(sw, document.createTextNode('Your clinician: ' + clin.from + '\u2013' + clin.to + '\u00b0')); key.append(li); }
-    const li = mk('li', ''), sw = mk('i', 'r10-sw mark'); sw.setAttribute('aria-hidden', 'true'); li.append(sw, document.createTextNode('Backrest: ' + deg + '\u00b0')); key.append(li);
-    return [svg, key];
-  }
   function result(t, zeroWords) {
     const deg = Math.round(t.angle_d10 / 10), inside = t.inside, warn = inside === 'below' || inside === 'above';
     const chipOf = { yes: ['ok', 'Inside'], below: ['amber', 'Below'], above: ['amber', 'Above'], none: ['', 'Not set'] }[inside];
@@ -542,7 +517,7 @@ function incline(host, K, st) {
       try { await K.keep('bed-incline', who, tally); if (st.alive) keptCard(K, body, 'Bed incline kept for ' + K.nameOf(who) + ': about ' + deg + '\u00b0.', [[inside === 'yes' ? 'ok' : warn ? 'warn' : '', inside === 'yes' ? '\u2713' : '\u00b7', 'Backrest', t.way === 'photo' ? 'Side photo' : 'Phone on the bed', chipOf[1]]]); } catch (e) { ok.disabled = false; c.append(fine(K.said(e))); }
     });
     ok.setAttribute('aria-label', 'Confirm: about ' + deg + ' degrees');
-    c.append(K.big(deg + '\u00b0', 'backrest'), mk('p', 'r8-lead', 'Backrest: about ' + deg + '\u00b0.'), ...gauge(deg), v);
+    c.append(K.big(deg + '\u00b0', 'backrest'), mk('p', 'r8-lead', 'Backrest: about ' + deg + '\u00b0.'), ...K.gauge(deg, clin), v);
     const keepWord = inside === 'none' ? 'the angle and the way' : 'the angle, the way and \u201c' + chipOf[1].toLowerCase() + '\u201d';
     if (t.way === 'sensor') {
       c.append(K.tiles([[zeroWords + '\u00b0', 'Zero taken out'], ['Phone', 'On the bed'], ['2 s', 'Held still']]), K.acts(ok, K.button('Measure again', '', () => { S.zero = null; sensorWay(); })));
@@ -587,7 +562,10 @@ function incline(host, K, st) {
     function paint() {
       const NS = K.sv('svg', { class: 'r10-lines', viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
       [[0, 1], [2, 3]].forEach(([a, b]) => { if (S.taps[b]) NS.append(K.sv('line', { x1: S.taps[a].x * 100, y1: S.taps[a].y * 100, x2: S.taps[b].x * 100, y2: S.taps[b].y * 100 })); });
-      marks.replaceChildren(NS, ...S.taps.map((t, i) => { const s = mk('span', 'r10-spot' + (i === S.taps.length - 1 ? ' now' : '')); s.style.left = (t.x * 100) + '%'; s.style.top = (t.y * 100) + '%'; s.append(mk('i', 'r10-badge', String(i + 1))); return s; }));
+      const tags = [[0, 'Backrest \u00b7 1 and 2', -14], [2, 'Bed \u00b7 3 and 4', 8]].filter(([i]) => S.taps[i]).map(([i, w, dy]) => { // above the backrest, below the bed
+        const pair = S.taps.slice(i, i + 2), e = mk('em', 'r10-tag r10-free', w);
+        e.style.left = Math.min(55, Math.min(...pair.map((t) => t.x)) * 100) + '%'; e.style.top = Math.max(2, Math.min(90, (dy < 0 ? Math.min(...pair.map((t) => t.y)) : Math.max(...pair.map((t) => t.y))) * 100 + dy)) + '%'; return e; });
+      marks.replaceChildren(NS, ...S.taps.map((t, i) => { const s = mk('span', 'r10-spot' + (i === S.taps.length - 1 ? ' now' : '')); s.style.left = (t.x * 100) + '%'; s.style.top = (t.y * 100) + '%'; s.append(mk('i', 'r10-badge', String(i + 1))); return s; }), ...tags);
       say.textContent = S.taps.length < 4 ? ['Tap the backrest: its lower end.', 'Tap the backrest again, higher up.', 'Tap the bed\u2019s flat part.', 'Tap the bed\u2019s flat part again.'][S.taps.length] : K.WORDS.looking;
     }
     async function measure() {
@@ -595,6 +573,7 @@ function incline(host, K, st) {
       try { res = await K.look('bed-incline', S.photo, { taps: S.taps.slice(), roll_d10: S.roll === null ? 0 : S.roll, aspect: S.photo.width / Math.max(1, S.photo.height), from_d10: clin ? clin.from * 10 : null, to_d10: clin ? clin.to * 10 : null }); } catch (e) { res = { view: [], tally: null, error: e }; }
       if (!st.alive) return;
       const t = res.tally;
+      say.remove();
       if (!t || !Number.isInteger(t.angle_d10)) { body.append(K.card('Can\u2019t read this one', K.chip('amber', 'Can\u2019t read'), 'r8-warn', 'status'), fine(K.texts(res.view, ['tip', 'line'])[0] || (res.error ? K.said(res.error) : K.WORDS.failed)), K.acts(K.button('Retake', 'primary', () => photoWay()))); return; }
       result({ angle_d10: t.angle_d10, way: 'photo', zeroed: false, inside: insideOf(t.angle_d10) });
     }
@@ -690,16 +669,19 @@ function nebuliser(host, K, st) {
     const fs = mk('fieldset', 'r9-fs'); fs.append(mk('legend', 'hp-h', 'Tick what you see, in a mirror or on ' + (who === 'me' ? 'yourself' : K.nameOf(who))), list);
     body.replaceChildren(stepH(3, 'The mask'), fb, fs, K.acts(K.button('Done', 'primary', () => keepIt('checklist', 'checklist')), K.button('Back to the joins', '', joins)), fine('Kept as your ticks. The camera stays off for this step.'));
   }
-  function view(state) { // the live picture with the oval, its four bands and the face points pose gives (no face drawn)
+  const MASK_TOP = Object.freeze({ covers: 0.42, low: 0.56, high: 0.29, not_sure: 0.43 }); // where the drawn mask sits, of the picture's height
+  function view(state, pts) { // the live picture with the oval, its four bands and the face points pose gives (no face drawn)
     const stage = K.stageEl({}), svg = K.sv('svg', { class: 'r10-ovl', viewBox: '0 0 640 400', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
     stage.classList.add('r10-maskview');
     svg.append(K.sv('ellipse', { class: 'm-oval' + (state === 'fit' ? '' : ' fit'), cx: OVAL.cx * 640, cy: OVAL.cy * 400, rx: OVAL.rx * 640, ry: OVAL.ry * 400 }));
     BANDS.slice(1).forEach(([, top]) => { const y = (OVAL.cy - OVAL.ry + top * 2 * OVAL.ry) * 400; svg.append(K.sv('line', { class: 'm-band', x1: 222, x2: 418, y1: y, y2: y })); });
-    const pts = K.sv('g', {}), tags = mk('div', 'r10-marks');
-    svg.append(pts);
+    const g = K.sv('g', {}), tags = mk('div', 'r10-marks'), top = MASK_TOP[state];
+    if (top !== undefined) svg.append(K.sv('path', { class: 'm-mask' + (state === 'not_sure' ? ' faint' : ''), d: 'M272 ' + Math.round(top * 400) + 'c18-14 78-14 96 0l18 62c4 24-24 36-66 36s-70-12-66-36z' }));
+    (pts || []).forEach(([x, y]) => g.append(K.sv('circle', { class: 'm-pt', cx: x * 640, cy: y * 400, r: 7 })));
+    svg.append(g);
     BANDS.forEach(([t, top, bot]) => { const e = mk('em', 'r10-tag r10-free band', t); e.style.left = '1.6%'; e.style.top = ((OVAL.cy - OVAL.ry + (top + bot) * OVAL.ry) * 100).toFixed(1) + '%'; tags.append(e); });
     stage.append(svg, tags);
-    return { stage, pts };
+    return { stage, pts: g };
   }
   function live(taking) { // pose at 5 a second until the face fits the oval and stays still 1 s; then one frame, four bands
     clear();
@@ -708,7 +690,7 @@ function nebuliser(host, K, st) {
     const say = (kind, word, line) => status.replaceChildren(K.chip(kind, word), mk('p', 'r9-say r10-say', line));
     const name = who === 'me' ? 'your' : K.nameOf(who) + '\u2019s';
     if (S.cur) S.cur.stop();
-    S.cur = K.shoot({ hint: taking ? 'Look ' + (taking === 'off' ? '1 of 2: the mask off' : '2 of 2: the mask on, sitting right') + '. Taken once, kept as numbers.' : 'Fit ' + name + ' face inside the oval.', head: f.h, onPhoto: (ph) => K.drop(ph), takeWords: 'Start the camera', stage: v.stage });
+    S.cur = K.shoot({ hint: taking ? 'Look ' + (taking === 'off' ? '1 of 2: the mask off' : '2 of 2: the mask on, sitting right') + '. Taken once, kept as numbers.' : '', head: f.h, onPhoto: (ph) => K.drop(ph), takeWords: 'Start the camera', stage: v.stage });
     const fit = 'Fit ' + name + ' face inside the oval: the eyes in its upper part, the nose and mouth in the middle.';
     say('', 'Face not in the oval', fit);
     body.replaceChildren(stepH(3, 'The mask'), S.cur.el, status, meterBox, fine('The camera looks 5 times a second, on this phone only.'));
@@ -717,9 +699,10 @@ function nebuliser(host, K, st) {
       const k = K.camera(), V = K.vision();
       if (!st.alive) { clearInterval(watch); return; }
       if (!k || !k.live() || !V || S.stream) return;
-      S.cur.el.querySelector('.r9-ctl').hidden = true;
+      S.cur.el.querySelector('.r9-ctl').hidden = true; S.cur.status.hidden = true;
       S.stream = V.stream('pose', { frame: () => (k.live() ? k.frame() : null), rate: 5, onError: () => { S.stream = null; } }, async (r) => {
         const pts = r && r.ok && Array.isArray(r.data && r.data.points) ? r.data.points : [];
+        S.pts = [0, 2, 5, 9, 10].filter((i) => pts[i]).map((i) => [pts[i].x, pts[i].y]); // on screen only, for the result's drawing
         v.pts.replaceChildren(...[0, 2, 5, 9, 10].filter((i) => pts[i]).map((i) => K.sv('circle', { class: 'm-pt', cx: pts[i].x * 640, cy: pts[i].y * 400, r: 7 })));
         const inBand = (pt, a, b) => pt && pt.visibility >= 0.5 && ((pt.x - OVAL.cx) / OVAL.rx) ** 2 + ((pt.y - OVAL.cy) / OVAL.ry) ** 2 <= 1 && pt.y >= OVAL.cy - OVAL.ry + a * 2 * OVAL.ry && pt.y <= OVAL.cy - OVAL.ry + b * 2 * OVAL.ry;
         const ok = inBand(pts[2], 0.15, 0.45) && inBand(pts[5], 0.15, 0.45) && inBand(pts[0], 0.35, 0.75) && inBand(pts[9], 0.4, 0.8) && inBand(pts[10], 0.4, 0.8);
@@ -769,7 +752,7 @@ function nebuliser(host, K, st) {
     const ok = K.button('Confirm', 'primary', () => keepIt(m, 'live'));
     ok.setAttribute('aria-label', 'Confirm: ' + cw);
     c.append(v, K.checks(rows), K.acts(ok, K.button('Check again', '', () => live(null))), fine('Compared with ' + (who === 'me' ? 'your' : K.nameOf(who) + '\u2019s') + ' own \u201cmask on, right\u201d and \u201cmask off\u201d looks, taken once.'));
-    body.replaceChildren(stepH(3, 'The mask'), view(m).stage, c);
+    body.replaceChildren(stepH(3, 'The mask'), view(m, S.pts).stage, c);
   }
   async function keepIt(maskWord, mode) {
     const seen = NEB.filter((x) => S.seen[x]).length, ticked = Math.min(4 - seen, NEB.filter((x) => S.ticked[x] && !S.seen[x]).length), joined = S.joins.filter(Boolean).length;
@@ -781,7 +764,7 @@ function nebuliser(host, K, st) {
     const [cs, cw] = MASK[maskWord] || ['', 'Checklist'], at = new Date().toTimeString().slice(0, 5);
     keptCard(K, body, 'Session check kept for ' + (who === 'me' ? 'you' : K.nameOf(who)) + ', ' + at + '.', [['ok', '\u2713', 'Parts', seen + ' seen; ' + ticked + ' you ticked', seen + ' + ' + ticked],
       ['ok', '\u2713', 'Joins', joined === 3 ? 'All three ticked' : joined + ' ticked', joined + ' of 3'], [cs === 'ok' || mode === 'checklist' ? 'ok' : 'warn', '\u2713', 'The mask', mode === 'live' ? 'Checked live' : 'Your ticks', cw]],
-    [K.tiles([[seen, 'Parts seen'], [ticked, 'You ticked'], [joined + ' of 3', 'Joins']])]);
+    [K.tiles([[seen, 'Parts seen'], [ticked, 'You ticked'], [joined + ' of 3', 'Joins']])], () => { Object.assign(S, { seen: {}, ticked: {}, joins: [false, false, false] }); st.t0 = K.unix(); part1(); });
   }
   if (canSet && !setUp) setup(); else part1();
 }

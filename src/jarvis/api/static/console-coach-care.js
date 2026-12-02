@@ -235,7 +235,7 @@ function checks(rows) {
   rows.forEach(([kind, mark, name, small, word]) => {
     const li = mk('li', kind || ''), m = mk('span', 'r8-mark', mark), t = mk('span', '', name);
     m.setAttribute('aria-hidden', 'true');
-    if (small) t.append(mk('small', '', small));
+    if (small) { const sm = mk('small', ''); sm.append(small); t.append(sm); }
     li.append(m, t, mk('em', '', word));
     ul.append(li);
   });
@@ -291,6 +291,7 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 const DAYTIME = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
 const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
 function day(iso) { const d = new Date(iso); return isNaN(d) ? '' : DAY.format(d); }
+function short(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toDateString() === new Date().toDateString() ? 'today' : DAY.format(d).replace(/ \d{4}$/, ''); }
 function dayTime(iso) { const d = new Date(iso); return isNaN(d) ? '' : DAYTIME.format(d); }
 function today(iso) { const d = new Date(iso), n = new Date(); return isNaN(d) ? '' : d.toDateString() === n.toDateString() ? 'today ' + TIME.format(d) : dayTime(iso); }
 /** M2's "whose check" line: For Amma \u00b7 Family \u00b7 Adult. */
@@ -517,7 +518,7 @@ function shoot(o) {
     try { const p = await pickPhoto(); if (p && on) { stopCam(); o.onPhoto(p); } } catch (e) { st.textContent = said(e); }
   });
   ctl.append(take, choose, ...(o.more || []));
-  el.append(stage, mk('p', 'r9-hint', o.hint), st, ctl);
+  el.append(stage, ...(o.hint ? [mk('p', 'r9-hint', o.hint)] : []), st, ctl);
   function snap() {
     const k = cam(), f = k && k.live() ? k.frame() : null, p = f ? newPhoto(f, f.width, f.height) : null;
     if (!p) { st.textContent = WORDS.noCamera; return; }
@@ -671,6 +672,33 @@ function tempChart(rows, o) {
   if (!o.whole) svg.append(sv('text', { class: 'r8-bp-lab', x: G.L + w + 8, y: y(vals[vals.length - 1]) + 3 }, '\u00b0' + u));
   return svg;
 }
+// the bed incline's drawings: the bed side on (where the phone goes) and the angle against his clinician's range
+function bedGuide(onBack, deg) { // the bed side on, in the console's tokens, the phone where it goes
+  const r = (deg || 0) * Math.PI / 180, hx = 150, hy = 120, svg = sv('svg', { class: 'r10-guide', viewBox: '0 0 320 160', role: 'img', 'aria-label': onBack ? 'The phone laid flat along the raised backrest' : 'The phone laid flat on the mattress' });
+  const g = sv('g', { transform: 'rotate(' + deg + ' ' + hx + ' ' + hy + ')' });
+  g.append(sv('rect', { class: 'g-bed', x: hx - 120, y: hy - 10, width: 120, height: 16, rx: 3 }));
+  if (onBack) g.append(sv('rect', { class: 'g-phone', x: hx - 98, y: hy - 22, width: 64, height: 12, rx: 3 }));
+  svg.append(sv('line', { class: 'g-floor', x1: 10, y1: 150, x2: 310, y2: 150 }), sv('rect', { class: 'g-bed', x: hx, y: hy - 10, width: 150, height: 16, rx: 3 }), g,
+    sv('line', { class: 'g-leg', x1: hx - 110, y1: hy + 6, x2: hx + 140, y2: hy + 6 }), sv('line', { class: 'g-leg', x1: hx - 100, y1: hy + 6, x2: hx - 100, y2: 150 }), sv('line', { class: 'g-leg', x1: hx + 130, y1: hy + 6, x2: hx + 130, y2: 150 }));
+  if (onBack) svg.append(sv('path', { class: 'g-arc', d: 'M' + (hx - 44) + ' ' + hy + 'A44 44 0 0 1 ' + (hx - 44 * Math.cos(r)).toFixed(1) + ' ' + (hy - 44 * Math.sin(r)).toFixed(1) }));
+  else svg.append(sv('rect', { class: 'g-phone', x: hx + 50, y: hy - 22, width: 64, height: 12, rx: 3 }));
+  svg.append(sv('circle', { class: 'g-hinge', cx: hx, cy: hy, r: 4 }));
+  const fg = mk('figure', 'r10-guidebox');
+  fg.append(svg, mk('figcaption', '', onBack ? 'Step 2 \u00b7 the phone along the backrest' : 'Step 1 \u00b7 the phone flat on the mattress'));
+  return fg;
+}
+function gauge(deg, clin) { // the angle against his clinician's range: a bullet chart 0-80 deg, its key in words
+  const W = 360, H = 62, Lx = 14, R = 14, x = (d) => Lx + (W - Lx - R) * Math.min(80, d) / 80, y0 = 16, y1 = 36;
+  const svg = sv('svg', { class: 'r8-bp-chart r10-gauge', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'The backrest at about ' + deg + ' degrees' + (clin ? ', against the ' + clin.from + ' to ' + clin.to + ' degrees your clinician set' : ', no clinician range set') });
+  svg.append(sv('rect', { class: 'r10-track', x: Lx, y: y0 + 7, width: W - Lx - R, height: 6, rx: 3 }));
+  if (clin) svg.append(sv('rect', { class: 'r10-band', x: x(clin.from), y: y0, width: x(clin.to) - x(clin.from), height: y1 - y0, rx: 3 }));
+  [0, 10, 20, 30, 40, 50, 60, 70, 80].forEach((d) => { svg.append(sv('line', { class: 'r8-bp-grid', x1: x(d), x2: x(d), y1: y1 + 2, y2: y1 + (d % 20 ? 6 : 9) })); if (!(d % 20)) svg.append(sv('text', { x: x(d), y: H - 4, 'text-anchor': 'middle' }, d + '\u00b0')); });
+  svg.append(sv('line', { class: 'r10-mark', x1: x(deg), x2: x(deg), y1: y0 - 4, y2: y1 + 4 }), sv('path', { class: 'r10-markhead', d: 'M' + (x(deg) - 6) + ' ' + (y0 - 12) + 'h12l-6 8z' }));
+  const key = mk('ul', 'r8-bp-key r10-gkey');
+  if (clin) { const li = mk('li', ''), sw = mk('i', 'r10-sw band'); sw.setAttribute('aria-hidden', 'true'); li.append(sw, document.createTextNode('Your clinician: ' + clin.from + '\u2013' + clin.to + '\u00b0')); key.append(li); }
+  const li = mk('li', ''), sw = mk('i', 'r10-sw mark'); sw.setAttribute('aria-hidden', 'true'); li.append(sw, document.createTextNode('Backrest: ' + deg + '\u00b0')); key.append(li);
+  return [svg, key];
+}
 /** The NHS's own lines for a reading (GET /v1/care's sources, builder A's rows): urgent first, then the band, then "Talk
  *  to your doctor about this reading." -> {urgent: [text], band: [text]} (both empty below every band). */
 function bandLines(c10, age) {
@@ -685,7 +713,7 @@ function kit() {
   return Object.freeze({ check: S.check, who: S.who, data: () => S.data, person: () => personOf(S.who), personOf, nameOf, titleName, possessive, ageOf,
     mk, button, iconButton, icon, chip, card, acts, tiles, big, fine, bold, sec, sub, seg, field, select, checks, steps, tick, promise, head, whoLine,
     shoot, stageEl, newPhoto, drop, pickPhoto, thumb, masked, look, run: runTask, keep, api, said, plainErr, back, reload: load, of, texts, unix,
-    skinDoor: (who, deps) => skinDoor(who, deps), tempChart, bandLines, shownTemp, day, dayTime, today, cap, sv, tilt: TILT, vision: vis, camera: cam,
+    skinDoor: (who, deps) => skinDoor(who, deps), tempChart, bandLines, bedGuide, gauge, shownTemp, day, short, dayTime, today, cap, sv, tilt: TILT, vision: vis, camera: cam,
     open: openView, pick: (who) => { S.who = who === 'me' || personOf(who) || PERSON.test(who) ? who : 'me'; }, reopen, opts: {}, L, WORDS, CHECKS, AGES, DOOR_S });
 }
 function reopen(view, opts) { // the same sub-view again (another person's readings): the part stops first

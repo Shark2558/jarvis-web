@@ -62,7 +62,8 @@
 .r10-sos b{font-weight:600}
 /* ---- screen 2: add a person and their yes (the statement wears Faces' .fstmt look: a 3 px rule) ---------------------- */
 .r10-fs{min-width:0;margin:10px 0 0;padding:0;border:0}
-.r10-fs > legend{display:block;padding:0;margin:0 0 4px}
+.r10-fs > legend{display:block;padding:0;margin:0 0 4px;font-size:13px;line-height:1.4}
+.r10-fs > legend .snote{margin:0}
 .r10-linknote,.r10-agenote{margin:6px 0 0}
 .seg.r10-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 0}
 .r10-yes{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
@@ -144,8 +145,10 @@
 .r10-spot.now{border-width:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-2) 30%,transparent)}
 .r10-badge{position:absolute;right:-12px;top:-12px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
   font:400 12px/1 var(--tech);font-style:normal;color:var(--ink);background:var(--panel-solid);border:2px solid var(--accent-2)}
+.r10-spot.r10-lead .r10-badge{right:auto;left:-12px}
 .r10-box{position:absolute;box-sizing:border-box;border:2px dashed var(--accent-2);border-radius:6px;background:color-mix(in srgb,var(--accent-2) 10%,transparent)}
 .r10-box .r10-tag{left:4px;bottom:4px}
+.r10-box.r10-end .r10-tag{left:auto;right:4px}
 .r10-circle{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);border:2px dashed var(--accent-2);border-radius:50%}
 .r10-free.band{transform:translateY(-50%)}
 .r10-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0}
@@ -200,6 +203,8 @@
 .r10-ovl .m-oval.fit{stroke-dasharray:none}
 .r10-ovl .m-band{stroke:var(--ink);stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:4 5}
 .r10-ovl .m-pt{fill:var(--panel-solid);stroke:var(--accent-2);stroke-width:3}
+.r10-ovl .m-mask{fill:color-mix(in srgb,var(--accent-2) 22%,transparent);stroke:var(--accent-2);stroke-width:3}
+.r10-ovl .m-mask.faint{fill-opacity:.4;stroke-opacity:.5;stroke-dasharray:6 6}
 .r10-maskview .r10-free{left:6px}
 .r10-say{min-height:0;margin:0;font-size:19px}
 .r10-care .r10-live:has(.r10-say){flex-direction:column;align-items:flex-start;gap:6px}

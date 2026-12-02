@@ -1,7 +1,8 @@
 # tests/fixtures/r9_1/prep_scenes.py -- R9.1 builder G (docs/plans/r9-1-kitchen-camera.md v9.1.2
 # sections 4.6 and 8): made-up prep bowls for row 244, beside I0's generators (scenes.py, never
 # edited) and G's tiffin fixtures (tiffin_scenes.py: the stand-in `measure`, the reference maker).
-#   prep(...)        up to 8 empty bowls on his marked prep spots (two rows of four on the counter);
+#   prep(...)        up to 8 empty bowls on his marked prep spots (two rows of four on the counter;
+#                    steel katoris, some white ceramic bowls);
 #                    each bowl fills with a prepped ingredient at its own second (chopped onion,
 #                    green chillies, rava, grated carrot ...); a whole carrot, banana or apple put
 #                    in a bowl; a hand passing over a bowl for a moment; a bowl tipped into the pot
@@ -64,7 +65,9 @@ WHOLE = {  # a whole one in a bowl: its colour and size (of the bowl), and the l
     "banana": ((236, 206, 60), (0.40, 0.18)),
     "apple": ((190, 30, 40), (0.22, 0.30)),
 }
-BOWL = (226, 224, 218)  # an empty ceramic bowl
+BOWL = (226, 224, 218)  # an empty white ceramic bowl
+DISHES = {"steel": (176, 180, 184), "white": BOWL}  # a steel katori (most), a white bowl
+WHITE_SHARE = 0.3  # of the eval's bowls are white ceramic; the rest steel katoris
 BOWL_R, FOOD_R = 0.48, 0.40  # he marks the bowl: it fills most of its spot, the food most of it
 HAND = (196, 150, 120)
 
@@ -81,6 +84,7 @@ class Bowl:
     at: float = 0.0  # the second it fills
     gone_at: float | None = None  # the second it is tipped into the pot (empty again)
     whole: str = ""  # a whole carrot, banana or apple put in at `at`
+    dish: str = "steel"  # a steel katori, or a white ceramic bowl (pale food on it is faint)
 
 
 def prep(seed: int = 7, *, bowls: Mapping[int, Bowl],
@@ -89,9 +93,9 @@ def prep(seed: int = 7, *, bowls: Mapping[int, Bowl],
     from, to) a hand over that bowl for a moment."""
     look = look or S.Look()
     shell = S.counter(seed)
-    for n in bowls:
+    for n, b in bowls.items():
         x, y, w, h = spot_box(n)
-        S.ellipse(shell, x + w / 2, y + h / 2, w * BOWL_R, h * BOWL_R, BOWL)
+        S.ellipse(shell, x + w / 2, y + h / 2, w * BOWL_R, h * BOWL_R, DISHES[b.dish])
 
     def frame(i: int) -> Any:
         s = i / S.FPS
@@ -181,7 +185,8 @@ def prep_case(engine: Any, *, seed: int, bowls: Mapping[int, Bowl],
     label rides with its spot (`things`) as the cloud's prep plan gives it."""
     look = look or S.Look()
     scene = prep(seed, bowls=bowls, hands=hands, look=look)
-    empty = prep(seed, bowls={n: Bowl() for n in bowls}, look=setup_look or look)
+    empty = prep(seed, bowls={n: Bowl(dish=b.dish) for n, b in bowls.items()},
+                 look=setup_look or look)  # fmt: skip
     setups = prep_setups(empty.frame(0), empty.regions, engine)
     labels = tuple({"spot": n, "label": b.whole} for n, b in sorted(bowls.items()) if b.whole)
     part = KitchenPart.model_validate({
@@ -206,15 +211,17 @@ def prep_cases(engine: Any, *, seeds: Sequence[int], looks: Sequence[Any] = (),
             bowls: dict[int, Bowl] = {}
             for spot in range(1, n + 1):
                 at = float(g.integers(4, int(seconds * 0.6)))
-                bowls[spot] = Bowl(food=foods[int(g.integers(0, len(foods)))], at=at)
+                dish = "white" if g.random() < WHITE_SHARE else "steel"
+                bowls[spot] = Bowl(food=foods[int(g.integers(0, len(foods)))], at=at, dish=dish)
             empty_spot = int(g.integers(1, n + 1))
-            bowls[empty_spot] = Bowl()
+            bowls[empty_spot] = Bowl(dish=bowls[empty_spot].dish)
             whole = 1 + (empty_spot % n)
-            bowls[whole] = Bowl(whole=list(WHOLE)[seed % len(WHOLE)], at=bowls[whole].at)
+            b = bowls[whole]
+            bowls[whole] = Bowl(whole=list(WHOLE)[seed % len(WHOLE)], at=b.at, dish=b.dish)
             tipped = 1 + (whole % n)
             if tipped not in (empty_spot, whole):
                 b = bowls[tipped]
-                bowls[tipped] = Bowl(food=b.food, at=b.at, gone_at=b.at + 8.0)
+                bowls[tipped] = Bowl(food=b.food, at=b.at, gone_at=b.at + 8.0, dish=b.dish)
             hands = ((empty_spot, seconds * 0.5, seconds * 0.5 + 1.5),)
             out.append(prep_case(engine, seed=seed, bowls=bowls, hands=hands, look=look,
                                  setup_look=S.Look() if changed_light else look,
@@ -223,6 +230,6 @@ def prep_cases(engine: Any, *, seeds: Sequence[int], looks: Sequence[Any] = (),
 
 
 __all__ = [
-    "BOWL", "HAND", "PREP_FOODS", "WALL0", "WHOLE", "Bowl", "PrepCase", "PrepObjects", "S", "TS",
-    "prep", "prep_case", "prep_cases", "prep_setups", "spot_box",
+    "BOWL", "DISHES", "HAND", "PREP_FOODS", "WALL0", "WHOLE", "Bowl", "PrepCase", "PrepObjects",
+    "S", "TS", "prep", "prep_case", "prep_cases", "prep_setups", "spot_box",
 ]  # fmt: skip

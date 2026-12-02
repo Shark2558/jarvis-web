@@ -89,11 +89,11 @@ def _texts(view: Any) -> list[str]:
 
 def _shown(view: Any, n: int) -> int | None:
     """The step a cook-steps view shows (1-based; n + 1 after the last), or None."""
-    for w in view:
-        if w.get("kind") == "big" and str(w.get("word", "")).startswith("of "):
-            return int(w["n"])
     if any(t == cook_steps.LAST for t in _texts(view)):
         return n + 1
+    for w in view:  # E's screen reads the same widget: a `big` whose word holds "step"
+        if w.get("kind") == "big" and "step" in str(w.get("word", "")):
+            return int(w["n"])
     return None
 
 

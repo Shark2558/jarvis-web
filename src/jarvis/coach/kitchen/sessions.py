@@ -15,11 +15,13 @@ through the coach part (`push`, I1's `HomeLive.push`), and never any home device
   plain words when not ("The kitchen camera hasn't passed the no-cloud check yet.", a room marked
   "never", a slot not set up on the laptop), raised as `Refused` (the route shows them).
 - **Stop** ends one coach; stopping boil-over ends cooking steps too (they run together).
-- **His answers** to "Please look at compartment 2." / "clip 3." (`answer`: tiffin "there" or
-  "missing", lid clips "shut" or "open") are kept in memory for the screen and counted (`asked`).
+- **His answers** `{use, part, answer}` (E's screen: `part` a place's id, "c4", "b1", "k3", "s6",
+  "i6"): tiffin "there" or "missing", lid clips "shut" or "open", prep ticks "there" and unticks
+  "missing"; kept in memory for the screen and counted (`asked`); prep's count as corrections.
 - **"Not boiling over"** (`dismiss`): counted per watch (the live false-alert count); `amend`
   writes the count into the watch's tally when the laptop sends it (`dismissed`), before it is
-  kept. The warning itself is never silenced: the laptop decides when the pot is clear.
+  kept (and prep's ticks into its `corrected`). The warning itself is never silenced: the laptop
+  decides when the pot is clear.
 
 Every change pushes the coach part at once. His words are never read here: lists and recipes are
 referred to by number and id only.
@@ -54,8 +56,15 @@ KEEP_MAX_S = 3 * 3600  # ... never more than this ahead
 ANSWERS: dict[str, frozenset[str]] = {
     "tiffin": frozenset({"there", "missing"}),
     "latch": frozenset({"shut", "open"}),
+    "prep": frozenset({"there", "missing"}),  # his tick ("there") and untick: corrections
 }
-PART_MAX = 8
+# the places E's screen names (`part`): compartments c1-c8, beside spots b1-b4, clips k1-k6, prep
+# spots s1-s8 and prep ingredients without a spot i1-i8; a bare number is the coach's first kind
+PLACES: dict[str, dict[str, int]] = {
+    "tiffin": {"c": 8, "b": 4},
+    "latch": {"k": 6},
+    "prep": {"s": 8, "i": 8},
+}
 KEYS = frozenset({"use", "slot", "list_no", "recipe", "target"})
 NO_LIST = "Make a tiffin list first: Helpers, then Kitchen, then Tiffin lists."
 NO_SPOTS = "Give this recipe its prep spots first."
@@ -63,7 +72,7 @@ FULL = "Four kitchen coaches are running: stop one first."
 OTHER_POT = "Boil-over watch is on pot {n}: cooking steps watch the same pot."
 NO_CHECK = "There is no {what} to answer just now."
 NO_WATCH = "Boil-over watch isn't running."
-WHAT = {"tiffin": "tiffin check", "latch": "lid clip check"}
+WHAT = {"tiffin": "tiffin check", "latch": "lid clip check", "prep": "prep checklist"}
 Gate = Callable[[str, str, int], Awaitable[str | None]]
 Push = Callable[[str], Awaitable[None]]
 
@@ -100,6 +109,17 @@ def _ask(raw: Mapping[str, Any]) -> _Ask:
                 100 if target is None else target)  # fmt: skip
 
 
+def _place(use: str, part: object) -> str:
+    """A place's id for `use` ("c4"), from E's id or a bare number; else ValueError."""
+    kinds = PLACES[use]
+    if isinstance(part, int) and not isinstance(part, bool):
+        part = f"{next(iter(kinds))}{part}"
+    m = re.fullmatch(r"([a-z])([1-9])", part) if isinstance(part, str) else None
+    if m is None or m.group(1) not in kinds or not 1 <= int(m.group(2)) <= kinds[m.group(1)]:
+        raise ValueError("part")
+    return str(part)
+
+
 def _recipe_ok(recipe: str) -> bool:
     return re.fullmatch(RECIPE_ID, recipe) is not None
 
@@ -123,7 +143,8 @@ class Sessions:
         self._gate = gate
         self._push = push
         self._now = now
-        self._answers: dict[tuple[str, str], dict[int, str]] = {}
+        self._answers: dict[tuple[str, str], dict[str, str]] = {}
+        self._ticks: dict[str, int] = {}  # uid -> his prep ticks and unticks (corrections)
         self._dismissed: dict[str, tuple[float, int]] = {}  # uid -> (the watch's start, taps)
 
     async def _pushed(self, uid: str) -> None:
@@ -225,21 +246,23 @@ class Sessions:
 
     # ---- his answers ---------------------------------------------------------------------------
     async def answer(self, uid: str, raw: Mapping[str, Any]) -> dict[str, Any]:
-        if not isinstance(raw, Mapping) or set(raw) - {"use", "part", "answer"}:
+        """{use, part, answer}: `part` a place's id ("c4", "b1", "k3", "s6", "i6") or its number."""
+        if not isinstance(raw, Mapping) or set(raw) != {"use", "part", "answer"}:
             raise ValueError("only an answer's own fields")
-        use, answer, part = raw.get("use"), raw.get("answer"), _int(raw, "part")
+        use, answer = raw.get("use"), raw.get("answer")
         if use not in ANSWERS or answer not in ANSWERS[str(use)]:
             raise ValueError("answer")
-        if part is None or not 1 <= part <= PART_MAX:
-            raise ValueError("part")
+        place = _place(str(use), raw.get("part"))
         doc = await self._store.get(uid)
         if not any(s.use == use for s in doc.sessions):
             raise Refused(NO_CHECK.format(what=WHAT[str(use)]))
         book = self._answers.setdefault((uid, str(use)), {})
-        book[part] = str(answer)
-        return {"use": use, "part": part, "answer": answer, "asked": len(book)}
+        book[place] = str(answer)
+        if use == "prep":
+            self._ticks[uid] = self._ticks.get(uid, 0) + 1
+        return {"use": use, "part": raw.get("part"), "answer": answer, "asked": len(book)}
 
-    def answers(self, uid: str, use: str) -> dict[int, str]:
+    def answers(self, uid: str, use: str) -> dict[str, str]:
         """His answers to the newest check of a coach (for the screen)."""
         return dict(self._answers.get((uid, use), {}))
 
@@ -259,9 +282,19 @@ class Sessions:
         return {"dismissed": taps}
 
     def amend(self, uid: str, report: CoachReport) -> CoachReport:
-        """The laptop's boil-over tally with his "Not boiling over" taps in it (I1: before the
-        report is kept). Any other report is returned as it is."""
-        if report.use != "boil-over" or report.tally is None:
+        """The laptop's tally with what only the cloud knows (I1: before the report is kept): the
+        boil-over watch's "Not boiling over" taps (`dismissed`), prep's ticks and unticks
+        (`corrected`). Any other report is returned as it is."""
+        if report.tally is None:
+            return report
+        if report.use == "prep":
+            ticks = self._ticks.pop(uid, 0)
+            laptop = report.tally.get("corrected")
+            count = max(ticks, laptop if isinstance(laptop, int) else 0)
+            return report.model_copy(
+                update={"tally": {**report.tally, "corrected": min(500, count)}}
+            )
+        if report.use != "boil-over":
             return report
         _, taps = self._dismissed.pop(uid, (0.0, 0))
         laptop = report.tally.get("dismissed")

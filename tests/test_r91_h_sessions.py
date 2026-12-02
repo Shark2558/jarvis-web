@@ -192,12 +192,33 @@ async def test_stop_ends_only_its_coach_and_says_when_there_was_none() -> None:
 async def test_his_answer_to_unsure_is_kept_and_counted() -> None:
     s, *_ = _sessions()
     await s.start(UID, {"use": "latch", "slot": 2})
-    got = await s.answer(UID, {"use": "latch", "part": 3, "answer": "shut"})
-    assert got == {"use": "latch", "part": 3, "answer": "shut", "asked": 1}
-    with pytest.raises(ValueError):
-        await s.answer(UID, {"use": "latch", "part": 3, "answer": "there"})  # a clip is shut/open
+    got = await s.answer(UID, {"use": "latch", "part": "k3", "answer": "shut"})  # E's body
+    assert got == {"use": "latch", "part": "k3", "answer": "shut", "asked": 1}
+    assert (await s.answer(UID, {"use": "latch", "part": 4, "answer": "open"}))["asked"] == 2
+    assert s.answers(UID, "latch") == {"k3": "shut", "k4": "open"}
+    for bad in ({"use": "latch", "part": "k3", "answer": "there"},  # a clip is shut or open
+                {"use": "latch", "part": "c3", "answer": "shut"},  # a clip is k1..k6
+                {"use": "latch", "part": "k7", "answer": "shut"},
+                {"use": "latch", "part": "k3", "answer": "shut", "why": "x"}):  # fmt: skip
+        with pytest.raises(ValueError):
+            await s.answer(UID, bad)
     with pytest.raises(KP.Refused):
-        await s.answer(UID, {"use": "tiffin", "part": 1, "answer": "there"})  # no tiffin check
+        await s.answer(UID, {"use": "tiffin", "part": "c1", "answer": "there"})  # no tiffin check
+
+
+async def test_his_prep_ticks_and_unticks_are_answers_and_count_as_corrections() -> None:
+    store = _store()
+    await _with_list(store)
+    s, *_ = _sessions(store)
+    await s.start(UID, {"use": "prep", "slot": 1, "recipe": RECIPE})
+    await s.answer(UID, {"use": "prep", "part": "s2", "answer": "there"})  # a tick
+    await s.answer(UID, {"use": "prep", "part": "i6", "answer": "there"})  # no spot: he ticks it
+    await s.answer(UID, {"use": "prep", "part": "s2", "answer": "missing"})  # an untick
+    report = _boil_tally().model_copy(update={"use": "prep", "tally": {
+        "started_at": int(NOW), "ended_at": int(NOW) + 600, "needed": 4, "seen": 2,
+        "corrected": 1, "minutes": 10.0}})  # fmt: skip
+    kept = s.amend(UID, report)
+    assert kept.tally is not None and kept.tally["corrected"] == 3
 
 
 def _boil_tally(dismissed: int = 0) -> CoachReport:

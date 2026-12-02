@@ -291,13 +291,15 @@ class CookSteps:
                      "prompts": s.prompts, "voice_only": voice}  # fmt: skip
         if not s.set_up:
             return {"view": [{"kind": "paused", "why": NOT_SET_UP}], "tally": tally}
+        view: list[dict[str, Any]]
         if voice:
             return {"view": [{"kind": "line", "text": VOICE_GUIDED}], "tally": tally}
-        if s.k >= n:
-            return {"view": [{"kind": "line", "text": LAST}], "tally": tally}
+        if s.k >= n:  # the screen stays on the last step
+            view = [{"kind": "big", "n": n, "word": f"step of {n}"}, {"kind": "line", "text": LAST}]
+            return {"view": view, "tally": tally}
         step = s.steps[s.k]
-        view: list[dict[str, Any]] = [
-            {"kind": "big", "n": s.k + 1, "word": f"of {n}"},
+        view = [
+            {"kind": "big", "n": s.k + 1, "word": f"step of {n}"},  # E's screen reads "step"
             {"kind": "line", "text": STEP.format(k=s.k + 1, n=n)},
             {"kind": "tip", "text": LOOKING.get(step, SAY_NEXT)},
         ]

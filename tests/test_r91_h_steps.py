@@ -135,6 +135,9 @@ def test_its_views_show_the_step_and_never_say_food_is_done_or_safe() -> None:
             seen=lambda t, s: views.append(rule.summary(s)["view"]), key="cook-steps")  # fmt: skip
     texts = {t for v in views for t in _texts(v)}
     assert {"Step 1 of 3", "Step 2 of 3", "Step 3 of 3", C.LAST} <= texts
+    # E's screen moves its step by a `big` whose word holds "step" (n: the step, 1-based)
+    shown = [w["n"] for v in views for w in v if w["kind"] == "big" and "step" in w["word"]]
+    assert sorted(set(shown)) == [1, 2, 3] and shown == sorted(shown)
     words = [*texts, *C.LOOKING.values(), C.SAY_NEXT, C.LAST, C.NOT_SET_UP, VOICE_GUIDED]
     assert all(verdict_hits(t) == [] for t in words)
 

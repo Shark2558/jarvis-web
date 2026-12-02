@@ -264,7 +264,8 @@ class Sessions:
                 return None, 0
             kept = tuple(  # ended now (none that started this very moment: nothing to keep)
                 s.model_copy(update={"until": now}) if s.use in running else s
-                for s in cur.sessions if s.until > now and not (s.use in running and now <= s.started)
+                for s in cur.sessions
+                if s.until > now and not (s.use in running and now <= s.started)
             )  # fmt: skip
             return cur.model_copy(update={"sessions": kept}), len(running)
 

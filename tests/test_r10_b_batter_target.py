@@ -44,8 +44,11 @@ def _node(calls: list[list[Any]]) -> Any:
         pytest.skip("node is not installed")
     done = subprocess.run(
         [exe, "--input-type=module", "-e", HARNESS, json.dumps([PART.as_uri(), calls])],
-        capture_output=True, text=True, timeout=60, check=True,
-    )  # fmt: skip
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
     return json.loads(done.stdout)
 
 
@@ -54,22 +57,41 @@ def _code() -> str:
 
 
 def test_start_sends_the_chosen_target_and_doubled_when_he_picks_nothing() -> None:
-    got = _node([["batter", None], ["batter", ""], ["batter", "50"], ["batter", "150"],
-                 ["batter", "200"], ["batter", "100"], ["batter", "75"], ["batter", "300"],
-                 ["boil-over", "150"], ["tiffin", None]])  # fmt: skip
+    got = _node(
+        [
+            ["batter", None],
+            ["batter", ""],
+            ["batter", "50"],
+            ["batter", "150"],
+            ["batter", "200"],
+            ["batter", "100"],
+            ["batter", "75"],
+            ["batter", "300"],
+            ["boil-over", "150"],
+            ["tiffin", None],
+        ]
+    )
     assert got["targets"] == CHOICES  # Doubled first: the default
     assert got["args"] == [
-        {"target": 100}, {"target": 100}, {"target": 50}, {"target": 150}, {"target": 200},
-        {"target": 100}, {"target": 100}, {"target": 100},  # not one of his choices: doubled
-        None, None,  # no other coach takes a target
-    ]  # fmt: skip
+        {"target": 100},
+        {"target": 100},
+        {"target": 50},
+        {"target": 150},
+        {"target": 200},
+        {"target": 100},
+        {"target": 100},
+        {"target": 100},  # not one of his choices: doubled
+        None,
+        None,  # no other coach takes a target
+    ]
 
 
 def test_every_choice_is_one_the_server_takes_and_it_keeps_it_with_the_session() -> None:
     assert all(BATTER_TARGET[0] <= n <= BATTER_TARGET[1] for n, _ in CHOICES)
     now = 1_764_570_600.0
-    store = KitchenCameraStore(MemoryDocs(), Keyring(bytes(range(32))),
-                               now=lambda: datetime.fromtimestamp(now, UTC))  # fmt: skip
+    store = KitchenCameraStore(
+        MemoryDocs(), Keyring(bytes(range(32))), now=lambda: datetime.fromtimestamp(now, UTC)
+    )
 
     async def ok(uid: str, use: str, slot: int) -> str | None:
         return None
@@ -91,11 +113,15 @@ def test_the_batter_row_holds_the_choice_in_the_consoles_own_select_sent_with_st
     tap = code[code.index("function tap(") :].split("\n}\n", 1)[0]
     assert "startArgs(id," in tap and "start(id" in tap  # the row's own Start sends it
     built = code[code.index("function build(") :].split("\n}\n", 1)[0]
-    assert "mk('select', 'minput')" in built and "TARGETS" in built  # the console's control, no new look
+    assert (
+        "mk('select', 'minput')" in built and "TARGETS" in built
+    )  # the console's control, no new look
     assert "'Batter rise target'" in code  # its accessible name
     assert len(PART.read_text("utf-8").splitlines()) < 800 and PART.read_text("utf-8").isascii()
 
 
 def test_the_laptop_pages_sentence_is_unchanged() -> None:
-    assert ("You choose when I tell you (+50 % to +200 %) when you start the batter coach in JARVIS."
-            in PAGE.read_text("utf-8"))  # fmt: skip
+    assert (
+        "You choose when I tell you (+50 % to +200 %) when you start the batter coach in JARVIS."
+        in PAGE.read_text("utf-8")
+    )

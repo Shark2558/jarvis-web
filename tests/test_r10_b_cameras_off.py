@@ -48,14 +48,22 @@ class FakeHome:
         self.seen = time.time() - 60
 
     async def status(self, uid: str) -> HomeStatus:
-        return HomeStatus(home_id="h_1", state="online", linked_at=self.seen - 86400,
-                          last_seen_at=self.seen, parts={"homevisions": self.parts})  # fmt: skip
+        return HomeStatus(
+            home_id="h_1",
+            state="online",
+            linked_at=self.seen - 86400,
+            last_seen_at=self.seen,
+            parts={"homevisions": self.parts},
+        )
 
 
 @asynccontextmanager
 async def running(settings: Settings) -> AsyncIterator[tuple[FastAPI, AsyncClient]]:
-    app = create_app(settings.model_copy(update={"token_key": KEY}), provider=MockProvider(),
-                     store=InMemorySessionStore())  # fmt: skip
+    app = create_app(
+        settings.model_copy(update={"token_key": KEY}),
+        provider=MockProvider(),
+        store=InMemorySessionStore(),
+    )
     async with app.router.lifespan_context(app):
         app.state.home_store = FakeHome()
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
@@ -64,8 +72,15 @@ async def running(settings: Settings) -> AsyncIterator[tuple[FastAPI, AsyncClien
 
 async def _kitchen_camera(app: FastAPI, uid: str) -> None:
     store = app.state.camera_setup.spots
-    cam = Camera(id=CAM, kind="home", source="home", label="Kitchen camera", spot="kitchen",
-                 room="kitchen", coach=True)  # fmt: skip
+    cam = Camera(
+        id=CAM,
+        kind="home",
+        source="home",
+        label="Kitchen camera",
+        spot="kitchen",
+        room="kitchen",
+        coach=True,
+    )
     first = Spots(cameras=(cam,), rooms=(Room(id="kitchen", label="Kitchen"),))
     saved = await store.put(uid, first, base_rev=0)  # new in the kitchen: waits for his tap
     await store.put(uid, saved.model_copy(update={"cameras": (cam,)}), base_rev=saved.rev)
@@ -74,8 +89,12 @@ async def _kitchen_camera(app: FastAPI, uid: str) -> None:
 async def _allow_again(c: AsyncClient) -> None:
     """The console's "Allow cameras again": the whole set back, with `all_off` false."""
     view = (await c.get("/v1/camera/spots")).json()
-    body = {"rev": view["rev"], "cameras": view["cameras"], "rooms": view["rooms"],
-            "all_off": False}  # fmt: skip
+    body = {
+        "rev": view["rev"],
+        "cameras": view["cameras"],
+        "rooms": view["rooms"],
+        "all_off": False,
+    }
     r = await c.put("/v1/camera/spots", json=body)
     assert r.status_code == 200 and r.json()["all_off"] is False
 
@@ -123,8 +142,9 @@ async def _ok(uid: str, use: str, slot: int) -> str | None:
 
 async def test_end_all_ends_each_running_session_now_and_pushes_once() -> None:
     clock = _Clock(1_764_570_600.0)
-    store = KitchenCameraStore(MemoryDocs(), Keyring(bytes(range(32))),
-                               now=lambda: datetime.fromtimestamp(clock.at, UTC))  # fmt: skip
+    store = KitchenCameraStore(
+        MemoryDocs(), Keyring(bytes(range(32))), now=lambda: datetime.fromtimestamp(clock.at, UTC)
+    )
     pushed: list[str] = []
 
     async def push(uid: str) -> None:
@@ -139,7 +159,8 @@ async def test_end_all_ends_each_running_session_now_and_pushes_once() -> None:
     assert pushed == [UID]  # the laptop is told at once
     doc = await store.get(UID)
     assert sorted((s.use, s.until) for s in doc.sessions) == [
-        ("batter", clock.at), ("boil-over", clock.at)
+        ("batter", clock.at),
+        ("boil-over", clock.at),
     ]  # ended now, as Stop ends one: their last tallies are still his for the join's short grace
     clock.at += 1
     assert await sessions.end_all(UID) == 0 and pushed == [UID]  # nothing running: no push

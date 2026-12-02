@@ -219,7 +219,8 @@ TOUR = {
     # R9.1: its own plan (R9's was "Kitchen & nutrition vision: the plan"; R8 and R8.1's
     # "Vision core, your desk camera and your workout spot")
     "release.new": "Your kitchen camera: the plan",
-    "cards.count": 99,  # R18 C74-C78, R5.2 C79-C83 (Voice), R8 C84-C90, R8.1 C91-C95, R9 C96-C99
+    # R18 C74-C78, R5.2 C79-C83 (Voice), R8 C84-C90, R8.1 C91-C95, R9 C96-C99, R9.1 C100-C103
+    "cards.count": 103,
     "modules.count": 20,  # R18: Phone calls; R8: Camera coaches and vision
     "modules.else_count": 13,
     "layers.count": 8,
@@ -243,8 +244,8 @@ TOUR = {
     "costs.rate": 95.24,
     # the guide's roadmap after this release (R6.3.1's row went at R6.3.1, R6.4's at R6.4,
     # "Phone calls" at R18, "R5.2 Voice" at R5.2, "R8 Home cameras" at R8, "R8.1 Fitness coach"
-    # at R8.1 and "R9 Kitchen" at R9: built; R9.1 is the kitchen camera, its own pull request)
-    "roadmap.next": "R9.1, Your kitchen camera",
+    # at R8.1, "R9 Kitchen" at R9 and "R9.1 Your kitchen camera" at R9.1: built; R10 is next)
+    "roadmap.next": "R10, Care & health assist",
     "roadmap.after": "Later",
 }
 

@@ -3,7 +3,7 @@
 and evals"): the fact pack and pages index the generator builds for THIS checkout (built once,
 about 25 s) and for fixtures (tests/r63_fakes_a.py). Each case is the eval case of a named test in
 tests/test_r63_a_*.py: `--check` twice identical (two processes, two hash seeds); every tour key
-known (row 380); the module map's 99 cards once (R9); the index; the counter's hand count; the
+known (row 380); the module map's 103 cards once (R9.1); the index; the counter's hand count; the
 inventory's SPDX rows; the scrubber's kinds and phrases; the constants (H5); every page's refs;
 H6; the 36 services (M7); the routes against the app built with mock settings (M9); G3 and G4; a
 new card's page (row 380, grows). Controls, each turning its own case red: a set iterated
@@ -160,8 +160,9 @@ def module_map(table: tuple[Module, ...] = modules_mod.MODULES) -> list[str]:
     modules_mod.check(cards, table)  # a card in no module or two: GenError
     placed = [c for m in table for c in m.cards]
     # R18: + C74-C78 (73 -> 78); R5.2: + C79-C83 (78 -> 83); R8: + C84-C90 (83 -> 90);
-    # R8.1: + C91-C95, the Workout pane and its coaches (90 -> 95; the R8.1 review); R9: + C96-C99
-    out = _need(len(cards) == len(placed) == len(set(placed)) == 99, "not 99 cards once")
+    # R8.1: + C91-C95, the Workout pane and its coaches (90 -> 95; the R8.1 review); R9: + C96-C99;
+    # R9.1: + C100-C103, the kitchen camera
+    out = _need(len(cards) == len(placed) == len(set(placed)) == 103, "not 103 cards once")
     loose = tuple(Module(m.id, m.title, m.cards[1:]) if m.cards else m for m in table[:1])
     try:
         modules_mod.check(cards, (*loose, *table[1:]))

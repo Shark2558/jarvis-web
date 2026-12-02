@@ -6,8 +6,9 @@ the 20 modules below, Phase A's 17 plus Wardrobe & Try-on (C69-C73, R13 and R13.
 extended Wardrobe (a laptop part sits with its domain: C17 in brain, C39 in home, C77 in calls, C88
 in coach), R8's C90, the bar's editor, extends the console, R8.1's C91-C95 (the Workout pane on
 the tripod phone and its coaches) and R9's C96-C99 (the kitchen: the `meals` package's meal log and
-dish learning, labels and the pantry's stock, the kitchen measures and the Kitchen pane) extend the
-camera coaches. C99 is the last two-digit card id the guide's `Cnn` headings can take. The full
+dish learning, labels and the pantry's stock, the kitchen measures and the Kitchen pane) and R9.1's
+C100-C103 (the kitchen camera on the home laptop, its six coaches and its section) extend the camera
+coaches; since R9.1 I0 a card id takes two or three digits (`_CARD`). The full
 book has a chapter page for each module (`pg_module_<id>`) with its cards' pages under it; the
 tour's "what else" scene (T14) lists the modules that are not one of his seven highlights.
 
@@ -23,10 +24,15 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from jarvis.buildbook.facts_model import by_card
 from jarvis.buildbook.gen.repo import GenError
 
 _CARD = re.compile(r"^####\s+(C\d{2,3})\s+·", re.MULTILINE)  # R9.1 I0 S16: C100 on
+
+
+def _by_card(ids: Iterable[str]) -> tuple[str, ...]:
+    """Card ids once each, in number order (C100 follows C99): `facts_model.by_card`'s rule, here
+    in the standard library so this module stays standard library only (R9.1 Book)."""
+    return tuple(sorted(set(ids), key=lambda cid: int(cid[1:])))
 
 
 @dataclass(frozen=True)
@@ -74,6 +80,7 @@ MODULES: tuple[Module, ...] = (
         *(84, 85, 86, 87, 88, 89),  # R8: vision core, the desk
         *(91, 92, 93, 94, 95),  # R8.1: the Workout pane on the tripod phone and its coaches
         *(96, 97, 98, 99),  # R9: the kitchen (meals, labels and stock, measures, the pane)
+        *(100, 101, 102, 103),  # R9.1: the kitchen camera (the laptop, its coaches, the section)
     ),
 )
 # his seven highlights (the tour's T07-T13), as modules, in his order
@@ -90,16 +97,16 @@ TOUR_HIGHLIGHTS: tuple[str, ...] = (
 
 def guide_cards(text: str) -> tuple[str, ...]:
     """The card ids of the guide's catalogue (`#### Cnn · Title` headings), in number order."""
-    return by_card(_CARD.findall(text))
+    return _by_card(_CARD.findall(text))
 
 
 def check(cards: Iterable[str], table: tuple[Module, ...] = MODULES) -> None:
     """GenError unless every card is in exactly one module and every module card exists."""
     known = set(cards)
     placed = Counter(c for m in table for c in m.cards)
-    loose = by_card(c for c in known if placed[c] == 0)
-    twice = by_card(c for c, n in placed.items() if n > 1)
-    ghost = by_card(c for c in placed if c not in known)
+    loose = _by_card(c for c in known if placed[c] == 0)
+    twice = _by_card(c for c, n in placed.items() if n > 1)
+    ghost = _by_card(c for c in placed if c not in known)
     if loose:
         raise GenError(f"cards in no module (gen/modules.py): {', '.join(loose)}")
     if twice:

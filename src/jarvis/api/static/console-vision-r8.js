@@ -9,11 +9,12 @@
 //              z}}]}. `side` is the person's own hand on a camera's raw (unmirrored) frame, as MediaPipe's Hand
 //              Landmarker page says ("Left and Right handedness correspond to the subject's hands"); opts.mirrored
 //              swaps it for a mirrored picture
-//   digits v1  a seven-segment display's numbers (D7: a blood-pressure monitor's), read from one frame on a tap by
-//              plain segment arithmetic (no model, so no licence to read): readDisplay(). Data {lines: [{value:
-//              0..999, score}]} top to bottom, at most 4; a line read with any doubt scores below 0.8, which
-//              jarvis.coach.bp.READ_MIN_SCORE never proposes. Its load reads a known display through this device's
-//              own canvas first (a browser that blurs or changes canvas pixels is found, never trusted)
+//   digits v2  a seven-segment display's numbers (D7: a blood-pressure monitor's; R10: a thermometer's), read from one
+//              frame on a tap by plain segment arithmetic (no model, so no licence to read): readDisplay(). Data {lines:
+//              [{value: 0..9999, score, dp, unit}]} top to bottom, at most 4: dp the digits after a decimal point, unit
+//              '' or the C or F at its end; a screen of letters (Lo, Hi, Err) is {value: 0, score: 0}; a line read with
+//              any doubt scores below 0.8 (jarvis.coach.bp.READ_MIN_SCORE). Its load reads a known display through this
+//              device's own canvas first (a browser that blurs or changes canvas pixels is found, never trusted)
 // D9's fallback for `objects` (SSD-MobileNet v1 from r13-1) needs the COCO ids mapped to the engine's 80 labels:
 // cocoObjects() and COCO_IDS, for console-vision.js's objects task (wired at the I1 join).
 // Imported on first use by console-vision.js (an ES module); called only from there and from the setup test
@@ -186,7 +187,7 @@ export async function runHands(frame, opts, kit) {
   });
 }
 
-// ==== digits v1: a seven-segment display, by segment arithmetic =========================================================
+// ==== digits v2: a seven-segment display, by segment arithmetic (R10: a point, four digits, C or F; BP's read unchanged) =
 // The display (or the box he framed) is made grey, its polarity found (dark segments on a light LCD, or bright ones on
 // a dark LED), its background flattened (a wide max filter, so a shadow across it is not read as a segment), split at
 // Otsu's threshold; pieces touching the edge (the monitor's bezel) or too small to be a segment are dropped. Rows of ink
@@ -226,6 +227,16 @@ const HALF_GAP = 0.35; // of the shorter: two rows of ink this near may be the h
 const HALVES = 0.65; // of the tallest row of ink: two rows both this short are halves, if they read as one line
 const SURE = 0.8; // jarvis.coach.bp.READ_MIN_SCORE: a line read at least this surely is proposed
 const THIN = 0.35, THIN_GAP = 0.3; // of the tallest row of ink: a thinner row (of segments) joins a line this near
+// R10 digits v2 (docs/plans/r10-care.md 4.7, ADR-76): a thermometer's point, four digits, its C or F. Of the band's height:
+const MARK_MIN = 0.07, MARK_MAX = 0.3, MARK_REACH = 2; // a point's or a printed ring's size; the reading's pieces this near
+const DOT_TOP = 0.65, DOT_BASE = 0.85, RING_TOP = 0.12, RING_BASE = 0.4; // a point below, to the baseline; a ring on top
+const DP_MAX = 2, ONE_GAP = 0.35; // digits after the point; a one this near (of a digit's width) to what stands before it
+const UNIT_SHORT = 0.8, UNIT_TOP = 0.12, UNIT_SURE = 0.5; // a printed unit: this tall (of the line), its top this near the
+// line's; a C or an F this sure (a unit misread can't make a wrong reading: 32-43.9 C and 89.6-111 F stand apart)
+const HALF_LIT = [0.25, 0.45], SEVEN_TOP = 0.06; // a point's line: a segment this dark is a doubt (glare); a seven's top
+const STRETCH_MIN = 60; // of 255: ink at least this dark near a pixel is stretched to full darkness (a glare's washed ink)
+// a thermometer read again: [rows of segments joined, a glare's ink stretched, held level by the ink's tops and bottoms]
+const PASSES = [[false, false, true], [false, true, true], [false, false, false], [false, true, false]];
 
 /** Otsu's threshold of values 0..255: a value v is in the lower class when (v | 0) <= the threshold. */
 export function otsu(v) {
@@ -257,15 +268,19 @@ function maxFilter(px, w, h, k) {
 }
 /** The ink of a grey display: polarity, a flattened background, Otsu -> {bin (1 ink), soft (darkness 0..1, the
  *  ink's level 1, the background's 0)}; null when there is too little contrast. */
-export function ink(px, w, h) {
+export function ink(px, w, h, stretch = false) {
   let dark = 0, n = 0;
   const t0 = otsu(px), x0 = Math.floor(w * 0.2), x1 = Math.ceil(w * 0.8), y0 = Math.floor(h * 0.2), y1 = Math.ceil(h * 0.8);
   for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) { n += 1; if ((px[y * w + x] | 0) <= t0) dark += 1; }
   const flip = dark > n / 2; // most of the middle is dark: bright segments on a dark display
   const v = flip ? px.map((p) => 255 - p) : px;
-  const bg = maxFilter(v, w, h, Math.max(5, Math.round(Math.min(w, h) * 0.35)) | 1);
+  const bg = maxFilter(v, w, h, Math.max(5, Math.round(Math.min(w, h) * (stretch ? 0.12 : 0.35))) | 1); // R10: a glare's narrower
   const norm = new Float32Array(w * h);
   for (let i = 0; i < norm.length; i += 1) norm[i] = Math.min(255, (255 * v[i]) / Math.max(bg[i], 1));
+  if (stretch) { // R10: a glare's washed ink stretched to the darkest ink near it (where there is ink near it)
+    const k = Math.max(5, Math.round(Math.min(w, h) * 0.2)) | 1, deep = maxFilter(norm.map((p) => 255 - p), w, h, k);
+    for (let i = 0; i < norm.length; i += 1) if (deep[i] >= STRETCH_MIN) norm[i] = Math.max(0, 255 - (255 * (255 - norm[i])) / deep[i]);
+  }
   const t = otsu(norm);
   let lo = 0, nl = 0, hi = 0, nh = 0;
   for (let i = 0; i < norm.length; i += 1) { if ((norm[i] | 0) <= t) { lo += norm[i]; nl += 1; } else { hi += norm[i]; nh += 1; } }
@@ -299,12 +314,14 @@ export function clean(found, w, h) {
   return { bin: out, soft };
 }
 /** The display held level: each column moved up or down by the turn that makes its rows of ink sharpest. Pure. */
-export function level(img, w, h) {
-  const cx = w / 2;
+export function level(img, w, h, edges = false) {
+  const cx = w / 2, ends = []; // R10 (edges): a thermometer's one line is held level by its ink's tops and bottoms
+  if (edges) for (let x = 0; x < w; x += 1) { const c = []; for (let y = 0; y < h; y += 1) if (img.bin[y * w + x]) c.push(y); if (c.length) ends.push([x, c[0]], [x, c[c.length - 1]]); }
   let best = { k: 0, score: -1 };
   TURNS.forEach((k) => {
     const rows = new Float64Array(h * 3);
-    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (img.bin[y * w + x]) rows[h + y + Math.round(k * (x - cx))] += 1;
+    if (edges) ends.forEach(([x, y]) => { rows[h + y + Math.round(k * (x - cx))] += 1; });
+    else for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (img.bin[y * w + x]) rows[h + y + Math.round(k * (x - cx))] += 1;
     let score = 0;
     for (let i = 0; i < rows.length; i += 1) score += rows[i] * rows[i];
     if (score > best.score * (best.score < 0 ? 1 : 1.003)) best = { k, score };
@@ -329,7 +346,7 @@ function runs(on, gapMax) { // [start, end] of the true stretches, a gap of at m
   });
   return out;
 }
-function bands(bin, w, h) { // stretches of inked rows: lines of digits, their halves, labels and icons
+function bands(bin, w, h, merge = true) { // stretches of inked rows: lines of digits, their halves, labels and icons
   const rows = new Array(h).fill(0);
   for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) rows[y] += bin[y * w + x];
   const hh = (r) => r[1] - r[0] + 1, rs = runs(rows.map((c) => c >= Math.max(2, w * 0.01)), 0);
@@ -340,7 +357,7 @@ function bands(bin, w, h) { // stretches of inked rows: lines of digits, their h
     const widths = runs(cols.map((c) => c > 0), 1).map(([p, q]) => q - p + 1);
     return widths.length > 0 && widths.every((x) => x >= 1.2 * hh(r));
   };
-  for (let moved = true; moved;) { // a row of top or bottom segments drawn apart from its digits joins the nearer line
+  for (let moved = merge; moved;) { // a row of top or bottom segments drawn apart from its digits joins the nearer line
     moved = false;
     for (let i = 0; i < rs.length && !moved; i += 1) {
       if (hh(rs[i]) >= THIN * tall || !bars(rs[i])) continue; // a clock or a date line keeps to itself
@@ -400,15 +417,7 @@ const CANDIDATES = Object.entries(PATTERNS).map(([key, digit]) => ({ digit, on: 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 /** The digit whose segments best fit seven region darknesses (abcdefg order) -> {digit, score}: its score is low when
  *  the fit is poor or another digit fits nearly as well. Pure. */
-export function nearest(fills) {
-  const best = new Map();
-  CANDIDATES.forEach((c) => {
-    const cost = c.on.reduce((sum, on, i) => sum + (on ? Math.max(0, SEG_ON - fills[i]) : Math.max(0, fills[i] - SEG_OFF)) ** 2, 0);
-    if (!best.has(c.digit) || cost < best.get(c.digit)) best.set(c.digit, cost);
-  });
-  const ranked = [...best.entries()].sort((p, q) => p[1] - q[1]), [d, c1] = ranked[0], c2 = ranked[1][1];
-  return { digit: d, score: clamp01((c2 - c1) / GAP_SURE) * clamp01((COST_MAX - c1) / (COST_MAX - COST_OK)) };
-}
+export function nearest(fills) { const got = nearestIn(fills, DIGIT_NAMES); return { digit: Number(got.name), score: got.score }; }
 function digitOf(at, x0, x1, y0, y1, narrow, t) { // {digit, score}; t: the line's stroke thickness, px
   if (narrow) { // a one: a stroke down each half (the share of its rows with ink in them)
     const up = stroked(at, x0, x1, y0, y1, 0.22, 0.42), down = stroked(at, x0, x1, y0, y1, 0.58, 0.78); // inset strokes too
@@ -418,7 +427,8 @@ function digitOf(at, x0, x1, y0, y1, narrow, t) { // {digit, score}; t: the line
   const box = t ? regions(Math.min(0.35, Math.max(0.1, t / (x1 - x0 + 1))), Math.min(0.2, Math.max(0.06, t / (y1 - y0 + 1)))) : SEGMENTS;
   const holes = [[0.4, 0.6, 0.26, 0.34], [0.4, 0.6, 0.66, 0.74]].map((r) => fill(at, x0, x1, y0, y1, r));
   if (holes.some((f) => f > HOLE_MAX)) return { digit: null, score: 0 }; // a block, a mark: a digit's counters are empty
-  return nearest([...ORDER].map((x) => fill(at, x0, x1, y0, y1, box[x])));
+  const fills = [...ORDER].map((x) => fill(at, x0, x1, y0, y1, box[x]));
+  return Object.assign(nearest(fills), { fills });
 }
 function edgeInk(at, glyphs, y0, y1) { // does any wide glyph have ink across its middle in rows y0..y1 (an a or a d)?
   return glyphs.some((g) => g.wide && fill(at, g.x0, g.x1, y0, y1, [0.3, 0.7, 0, 1]) > FILL_ON);
@@ -428,6 +438,83 @@ function tallest(at, x, y0, y1) { // the longest stretch of ink down one column
   for (let y = y0; y <= y1; y += 1) { if (at(x, y)) { n += 1; best = Math.max(best, n); } else n = 0; }
   return best;
 }
+function inkRows(at, x, y0, y1) { // a column's first and last inked rows in the band ([-1, -1]: none)
+  let top = -1, bottom = -1;
+  for (let y = y0; y <= y1; y += 1) if (at(x, y)) { if (top < 0) top = y; bottom = y; }
+  return [top, bottom];
+}
+function extentOf(at, x0, x1, y0, y1) { // [first column, last column, top, bottom] of the ink in columns x0..x1
+  let top = Infinity, bottom = -1, first = -1, last = -1;
+  for (let x = x0; x <= x1; x += 1) { const [a, b] = inkRows(at, x, y0, y1); if (a >= 0) { top = Math.min(top, a); bottom = Math.max(bottom, b); if (first < 0) first = x; last = x; } }
+  return [first, last, top, bottom];
+}
+function markOf(at, x0, x1, y0, y1) { // {kind: 'dot' | 'ring', x0, x1, top, bottom} when x0..x1 hold one small mark, else null
+  const hb = y1 - y0 + 1, [first, last, top, bottom] = extentOf(at, x0, x1, y0, y1), mw = last - first + 1, mh = bottom - top + 1;
+  const small = (v) => v >= Math.max(2, MARK_MIN * hb) && v <= MARK_MAX * hb, m = { x0: first, x1: last, top, bottom };
+  if (first < 0 || !small(mw) || !small(mh) || mw > 2 * mh || mh > 2 * mw) return null;
+  if (top >= y0 + DOT_TOP * hb && bottom >= y0 + DOT_BASE * hb) return { kind: 'dot', ...m };
+  const round = mw <= 1.5 * mh && mh <= 1.5 * mw; // a ring, never a segment's bar (much wider than tall)
+  return round && top <= y0 + RING_TOP * hb && bottom <= y0 + RING_BASE * hb ? { kind: 'ring', ...m } : null;
+}
+function alone(at, m, y0, y1) { // the mark's ink is a piece of its own (8-connected), as small as a mark: never a bar's end
+  const most = MARK_MAX * (y1 - y0 + 1) + 1, seen = new Set(), todo = [], box = [m.x0, m.x1, m.top, m.bottom];
+  const add = (x, y) => { seen.add(x * 100000 + y); todo.push([x, y]); };
+  for (let x = m.x0; x <= m.x1; x += 1) for (let y = y0; y <= y1; y += 1) if (at(x, y)) add(x, y);
+  while (todo.length) {
+    const [x, y] = todo.pop();
+    for (let k = 0; k < 9; k += 1) {
+      const nx = x + (k % 3) - 1, ny = y + Math.floor(k / 3) - 1;
+      if (ny < y0 || ny > y1 || seen.has(nx * 100000 + ny) || !at(nx, ny)) continue;
+      box[0] = Math.min(box[0], nx); box[1] = Math.max(box[1], nx); box[2] = Math.min(box[2], ny); box[3] = Math.max(box[3], ny);
+      if (box[1] - box[0] + 1 > most || box[3] - box[2] + 1 > most) return false;
+      add(nx, ny);
+    }
+  }
+  return true;
+}
+function runMarks(sl, at, p, y0, y1) { // the points and rings inside one digit's run (at an end, or between two digits whose
+  const hb = y1 - y0 + 1, rows = [], marks = [], parts = []; // columns ran together): stretches of inked columns whose ink
+  for (let x = p.x0; x <= p.x1; x += 1) rows.push(inkRows(at, x, y0, y1)); //  is all low (or all high), one small mark each
+  const low = ([a]) => a >= y0 + DOT_TOP * hb, high = ([a, b]) => a >= 0 && b <= y0 + RING_BASE * hb;
+  [[low, 'dot'], [high, 'ring']].forEach(([fits, kind]) => {
+    for (let i = 0, j = 0; i < rows.length; i = j + 1) {
+      for (j = i; fits(rows[i]) && j + 1 < rows.length && fits(rows[j + 1]);) j += 1;
+      const m = fits(rows[i]) && (i > 0 || j < rows.length - 1) ? markOf(at, p.x0 + i, p.x0 + j, y0, y1) : null; // never all
+      if (m && m.kind === kind && alone(at, m, y0, y1)) marks.push(m); // a mark on its own, never the end of a bar
+    }
+  });
+  const inked = (x) => sl.cols[x + sl.pad] >= Math.max(1, hb * 0.03);
+  marks.sort((q, r) => q.x0 - r.x0).concat([{ x0: p.x1 + 1, x1: p.x1 }]).reduce((from, m) => { // the run's parts between marks
+    let x0 = from, x1 = m.x0 - 1;
+    while (x0 <= x1 && !inked(x0)) x0 += 1;
+    while (x1 >= x0 && !inked(x1)) x1 -= 1;
+    if (x1 >= x0) parts.push({ x0, x1 });
+    return m.x1 + 1;
+  }, p.x0);
+  return { marks, parts };
+}
+function marksOut(sl, ps, at, y0, y1) { // the band's runs with a point's or a ring's columns taken out -> {ps, marks}; a mark
+  const hb = y1 - y0 + 1; //               counts only between the reading's pieces, else its run stays as it was (v1)
+  const strokeOf = (q) => { let up = 0; for (let x = q.x0; x <= q.x1; x += 1) up = Math.max(up, tallest(at, x, y0, y1)); return up >= 0.25 * hb; };
+  const split = ps.map((p) => {
+    if (!p.stroke) { const m = markOf(at, p.x0, p.x1, y0, y1); return m ? { p, parts: [], marks: [m] } : { p, parts: [p], marks: [] }; }
+    const got = runMarks(sl, at, p, y0, y1), parts = got.parts.map((q) => ({ x0: q.x0, x1: q.x1, stroke: strokeOf(q) }));
+    return got.marks.length && parts.length && parts.every((q) => q.stroke) ? { p, parts, marks: got.marks } : { p, parts: [p], marks: [] };
+  });
+  const strokes = split.flatMap((x) => x.parts.filter((q) => q.stroke));
+  const near = (m, dir) => strokes.some((q) => (dir < 0 ? q.x1 < m.x0 && m.x0 - q.x1 <= MARK_REACH * hb : q.x0 > m.x1 && q.x0 - m.x1 <= MARK_REACH * hb));
+  const printed = (m) => { // a ring stands apart before a printed letter, both from the digits' top, the letter shorter
+    const next = strokes.filter((q) => q.x0 > m.x1).sort((q, r) => q.x0 - r.x0)[0], [, , a, b] = next ? extentOf(at, next.x0, next.x1, y0, y1) : [];
+    const gap = !(sl.cols[m.x1 + 1 + sl.pad] >= Math.max(1, hb * 0.03)); // as the runs count an empty column
+    return !!next && gap && a <= y0 + UNIT_TOP * hb && b - a + 1 <= UNIT_SHORT * hb;
+  };
+  const out = [], marks = [];
+  split.forEach((x) => {
+    const ok = x.marks.length && x.marks.every((m) => near(m, -1) && near(m, 1) && (m.kind === 'dot' || printed(m)));
+    if (ok) { out.push(...x.parts); marks.push(...x.marks); } else out.push(x.p);
+  });
+  return { ps: out, marks };
+}
 function pieces(sl, at, y0, y1, ew) { // the band's column runs, joined into digits and split where two digits touch
   const hb = y1 - y0 + 1, gaps = Math.max(1, Math.floor(INNER_GAP * hb)), near = PIECE_GAP * hb; // ew: a digit's width
   let ps = runs(sl.cols.map((c) => c >= Math.max(1, hb * 0.03)), gaps).map(([a, b]) => {
@@ -435,6 +522,7 @@ function pieces(sl, at, y0, y1, ew) { // the band's column runs, joined into dig
     for (let x = a - sl.pad; x <= b - sl.pad; x += 1) up = Math.max(up, tallest(at, x, y0, y1));
     return { x0: a - sl.pad, x1: b - sl.pad, stroke: up >= 0.25 * hb };
   });
+  ({ ps, marks: sl.marks } = marksOut(sl, ps, at, y0, y1)); // R10: a point and a ring are never joined to a digit
   for (let i = 0; i < ps.length; i += 1) { // a digit drawn as separate segments: its horizontals join its strokes
     if (ps[i].stroke) continue;
     const r = ps[i + 1], l = ps[i - 1];
@@ -487,6 +575,7 @@ function glyphsOf(img, w, y0, y1, s, ratio) { // one band's digits (column runs 
     if (glyphs[i].x0 - glyphs[i - 1].x1 > apart && !glyphs.slice(0, i).some(digitLike)) { glyphs.splice(0, i); break; }
   }
   if (!glyphs.length) return null;
+  const dots = (sl.marks || []).filter((m) => m.kind === 'dot' && m.x0 > glyphs[0].x1); // R10: the reading's points
   const top = Math.min(...glyphs.map((g) => g.top)), bottom = Math.max(...glyphs.map((g) => g.bottom)), lh = bottom - top + 1;
   glyphs.forEach((g) => { g.wide = g.x1 - g.x0 + 1 >= 0.35 * lh; });
   const wd = ratio ? ratio * lh : Math.max(0, ...glyphs.filter((g) => g.wide).map((g) => g.x1 - g.x0 + 1)); // a 3, a 7: no left side
@@ -499,13 +588,41 @@ function glyphsOf(img, w, y0, y1, s, ratio) { // one band's digits (column runs 
     const both = stroked(at, x0, g.x1, top, bottom, 0.15, 0.4) > 0.6 && stroked(at, x0, g.x1, top, bottom, 0.6, 0.85) > 0.6;
     return both ? extent(at, x0, g.x1, y0, y1) : [-1, -1];
   }).filter(([a]) => a >= 0).map(([a, b]) => b - a + 1).sort((p, q) => p - q);
-  return { at, glyphs, top, bottom, wd, t, full, side: sides.length ? sides[sides.length >> 1] : 0,
+  return { at, glyphs, dots, top, bottom, wd, t, full, side: sides.length ? sides[sides.length >> 1] : 0,
     hasTop: edgeInk(at, glyphs, top, top + edge), hasBottom: edgeInk(at, glyphs, bottom - edge, bottom) };
 }
-function readLine(L, top, bottom, width, doubt) { // a band's digits in the box top..bottom -> {value, score} or null
+// R10: letters a thermometer shows instead of a number (Lo, Hi, Err) and its unit, matched by their segments as digits are
+const NAMED = Object.entries({ C: 'adef', F: 'aefg', deg: 'abfg', E: 'adefg', L: 'def', o: 'cdeg', H: 'bcefg', r: 'eg', P: 'abefg',
+  n: 'ceg', U: 'bcdef', A: 'abcefg', t: 'defg', d: 'bcdeg', h: 'cefg', u: 'cde' }).map(([name, key]) => ({ name, on: [...ORDER].map((x) => (key.includes(x) ? 1 : 0)) }));
+const DIGIT_NAMES = CANDIDATES.map((c) => ({ name: String(c.digit), on: c.on })), named = (...names) => [...DIGIT_NAMES, ...NAMED.filter((c) => names.includes(c.name))];
+const UNIT_SET = named('C', 'F', 'E', 'L', 'P', 'o'), DEG_SET = named('deg', 'C', 'F', 'o');
+const LETTER_SET = named(...NAMED.map((c) => c.name).filter((x) => x !== 'deg'));
+function nearestIn(fills, set) { // nearest() over any set of segment patterns -> {name, score}
+  const best = new Map(), costOf = (c) => c.on.reduce((sum, on, i) => sum + (on ? Math.max(0, SEG_ON - fills[i]) : Math.max(0, fills[i] - SEG_OFF)) ** 2, 0);
+  set.forEach((c) => { const cost = costOf(c); if (!best.has(c.name) || cost < best.get(c.name)) best.set(c.name, cost); });
+  const ranked = [...best.entries()].sort((p, q) => p[1] - q[1]), [name, c1] = ranked[0], c2 = ranked[1][1];
+  return { name, score: clamp01((c2 - c1) / GAP_SURE) * clamp01((COST_MAX - c1) / (COST_MAX - COST_OK)) };
+}
+function nameOf(at, g, y0, y1, set, sure = SURE) { // the glyph read in the box y0..y1 against a set: its name, or ''
+  const t = stroke(at, [g], [0.28, 0.72].map((v) => Math.round(y0 + v * (y1 - y0 + 1))));
+  const box = t ? regions(Math.min(0.35, Math.max(0.1, t / (g.x1 - g.x0 + 1))), Math.min(0.2, Math.max(0.06, t / (y1 - y0 + 1)))) : SEGMENTS;
+  const got = nearestIn([...ORDER].map((x) => fill(at, g.x0, g.x1, y0, y1, box[x])), set);
+  return got.score >= sure ? got.name : '';
+}
+function unitOf(L, top, bottom) { // the C or F at the line's right end, after a degree square or as a printed icon
+  const gl = L.glyphs, n = gl.length, none = { unit: '', upTo: n }, g = gl[n - 1], lh = bottom - top + 1;
+  const unit = n >= 2 ? nameOf(L.at, g, g.top, g.bottom, UNIT_SET, UNIT_SURE) : '';
+  if (unit !== 'C' && unit !== 'F') return none;
+  const deg = n >= 3 && nameOf(L.at, gl[n - 2], top, bottom, DEG_SET) === 'deg';
+  const icon = g.gh <= UNIT_SHORT * lh && g.top - top <= UNIT_TOP * lh;
+  return deg || icon || (L.dots || []).length ? { unit, upTo: n - (deg ? 2 : 1) } : none; // after a point: a thermometer's
+}
+function lettersOf(L) { const names = L.glyphs.map((g) => nameOf(L.at, g, L.top, L.bottom, LETTER_SET)); return names.length > 0 && names.every((x) => x && !/^[0-9]$/.test(x)); } // all sure letters (Lo, Hi, Err)
+function readLine(L, top, bottom, width, doubt) { // a band's digits in the box top..bottom -> {value, score, dp, unit} or null
   const lh = bottom - top + 1, wd = Math.max(L.wd, width) || 0.55 * lh;
-  let digits = '', score = 1, odd = false, plain = true;
-  L.glyphs.forEach((g) => {
+  const u = unitOf(L, top, bottom), dots = L.dots || [], xs = [];
+  let digits = '', score = 1, odd = false, plain = true, prev = -Infinity;
+  L.glyphs.slice(0, u.upTo).forEach((g) => {
     const gw = g.x1 - g.x0 + 1, parts = gw > 1.7 * wd ? Math.round(gw / wd) : 1;
     for (let p = 0; p < parts; p += 1) {
       const b = g.x0 + Math.floor(((p + 1) * gw) / parts) - 1, narrow = parts === 1 && !g.wide && gw < 0.45 * wd;
@@ -513,29 +630,43 @@ function readLine(L, top, bottom, width, doubt) { // a band's digits in the box 
       const left = [0.27, 0.72].some((v) => stroked(L.at, a, a + Math.max(1, Math.round(0.2 * (b - a + 1))), top, bottom, v - 0.12, v + 0.12) > 0.6);
       if (!narrow && !left && b - a + 1 < 0.9 * wd) a = b - Math.round(wd) + 1; // no left side (a 3, a 7): a whole digit wide
       let d = digitOf(L.at, a, b, top, bottom, narrow, L.t);
-      if (narrow && d.digit === 1 && fill(L.at, b - Math.round(wd) + 1, a - 1, top, bottom, [0, 1, 0, 0.18]) > 0.15) {
-        d = { digit: 1, score: Math.min(d.score, 0.5) }; // ink where a seven's top would be: a one is not sure
+      const before = Math.max(prev, ...dots.filter((m) => m.x1 < a).map((m) => m.x1)), one = narrow && d.digit === 1; // R10:
+      if ((one && fill(L.at, b - Math.round(wd) + 1, a - 1, top, bottom, [0, 1, 0, 0.18]) > (dots.length ? SEVEN_TOP : 0.15)) // a
+        || (one && a - before - 1 < ONE_GAP * wd) || (dots.length && d.fills && d.fills.some((f) => f >= HALF_LIT[0] && f <= HALF_LIT[1]))) {
+        d = { digit: d.digit, score: Math.min(d.score, 0.5) }; // seven's top; a cut digit's side; a segment half lit: not sure
       }
+      prev = b;
       if (!narrow) plain = false;
       if (d.digit === null) { odd = true; continue; }
-      digits += String(d.digit); score = Math.min(score, d.score);
+      digits += String(d.digit); score = Math.min(score, d.score); xs.push((a + b) / 2);
     }
   });
-  if (!digits || digits.length > 3) return null;
+  if (!digits || digits.length > (dots.length || u.unit ? 4 : 3)) return null; // R10: four digits with a point or a unit
   if (odd) score = Math.min(score, 0.5); // something that is not a digit: never proposed
   if (doubt && !plain) score = Math.min(score, 0.7); // its height could not be known: never proposed
-  return { value: Number(digits), score: Math.round(score * 1000) / 1000 };
+  let dp = 0;
+  if (dots.length) { // R10: the point stands between two digits; the digits right of it are its decimals
+    const after = xs.filter((x) => x > dots[0].x1).length;
+    if (dots.length > 1 || after < 1 || after > DP_MAX || after === digits.length) score = Math.min(score, 0.5); else dp = after;
+  }
+  return { value: Number(digits), score: Math.round(score * 1000) / 1000, dp, unit: u.unit };
 }
 /** A grey display (values 0..255, w x h) -> its lines top to bottom, at most 4: [{value, score}]. Pure.
  *  A line whose digits show no top segment or no bottom one (only 1, 4 and 7) is sized by the display's other lines:
  *  how tall a digit is beside its right-hand verticals, and how wide; with no such line it is read, but never sure. */
 export function readDisplay(px, w, h) {
+  const first = readOnce(px, w, h, true), sure = first.filter((l) => l.score >= SURE), one = (ls) => ls.filter((l) => l.dp === 1 && l.score >= SURE).length === 1;
+  if (!(first.some((l) => l.dp > 0 || l.unit) || !sure.some((l) => l.value >= 10)) || sure.some((l) => l.dp > 0)) return first; // R10: a
+  for (const o of PASSES) { const again = readOnce(px, w, h, ...o); if (one(again)) return again; } // a thermometer's point
+  return first; // or unit, or no number read surely: read again (a blood-pressure screen read surely is never read again)
+}
+function readOnce(px, w, h, merge, stretch = false, edges = false) {
   if (!(w >= 16 && h >= 16) || px.length !== w * h) return [];
-  const raw = ink(px, w, h);
+  const raw = ink(px, w, h, stretch);
   if (!raw) return [];
-  const img = level(clean(raw, w, h), w, h);
+  const img = level(clean(raw, w, h), w, h, edges);
   const mid = (xs) => { const v = xs.slice().sort((p, q) => p - q), k = v.length >> 1; return !v.length ? 0 : v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2; };
-  const rows = bands(img.bin, w, h), s = slant(img, w, rows), hh = (r) => r[1] - r[0] + 1;
+  const rows = bands(img.bin, w, h, merge), s = slant(img, w, rows), hh = (r) => r[1] - r[0] + 1;
   const sure = (y0, y1) => { const L = glyphsOf(img, w, y0, y1, s, 0), got = L && readLine(L, L.top, L.bottom, 0, false); return !!got && got.score >= SURE; };
   const joined = [], rowsTall = Math.max(0, ...rows.map(hh));
   for (let i = 0; i < rows.length; i += 1) { // two halves of one line (no digit of it has a middle segment) join: they
@@ -560,6 +691,8 @@ export function readDisplay(px, w, h) {
     return { L, line: sized };
   }).filter((x) => x.line);
   const kept = lines.slice().sort((p, q) => (q.L.bottom - q.L.top) - (p.L.bottom - p.L.top)).slice(0, LINES_MAX);
+  const big = found.slice().sort((p, q) => (q.bottom - q.top) - (p.bottom - p.top))[0];
+  if (big && !lines.some((x) => x.line.score >= SURE) && lettersOf(big)) return [{ value: 0, score: 0, dp: 0, unit: '' }]; // R10
   return lines.filter((x) => kept.includes(x)).map((x) => x.line);
 }
 /** Grey (Rec. 601) of an RGBA picture, cropped to box {x, y, w, h} (0..1) and shrunk to at most DIGIT_WORK wide. */
@@ -584,11 +717,7 @@ const SELF_LINES = [128, 82, 71];
 /** A plain test display (dark segments on a light LCD) as RGBA, for the load's self-check. */
 export function paint(values) {
   const W = 180, Hh = 200, rgba = new Uint8ClampedArray(W * Hh * 4).fill(235);
-  const box = (x0, y0, x1, y1) => {
-    for (let y = Math.round(y0); y < Math.round(y1); y += 1) for (let x = Math.round(x0); x < Math.round(x1); x += 1) {
-      const o = (y * W + x) * 4; rgba[o] = 40; rgba[o + 1] = 45; rgba[o + 2] = 40;
-    }
-  };
+  const box = (x0, y0, x1, y1) => { for (let y = Math.round(y0); y < Math.round(y1); y += 1) for (let x = Math.round(x0); x < Math.round(x1); x += 1) rgba.set([40, 45, 40], (y * W + x) * 4); };
   const ON = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
   values.forEach((v, row) => {
     const dh = row < 2 ? 52 : 34, dw = dh * 0.55, t = dh * 0.13, top = 12 + row * 64, digits = String(v).padStart(3, ' ');
@@ -617,11 +746,8 @@ async function selfCheck(kit) {
   if (typeof document === 'undefined' || typeof ImageData === 'undefined') return false;
   const p = paint(SELF_LINES), c = document.createElement('canvas');
   c.width = p.w; c.height = p.h;
-  try {
-    c.getContext('2d').putImageData(new ImageData(p.rgba, p.w, p.h), 0, 0);
-    const got = (await readFrame(c, {}, kit)).data.lines;
-    return got.length === SELF_LINES.length && got.every((l, i) => l.value === SELF_LINES[i] && l.score >= 0.8);
-  } finally { c.width = 0; c.height = 0; }
+  try { c.getContext('2d').putImageData(new ImageData(p.rgba, p.w, p.h), 0, 0); const got = (await readFrame(c, {}, kit)).data.lines;
+    return got.length === SELF_LINES.length && got.every((l, i) => l.value === SELF_LINES[i] && l.score >= 0.8); } finally { c.width = 0; c.height = 0; }
 }
 
 /** The seven-segment reader: no file to fetch; it proves itself on this device's canvas once. */

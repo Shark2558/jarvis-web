@@ -33,13 +33,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name -----------------------------------------------
 def test_the_version_is_thirteen_point_one() -> None:
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (13.1.0 at R13.1); persona p13.0
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 13.1.0 at R13.1); persona p13.0
 
 
 def test_the_real_repository_is_r13_1_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R18 at R18 (R6.3 at R6.3 I0)
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R18 at R18 (R6.3 at R6.3 I0)
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"  # r9-1-kitchen-camera.md at R9.1
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 

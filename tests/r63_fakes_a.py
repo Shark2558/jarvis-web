@@ -214,11 +214,11 @@ INVENTORY_FILES: dict[str, str] = {
 
 # the plan's "The tour's facts" table, on this branch (the release's own values)
 TOUR = {
-    "release.label": "R9.1",  # R9.1 (R9 at R9, R8.1 at R8.1, R8 at R8, R5.2 at R5.2, R18 at R18)
-    "release.version": "v9.1.0",  # R9.1 I0 (v9.0.0 at R9, v8.0.0 at R8, v5.2.0 at R5.2)
-    # R9.1: its own plan (R9's was "Kitchen & nutrition vision: the plan"; R8 and R8.1's
-    # "Vision core, your desk camera and your workout spot")
-    "release.new": "Your kitchen camera: the plan",
+    "release.label": "R10",  # R10 (R9.1 at R9.1, R9 at R9, R8 at R8, R5.2 at R5.2, R18 at R18)
+    "release.version": "v10.0.0",  # R10 I0 (v9.1.0 at R9.1, v9.0.0 at R9, v8.0.0 at R8)
+    # R10: its own plan (R9.1's was "Your kitchen camera: the plan"; R9's "Kitchen & nutrition
+    # vision: the plan"; R8 and R8.1's "Vision core, your desk camera and your workout spot")
+    "release.new": "Care & health assist: the plan",
     # R18 C74-C78, R5.2 C79-C83 (Voice), R8 C84-C90, R8.1 C91-C95, R9 C96-C99, R9.1 C100-C103
     "cards.count": 103,
     "modules.count": 20,  # R18: Phone calls; R8: Camera coaches and vision

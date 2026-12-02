@@ -57,9 +57,9 @@ KEY = bytes(range(1, 33))
 def test_the_version_is_eleven() -> None:
     # 11.x at R11; R7 I0 made it 7.0.0 (nothing compares it, D26), R14 I0 14.0.0, R6.2 6.2.0,
     # R13 I0 13.0.0, R13.1 I0 13.1.0, R6.3 I0 6.3.0, R18 I0 18.0.0, R5.2 I0 5.2.0, R8 I0 8.0.0,
-    # R8.1 I1 8.1.0, R9 I0 9.0.0, R9.1 I0 9.1.0; the
+    # R8.1 I1 8.1.0, R9 I0 9.0.0, R9.1 I0 9.1.0, R10 I0 10.0.0; the
     # exact number: test_about.py
-    assert jarvis.__version__.startswith("9.1.")
+    assert jarvis.__version__.startswith("10.0.")
 
 
 # ---- alert kinds (D5) ---------------------------------------------------------------------------

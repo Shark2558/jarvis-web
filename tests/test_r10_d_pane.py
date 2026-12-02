@@ -223,6 +223,16 @@ if (SC.run === 'unit') {
   try { await door.api('/v1/care/skin?who=me'); out.lateCall = 'sent'; } catch (e) { out.lateCall = e.message; }
   door.close();
 }
+if (SC.run === 'voice') { // I1 (D13): a result is read only with Voice on, through S16's speak()
+  const SPOKEN = [];
+  globalThis.speechSynthesis = { cancel() {}, speak(u) { SPOKEN.push(u.text); } };
+  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  out.said = {};
+  for (const mode of ['always', 'voice', 'never', 'none']) {
+    globalThis.JarvisVoice = mode === 'none' ? undefined : { device: () => ({ speak: mode }) };
+    SPOKEN.length = 0; out.said[mode] = [await pane.say('Is this right? 37.8 degrees Celsius.'), SPOKEN.slice()];
+  }
+}
 for (const t of Object.values(globalThis)) { if (t && t.unref) t.unref(); }
 process.stdout.write(JSON.stringify(out));
 process.exit(0);
@@ -570,3 +580,25 @@ def test_skin_is_only_ever_reached_through_its_door() -> None:
     assert "P.prove('care_open', who)" in pane and pane.index(
         "P.prove('care_open', who)"
     ) < pane.index("'/v1/care/skin/open'")
+
+
+# ---- I1 (plan D13): with Voice on a result is read through S16; never a safety line -----------------------------------
+def test_a_result_is_read_only_with_voice_on_and_never_as_a_safety_line(tmp_path: Path) -> None:
+    out = _node({"run": "voice", "bodies": [], "paths": []}, tmp_path)
+    line = "Is this right? 37.8 degrees Celsius."
+    assert out["said"]["always"] == [True, [line]]
+    assert all(out["said"][m] == [False, []] for m in ("voice", "never", "none"))
+    safety = (STATIC / "console-voice-safety.js").read_text(encoding="utf-8")
+    listed = safety[safety.index("SAFETY_LINES = Object.freeze([") : safety.index("]);")]
+    from jarvis.coach.care.words import CARE_WORDS
+
+    assert not [
+        w for ws in CARE_WORDS.values() for w in ws if w in listed
+    ]  # Care adds no safety line
+    for name in MINE:
+        code = _code(name)
+        assert "SAFETY_LINES" not in code and "isSafety" not in code, name
+    checks = _code("console-coach-care-checks.js")
+    assert checks.count("K.say(") >= 5 and "K.say(" in _code(
+        PEOPLE
+    )  # thermometer, sleep, bed, skin

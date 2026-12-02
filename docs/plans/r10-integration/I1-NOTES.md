@@ -1,4 +1,4 @@
-Version v10.0.3 · 3 Dec 2026, 04:40 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.4 · 3 Dec 2026, 05:00 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 I1 — the join of builders A, B, C and D
 
@@ -43,6 +43,8 @@ Branch `r10-i1` (from `r10-i0` @ `1e5038ac`, plan `docs/plans/r10-care.md` v10.0
 | D 3: delete one skin result | `DELETE /v1/care/skin/{sid}?who=` behind the same door (audited `care_skin_delete`); a Delete on each history line | `test_one_skin_result_is_deleted_only_through_the_open_door`; D's door pin (3 calls) |
 | D 4: "Readings and settings" once he has a person or a reading | D's choice kept | D's browser test |
 | D 5: `GET /v1/faces` | the owner's only (401 otherwise), no picture or face; the pane reads `id`, `name`, `state` and sends nothing | `test_faces_gives_the_link_names_and_ids_only_and_only_to_the_owner` |
+| Phase 2, item 6: the skin export | Privacy's exports already ask for the passkey (`privacy_export`, target `export:<id>`, or a fresh sign-in; a bearer token never) for every row whose delete class is "passkey" while it holds data; all three Care rows are. The join closed the one gap: "People in Care" holding only "me"'s set-up fell back to no class, so its export asked nothing; it now stays "passkey" (and deletable) | `test_the_skin_and_people_exports_need_the_passkey_like_their_deletes` |
+| Phase 2, item 7: D13, results read with Voice on | the kit's `say()`: only when his "Speak replies" on this device is "Always", through S16's one `speak()` (`voice: true`); the thermometer's proposal and refusal, the sleep verdict, the bed's angle, the skin result; no Care line joins `SAFETY_LINES`; no voice phrase starts a check | D's `tests/test_r10_d_pane.py::test_a_result_is_read_only_with_voice_on_and_never_as_a_safety_line` (Node) |
 | Everyone: every route for real | 13 routes, none 501 | `test_every_care_route_answers_for_real_and_none_says_not_built` |
 | Everyone: Privacy's three rows | count, export (numbers only), delete; `test_r91_privacy_cap.py` passes | `test_privacys_three_care_rows_count_export_and_delete` |
 | Everyone: `care_sweep` past retention | readings past 90 days, skin past 30 | `test_the_morning_sweep_deletes_what_is_past_its_keep_days` |
@@ -85,11 +87,13 @@ D built the screens before B's and C's notes existed, against stand-in use cases
 ## 8. Runs (once each)
 
 - Phase 1: 113 test files (every `tests/test_r10_*.py` and every test naming a module the merges changed), 4,379 passed, 0 failed (796 s). ruff, format and mypy clean on every changed file.
-- Phase 2: the join, D's Node pane test and the console guards (11 files, 1,179 passed after D's door and guard pins moved with the new Delete and paths).
+- Phase 2: every `tests/test_r10_*.py`, the care scan, the console guards, the Privacy cap and the R13.1 CI guard (1,560 passed, after D's door and guard pins moved with the new Delete and paths). Browser (Chromium, Playwright 1.63.0, `/tmp/venv-c`): the smoke run (2), D's `test_r10_care_pane.py` (42), `test_r8_camera_setup.py` (11: eight tabs 4 + 4), `test_r91_camera_setup.py` (7), `test_r91_kitchen_camera.py` (38: the batter target), `test_r9_kitchen_pane.py` (87), `test_privacy.py` (13): 200 passed. D's screen 5 gate failed 4 times on the first pass because its stand-in vision answered no `pose` run, which B's sleep protocol now asks the pane for; the stand-in answers it now (a test fix: the pane stays strict, a pose that can't run is a retake). The first pass was stopped by the environment at 163 of 200; the rest ran again.
 
-## 9. The smoke run
+## 9. The smoke run (`tests/browser/test_r10_i1_smoke.py`; screenshots in `/home/claude/notes/r10/smoke/`, outside the repo)
 
-See the section's update below (phase 2's last step): `/home/claude/notes/r10/smoke/`, outside the repo.
+A real server with a made-up token key, the real pane, the real use cases and tasks, made-up photos from the R10 fixtures handed over by "Choose a photo", the passkey a stand-in (its proof dropped at the network edge; a dev server with none enrolled accepts that). At 390 × 844 Night and 1920 × 1080 Day: Care home with Me, adding an adult with their yes, a person on the home; the thermometer for Me (a made-up 37.8 °C screen read by the real `digits` v2, "Is this right?", Confirm, kept) and for the person (38.4 °C with the NHS adults' line and its source, kept); skin for Me (the door, the agreement, the photo with the white paper and the three taps, the real 80 measures, the ring drawn from the numbers, "Numbers only: the photo is gone.", the nurse's "Matches what I see", Save, the history, one result deleted); Settings (the "You" bed-range row) and Readings. 13 screenshots each; looked at: the 38.4 proposal (phone, Night), the skin result's ring (phone, Night) and Settings with the eight tabs 4 + 4 (wide, Day), each as the approved mockups draw them.
+
+Not in this smoke run (D's own browser file covers each screen with stand-in use cases; listed for the review): the fall survey and the sleep set-up on photos the real `objects` task recognises (drawn shapes are not a chair or a bed to SSD-MobileNet, so findings and "bed found" need real photos: his phone is the live proof, plan 11.10), the bed incline's tilt sensor, the nebuliser (limit 2), a child's guardian and a refusal, the baby's urgent row, Privacy's three rows on screen (the join test holds them), the R9.1 batter target choice (B's test).
 
 ## 10. Known limits
 
@@ -97,7 +101,8 @@ See the section's update below (phase 2's last step): `/home/claude/notes/r10/sm
 2. **Nebuliser parts in the pane never reach C's rule yet.** The engine tells a pose-asking use case a photo's Result only through a body it holds (R8), and a parts photo has no person in it; C's design opens the session on the person's face first, which the approved mockups don't draw. Until that step is decided, every part shows "Not sure" and is his tick (his tick always wins; nothing is ever wrongly "seen").
 3. **A typed 111.1 °F is kept as 43.9 °C** (it rounds inside the body range); the pane's hint names 111.0 °F.
 4. **The photo way with no tilt sensor** sends level 0 (the pane says "Level not read.").
-5. **Privacy's "People in Care" row counts people;** with no one added, "me"'s set-up alone shows 0 and its delete isn't offered (he clears it in Care).
+5. **Privacy's "People in Care" row counts people;** with no one added, "me"'s set-up alone shows 0 people (its export and delete are offered, behind the passkey).
+6. **Care reads results aloud only with "Speak replies: Always"** on that device (no Voice switch of its own: the mockups draw none).
 
 ## 11. Open items for the Book writer (plan 7.3 step 2)
 
@@ -112,3 +117,4 @@ The ADD step adds: `CarePeople.me` and the skin delete to chapter 04; the nebuli
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v10.0.3 | 3 Dec 2026, 04:40 IST | R10 | First edition: merges, wiring, every join item and its test, the mismatches fixed, D10's gate, evals, runs, known limits, open items | 🛠 Mark XXVIII |
+| v10.0.4 | 3 Dec 2026, 05:00 IST | R10 | Phase 2 items 6 (the skin and People exports behind the passkey) and 7 (D13: results read with Voice on); the smoke run | 🛠 Mark XXVIII |

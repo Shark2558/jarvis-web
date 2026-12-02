@@ -509,6 +509,28 @@ def test_the_six_r10_evals_are_gated_in_the_mock_run() -> None:
         assert g is True and name.endswith("(gated)"), part
 
 
+# ---- phase 2 item 6: the skin row's export asks for the passkey, as its delete does --------------
+async def test_the_skin_and_people_exports_need_the_passkey_like_their_deletes(
+    settings: Settings,
+) -> None:
+    from jarvis.permissions.errors import ProofRequired
+
+    async with running(sealed(settings)) as (app, c):
+        uid, svc = primary_user_id(app.state.settings), app.state.privacy
+        view = await _open_skin(c, "me")
+        assert (await c.post("/v1/care/skin", json={"who": "me", "tally": SKIN},
+                             headers=view)).status_code == 201  # fmt: skip
+        r = await c.put("/v1/care/people/me", json={"references": {"parts": [SIG]}})
+        assert r.status_code == 200  # "me"'s set-up alone, no person added
+        for rid in ("care_skin", "care_people"):
+            row = svc.registry.get(rid)
+            assert row is not None and (await row.describe(uid)).delete == "passkey", rid
+            with pytest.raises(ProofRequired):  # no passkey and no fresh sign-in: refused
+                await svc.export(uid, rid)
+            assert (await c.get(f"/v1/privacy/{rid}/export")).status_code == 403  # a token: never
+        assert await svc.export(uid, "care_skin", fresh_left_s=120)  # with the fresh check: yes
+
+
 # ---- phase 2: D's pane calls each builder's module in its own documented shape -------------------
 def _js(name: str) -> str:
     return (SRC / "api" / "static" / name).read_text(encoding="utf-8")

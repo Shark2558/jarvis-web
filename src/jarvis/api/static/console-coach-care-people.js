@@ -443,6 +443,7 @@ export function skin(host, P, K) {
     result(t);
   }
   function result(t) {
+    K.say(L.right + ' Colour change ' + (t.change_d10 / 10).toFixed(1) + '.'); // D13: Voice on only, never a picture
     const reach = t.reach_d10.map((x) => x / 10), far = Math.max(...reach), where = DIRS[reach.indexOf(far)], c = K.card(L.right, K.chip('', 'Not kept yet')), gone = mk('p', 'r10-gone');
     c.id = 'r10-res';
     gone.append(K.icon('check', 1.8), mk('span', '', L.gone));

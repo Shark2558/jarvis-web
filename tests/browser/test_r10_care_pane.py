@@ -133,6 +133,7 @@ FAKES = """async () => {
     tally: (id) => (tallies[id] ? tallies[id](last[id] || {}) : { view: [], tally: null }), reset: () => true,
     run: async (task, photo, o) => { W.__runs.push(task);
       if (task === 'face') return { ok: true, data: { found: true, count: 1, boxes: [{ x: 0.42, y: 0.12, w: 0.14, h: 0.2 }] } };
+      if (task === 'pose') return pose(); // I1: the sleep set-up runs the pane's own pose (B's protocol)
       if (task === 'objects') return { ok: true, data: { objects: [{ label: 'handbag', score: 0.9, box: { x: 0.64, y: 0.6, w: 0.14, h: 0.16 } }] } };
       if (task === 'measure') return { ok: true, data: o && o.setup && o.setup.mode === 'bands' ? { shares: [{ band: 'white', share: 0.6 }, { band: 'other', share: 0.4 }] } : { lab: { l: 60, a: 8, b: 12 } } };
       return real.run(task, photo, o); },

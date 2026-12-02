@@ -1,4 +1,4 @@
-Version v10.0.2 · 3 Dec 2026, 04:10 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.3 · 3 Dec 2026, 05:00 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 — the I0 seams (code against these)
 
@@ -123,6 +123,9 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | S2, S5 (I1, closing builder C's gap) | **"Me" has a set-up too**: `models.MeCare{references, clinician}` on `CarePeople.me` (default empty; old records open unchanged); `CarePeople.clinician(who)` gives "me"'s or a person's range; the `People` port gains `change_me(uid, raw)` (keys `references`, `clinician` only: never a name, an age group or a yes); `PUT /v1/care/people/me` answers `{me}` (`DELETE /people/me` stays refused); `GET /v1/care` gains `me`; Privacy's "People in Care" exports `me` and its delete clears it (his readings stay) | `tests/test_r10_i1_join.py::test_mes_nebuliser_set_up_and_bed_range_are_kept_like_a_persons` |
 | S2 (I1: each check's rule where readings are kept) | `ReadingsService(store, *, now, mask=None)`: `keep` refuses, in each module's own words, what B's `falls.refusal`, `setups.incline_refusal` (against `people.clinician(who)` now) and `setups.sleep_refusal` refuse, and a nebuliser tally C's `MaskGateService.allows` refuses (`words.CHECKLIST_ONLY`); with no gate passed, `MaskGateService()` (`MASK_LIVE`: shut) | `tests/test_r10_i1_join.py::test_b_and_cs_refusals_reach_the_screen_in_the_plans_words`, `::test_what_the_rules_allow_is_kept` |
 | S9 (I1) | `join_r10(app, s, docs, audit)` (the app's audit chain, for the skin door) fills every port through `join_ports`: A's `CarePeopleService` (a Faces link only when Faces is wired), `ReadingsService`, `NhsBands`; B's `FallChecklist`; C's `SkinService(store, audit=, now=)`, `MaskGateService()`; `app.py`'s line count unchanged (752) | `tests/test_r10_i1_join.py::test_the_app_joins_every_r10_part`, `::test_every_care_route_answers_for_real_and_none_says_not_built` |
+| S2, S5 (I1 phase 2, D's item 3) | **One skin result deleted**: `Skin.delete(uid, who, token, sid)` through the same open door, audited `care_skin_delete` (never the number); `CareStore.delete_skin(uid, who, sid)`; `DELETE /v1/care/skin/{sid}?who=` with `X-Care-View` (404 when gone) | `tests/test_r10_i1_join.py::test_one_skin_result_is_deleted_only_through_the_open_door` |
+| S5 (I1 phase 2, D's item 1) | B's `Checklist.sources()` is one row a CDC question: `{use: "fall-survey", name, publisher, address, reviewed, id, rooms (space-separated), question, tip}`; `checklist` unchanged | `tests/test_r10_b_falls.py::test_the_port_names_its_source`, the join's source-keys test |
+| S2 (I1 phase 2, item 6) | Privacy's "People in Care" keeps its "passkey" class (export and delete behind the passkey) while it holds only "me"'s set-up | `tests/test_r10_i1_join.py::test_the_skin_and_people_exports_need_the_passkey_like_their_deletes` |
 
 ## Change log
 
@@ -130,3 +133,4 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 |---|---|---|---|---|
 | v10.0.1 | 3 Dec 2026, 02:40 IST | R10 | First edition: seams S1–S14 with their files, contracts, owners and tests; the differences from the plan; who owns which file; what each builder must know; what is left for I1 and the Book | 🛠 Mark XXVIII |
 | v10.0.2 | 3 Dec 2026, 04:10 IST | R10 | I1 join (phase 1): builders A, B and C's contract lines merged; I1's own: the source keys aligned, "me"'s set-up, each check's rule in `Readings.keep`, `join_r10` filling every port | 🛠 Mark XXVIII |
+| v10.0.3 | 3 Dec 2026, 05:00 IST | R10 | I1 phase 2: one skin result deleted behind the door, the CDC rows in D's shape, the People row's class with "me"'s set-up | 🛠 Mark XXVIII |

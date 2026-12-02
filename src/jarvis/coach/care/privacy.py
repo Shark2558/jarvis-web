@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from jarvis.coach.care.models import READINGS_KEEP_DAYS, SKIN_KEEP_DAYS
+from jarvis.coach.care.models import READINGS_KEEP_DAYS, SKIN_KEEP_DAYS, MeCare
 from jarvis.coach.care.store import PEOPLE, READINGS, SKIN, CareStore
 from jarvis.coach.privacy import SECTION
 from jarvis.privacy.sources import OURS_ENC, CallbackSource, Look, Spec
@@ -57,7 +57,11 @@ def _row(store: CareStore, spec: Spec, at: int) -> CallbackSource:
         if not store.sealed:
             return Look(0, deletable=False, note=OFF_NOTE)
         counts = await store.counts(uid)
-        return Look(counts[at], [counts[at]], deletable=counts[at] > 0)
+        held = counts[at] > 0
+        if spec.id == PEOPLE_ID and not held:  # R10 I1: "me"'s own set-up alone is held here too
+            held = (await store.people(uid)).me != MeCare()
+        # held: the class stays "passkey", so its export asks for the passkey as its delete does
+        return Look(counts[at], [counts[at]], deletable=held)
 
     async def export(uid: str) -> dict[str, Any]:
         return await store.export(uid, spec.id)

@@ -613,6 +613,11 @@ async function look(id, photo, setup, o) {
   const t = V.tally(id);
   return Object.freeze({ view: t.view, tally: t.tally, error });
 }
+// D13 (I1): with Voice on (his "Speak replies: Always" on this device) a result is read through S16's one speak();
+// never with it off, and no Care line is a safety line (SAFETY_LINES never grows for Care)
+const SAY = () => import('./console-voice-safety.js');
+function voiceOn() { const V = window.JarvisVoice, d = V && typeof V.device === 'function' ? V.device() : null; return !!(d && d.speak === 'always'); }
+function say(text) { return !voiceOn() || typeof text !== 'string' || !text ? Promise.resolve(false) : SAY().then((m) => m.speak(text.slice(0, 120), { voice: true })).catch(() => false); }
 function forgetAll() { const V = vis(); if (V) Object.keys(USES).forEach((id) => { try { V.reset(id); } catch (_) {} }); }
 async function runTask(task, photo, opts) { const V = vis(); if (!V) throw new Error(WORDS.failed); const r = await V.run(task, photo, opts || {}); return r && r.ok ? r.data : null; }
 /** Confirm: a reading of `use` for `who`, the use case's tally only (numbers and fixed labels). */
@@ -717,7 +722,7 @@ function bandLines(c10, age) {
 function kit() {
   return Object.freeze({ check: S.check, who: S.who, data: () => S.data, person: () => personOf(S.who), setup: () => setupOf(S.who), personOf, nameOf, titleName, possessive, ageOf,
     mk, button, iconButton, icon, chip, card, acts, tiles, big, fine, bold, sec, sub, seg, field, select, checks, steps, tick, promise, head, whoLine,
-    shoot, stageEl, newPhoto, drop, pickPhoto, thumb, masked, look, run: runTask, keep, api, said, plainErr, back, reload: load, of, texts, unix,
+    shoot, stageEl, newPhoto, drop, pickPhoto, thumb, masked, look, run: runTask, keep, say, api, said, plainErr, back, reload: load, of, texts, unix,
     skinDoor: (who, deps) => skinDoor(who, deps), tempChart, bandLines, bedGuide, gauge, shownTemp, day, short, dayTime, today, cap, sv, tilt: TILT, vision: vis, camera: cam,
     open: openView, pick: (who) => { S.who = who === 'me' || personOf(who) || PERSON.test(who) ? who : 'me'; }, reopen, opts: {}, L, WORDS, CHECKS, AGES, DOOR_S });
 }
@@ -742,4 +747,4 @@ function mount(host, P) {
 function stop() { if (S.check || S.view) back(false); }
 function join() { const modes = window.JarvisCameraModes; return !!(modes && modes.register('care', { mount, stop })); }
 if (!join()) document.addEventListener('jarvis:camera-modes', join, { once: true });
-export { USES, PARTS, TILT, TASKS, ASKS, L, WORDS, CHECKS, PERSONAL, FACE_GROW, DOOR_S, numbersOnly, masked, grown, skinDoor, normal, bandLines };
+export { USES, PARTS, TILT, TASKS, ASKS, L, WORDS, CHECKS, PERSONAL, FACE_GROW, DOOR_S, numbersOnly, masked, grown, skinDoor, normal, bandLines, say };

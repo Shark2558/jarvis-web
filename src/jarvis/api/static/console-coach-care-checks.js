@@ -109,7 +109,7 @@ function thermo(host, K, st) {
     bandTo(c, lines);
     const ok = K.button('Confirm', 'primary', () => confirm(Object.assign({}, t)));
     c.append(K.acts(ok, K.button('Correct', '', () => typed(true)), K.button('Retake', '', take)), fine('Nothing is kept until you confirm.'));
-    body.replaceChildren(c);
+    body.replaceChildren(c); K.say(L.right + ' ' + K.shownTemp(t.temp_c10, u) + ' degrees ' + (u === 'F' ? 'Fahrenheit.' : 'Celsius.'));
     ok.focus();
   }
   function cant(res) {
@@ -118,7 +118,7 @@ function thermo(host, K, st) {
     const c = K.card('Can\u2019t read this one', K.chip('amber', 'Can\u2019t read'), 'r8-warn r10-th', 'status');
     const typeIt = K.button('Type the number', kind === 'unread' ? 'primary' : '', () => typed(false)), re = K.button('Retake', kind === 'unread' ? '' : 'primary', take);
     const choose = K.iconButton('image', K.WORDS.choose, '', async () => { try { const q = await K.pickPhoto(); if (q && st.alive) { clear(); got(q); } } catch (e) { c.append(fine(K.said(e))); } });
-    c.append(shot(K, S.photo, L[kind], cause ? ' ' + cause : ''), K.acts(...(kind === 'unread' ? [typeIt, re, choose] : [re, typeIt, choose])), fine('Nothing was kept from this photo.'));
+    K.say(L[kind]); c.append(shot(K, S.photo, L[kind], cause ? ' ' + cause : ''), K.acts(...(kind === 'unread' ? [typeIt, re, choose] : [re, typeIt, choose])), fine('Nothing was kept from this photo.'));
     body.replaceChildren(c);
   }
   function typed(fromCamera) { // Correct (the camera's number) or Type it: his number, degC or degF
@@ -413,7 +413,7 @@ function sleep(host, K, st) {
     if (t.usable) {
       const c = K.card(K.L.right, K.chip('ok', 'Usable'));
       c.id = 'r10-sleep';
-      c.append(mk('p', 'r8-lead', 'Usable.'), fine('The bed and ' + name + (who === 'me' ? ', lying on it, are' : ', lying on it, are') + ' fully in view; lit by day, visible at night, steady and sharp.'), thumbs(),
+      K.say('Usable.'); c.append(mk('p', 'r8-lead', 'Usable.'), fine('The bed and ' + name + (who === 'me' ? ', lying on it, are' : ', lying on it, are') + ' fully in view; lit by day, visible at night, steady and sharp.'), thumbs(),
         K.checks([['ok', '\u2713', 'The bed, fully in view', 'At least 3 % from every edge', 'Seen'], ['ok', '\u2713', cap(name) + ', lying on it', 'Head, hips and ankles inside the photo', 'Seen'],
           ['ok', '\u2713', 'Lit by day', '', 'Yes'], ['ok', '\u2713', 'Visible at night', 'The bed stands out from the room', 'Yes'], ['ok', '\u2713', 'Steady', '', 'Yes'], ['ok', '\u2713', 'Sharp', '', 'Yes']]),
         K.acts(confirmBtn(t, 'Confirm', 'Confirm: usable'), K.button('Retake', '', () => again(['day', 'second', 'night']))),
@@ -430,7 +430,7 @@ function sleep(host, K, st) {
     if (!reasons.includes('dark')) ok.push(['ok', '\u2713', 'Lit by day', '', 'Yes']);
     if (!reasons.includes('moved') && !reasons.includes('blurred')) ok.push(['ok', '\u2713', 'Steady and sharp', '', 'Yes']);
     const need = [...new Set(reasons.flatMap((r) => (REASONS[r][0] === 'night' ? ['night'] : ['day', 'second'])))];
-    c.append(mk('p', 'r8-lead', 'Not usable yet: ' + reasons.length + (reasons.length === 1 ? ' thing' : ' things') + ' to fix.'), thumbs(words),
+    K.say('Not usable yet.'); c.append(mk('p', 'r8-lead', 'Not usable yet: ' + reasons.length + (reasons.length === 1 ? ' thing' : ' things') + ' to fix.'), thumbs(words),
       K.checks([...reasons.map((r, i) => ['warn', '\u25c6', fixes[i] || REASONS[r][2], '', 'Fix']), ...ok]),
       K.acts(K.button('Retake the photos', 'primary', () => again(SLEEP.map(([x]) => x).filter((x) => need.includes(x)))), confirmBtn(t, 'Keep as not usable', 'Keep as not usable')),
       fine('A retake asks only for the photos that need it. Retakes are counted.'));
@@ -528,7 +528,7 @@ function incline(host, K, st) {
       try { await K.keep('bed-incline', who, tally); if (st.alive) keptCard(K, body, 'Bed incline kept for ' + K.nameOf(who) + ': about ' + deg + '\u00b0.', [[inside === 'yes' ? 'ok' : warn ? 'warn' : '', inside === 'yes' ? '\u2713' : '\u00b7', 'Backrest', t.way === 'photo' ? 'Side photo' : 'Phone on the bed', chipOf[1]]]); } catch (e) { ok.disabled = false; c.append(fine(K.said(e))); }
     });
     ok.setAttribute('aria-label', 'Confirm: about ' + deg + ' degrees');
-    c.append(K.big(deg + '\u00b0', 'backrest'), mk('p', 'r8-lead', 'Backrest: about ' + deg + '\u00b0.'), ...K.gauge(deg, clin), v);
+    K.say('Backrest: about ' + deg + ' degrees.'); c.append(K.big(deg + '\u00b0', 'backrest'), mk('p', 'r8-lead', 'Backrest: about ' + deg + '\u00b0.'), ...K.gauge(deg, clin), v);
     const keepWord = inside === 'none' ? 'the angle and the way' : 'the angle, the way and \u201c' + chipOf[1].toLowerCase() + '\u201d';
     if (t.way === 'sensor') {
       c.append(K.tiles([[zeroWords + '\u00b0', 'Zero taken out'], ['Phone', 'On the bed'], ['2 s', 'Held still']]), K.acts(ok, K.button('Measure again', '', () => { S.zero = null; sensorWay(); })));

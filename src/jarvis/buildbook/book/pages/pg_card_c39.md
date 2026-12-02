@@ -48,7 +48,7 @@ sources:
   "src/jarvis/homebridge/homevision.py": "047e850cadf10c8c"
   "src/jarvis/homebridge/jpeg.py": "fc09ec2d9bba4bae"
   "src/jarvis/homebridge/kitchen_page.py": "abae33c7a0241fc3"
-  "src/jarvis/homebridge/local_page.py": "47522174b3a648b0"
+  "src/jarvis/homebridge/local_page.py": "2ec4a20c6fb9d29c"
   "src/jarvis/homebridge/mqtt.py": "4dd0da9d478150aa"
   "src/jarvis/homebridge/packages_log.py": "ac0de9d66a4b891b"
   "src/jarvis/homebridge/plugins.py": "1c4ee5b0b5bf58bc"

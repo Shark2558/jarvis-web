@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
   "src/jarvis/api/camera_spots.py": "0afada252b46fc12"
-  "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"
+  "src/jarvis/api/static/console-camera-panel.js": "376675593a89fd45"
   "src/jarvis/api/static/console-camera-setup.js": "1109f69e892eb543"
   "src/jarvis/api/static/console-camera.js": "246204617846e6f1"
   "src/jarvis/api/static/console.html": "6bf7eb0ad6bc821c"

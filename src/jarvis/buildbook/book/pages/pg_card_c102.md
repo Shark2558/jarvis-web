@@ -5,24 +5,24 @@ written_on: 2026-12-02
 sources:
   "evals/r9_1/batter.py": "757c639f051f1c54"
   "evals/r9_1/boil_over.py": "567ff3f317416cf9"
-  "evals/r9_1/cook_steps.py": "396ee0e1d6b800d5"
+  "evals/r9_1/cook_steps.py": "a32690990be6e2ef"
   "src/jarvis/alerts.py": "b83f7bc58547ae8e"
   "src/jarvis/coach/home/batter.py": "72073e595ff163e4"
   "src/jarvis/coach/home/boil_over.py": "f20661373d417734"
-  "src/jarvis/coach/home/cook_steps.py": "014775686e5a3356"
+  "src/jarvis/coach/home/cook_steps.py": "b345da5cd205da2a"
   "src/jarvis/coach/kitchen/boil_alert.py": "41da5146b8cb501c"
   "src/jarvis/coach/kitchen/sessions.py": "b79366d88492bf5a"
   "src/jarvis/coach/kitchen/steps.py": "9b1b3644efd5cc70"
   "src/jarvis/helpers/kitchen/brief.py": "2a9e1af5cf49441b"
   "src/jarvis/helpers/kitchen/part.py": "80ae8597bb460a2d"
   "src/jarvis/notify/models.py": "d5af4a7133322492"
-  "tests/fixtures/r9_1/cook_scenes.py": "9bcf7b354dbb701e"
+  "tests/fixtures/r9_1/cook_scenes.py": "f3e60f9ef065536d"
   "tests/fixtures/r9_1/jar_scenes.py": "0eca99472e3aa133"
   "tests/fixtures/r9_1/pot_scenes.py": "6a58c333def787aa"
   "tests/test_r91_h_batter.py": "be4abeda62d3e021"
   "tests/test_r91_h_boil.py": "983663aad990039f"
   "tests/test_r91_h_sessions.py": "f64891829cf2246d"
-  "tests/test_r91_h_steps.py": "241db9384f016423"
+  "tests/test_r91_h_steps.py": "5fc1785b449ccba8"
 ---
 ## In plain words
 Three kitchen camera coaches for the stove and the batter, looking only inside the pot's rim or the jar you marked on the home laptop (`src/jarvis/coach/home/boil_over.py`). Boil-over watch says "Your pot may boil over. Check the stove." aloud, even with Voice off, and sends the same line to your phone; it is an extra warning only, never a fire or gas detector, and JARVIS never touches the stove (`BoilOver`). The batter check follows your dosa or idli batter's rise overnight (`src/jarvis/coach/home/batter.py`). Cooking steps shows a saved recipe one step at a time and moves on when you say "Jarvis, next": watching the pot for each step isn't reliable enough yet, and the screen says so (`src/jarvis/coach/home/cook_steps.py`).

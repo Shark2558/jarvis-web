@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
   "pg_module_home": "fa63017004bff55e"
-  "pg_card_c38": "3be65e0b714ad1e9"
+  "pg_card_c38": "6ef7ab94de7a0919"
   "pg_card_c39": "4e1fc926d4284940"
   "pg_card_c40": "b8a8f56fd4f45bc5"
   "pg_card_c63": "86452046ffa85b22"

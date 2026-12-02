@@ -24,7 +24,7 @@ sources:
   "src/jarvis/coach/home/batter.py": "72073e595ff163e4"
   "src/jarvis/coach/home/boil_over.py": "f20661373d417734"
   "src/jarvis/coach/home/bp_posture.py": "e598d26f644b8fec"
-  "src/jarvis/coach/home/cook_steps.py": "014775686e5a3356"
+  "src/jarvis/coach/home/cook_steps.py": "b345da5cd205da2a"
   "src/jarvis/coach/home/engines.py": "1f9188e136e88705"
   "src/jarvis/coach/home/identify.py": "ba145afe1f5ed7db"
   "src/jarvis/coach/home/kitchen_words.py": "4de803078020d258"
@@ -64,7 +64,7 @@ sources:
   "tests/test_r8_d_coaches.py": "13b03e5125ee0c84"
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
-  "tests/test_r8_not_medical.py": "1096ed447ae59c10"
+  "tests/test_r8_not_medical.py": "4682aa1987e368af"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words

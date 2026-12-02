@@ -3,8 +3,8 @@ page: pg_card_c101
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-02
 sources:
-  "evals/r9_1/packing.py": "4d0c95732ad70760"
-  "evals/r9_1/prep.py": "f4d4850eac636396"
+  "evals/r9_1/packing.py": "19a39ac89bb50d58"
+  "evals/r9_1/prep.py": "2f9eae026b0f3233"
   "src/jarvis/coach/home/latch.py": "f8f512d515fd0f9e"
   "src/jarvis/coach/home/prep.py": "85aa532b980aeb4f"
   "src/jarvis/coach/home/tiffin.py": "546231aae98ed186"

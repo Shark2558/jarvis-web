@@ -21,8 +21,8 @@ pages:
   "pg_card_c99": "58797be25b4838cb"
   "pg_card_c100": "45be017e1366c6f7"
   "pg_card_c101": "b516f373a9e20bd1"
-  "pg_card_c102": "2043ded98a7159d8"
-  "pg_card_c103": "e50c22a6bd8cc74e"
+  "pg_card_c102": "d9fc9cb4c042dd9a"
+  "pg_card_c103": "f121baf9a9093186"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, at your workout spot and in your kitchen, all on your own devices.

@@ -3,7 +3,7 @@ page: pg_chapter_planned
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-02
 sources:
-  "docs/architecture/JARVIS-Architecture.md": "997243f218890e9c"
+  "docs/architecture/JARVIS-Architecture.md": "85f440de80fb237a"
   "docs/plans/r9-1-kitchen-camera.md": "c1244cdfa980d884"
 ---
 ## In plain words

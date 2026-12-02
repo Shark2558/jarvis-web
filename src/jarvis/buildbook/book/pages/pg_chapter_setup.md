@@ -5,7 +5,7 @@ written_on: 2026-11-25
 sources:
   "Makefile": "3c446b64c5b9cb98"
   "docker-compose.yml": "a9301e2740ef32ca"
-  "pyproject.toml": "ec57e5aee3fea3d0"
+  "pyproject.toml": "5fed6fe37c0ea5f8"
   "src/jarvis/api/app.py": "ad24b4845760fd4e"
   "src/jarvis/api/auth.py": "02a9e121c2585fd8"
   "src/jarvis/api/body.py": "94feeb1db871c289"

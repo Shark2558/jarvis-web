@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
   "src/jarvis/api/console_r9_assets.py": "b474befdd16dbe3c"
-  "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"
+  "src/jarvis/api/static/console-camera-panel.js": "376675593a89fd45"
   "src/jarvis/api/static/console-camera.css": "61a6fa2762e9256d"
   "src/jarvis/api/static/console-coach-kitchen-meal.js": "fbfcacd208032e5b"
   "src/jarvis/api/static/console-coach-kitchen-measure.js": "389d07709746f7c8"

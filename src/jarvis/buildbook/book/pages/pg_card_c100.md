@@ -37,9 +37,9 @@ sources:
   "tests/test_r91_f_objects.py": "4609cd9f2971cad0"
   "tests/test_r91_f_seen.py": "9411938a79d0adac"
   "tests/test_r91_f_streams.py": "b34c0dd6c89d163a"
-  "tests/test_r91_i1_join.py": "f7fefc955fcdae62"
-  "tests/test_r91_i1_parts.py": "a31c393a48c71863"
-  "tests/test_r91_runtime.py": "7ec9c2ea118e8c5c"
+  "tests/test_r91_i1_join.py": "d1de1073824d1c38"
+  "tests/test_r91_i1_parts.py": "cce26ce2e7503538"
+  "tests/test_r91_runtime.py": "dfb38483999ca7e2"
 ---
 ## In plain words
 This is the kitchen camera's half on your home laptop: a camera fixed over the counter whose pictures are looked at only on that laptop, as the home camera's are (`src/jarvis/homebridge/homevision.py`). It serves the kitchen coaches alone: it is never in the camera watcher, raises no alarm, records nothing, and looks only while a coach you started is running (`KitchenCamera`). Nobody in the kitchen is followed or named, and what it keeps is yours, as counts and fixed words (`src/jarvis/coach/home/runtime.py`). It reads a camera only after "Check a camera" passed, and the spots you mark stay on the laptop (`src/jarvis/coach/home/setups.py`).

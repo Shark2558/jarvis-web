@@ -91,7 +91,8 @@ def test_without_his_set_up_nothing_is_asked_and_it_says_so() -> None:
     st = rule.on_result(_measure({}, slot=None), None)
     out = rule.summary(st)
     assert out["view"] == [{"kind": "paused", "why": T.NOT_SET_UP}]
-    assert out["tally"] is not None and out["tally"]["missing"] == out["tally"]["unsure"] == 0
+    assert out["tally"] is not None and out["tally"]["missing"] == 0  # no verdict: all unsure
+    assert out["tally"]["unsure"] == out["tally"]["items"] == 3
 
 
 def test_it_asks_for_the_box_ring_and_each_listed_place_in_his_regions_only() -> None:
@@ -152,9 +153,11 @@ async def test_a_left_out_spoon_beside_the_box_is_missing_by_its_spot() -> None:
 
 async def test_a_box_off_its_spot_gives_no_verdict() -> None:
     case = G.box_case(G.LabMeasure(), seed=16, compartments=3, left_out="c1", off_spot=True)
-    view, tally = _final(await _check(case))
+    w = await _check(case)
+    view, tally = _final(w)
     assert view == [{"kind": "paused", "why": PUT_THE_BOX}]
-    assert tally["missing"] == 0 and tally["unsure"] == 0 and tally["items"] == 3
+    assert tally["missing"] == 0 and tally["unsure"] == tally["items"] == 3  # never "complete"
+    assert [v.view for v in w.sink.views()][:1] == [({"kind": "paused", "why": PUT_THE_BOX},)]
 
 
 @pytest.mark.parametrize("look", S.VARIATIONS, ids=lambda v: f"{v.tint}-{v.light}-{v.grey}")

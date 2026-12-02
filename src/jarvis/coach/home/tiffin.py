@@ -8,7 +8,8 @@ spot: its outline, up to 8 compartments and 4 spots beside it, each with its emp
 
 - **Is the box on its spot?** The box's own ring (the strips of its outline outside the
   compartments) is measured on every look. Off its spot, the ring shows counter on one side and
-  food or steel on another, so its strips disagree: "Put the box on its spot." and no verdict.
+  food or steel on another, so its strips disagree: "Put the box on its spot." and no verdict
+  (every place kept as unsure, so a check that couldn't judge is never a complete box).
 - **The light since he marked it.** The ring's look then is worked out from the outline's and the
   compartments' empty looks (`ring_ref`: a mean is an area-weighted mean); the change from it to
   the ring now is the light's change (`Light`: lightness scaled, colour shifted), taken out of
@@ -66,6 +67,7 @@ FRAME = (640, 360)
 CHECKING = "Checking the tiffin."
 NOT_SET_UP = "This box isn't set up on the home laptop yet."
 SPOT_EMPTY = "Spot {n} beside the box looks empty."
+CHECKING_LINE: dict[str, Any] = {"kind": "line", "text": CHECKING}
 Box = tuple[float, float, float, float]
 Lab = tuple[float, float, float]
 
@@ -141,7 +143,8 @@ def fill_score(mean: object, ref: object, light: Light = PLAIN) -> float | None:
     return math.dist(lab, then[0]) + SPREAD_WEIGHT * abs(spread - then[1])
 
 
-def fill_verdict(mean: object, ref: object, light: Light = PLAIN) -> str:
+def fill_verdict(mean: object, ref: object, light: Light = PLAIN, *,
+                 filled_at: float = FILLED_AT) -> str:  # fmt: skip
     """SEEN, EMPTY or UNSURE for one place on one look (never a guess)."""
     now, then = lab_of(mean), ref_of(ref)
     if now is None or then is None:
@@ -151,7 +154,7 @@ def fill_verdict(mean: object, ref: object, light: Light = PLAIN) -> str:
     score = fill_score(mean, ref, light)
     if score is None:
         return UNSURE
-    return SEEN if score >= FILLED_AT else EMPTY if score <= EMPTY_AT else UNSURE
+    return SEEN if score >= filled_at else EMPTY if score <= EMPTY_AT else UNSURE
 
 
 def majority(votes: Sequence[str]) -> str:
@@ -376,13 +379,19 @@ class Tiffin:
         return tuple(asks)
 
     def summary(self, state: Any) -> Summary:
-        if not isinstance(state, State) or (state.set_up and len(state.looks) < CHECK_LOOKS):
+        """While it looks: "Checking the tiffin." (or "Put the box on its spot." as soon as a look
+        finds it off). After the check: its verdicts and tally. A box off its spot, or not set up,
+        gives no verdict: every place on his list is kept as unsure, and the view says why."""
+        if not isinstance(state, State):
             return {"view": [{"kind": "line", "text": CHECKING}], "tally": None}
         if not state.set_up:
-            return {"view": [{"kind": "paused", "why": NOT_SET_UP}], "tally": _tally(state, {})}
+            return {"view": [{"kind": "paused", "why": NOT_SET_UP}], "tally": _no_verdict(state)}
         off = sum(look.on_spot is False for look in state.looks)
+        if len(state.looks) < CHECK_LOOKS:
+            words = {"kind": "paused", "why": PUT_THE_BOX} if off else CHECKING_LINE
+            return {"view": [words], "tally": None}
         if off * 2 > len(state.looks):
-            return {"view": [{"kind": "paused", "why": PUT_THE_BOX}], "tally": _tally(state, {})}
+            return {"view": [{"kind": "paused", "why": PUT_THE_BOX}], "tally": _no_verdict(state)}
         marks = verdicts(state)
         return {"view": _view(marks), "tally": _tally(state, marks)}
 
@@ -416,6 +425,11 @@ def _view(marks: Mapping[str, str]) -> list[dict[str, Any]]:
             ask = LOOK_AT_COMPARTMENT if in_box else LOOK_AT_SPOT
             view.append({"kind": "line", "text": ask.format(n=n)})
     return view[:8]  # jarvis.home.ports.MAX_VIEW
+
+
+def _no_verdict(state: State) -> dict[str, Any]:
+    """A check that could not judge (the box off its spot, or not set up): all unsure."""
+    return _tally(state, dict.fromkeys(state.places, UNSURE))
 
 
 def _tally(state: State, marks: Mapping[str, str]) -> dict[str, Any]:

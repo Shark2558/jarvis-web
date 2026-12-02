@@ -321,3 +321,93 @@ async def test_a_keep_is_never_undone_by_an_audit_outage_after_it() -> None:
     door = await skin.open(UID, "me")
     kept = await skin.keep(UID, "me", door, {"who": "me", "tally": tally("skin")})
     assert [r.id for r in await skin.list(UID, "me", door)] == [kept.id]
+
+
+# ---- the use case (console-coach-skin.js), through the REAL core and measure body --------------
+def _skin_once(**o: Any) -> dict[str, Any]:
+    from r10_fakes import FIXTURES, run_node
+
+    got: dict[str, Any] = run_node(FIXTURES / "skin.mjs", "mod.skinOnce", {"seed": 3804, **o})
+    return got
+
+
+def _texts(view: list[dict[str, Any]]) -> list[str]:
+    return [str(v) for w in view for k, v in w.items() if k != "kind" and isinstance(v, str)]
+
+
+SKIN_JS = "console-coach-skin.js"
+
+
+def test_the_skin_module_holds_to_the_guard_and_says_only_the_plans_words() -> None:
+    from r7_fakes_b import use_case_problems
+    from r7_jsguard import tokens
+    from r10_fakes import STATIC
+
+    from jarvis.coach.care import words
+
+    js = (STATIC / SKIN_JS).read_text(encoding="utf-8")
+    assert use_case_problems(js) == [] and js.isascii() and len(js.splitlines()) <= 800
+    strings = [t.text for t in tokens(js) if t.kind in ("str", "tmpl")]
+    assert words.scan(strings) == []
+    for fixed in (words.COLOUR_ONLY, words.PHOTO_GONE):  # 6.2's lines, word for word
+        assert fixed in strings, fixed
+    assert "This care check is not built yet." not in js
+
+
+def test_a_measured_photo_gives_numbers_only_and_nothing_is_kept_without_the_reviewer() -> None:
+    from jarvis.coach.care import words
+    from jarvis.coach.usecases import VIEW_KINDS, parse_tally
+
+    got = _skin_once()
+    tally, view = got["last"]["tally"], got["last"]["view"]
+    assert set(tally) == {"started_at", "ended_at", "reach_d10", "change_d10", "white"}
+    assert len(tally["reach_d10"]) == 8 and all(10 <= r <= 29 for r in tally["reach_d10"])
+    assert parse_tally("skin", tally) is None  # the reviewer's answer: theirs, never made up
+    for reviewer, matches in (("person", True), ("nurse", False), ("owner", True)):
+        assert parse_tally("skin", {**tally, "reviewer": reviewer, "matches": matches})
+    truth = got["truth"]
+    for measured, true in zip(tally["reach_d10"], truth["reach"], strict=True):
+        assert abs(measured / 10 - true) <= 0.25
+    assert abs(tally["change_d10"] / 10 - truth["change"]) <= 2
+    assert {w["kind"] for w in view} <= set(VIEW_KINDS)
+    said = _texts(view)
+    assert words.PHOTO_GONE in said and words.COLOUR_ONLY in said and words.scan(said) == []
+    bigs = {w["word"]: w["n"] for w in view if w["kind"] == "big"}
+    assert bigs["Colour change"] == tally["change_d10"] / 10
+    assert bigs["Furthest reach, times the stoma's radius"] == max(tally["reach_d10"]) / 10
+
+
+def test_it_counts_the_areas_as_they_are_measured_and_shows_nothing_before() -> None:
+    got = _skin_once(watch=True)
+    bars = [w["n"] for s in got["steps"] for w in s["view"] if w["kind"] == "bar"]
+    assert bars == [25, 50, 75] and all(s["tally"] is None for s in got["steps"][:3])
+    assert got["steps"][-1]["tally"] is not None
+
+
+def test_taps_too_close_or_an_area_outside_the_photo_keep_nothing() -> None:
+    where = "Tap the stoma's centre, then its edge, with the whole area around it in the photo."
+    close = {"centre": {"x": 0.5, "y": 0.5}, "edge": {"x": 0.505, "y": 0.5}}
+    corner = {"centre": {"x": 0.12, "y": 0.15}, "edge": {"x": 0.2, "y": 0.15}}
+    for taps in (close, corner):
+        got = _skin_once(taps=taps)
+        assert got["last"]["tally"] is None and where in _texts(got["last"]["view"])
+
+
+def test_a_pane_that_measured_the_wrong_place_gets_no_result() -> None:
+    got = _skin_once(shift=0.02)  # every box 2 % of the photo off the one its taps give
+    assert got["last"]["tally"] is None
+    assert "Measuring…" in _texts(got["last"]["view"])
+
+
+def test_a_dark_photo_is_refused_and_no_paper_says_the_colours_are_about() -> None:
+    dark = _skin_once(dark=True)
+    assert dark["last"]["tally"] is None
+    assert any("too dark" in t for t in _texts(dark["last"]["view"]))
+    plain = _skin_once(paper=False)
+    assert plain["last"]["tally"]["white"] is False
+    assert any(t.startswith("No white paper in the photo") for t in _texts(plain["last"]["view"]))
+    assert _skin_once()["last"]["tally"]["white"] is True
+
+
+def test_the_same_photo_gives_the_same_numbers() -> None:
+    assert _skin_once()["last"]["tally"] == _skin_once()["last"]["tally"]

@@ -6,7 +6,10 @@ JARVIS`), `no-store`, JSON object bodies of at most 16 KB, every write spending 
 text. Care is on the console only: no AI tool, Telegram, brief, push or nudge reads these.
 
     GET    /v1/care                    his people (their yes), the statements, his settings, the
-                                       checks shown (D3's two groups) and the named sources
+                                       checks shown (D3's two groups), the named sources and
+                                       (R10 B, S5's contract line) `checklist`: the CDC's
+                                       questions and tips for each room, by id (B's `Checklist`;
+                                       None until wired), so the console never holds its own copy
     POST   /v1/care/people             add a person with their own yes (A's `People`)
     PUT    /v1/care/people/{pid}       name, relation, age group, clinician range, renewal, refs
     DELETE /v1/care/people/{pid}       {proof}: the person and ALL their data (the passkey:
@@ -35,7 +38,7 @@ from __future__ import annotations
 import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_args
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Request
 from fastapi.responses import JSONResponse
@@ -66,6 +69,7 @@ from jarvis.coach.care.ports import (
     Skin,
 )
 from jarvis.coach.care.store import CareFull, CareOff, CareStore, CareUnavailable
+from jarvis.coach.usecases import ROOMS
 from jarvis.config import AuthMode
 from jarvis.logging import get_logger
 from jarvis.permissions.errors import (
@@ -205,6 +209,20 @@ async def _prove(
     return None if s.env == "dev" else _err(403, "proof_required", PROOF_NEEDED)
 
 
+def _checklist(port: Checklist | None) -> dict[str, Any] | None:
+    """R10 B (S5's contract line): each room's questions by id, every question and tip once."""
+    if port is None:
+        return None
+    items: dict[str, dict[str, str]] = {}
+    rooms: dict[str, list[str]] = {}
+    for room in get_args(ROOMS):
+        got = port.room(room)
+        rooms[room] = [str(i["id"]) for i in got]
+        for i in got:
+            items.setdefault(str(i["id"]), {k: str(i[k]) for k in ("id", "question", "tip")})
+    return {"items": list(items.values()), "rooms": rooms}
+
+
 def _who(raw: object) -> str:
     if not is_who(raw):
         raise ValueError(BAD)
@@ -229,6 +247,7 @@ async def care(request: Request, uid: str = Depends(current_user)) -> JSONRespon
             "checks": {k: list(v) for k, v in CHECK_GROUPS.items()},
             "mask_live": a.mask.live() if a.mask is not None else False,
             "sources": sources,
+            "checklist": _checklist(a.checklist),
             "rev": doc.rev,
         })  # fmt: skip
 

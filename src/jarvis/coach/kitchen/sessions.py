@@ -252,6 +252,28 @@ class Sessions:
             await self._pushed(uid)
         return bool(stopped)
 
+    async def end_all(self, uid: str) -> int:
+        """R10 (plan 7.4 item 3, R9.1's D6): "cameras off" ends every running session at once, as
+        Stop ends one (each ended now), so "Allow cameras again" never starts one looking again.
+        The number ended; the laptop is told once."""
+        now = self._now()
+
+        def change(cur: KitchenCamera) -> tuple[KitchenCamera | None, int]:
+            running = _running(cur, now)
+            if not running:
+                return None, 0
+            kept = tuple(  # ended now (none that started this very moment: nothing to keep)
+                s.model_copy(update={"until": now}) if s.use in running else s
+                for s in cur.sessions
+                if s.until > now and not (s.use in running and now <= s.started)
+            )  # fmt: skip
+            return cur.model_copy(update={"sessions": kept}), len(running)
+
+        ended = int(await self._store.change(uid, change) or 0)
+        if ended:
+            await self._pushed(uid)
+        return ended
+
     # ---- his answers ---------------------------------------------------------------------------
     async def answer(self, uid: str, raw: Mapping[str, Any]) -> dict[str, Any]:
         """{use, part, answer}: `part` a place's id ("c4", "b1", "k3", "s6", "i6") or its number."""

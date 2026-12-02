@@ -9,10 +9,12 @@
 # Later, optional: the photo folder the laptop may read to find faces, or switching that off:
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -PhotosDir "C:\Users\you\Pictures\JARVIS"
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -PhotosDir off
-# Later, when the home camera for the desk coaches is set up in its own app (R8), or to stop that:
+# Later, when the home camera for the desk coaches is set up in its own app (R8; run -HomeCamera first,
+# then JARVIS -> Camera -> Cameras -> Check a camera until it says Works), or to stop that:
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HomeCamera
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -HomeCamera -Off
-# Later, when the kitchen camera over the counter has passed Check a camera (R9.1), or to stop it:
+# Later, for the kitchen camera over the counter (R9.1; run -KitchenCamera first, then JARVIS -> Camera ->
+# Cameras -> Check a camera until it says Works with its internet blocked), or to stop it:
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera -Off
 # Safe to run again: every step checks first and skips what is already done.
@@ -41,7 +43,7 @@ function KitchenCameraStep($TurnOff) {
     if (-not $TurnOff) {
         Say 'The kitchen camera for the kitchen coaches'
         Write-Host 'Its pictures are looked at on this laptop only, and only while a kitchen coach you started runs. Its address and password stay in bridge.env here.'
-        Write-Host 'First run JARVIS -> Camera -> Cameras -> Check a camera: it must say Passed with the camera''s internet blocked.'
+        Write-Host 'Do this first. Then JARVIS -> Camera -> Cameras -> Check a camera, until it says Works with the camera''s internet blocked: the kitchen coaches look only after that.'
         $addr = (Ask 'The kitchen camera''s sub-stream address (rtsp://192.168.x.x:554/...)').Trim()
         if (-not $addr.StartsWith('rtsp://')) { Write-Host 'The address starts with rtsp:// - nothing changed.'; $script:KitchenFailed = $true; return }
         $user = (Ask 'The kitchen camera''s user name (often admin)').Trim()
@@ -93,8 +95,8 @@ if ($Update) {
     $env:WSLENV = 'KIT_DIR'
     try { InWsl 'bash "$KIT_DIR/setup-wsl.sh" update' }
     finally { $env:WSLENV = $savedWslEnv; Remove-Item Env:KIT_DIR -ErrorAction SilentlyContinue }
-    # R9.1 (owner step 3): the kitchen camera, once its Check a camera has passed (asked, never assumed)
-    if (Yes 'Add or change the kitchen camera for the kitchen coaches now (only once Check a camera said Passed)?') { KitchenCameraStep $false }
+    # R9.1 (owner step 3; R10 7.4: the set-up step first, then Check a camera): asked, never assumed
+    if (Yes 'Add or change the kitchen camera for the kitchen coaches now (then Check a camera until it says Works)?') { KitchenCameraStep $false }
     exit 0
 }
 
@@ -105,7 +107,7 @@ if ($HomeCamera) {
     if (-not $Off) {
         Say 'The home camera for the desk coaches'
         Write-Host 'Its pictures are looked at on this laptop only. Its address and password stay in bridge.env here.'
-        $addr = (Ask 'The camera''s sub-stream address (rtsp://192.168.x.x:554/..., from JARVIS -> Camera -> Cameras -> Check a camera)').Trim()
+        $addr = (Ask 'The camera''s sub-stream address (rtsp://192.168.x.x:554/..., from the camera''s own app)').Trim()
         if (-not $addr.StartsWith('rtsp://')) { Write-Host 'The address starts with rtsp:// - nothing changed.'; exit 1 }
         $user = (Ask 'The camera''s user name (often admin)').Trim()
         $pass = AskSecret 'The camera''s password (some cameras print it on their label)'
@@ -117,6 +119,7 @@ if ($HomeCamera) {
     $env:WSLENV = 'HOME_CAMERA_URL:HOME_CAMERA_ID'
     try { InWsl 'bash ~/jarvis-home/setup-wsl.sh home-camera' }
     finally { $env:WSLENV = $savedWslEnv; Remove-Item Env:HOME_CAMERA_URL, Env:HOME_CAMERA_ID -ErrorAction SilentlyContinue }
+    if (-not $Off) { Write-Host 'Next: JARVIS -> Camera -> Cameras -> Check a camera, until it says Works.' }
     exit 0
 }
 
@@ -124,7 +127,10 @@ if ($HomeCamera) {
 if ($KitchenCamera) {
     KitchenCameraStep $Off
     if ($script:KitchenFailed) { exit 1 }
-    if (-not $Off) { Write-Host 'Then mark your kitchen spots on this laptop: http://localhost:8098/kitchen' }
+    if (-not $Off) {
+        Write-Host 'Next: JARVIS -> Camera -> Cameras -> Check a camera, until it says Works with the camera''s internet blocked.'
+        Write-Host 'Then mark your kitchen spots on this laptop: http://localhost:8098/kitchen'
+    }
     exit 0
 }
 

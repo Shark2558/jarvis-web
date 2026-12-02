@@ -678,7 +678,9 @@ USE_CASES: tuple[UseCase, ...] = (
     # blur (never a use case's task: tests/test_r13_d_scan.py TASK_USERS)
     _care("thermo", 260, "digits quality", "still", "thermo"),
     _care("fall-survey", 261, "objects quality", "still", "fallsurvey"),
-    _care("sleep-setup", 264, "objects pose quality measure", "still", "sleepcam"),
+    # R10 B (S1 contract line): no `pose` task; the pane runs pose itself and hands the lying
+    # person's points in `setup.person` (a pose-asking use case has no state with nobody in view)
+    _care("sleep-setup", 264, "objects quality measure", "still", "sleepcam"),
     _care("skin", 265, "measure quality", "still", "skin"),
     _care("bed-incline", 273, "quality", "still", "incline"),  # the sensor way needs no task
     _care("nebuliser", 278, "pose measure", "live", "nebuliser", 5.0),  # live pose, then a photo

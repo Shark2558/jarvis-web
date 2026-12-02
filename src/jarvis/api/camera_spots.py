@@ -10,8 +10,10 @@ makes the home laptop probe a camera); past one, 429 `rate_limited`.
                              per camera (`jarvis.camera.spots.view_of`), the home kit's cameras
                              not set up yet, each camera's `health` and the server's `now`
     PUT  /v1/camera/spots    the whole set with the `rev` it was read at (a stale one: 409)
-    POST /v1/camera/off      "cameras off" (D11): every camera's looking stops; the answer says
-                             whether the burglar alarm is still armed (it is never disarmed here)
+    POST /v1/camera/off      "cameras off" (D11): every camera's looking stops and (R10, plan
+                             7.4 item 3; R9.1's D6) every kitchen session ENDS at once, through
+                             the kitchen `Sessions` port, as Stop does; the answer says whether
+                             the burglar alarm is still armed (it is never disarmed here)
     POST /v1/camera/health   {camera, fps, ms, last_seen?} from a live device (its door, every 5
                              minutes) or its setup test
     POST /v1/camera/check    {action: start|status, ip, stage: first|offline, onvif_port,
@@ -51,6 +53,7 @@ from jarvis.camera.spots import (
     StaleSpots,
     view_of,
 )
+from jarvis.coach.kitchen.sessions import Sessions
 from jarvis.home.ports import (
     CAMERA_CHECK_ROUTE,
     LABEL_ID,
@@ -251,11 +254,28 @@ async def _armed(arm: ArmReader | None, uid: str) -> bool | None:
         return None
 
 
+async def _end_kitchen(request: Request, uid: str) -> None:
+    """R10 (plan 7.4 item 3): every running kitchen session ends now (`Sessions.end_all`), so
+    "Allow cameras again" never starts one looking again. The looking already stopped (`all_off`):
+    a session store that can't be reached is logged and the answer still says cameras are off."""
+    kitchen = getattr(request.app.state, "kitchen_camera", None)
+    sessions = getattr(kitchen, "sessions", None)
+    if not isinstance(sessions, Sessions):
+        return
+    try:
+        await sessions.end_all(uid)
+    except Exception as exc:  # noqa: BLE001 - all_off already holds every camera still
+        log.warning(
+            "kitchen sessions not ended by cameras off", extra={"error": type(exc).__name__}
+        )
+
+
 @router.post("/off", response_model=None)
 async def camera_off(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
     async def work(a: CameraSetupApp) -> JSONResponse:
         body = OffIn.model_validate(await _body(request))
         await a.spots.all_off(uid, by=body.by)
+        await _end_kitchen(request, uid)
         return _answer(200, {"all_off": True, "alarm_armed": await _armed(a.arm, uid)})
 
     return await _do(request, uid, work)

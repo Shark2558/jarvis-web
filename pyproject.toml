@@ -112,8 +112,13 @@ where = ["src"]
     "static/*.webmanifest",
     "static/icons/*.png",
 ]
-# R3 C: the laptop Faces page the bridge serves on 127.0.0.1:8098
-"jarvis.homebridge" = ["static/faces.html", "static/faces.js", "static/faces.css"]
+# R3 C: the laptop Faces page the bridge serves on 127.0.0.1:8098; R9.1 (review): the kitchen
+# set-up page beside it and the console's own fonts it uses (OFL, with their licence texts)
+"jarvis.homebridge" = [
+    "static/faces.html", "static/faces.js", "static/faces.css",
+    "static/kitchen.html", "static/kitchen.js", "static/kitchen.css",
+    "static/fonts/*.woff2", "static/fonts/*.txt",
+]
 # R6 D4: the build book CI writes before `docker build` (git-ignored; absent in a plain checkout)
 "jarvis.buildbook" = ["_book/*"]
 # R6 D3, D5: the generator's hashed name list and known fakes (the deploy job installs non-editable)

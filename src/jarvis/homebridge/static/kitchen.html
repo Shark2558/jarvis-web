@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>JARVIS - Kitchen set-ups on this laptop</title>
+<link rel="stylesheet" href="/kitchen/kitchen.css">
+<script src="/kitchen/kitchen.js" defer></script>
+</head>
+<body>
+<!-- R9.1 builder F (docs/plans/r9-1-kitchen-camera.md 4.5, D3; the approved mockup screen 2): the home laptop's own page
+     for marking the kitchen camera's spots. The still is shown here only, held in memory, never saved or sent; only his
+     marks are kept on this laptop, as numbers. No remote anything. -->
+<header class="topbar">
+  <div class="brand">
+    <span class="core" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="17" opacity=".35"/><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg></span>
+    <b class="wordmark">JARVIS</b>
+    <span class="status"><i aria-hidden="true"></i><span>This laptop only</span></span>
+  </div>
+  <div class="timebox" aria-hidden="true"><time class="clock" id="clock">--:--</time><span class="date">localhost:8098/kitchen</span></div>
+  <div class="tools"><button class="btn" type="button" id="signout" hidden>Sign out</button></div>
+</header>
+<main class="panel card" aria-labelledby="ktitle">
+  <div class="ptitle">
+    <svg class="pico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><circle cx="10" cy="10" r="3"/></svg>
+    <h1 id="ktitle">Kitchen set-ups</h1><span class="pmeta">On this laptop only</span>
+  </div>
+  <div class="pbody">
+    <p class="r8-promise"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.5"/></svg>
+      <span><b>This still stays on this laptop.</b> It is held in memory while you mark it, never saved or sent anywhere, and dropped when you save. Only your marks are kept here, as numbers.</span></p>
+    <p class="bnote" id="note" role="status"></p>
+    <form id="login" class="k-login" hidden>
+      <p class="snote">Enter the code the home kit's setup showed you (the same one as the Faces page).</p>
+      <div class="sacts"><input class="minput" id="code" type="password" autocomplete="current-password" aria-label="The code from the setup" maxlength="200">
+      <button class="btn primary" type="submit">Sign in</button></div>
+    </form>
+    <div id="app" hidden>
+      <div class="hp-tabs" role="tablist" aria-label="Set-ups" id="tabs"></div>
+      <div class="k-cols">
+        <div class="k-colL">
+          <figure class="k-still" id="still"><canvas id="canvas" width="640" height="360" aria-hidden="true"></canvas>
+            <p class="k-empty" id="empty">No still yet. Put things in place, then take a still.</p>
+            <div class="k-marks" id="marks"></div><figcaption id="caption">No still</figcaption></figure>
+          <p class="sfine k-keys">No mouse needed: Tab to a mark, move it with the arrow keys, resize a box with Shift and the arrows, remove it with Delete.</p>
+        </div>
+        <div class="k-colR" id="side"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

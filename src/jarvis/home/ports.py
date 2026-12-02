@@ -85,6 +85,10 @@ KitchenObject = Literal[  # COCO labels the laptop's `objects` may look for (fru
 ]  # fmt: skip
 StepEvent = Literal["added", "stirring", "boiling", "lid_on", "lid_off", "none"]
 SetupKind = Literal["box", "prep", "pot", "jar"]
+# R9.1 builder F (a contract line in docs/plans/r9-1-integration/I0-SEAMS.md): why a runtime is not
+# looking, as a fixed code (never words, never an address): the no-cloud check has not passed for
+# its camera (D4), or its stream doesn't answer
+VisionWhy = Literal["not_passed", "no_stream"]
 KITCHEN_SESSION_USES: tuple[str, ...] = get_args(KitchenUse)
 KITCHEN_OBJECTS: tuple[str, ...] = get_args(KitchenObject)
 STEP_EVENTS: tuple[str, ...] = get_args(StepEvent)
@@ -231,6 +235,7 @@ class HomeVisionPart(_Wire):
     )
     camera: CameraId | None = None  # R9.1
     setups: tuple[SetupCount, ...] = Field(default=(), max_length=MAX_SETUPS)  # R9.1
+    why: VisionWhy | None = None  # R9.1 builder F (contract line): why it isn't looking
 
 
 class HeartbeatParts(_Wire):
@@ -645,6 +650,7 @@ __all__ = [
     "KitchenPart",
     "KitchenThing",
     "SetupCount",
+    "VisionWhy",
     "SCREENTIME_ROUTE",
     "ArmMode",
     "ArmReader",

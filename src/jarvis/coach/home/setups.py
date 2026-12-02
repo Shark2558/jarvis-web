@@ -19,13 +19,16 @@ the burner), the pot's box and an optional lid-on reference; a `jar` its box and
 - `Setups.for_part(part)` is the runtime's `setup_of` (`jarvis.coach.home.runtime`): the set-up a
   kitchen session's coach reads, as plain data, or None when that slot is not set up.
 - `SetupStore` (builder F): the 0600 file, loaded and saved whole; `forget()` deletes it
-  (Privacy's "Forget": a newer `CoachState.forget_rev`). I0: the final API, "not built yet".
+  (Privacy's "Forget": a newer `CoachState.forget_rev`, `apply_forget`).
 
 Kit-safe: the standard library and Pydantic only.
 """
 
 from __future__ import annotations
 
+import logging
+import os
+import threading
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -41,7 +44,10 @@ from jarvis.home.ports import (
     SetupCount,
 )
 
+log = logging.getLogger(__name__)
+
 SETUPS_FILE = "kitchen_setups.json"
+FORGET_FILE = "kitchen_setups.forget"  # the last forget_rev obeyed (a number)
 MIN_PX = 24  # D5: a part smaller than this in the picture is refused at set-up ("too small")
 MAX_BOXES, MAX_POTS, MAX_JARS = 5, 3, 3
 FRAME = (640, 360)  # the sub-stream's size (D5), unless the still was another
@@ -231,33 +237,91 @@ class Setups(_Strict):
 
 class SetupStore:
     """Builder F: `/data/kitchen_setups.json` (mode 0600), read and written whole, never a
-    picture. I0: the final API; every method says "not built yet" (`NotBuilt`)."""
+    picture. Read again only when the file changed (the runtime asks on every look); a damaged
+    file reads as no set-up (its error's class is logged, never its content). Privacy's "Forget"
+    (`apply_forget`) deletes the file once per newer `CoachState.forget_rev`; the last rev it
+    obeyed is kept beside it (`kitchen_setups.forget`, 0600), so a restart never forgets again
+    what he marked after it."""
 
     def __init__(self, data_dir: Path) -> None:
         self.path = data_dir / SETUPS_FILE
+        self._forgot = data_dir / FORGET_FILE
+        self._lock = threading.Lock()
+        self._seen: tuple[int, int] | None = None  # (mtime_ns, size) of the file last read
+        self._cached = Setups()
 
     def load(self) -> Setups:
         """The saved set-ups (an empty `Setups()` when there is no file)."""
-        raise NotBuilt
+        with self._lock:
+            return self._load()
+
+    def _load(self) -> Setups:
+        try:
+            st = self.path.stat()
+        except OSError:
+            self._seen, self._cached = None, Setups()
+            return self._cached
+        if self._seen == (st.st_mtime_ns, st.st_size):
+            return self._cached
+        try:
+            found = Setups.model_validate_json(self.path.read_bytes())
+        except (OSError, ValueError) as exc:
+            log.warning(
+                "the kitchen set-ups could not be read", extra={"error": type(exc).__name__}
+            )
+            found = Setups()
+        self._seen, self._cached = (st.st_mtime_ns, st.st_size), found
+        return found
 
     def save(self, setups: Setups) -> Setups:
         """Saved whole as `rev + 1` (mode 0600, written to a temporary file, then renamed)."""
-        raise NotBuilt
+        with self._lock:
+            fresh = setups.model_copy(update={"rev": self._load().rev + 1})
+            _write_private(self.path, fresh.model_dump_json().encode())
+            self._seen = None
+            return fresh
 
     def forget(self) -> None:
         """Privacy's "Forget": the file is deleted."""
-        raise NotBuilt
+        with self._lock:
+            self.path.unlink(missing_ok=True)
+            self._seen, self._cached = None, Setups()
+
+    def apply_forget(self, rev: int) -> bool:
+        """The cloud's `forget_rev`: a newer one than the last obeyed deletes the file (True)."""
+        if rev <= self._forgot_rev():
+            return False
+        self.forget()
+        _write_private(self._forgot, str(int(rev)).encode())
+        log.info("the kitchen set-ups were forgotten (Privacy)")
+        return True
+
+    def _forgot_rev(self) -> int:
+        try:
+            return int(self._forgot.read_text("utf-8").strip() or 0)
+        except (OSError, ValueError):
+            return 0
 
     def counts(self) -> tuple[SetupCount, ...]:
         """`load().counts()`, for the heartbeat."""
-        raise NotBuilt
+        return self.load().counts()
 
     def for_part(self, part: KitchenPart) -> dict[str, Any] | None:
         """`load().for_part(part)`, for the runtime's `setup_of`."""
-        raise NotBuilt
+        return self.load().for_part(part)
+
+
+def _write_private(path: Path, data: bytes) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
 
 
 __all__ = [
+    "FORGET_FILE",
     "FRAME",
     "MIN_PX",
     "SETUPS_FILE",

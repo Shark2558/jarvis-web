@@ -75,6 +75,10 @@ PLUGIN_ENV_KEYS = frozenset(
         "HOMEVISION_CAMERA",
         "HOMEVISION_MODELS_DIR",
         "AW_URL",
+        # R9.1 (docs/plans/r9-1-kitchen-camera.md 4.3; builder F, a contract line): the kitchen
+        # camera's sub-stream (its address and password stay in bridge.env) and its id
+        "KITCHEN_RTSP_URL",
+        "KITCHEN_CAMERA",
     }
 )
 

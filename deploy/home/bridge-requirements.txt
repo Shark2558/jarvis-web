@@ -245,6 +245,16 @@ opencv-python-headless==5.0.0.93 \
     --hash=sha256:09a872a157c1376ab922a69bbf22f9a95bcc7b658a9d8b436a60212b02b2eeb4 \
     --hash=sha256:840bd717c21e5c11cadadc022a823315ea417f961213d06b4df010e019eb16f4 \
     --hash=sha256:10818d91510e05c04568ae12b5cd120779c70c01bf897b001a6221fe430df80f
+# The kitchen camera's object model on the laptop (R9.1, docs/plans/r9-1-kitchen-camera.md 4.4,
+# D2; ADR-72; home bridge only, never the cloud image): onnxruntime 1.30.0 (MIT; the same release
+# as the browser's onnxruntime-web), running R13's SSD-MobileNet v1 (models/MODELS.txt). Installed
+# with --no-deps like everything here: its listed dependencies (flatbuffers, packaging, protobuf;
+# sympy and ml_dtypes are extras) are only for its model tools, never for running a model (a test
+# runs the model with them blocked). Hashes from PyPI's JSON metadata on 2 Dec 2026, the two Linux
+# wheels for the bridge image's Python 3.12 (x86-64 and ARM64) only.
+onnxruntime==1.30.0 \
+    --hash=sha256:fa688e7891a6aa206636fe7372e27ee75fd17713289f6b4fc7b190e0a7de9328 \
+    --hash=sha256:6c32a000d5139a38ba9349030b0032e3331acb559d596b22738d9d2b343a2b83
 paho-mqtt==2.1.0 \
     --hash=sha256:6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee \
     --hash=sha256:12d6e7511d4137555a3f6ea167ae846af2c7357b10bc6fa4f7c3968fc1723834

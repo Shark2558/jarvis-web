@@ -21,10 +21,18 @@ minutes) and the first stage passed in the last day. The laptop can't see the ro
 blocking and the restart are his steps (the console asks him to confirm them).
 
 The camera's user name and password stay on the laptop: from `LoginBook` (a 0600 file the laptop's
-own page writes, `save`) or, for the camera the home vision plugin reads, the user and password in
-`HOMEVISION_RTSP_URL` (bridge.env) when its host is the checked address. The reply to the cloud is
-`CheckView`'s fields only: which pieces answered and the missing piece in plain words, never a
-stream address, the camera's maker or model, or a password; nothing is logged but error classes.
+own page writes, `save`) or, for the cameras the home vision plugin reads, the user and password in
+`HOMEVISION_RTSP_URL` or (R9.1) `KITCHEN_RTSP_URL` (bridge.env) when its host is the checked
+address.
+
+R9.1 (docs/plans/r9-1-kitchen-camera.md 4.3, D4; builder F): the pass is kept on the laptop.
+`PassBook` (`camcheck_passes.json`, 0600: an address and when it passed, nothing else) records
+every address whose offline stage passed, and forgets it when a later offline stage fails; the
+kitchen camera is read only while its address is in it (`jarvis.homebridge.homevision`).
+
+The reply to the cloud is `CheckView`'s fields only: which pieces answered and the missing piece
+in plain words, never a stream address, the camera's maker or model, or a password; nothing is
+logged but error classes.
 The owner's camera is an Imou Ranger S2 (RTSP and ONVIF per its listing); nothing here names a
 model.
 """
@@ -75,6 +83,8 @@ FIRST_KEEP_S = 24 * 3600.0  # the first stage's pass counts for a day
 WAIT_S = 5.0  # a start answers within this (the cloud's call waits 8 s)
 MAX_JOBS = 2
 LOGINS_FILE = "camcheck_logins.json"
+PASSES_FILE = "camcheck_passes.json"  # R9.1 (D4): the addresses that passed both stages
+LOGIN_URLS = ("HOMEVISION_RTSP_URL", "KITCHEN_RTSP_URL")  # the plugin's cameras (bridge.env)
 USER_AGENT = "JARVIS camera check"
 CheckId = Literal["onvif", "profiles", "rtsp_main", "rtsp_sub", "h264", "offline", "login"]
 ORDER: tuple[CheckId, ...] = (
@@ -174,13 +184,14 @@ class LoginBook:
         saved = self._read().get(ip)
         if isinstance(saved, dict) and isinstance(saved.get("user"), str):
             return Login(saved["user"], str(saved.get("password", "")))
-        url = self._env.get("HOMEVISION_RTSP_URL", "")
-        try:
-            parts = urlsplit(url)
-        except ValueError:
-            return None
-        if parts.scheme == "rtsp" and parts.hostname == ip and parts.username:
-            return Login(unquote(parts.username), unquote(parts.password or ""))
+        for key in LOGIN_URLS:
+            try:
+                parts = urlsplit(self._env.get(key, ""))
+                host = parts.hostname
+            except ValueError:
+                continue
+            if parts.scheme == "rtsp" and host == ip and parts.username:
+                return Login(unquote(parts.username), unquote(parts.password or ""))
         return None
 
     def save(self, ip: str, user: str, password: str) -> None:
@@ -205,11 +216,47 @@ class LoginBook:
         return got if isinstance(got, dict) else {}
 
     def _write(self, book: Mapping[str, Any]) -> None:
-        tmp = self._path.with_suffix(".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(book, fh)
-        os.replace(tmp, self._path)
+        _write_private(self._path, book)
+
+
+def _write_private(path: Path, book: Mapping[str, Any]) -> None:
+    tmp = path.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(book, fh)
+    os.replace(tmp, path)
+
+
+class PassBook:
+    """R9.1 (D4): the addresses whose no-cloud check passed both stages, and when (a 0600 file in
+    the bridge's data folder; read fresh each time, so a pass counts at once)."""
+
+    def __init__(self, data_dir: Path) -> None:
+        self._path = data_dir / PASSES_FILE
+
+    def passed(self, ip: str) -> bool:
+        return private_ip(ip) is not None and ip in self._read()
+
+    def record(self, ip: str, at: float) -> None:
+        if private_ip(ip) is None:
+            raise ValueError("address")
+        _write_private(self._path, {**self._read(), ip: float(at)})
+
+    def clear(self, ip: str) -> None:
+        book = self._read()
+        if book.pop(ip, None) is not None:
+            _write_private(self._path, book)
+
+    def _read(self) -> dict[str, float]:
+        try:
+            got = json.loads(self._path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        if not isinstance(got, dict):
+            return {}
+        return {
+            k: float(v) for k, v in got.items() if isinstance(k, str) and isinstance(v, int | float)
+        }
 
 
 # ---- what one look at the camera found -----------------------------------------------------------
@@ -557,6 +604,7 @@ class CamCheck:
         *,
         probe: Probe | None = None,
         logins: LoginBook | None = None,
+        passes: PassBook | None = None,
         rounds: int = ROUNDS,
         gap_s: float = GAP_S,
         wait_s: float = WAIT_S,
@@ -564,6 +612,7 @@ class CamCheck:
         self._ctx = ctx
         self._probe = probe or Probe()
         self.logins = logins or LoginBook(ctx.data_dir, ctx.env)
+        self.passes = passes or PassBook(ctx.data_dir)  # R9.1 (D4)
         self._rounds = rounds
         self._gap = gap_s
         self._wait = wait_s
@@ -657,10 +706,12 @@ class CamCheck:
                 why = W_OFF_NO.format(why=found.missing())
                 job.pieces = (*found.pieces, Piece("offline", False, why[:200]))
                 job.verdict, job.missing = "fail", why[:300]
+                self.passes.clear(job.ip)  # R9.1: it needs its cloud now: no longer passed
                 return
             job.pieces = (*found.pieces, Piece("offline", None, f"Round {n + 1} of {job.rounds}."))
         job.pieces = (*job.pieces[:-1], Piece("offline", True, W_OFF_OK))
         job.verdict, job.missing = "pass", ""
+        self.passes.record(job.ip, self._ctx.now())  # R9.1 (D4): kept on the laptop
 
 
 def create_plugin(ctx: BridgeContext) -> CamCheck:
@@ -677,6 +728,7 @@ __all__ = [
     "Findings",
     "Login",
     "LoginBook",
+    "PassBook",
     "Piece",
     "Probe",
     "create_plugin",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # JARVIS home kit, the Ubuntu (WSL2) half of the setup. setup-windows.ps1 runs this for you; you
-# can also run it by hand:  bash setup-wsl.sh install | configure | up | update | models | photos-dir FOLDER | link CODE ADDRESS | status | camera | home-camera | passwords | ha-token | faces-code
+# can also run it by hand:  bash setup-wsl.sh install | configure | up | update | models | photos-dir FOLDER | link CODE ADDRESS | status | camera | home-camera | kitchen-camera | passwords | ha-token | faces-code
 # Re-runnable: every step checks first and skips what is already done.
 #
 #   install    Docker Engine (from Docker's apt repository) and systemd for Ubuntu
@@ -13,8 +13,9 @@
 #   update     a newer kit was extracted over the old one: copies it in (this laptop's own
 #              bridge.env, frigate.env and images.env are kept), gets the model files and
 #              rebuilds and restarts only the bridge (setup-windows.ps1 -Update)
-#   models     downloads the model files listed in models/MODELS.txt (two face, two pose) and keeps each
-#              only if its SHA-256 is the listed one
+#   models     downloads the model files listed in models/MODELS.txt (two face, two pose, one object)
+#              and keeps each only if its SHA-256 is the listed one
+#   kitchen-camera  the kitchen camera's address and id for the kitchen coaches (R9.1), into bridge.env
 #   photos-dir FOLDER   the photo folder the bridge may READ to find faces (never changed);
 #              photos-dir off switches it off (setup-windows.ps1 -PhotosDir)
 #   link       links the bridge to JARVIS with the code from Integrations -> Home -> Link
@@ -30,6 +31,8 @@
 #   CAMERA_URL     the phone camera's RTSP address, with its login (kept only in frigate.env)
 #   HA_TOKEN       the Home Assistant token for the "JARVIS bridge" user (ha-token, later)
 #   JARVIS_PHOTOS_DIR  the photo folder for photos-dir, when it is not given as an argument
+#   KITCHEN_CAMERA_URL, KITCHEN_CAMERA_ID  the kitchen camera's sub-stream address and its id, for
+#                  kitchen-camera ("off" takes them out)
 #   MODELS_FILE    another list of model files (tests)
 set -euo pipefail
 
@@ -209,7 +212,7 @@ step_models() {
     echo "The list of model files is missing. Download the home kit again." >&2
     return 1
   fi
-  say "Getting the model files: two face models and two pose models (about 55 MB, once)"
+  say "Getting the model files: two face models, two pose models and an object model (about 65 MB, once)"
   while read -r sha _ _ file url; do
     case "$sha" in ''|'#'*) continue ;; esac
     fetch_model "$sha" "$file" "$url" || failed=1
@@ -375,6 +378,34 @@ step_home_camera() {
   echo "Saved on this laptop only. The desk coaches you switch on in JARVIS now look through this camera."
 }
 
+# ---- the kitchen camera for the kitchen coaches (R9.1, docs/plans/r9-1-kitchen-camera.md 4.3) ----
+# A second camera over the counter, read by the bridge only (never Frigate). Its sub-stream's address
+# with its login goes into bridge.env on this laptop only; JARVIS never sees it. "off" takes it out.
+step_kitchen_camera() {
+  cd "$HOME_DIR"
+  local url="${KITCHEN_CAMERA_URL:-}" id="${KITCHEN_CAMERA_ID:-}"
+  [ -n "$url" ] || fail "no kitchen camera address was given. Set KITCHEN_CAMERA_URL and run this again."
+  if [ "$url" = "off" ]; then
+    put_env bridge.env KITCHEN_RTSP_URL ""
+    put_env bridge.env KITCHEN_CAMERA ""
+    restart_bridge
+    echo "The kitchen camera's coaches are off on this laptop."
+    return 0
+  fi
+  case "$url" in
+    rtsp://*) ;;
+    *) fail "the camera's address starts with rtsp:// (JARVIS -> Camera -> Cameras -> Check a camera shows it)." ;;
+  esac
+  case "$url" in
+    *[[:space:]\$\"\'\\]*) fail "that address has a character the settings file can't hold (a space, \$, a quote or \\). Type it again." ;;
+  esac
+  printf '%s' "$id" | grep -Eq '^[a-z0-9_]{1,24}$' || fail "the camera's id is a-z, 0-9 and _ (up to 24): the one JARVIS -> Camera -> Cameras shows."
+  put_env bridge.env KITCHEN_RTSP_URL "$url"
+  put_env bridge.env KITCHEN_CAMERA "$id"
+  restart_bridge
+  echo "Saved on this laptop only. Mark your kitchen spots at http://localhost:8098/kitchen once Check a camera has passed."
+}
+
 # ---- camera, passwords ---------------------------------------------------------------------
 step_camera() {
   cd "$HOME_DIR"
@@ -406,8 +437,9 @@ case "${1:-}" in
   status) step_status ;;
   camera) step_camera ;;
   home-camera) step_home_camera ;;
+  kitchen-camera) step_kitchen_camera ;;
   passwords) step_passwords ;;
   ha-token) step_ha_token ;;
   faces-code) cd "$HOME_DIR"; show_faces_code ;;
-  *) echo "Usage: bash setup-wsl.sh install | configure | up | update | models | photos-dir FOLDER | link CODE ADDRESS | status | camera | home-camera | passwords | ha-token | faces-code" >&2; exit 2 ;;
+  *) echo "Usage: bash setup-wsl.sh install | configure | up | update | models | photos-dir FOLDER | link CODE ADDRESS | status | camera | home-camera | kitchen-camera | passwords | ha-token | faces-code" >&2; exit 2 ;;
 esac

@@ -95,6 +95,14 @@ class Console:
         # pictures (GET /v1/kitchen/ask: cant_look; the paid check shows the server's words)
         if "409" in msg.text and re.search(r"/v1/kitchen/(?:meals|ask)(?:\?|$)", url):
             return
+        # R9.1 E: Camera -> Kitchen opens on its Kitchen camera section (GET /v1/kitchen/camera,
+        # /live). A server without it answers 404 kitchen_camera_off (before R9.1's I1 join, or
+        # switched off), one with no token key 409 not_sealed, a port not wired 501 not_built: the
+        # pane then shows R9's Photo coaches, or the server's own words
+        if any(s in msg.text for s in ("404", "409", "501")) and re.search(
+            r"/v1/kitchen/camera(?:/live)?$", url
+        ):
+            return
         self.errors.append(f"console.error: {msg.text} @ {msg.location.get('url', '')}")
 
     def open(self, path: str = "/") -> None:

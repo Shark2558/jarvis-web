@@ -87,7 +87,7 @@ const WORDS = Object.freeze({
   askCost: (r) => 'About ' + RUPEE + r + ', counted in Vitals like any reply.',
   asking: 'Sending the photo once\u2026', noAi: 'No-AI mode is on, so no AI looks at pictures now.',
 });
-const S = { P: null, el: null, host: null, part: null, coach: null, listing: null, gen: 0, today: null, reference: null, sid: '' };
+const S = { P: null, el: null, host: null, part: null, coach: null, listing: null, gen: 0, today: null, reference: null, sid: '', view: 'camera', chosen: false, cam: null };
 const mk = (tag, cls, text) => (S.P ? S.P.mk(tag, cls, text) : document.createElement(tag));
 const vis = () => window.JarvisVision || null;
 const cam = () => window.JarvisCamera || null;
@@ -129,7 +129,7 @@ const ICONS = Object.freeze({
 });
 function icon(name) { const [a, b] = ICONS[name]; return svg(a, b); }
 function iconButton(name, text, cls, fn) { const b = button(text, cls, fn); b.prepend(icon(name)); return b; }
-function chip(kind, text) { return mk('span', 'vt-chip' + (kind ? ' ' + kind : ''), text); }
+function chip(kind, text) { const c = mk('span', 'vt-chip', text); if (kind) c.dataset.status = kind; return c; } // R9.1 D15: the console's data-status (amber shows amber)
 function promise(lead, rest) {
   const p = mk('p', 'r8-promise'), span = mk('span', '');
   span.append(mk('b', '', lead), document.createTextNode(' ' + rest));
@@ -529,6 +529,35 @@ function kit(c) {
     listing, load: (id) => (USES[id] ? USES[id]() : Promise.reject(new Error(WORDS.failed))), pickPhoto, today: () => S.today, reference: () => S.reference, sid: () => S.sid, gasket: GASKET, vision: vis,
     camera: cam, BOX, RUPEE, WORDS });
 }
+// ---- R9.1 E (plan 4.9, the approved mockups' screen 1; a contract line in I0-SEAMS.md): the two-way choice at the top,
+// "Kitchen camera" first (the section: CAMERA, no pixels) and "Photo coaches" (R9's picker and coaches, unchanged). A
+// meal photo's ways in (Log a meal, "Jarvis, log my meal", Helpers' buttons) open Photo coaches; the phrases and
+// Helpers' "Check the tiffin now" open the Kitchen camera. When this server has no kitchen camera (404 or 409), the
+// section hands over to Photo coaches unless he chose a view himself.
+function segTwo() {
+  const seg = mk('div', 'seg two r91-seg');
+  seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Kitchen');
+  S.el.radios = {};
+  [['camera', 'Kitchen camera'], ['photos', 'Photo coaches']].forEach(([id, text]) => {
+    const r = mk('input', 'opt-in'), l = mk('label', 'seg-opt', text);
+    r.type = 'radio'; r.name = 'r91-kitchen-view'; r.id = 'r91-view-' + id; l.htmlFor = r.id;
+    r.addEventListener('change', () => { if (r.checked) view(id, true); });
+    S.el.radios[id] = r; seg.append(r, l);
+  });
+  return seg;
+}
+function view(which, chosen) { // which: 'camera' | 'photos'
+  if (!S.el || !S.el.radios) return;
+  if (chosen) S.chosen = true;
+  S.view = which === 'photos' ? 'photos' : 'camera';
+  S.el.radios[S.view].checked = true;
+  S.el.cam.hidden = S.view !== 'camera'; S.el.photos.hidden = S.view !== 'photos';
+  if (S.view === 'photos') { if (S.cam) S.cam.stop(); loadToday(); return; }
+  if (S.coach) back(); // one thing at a time: a photo coach's camera stops
+  if (!S.host || S.host.hidden) return;
+  const K = Object.freeze(Object.assign({}, kit(null), { signedIn: () => S.P.signedIn(), photos: () => { if (!S.chosen) view('photos'); } }));
+  CAMERA().then((m) => { S.cam = m; if (S.view === 'camera' && !S.host.hidden) m.mount(S.el.cam, K); }).catch(() => S.el.cam.replaceChildren(mk('p', 'snote', WORDS.failed)));
+}
 function mount(host, P) {
   style();
   if (!host || !P) return;
@@ -536,16 +565,21 @@ function mount(host, P) {
   S.el = {};
   S.host = host;
   const root = mk('div', 'r9-kit kitchen-pane');
-  buildPicker(root);
+  S.el.cam = mk('div', 'r91-camhost');
+  S.el.photos = mk('div', 'r91-photos');
+  buildPicker(S.el.photos);
   S.el.coach = mk('div', 'r9-coach');
   S.el.coach.hidden = true;
-  root.append(S.el.coach);
+  S.el.photos.append(S.el.coach);
+  root.append(segTwo(), S.el.cam, S.el.photos);
   host.replaceChildren(root);
-  document.addEventListener('jarvis:ready', loadToday);
-  new MutationObserver(() => { if (!host.hidden) loadToday(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // the tab shown
-  loadToday();
+  document.addEventListener('jarvis:ready', () => { loadToday(); if (S.view === 'camera') view('camera'); });
+  document.addEventListener('jarvis:kitchen-camera', () => view('camera', true));
+  document.addEventListener('jarvis:kitchen-photos', () => view('photos', true));
+  new MutationObserver(() => { if (!host.hidden) { loadToday(); if (S.view === 'camera') view('camera'); } }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // the tab shown
+  view('camera');
 }
-function stop() { if (S.coach) back(); }
+function stop() { if (S.coach) back(); if (S.cam) S.cam.stop(); }
 // ---- "Jarvis, log my meal" (plan section 5; I1): Camera -> Kitchen opened, Log a meal's Start focused; never the camera
 const MEAL_WORDS = Object.freeze(['log my meal', 'log a meal', 'log my food']);
 const MEAL_SAY = 'Camera, Kitchen is open, Sir. Tap Start on Log a meal when your plate is ready: the camera starts only then.';
@@ -553,6 +587,7 @@ function openMeal() { // as the ?do=kitchen launch and Helpers' Log a meal do: a
   if (window.JarvisDeck) window.JarvisDeck.open('camera', { focus: true });
   const p = M && M.parts && M.parts.panel;
   if (p && typeof p.choose === 'function') p.choose('kitchen');
+  view('photos', true); // R9.1 E: a meal is a photo coach
   const go = S.el && S.el.pick && !S.coach ? S.el.pick.querySelector('button[data-coach="dish"]') : null;
   if (go) setTimeout(() => go.focus(), 0);
 }

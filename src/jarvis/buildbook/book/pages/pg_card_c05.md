@@ -8,7 +8,7 @@ sources:
   "src/jarvis/voice/adc.py": "215d50701bc56fe5"
   "src/jarvis/voice/calls_bridge.py": "dee4357bb0a42ba0"
   "src/jarvis/voice/catalogue.py": "a7d5423e32e6e4ec"
-  "src/jarvis/voice/commands.py": "5ca394b92b9316c6"
+  "src/jarvis/voice/commands.py": "1b9447e9f5e1a326"
   "src/jarvis/voice/google_cloud.py": "70b3d0637df4a58b"
   "src/jarvis/voice/laptop.py": "c05c622c3b08fee0"
   "src/jarvis/voice/ports.py": "5c43ac1ddeeb1566"

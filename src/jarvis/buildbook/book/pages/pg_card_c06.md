@@ -5,7 +5,7 @@ written_on: 2026-11-27
 sources:
   "src/jarvis/api/static/console-voice-barge.js": "e6f3f5f38f7a27fe"
   "src/jarvis/api/static/console-voice-capture.js": "09f45d685b4b5ea0"
-  "src/jarvis/api/static/console-voice-commands.js": "5fce1e68f0de2831"
+  "src/jarvis/api/static/console-voice-commands.js": "4c8375c421ddf9b2"
   "src/jarvis/api/static/console-voice-conversation.js": "a38e545b0e8e0fa3"
   "src/jarvis/api/static/console-voice-devices-match.js": "77d44118460dadc6"
   "src/jarvis/api/static/console-voice-devices-panel.js": "78cfb8b6c2809e36"

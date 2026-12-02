@@ -23,7 +23,7 @@ sources:
   "src/jarvis/api/static/console-brief.js": "11856702dcd2439c"
   "src/jarvis/api/static/console-family.js": "c00e23354c19ae70"
   "src/jarvis/api/static/console-helpers-house.js": "8ebbcafaaac2bc67"
-  "src/jarvis/api/static/console-helpers-kitchen.js": "171bd54b437269b8"
+  "src/jarvis/api/static/console-helpers-kitchen.js": "5631426a0e6cc48d"
   "src/jarvis/api/static/console-helpers-nudges.js": "357f2dc49663617b"
   "src/jarvis/api/static/console-helpers-today.js": "8443c7b4b68f86fb"
   "src/jarvis/api/static/console-helpers.css": "e022adf2c67b5b6b"

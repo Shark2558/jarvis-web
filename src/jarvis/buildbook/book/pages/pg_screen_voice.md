@@ -5,7 +5,7 @@ written_on: 2026-12-01
 sources:
   "src/jarvis/api/static/console-voice-barge.js": "e6f3f5f38f7a27fe"
   "src/jarvis/api/static/console-voice-capture.js": "09f45d685b4b5ea0"
-  "src/jarvis/api/static/console-voice-commands.js": "5fce1e68f0de2831"
+  "src/jarvis/api/static/console-voice-commands.js": "4c8375c421ddf9b2"
   "src/jarvis/api/static/console-voice-conversation.js": "a38e545b0e8e0fa3"
   "src/jarvis/api/static/console-voice-devices-match.js": "77d44118460dadc6"
   "src/jarvis/api/static/console-voice-devices-panel.js": "78cfb8b6c2809e36"
@@ -16,7 +16,7 @@ sources:
   "src/jarvis/api/static/console-voice-micoff.js": "08a923d63f6f93f2"
   "src/jarvis/api/static/console-voice-pace.js": "d455ab39738c612b"
   "src/jarvis/api/static/console-voice-phrases.js": "b45dc811d8b70af6"
-  "src/jarvis/api/static/console-voice-safety.js": "4946b08b13466157"
+  "src/jarvis/api/static/console-voice-safety.js": "ec13f12bb4808333"
   "src/jarvis/api/static/console-voice-session.js": "9c299abb8bacdcdf"
   "src/jarvis/api/static/console-voice-speech.js": "3ac2e294edcc281c"
   "src/jarvis/api/static/console-voice-wake.js": "906de367b5e856ef"

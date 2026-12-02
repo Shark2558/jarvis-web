@@ -13,7 +13,8 @@ quality. Every finding fixed here has a test written red first; then the one fin
 
 **Verdict:** approve after the fixes below. No CRITICAL. **1 HIGH** (the D11 gate read its own
 tuning scenes: on held-out scenes visual cooking steps miss the bar, so they ship voice-guided),
-**1 MEDIUM** (G89: the heartbeat's kitchen parts kept unsealed), **5 LOW fixed** and **8 LOW left**
+**1 MEDIUM** (G89: the heartbeat's kitchen parts kept unsealed), **6 LOW fixed** (one of them the
+release's own pin the final pass found) and **8 LOW left**
 with their reasons.
 
 ## 1. Findings
@@ -35,6 +36,7 @@ with their reasons.
 | 13 | LOW | `src/jarvis/buildbook/book/narration/module_coach.md` | The coach module's narration now runs about 37 minutes (the Book writer's note) | **Left**: the Book's tooling keeps one narration per module page, so a split is a new page and narration, the Book writer's call | — |
 | 14 | LOW | `src/jarvis/homebridge/homevision.py` (`KitchenCamera.still`) | The set-up still opens a second RTSP connection while a session may be streaming (known G96) | **Left**: refused unless the camera may look and passed; one frame, closed at once; most cameras take two readers | — |
 | 15 | LOW | the Book's checks | The owner-address check did not run (`JARVIS_OWNER_EMAILS` unset in this sandbox) and the private words file is not here: the private-word guard ran with the in-repo hashes only (the Book writer's note; nothing invented) | **Left**: the Workshop's run with both | — |
+| 16 | LOW (release pin) | `pyproject.toml` (`jarvis.homebridge` package data) | The final pass's whole unit suite failed one test, R14's rule that every data file under `src/jarvis` ships in the wheel: the laptop's kitchen page (`kitchen.html`, `.js`, `.css`) and the console fonts it serves with their OFL texts were not listed. The home kit is built from the source tree (`HOME_KIT_ROOT`), so the laptop has them; the wheel lacked them | Listed, as the Faces page's are | `tests/test_r14_i1_join.py::test_every_runtime_data_file_ships_in_the_wheel` (red in the pass); the 22 files that read `pyproject.toml`: 1,487 passed |
 
 No source file is over 800 lines (the largest changed: `scripts/docs/adds_traceability.py` 792, `src/jarvis/api/app.py` 749, `coach/home/runtime.py` 737, `homebridge/camcheck.py` 737, `console-coach-kitchen-camera.js` 726); test files over 800 are allowed by the rule.
 

@@ -114,6 +114,7 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 
 | Seam | The change | Test |
 |---|---|---|
+| S5 (B) | `GET /v1/care` gains `checklist`: `{items: [{id, question, tip}], rooms: {room: [id]}}` from B's `Checklist` port (`room(r)` for each of the registry's `ROOMS`; each question once), `None` while the port isn't wired. Why: the routes never called `Checklist.room`, so the console had no way to the CDC's questions without holding its own copy (I0's own rule: the console shows a source's words from the server) | `tests/test_r10_b_falls.py::test_get_care_hands_the_console_each_rooms_cdc_questions_with_the_source` |
 
 ## Change log
 

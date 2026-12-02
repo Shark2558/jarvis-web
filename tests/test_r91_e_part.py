@@ -86,7 +86,9 @@ else if (scenario === 'repeats') { // a warning that lasts 70 s: said at once, a
   out = { off, on, said };
 } else if (scenario === 'steps') { // each case: [the screen's step, the laptop's step now, its step in the last view or null]
   out = arg.cases.map(([cur, now, before]) => mod.stepAfter(cur, now, before));
-} else if (scenario === 'visual') out = arg.cases.map(([cam, tag]) => mod.visualFor(cam, tag));
+} else if (scenario === 'ours') out = arg.cases.map(([at, started]) => mod.ofThisSession(at, started === null ? null : { started }));
+else if (scenario === 'recipe') out = arg.rows.map((r) => mod.recipeOf(r));
+else if (scenario === 'visual') out = arg.cases.map(([cam, tag]) => mod.visualFor(cam, tag));
 else if (scenario === 'names') out = arg.ids.map((id) => mod.nameOf(id, arg.ctx));
 else if (scenario === 'items') out = mod.items(arg.view);
 else if (scenario === 'rows') {
@@ -152,6 +154,24 @@ def test_cooking_steps_say_watching_only_when_the_gate_passed_and_the_recipe_has
     voice = {"recipe": "upma0001", "events": ["none", "none"]}
     cases = [[on, tagged], [on, voice], [on, None], [off, tagged], [None, tagged]]
     assert node("visual", cases=cases) == [True, False, False, False, False]
+
+
+def test_his_recipe_from_helpers_kitchen_gives_the_ingredient_names_the_screen_reads() -> None:
+    rows = [
+        {"id": "upma0001", "title": "Upma", "ingredients": 2, "names": ["Rava", "Onion"], "steps": ["Heat", "Add"]},
+        {"id": "dosa0001", "title": "Dosa", "ingredients": [{"name": "Batter"}], "steps": ["Pour"]},
+        {"id": "idli0001", "title": "Idli", "ingredients": 3},
+    ]
+    got = node("recipe", rows=rows)
+    assert [[i["name"] for i in r["ingredients"]] for r in got] == [["Rava", "Onion"], ["Batter"], []]
+    assert [r["steps"] for r in got] == [["Heat", "Add"], ["Pour"], []]
+
+
+def test_a_view_from_the_session_before_this_one_is_never_shown_as_this_ones() -> None:
+    # HomeLive keeps a coach's newest view for 2 minutes: a batter started again at once must not
+    # draw the last session's rise as its first point (the smoke run's chart)
+    cases = [[T0 + 10, T0], [T0 - 2, T0], [T0 - 30, T0], [T0 + 10, None]]
+    assert node("ours", cases=cases) == [True, True, False, False]  # no session: none is its
 
 
 # ---- D7: the warning is said through the safety helper even with Voice off, every 20 s, at most 3 times ---------------

@@ -21,6 +21,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
@@ -315,3 +316,37 @@ async def test_privacys_two_kitchen_rows_count_export_and_delete(settings: Setti
         assert state is not None and state.forget_rev == 0  # never sent again
         assert await lists.delete_fn(uid) == 1  # type: ignore[misc]
         assert (await lists.describe(uid)).count == 0
+
+
+# ---- a mismatch the smoke run found: E's screens read his recipe's ingredient names and steps ----
+async def test_helpers_kitchen_gives_each_recipes_ingredient_names_and_steps(
+    settings: Settings,
+) -> None:
+    async with running(sealed(settings)) as (app, c, _home):
+        await _recipe(app, primary_user_id(app.state.settings))
+        [row] = (await c.get("/v1/helpers/kitchen")).json()["recipes"]
+        assert row["ingredients"] == 3  # R11's count, as its Kitchen tab reads it
+        assert row["names"] == ["rice", "toor dal", "carrot"]  # prep's checklist, Bowl n's name
+        assert row["steps"] == ["Wash the rice.", "Add the dal.", "Stir."]  # cooking steps, tags
+
+
+# ---- a mismatch the smoke run found: a camera just added said "Not seen by the home kit yet" -----
+async def test_saving_the_cameras_answers_with_their_health_too(settings: Settings) -> None:
+    async with running(sealed(settings)) as (app, c, home):
+        app.state.home_store = home
+        home.parts[0]["why"] = None
+        orig = home.status
+
+        async def r91_kit(uid: str) -> HomeStatus:  # a kit of R9.1 names the home camera's runtime
+            st = await orig(uid)
+            st.parts["homevision"] = {"running": False}
+            return st
+
+        home.status = r91_kit  # type: ignore[method-assign]
+        cam = {"id": CAM, "kind": "home", "source": "home", "label": "Kitchen camera",
+               "spot": "kitchen", "room": "kitchen"}  # fmt: skip
+        body = {"rev": 0, "cameras": [cam], "rooms": [{"id": "kitchen", "label": "Kitchen"}],
+                "all_off": False}  # fmt: skip
+        r = await c.put("/v1/camera/spots", json=body)
+        assert r.status_code == 200
+        assert r.json()["health"][CAM]["last_seen"] == pytest.approx(home.seen)  # seen at once

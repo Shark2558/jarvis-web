@@ -241,9 +241,14 @@ def allowed(c: Console) -> None:
     assert api(c, "/v1/camera/spots")["coach"][CAM] is True
 
 
+def stop_all(c: Console) -> None:
+    for x in api(c, "/v1/kitchen/camera").get("sessions", []):
+        if x["until"] > time.time():
+            api(c, f"/v1/kitchen/camera/sessions/{x['use']}", "DELETE")
+
+
 def fresh(c: Console, url: str) -> None:
-    for use in USES:
-        api(c, f"/v1/kitchen/camera/sessions/{use}", "DELETE")
+    stop_all(c)
     api(c, "/v1/kitchen/camera/lists/1", "PUT", LIST)
     api(c, f"/v1/kitchen/camera/steps/{RECIPE['id']}", "PUT", {"events": TAGS})
     door(url, "running", {"running": False})
@@ -263,10 +268,38 @@ def tap(p: Any, name: str) -> None:
 
 
 def card(c: Console, sel: str) -> Any:
+    """A card of the section, scrolled to (the screen redraws a card when its view changes)."""
     loc = c.page.locator(f"#p-camera {sel}")
-    loc.wait_for()
-    loc.scroll_into_view_if_needed()
-    return loc
+    for _ in range(20):
+        loc.wait_for()
+        try:
+            loc.evaluate("(n) => n.scrollIntoView({ block: 'center' })", timeout=2000)
+            return loc
+        except Exception:  # noqa: BLE001 - drawn again under us: once more
+            c.page.wait_for_timeout(100)
+    raise AssertionError(f"{sel} never settled")
+
+
+def started(c: Console, p: Any, use: str) -> None:
+    """His tap started the coach in the cloud (H's sessions, the join's gate); else what the screen said."""
+    end = time.monotonic() + 30
+    while time.monotonic() < end:
+        if any(
+            x["use"] == use and x["until"] > time.time()
+            for x in api(c, "/v1/kitchen/camera")["sessions"]
+        ):
+            return
+        c.page.wait_for_timeout(100)
+    said = p.locator(".r91-kit .snote").all_inner_texts()
+    raise AssertionError(f"{use} did not start: {said}")
+
+
+def _scrolled(loc: Any) -> bool:
+    try:
+        loc.evaluate("(n) => n.scrollIntoView({ block: 'center' })", timeout=2000)
+        return True
+    except Exception:  # noqa: BLE001 - drawn again under us
+        return False
 
 
 def report(
@@ -302,10 +335,13 @@ def test_camera_setup_offers_the_kits_kitchen_camera_and_his_tap_allows_its_coac
         press(p, "Add")
         p.get_by_role("button", name="Allow the kitchen coaches", exact=True).wait_for()
         assert api(c, "/v1/camera/spots")["coach"][CAM] is False  # waits for his tap (G75)
+        row = p.locator(".r8-cam", has_text="Kitchen camera").first
+        row.evaluate("(n) => n.scrollIntoView({ block: 'center' })")
         shot(c, f"cameras-allow-{size}-night")
         press(p, "Allow the kitchen coaches")
         p.get_by_role("button", name="Stop the kitchen coaches", exact=True).wait_for()
         assert api(c, "/v1/camera/spots")["coach"][CAM] is True
+        row.evaluate("(n) => n.scrollIntoView({ block: 'center' })")
         shot(c, f"cameras-allowed-{size}-night")
         assert c.errors == [] and c.csp_violations() == []
     finally:
@@ -325,7 +361,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         allowed(c)
         fresh(c, url)
         p = kitchen(c)
-        until(c.page, lambda: "School tiffin" in p.inner_text(), "the ready rows")
+        until(c.page, lambda: "Through the home kit" in p.inner_text(), "the ready rows")
         doc = api(c, "/v1/kitchen/camera")
         assert (
             doc["camera"]["passed"] is True
@@ -337,11 +373,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
 
         # the tiffin check: one missing item and one he must look at; his answer is kept WITH the check
         tap(p, "Check Tiffin check")
-        until(
-            c.page,
-            lambda: any(s["use"] == "tiffin" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "the check",
-        )
+        started(c, p, "tiffin")
         view = [{"kind": "checklist", "item": "c1", "state": "ok"}, {"kind": "checklist", "item": "c2", "state": "warn"},
                 {"kind": "checklist", "item": "c3", "state": "wait"}, {"kind": "checklist", "item": "c4", "state": "ok"},
                 {"kind": "checklist", "item": "b1", "state": "ok"}, {"kind": "big", "n": 3, "word": "of 5 seen"},
@@ -372,11 +404,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
 
         # the lid clips
         tap(p, "Check Lid clips")
-        until(
-            c.page,
-            lambda: any(s["use"] == "latch" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "the clips' check",
-        )
+        started(c, p, "latch")
         clips = [
             {"kind": "checklist", "item": f"k{k}", "state": "warn" if k == 2 else "ok"}
             for k in (1, 2, 3, 4)
@@ -398,11 +426,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
 
         # the prep ticks (his one saved recipe: its first ingredients get bowls 1-6)
         tap(p, "Start Prep checklist")
-        until(
-            c.page,
-            lambda: any(s["use"] == "prep" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "prep",
-        )
+        started(c, p, "prep")
         report(
             url,
             "prep",
@@ -416,24 +440,10 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
 
         # the batter: its rise, the trend chart from the kept hourly tallies and the live view
         tap(p, "Start Batter rise")
-        until(
-            c.page,
-            lambda: any(s["use"] == "batter" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "batter",
-        )
-        for h, rise in ((1, 6), (2, 14), (3, 25)):
-            report(
-                url,
-                "batter",
-                [{"kind": "big", "n": rise, "word": "rise"}],
-                {
-                    **span(60 * h),
-                    "rise": rise,
-                    "bubbles": 8 * h,
-                    "hours": float(h),
-                    "per_hour": 8.0,
-                },
-            )
+        started(c, p, "batter")
+        for rise in (6, 14, 25):  # the laptop's checks, one per poll of the open screen
+            report(url, "batter", [{"kind": "big", "n": rise, "word": "rise"}])
+            c.page.wait_for_timeout(2300)
         report(
             url,
             "batter",
@@ -448,14 +458,12 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         door(url, "running", {"running": True, "uses": ["prep", "batter"]})
         card(c, "#r91-found")
         shot(c, f"3-live-results-{name}")
+        card(c, "#r91-batter")
+        shot(c, f"3-batter-{name}")
 
         # boil-over watch: the banner said aloud with Voice off, "Not boiling over" counted
         tap(p, "Start Boil-over watch")
-        until(
-            c.page,
-            lambda: any(s["use"] == "boil-over" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "the watch",
-        )
+        started(c, p, "boil-over")
         calm = [{"kind": "tip", "text": EXTRA}]
         report(url, "boil-over", calm)
         boil = card(c, "#r91-boil")
@@ -494,11 +502,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
 
         # cooking steps (with boil-over on the same pot): visual, then "Jarvis, next" never undone by the laptop
         tap(p, "Start Cooking steps")
-        until(
-            c.page,
-            lambda: any(s["use"] == "cook-steps" for s in api(c, "/v1/kitchen/camera")["sessions"]),
-            "the steps",
-        )
+        started(c, p, "cook-steps")
         report(url, "cook-steps", [{"kind": "big", "n": 1, "word": "step of 6"}])
         steps = card(c, "#r91-steps")
         until(
@@ -542,8 +546,7 @@ def test_the_six_kitchen_coaches_through_the_joined_app(
         assert c.errors == [] and c.csp_violations() == []
     finally:
         try:
-            for use in USES:
-                api(c, f"/v1/kitchen/camera/sessions/{use}", "DELETE")
+            stop_all(c)
         finally:
             c.close()
 
@@ -562,7 +565,7 @@ def test_r9s_amber_chips_show_amber(
         chip = k.page.locator("#p-helpers .r9-sum .vt-chip").first
         chip.wait_for()
         assert chip.get_attribute("data-status") == "amber"
-        chip.scroll_into_view_if_needed()
+        until(k.page, lambda: _scrolled(chip), "the pantry's chips")
         shot(k.c, f"r9-amber-chips-phone-{surface}")
     finally:
         k.c.close()

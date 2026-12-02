@@ -221,7 +221,7 @@ async function loadDoc() {
 async function loadExtras() { // his recipes (names, steps) and today's tallies: cloud words and numbers only
   if (!S.el || !signedIn()) return;
   const [h, r] = await Promise.all([api('/v1/helpers/kitchen').catch(() => null), api('/v1/coach/results?days=1').catch(() => null)]);
-  if (h) S.recipes = new Map(arr(h.recipes).filter((x) => x && typeof x.id === 'string').map((x) => [x.id, x]));
+  if (h) S.recipes = new Map(arr(h.recipes).filter((x) => x && typeof x.id === 'string').map((x) => [x.id, recipeOf(x)]));
   S.tally = {};
   arr(r && r.results).filter((x) => x && USES.includes(x.use) && x.tally).forEach((x) => {
     const old = S.tally[x.use]; if (!old || Date.parse(x.kept_at) > Date.parse(old.kept_at)) S.tally[x.use] = x; });
@@ -239,6 +239,7 @@ async function pollLive() {
       const old = S.views.get(use);
       if (old && old.at === x.at) return;
       if (CHECKS.includes(use) && x.at < ((S.started[use] || {}).from || 0) - 5) return; // a view of the check before this one
+      if (!CHECKS.includes(use) && !ofThisSession(x.at, running().find((r) => r.use === use) || null)) return; // R9.1 I1: a live coach's: its session's
       S.views.set(use, x); heard(use, x, old);
       if (CHECKS.includes(use) && (items(x.view).length || holds(x.view, PUT_THE_BOX))) S.held[use] = Object.assign({}, x, S.started[use] || {});
     });
@@ -254,10 +255,19 @@ function heard(use, x, old) { // a new view: the lines said with Voice on (the s
 }
 /** R9.1 I1: the laptop's step (a `big` whose word holds "step", 1-based) moves the screen only FORWARD and only when it
  *  rose since its last view, so the laptop's refresh never undoes his "Jarvis, next" (or "back"). The new 0-based step, or null. */
+/** R9.1 I1: a recipe row of Helpers' kitchen (R11's: `ingredients` is a count; `names` and `steps` are his words) as the
+ *  screen reads it: `ingredients` [{name}] and `steps`. */
+function recipeOf(x) {
+  const ings = Array.isArray(x.ingredients) ? x.ingredients : arr(x.names).map((name) => ({ name: txt(name, 40) }));
+  return Object.assign({}, x, { ingredients: ings, steps: arr(x.steps) });
+}
 /** R9.1 I1: "Watching" only when D11's gate passed AND this recipe has a step the camera can see (cook_steps.py goes
  *  voice-guided otherwise, and its view says so). */
 const SEEN_EVENTS = Object.freeze(['added', 'stirring', 'boiling', 'lid_on', 'lid_off']);
 function visualFor(cam, tag) { return !!(cam && cam.visual === true && tag && arr(tag.events).some((e) => SEEN_EVENTS.includes(e))); }
+/** R9.1 I1: a live coach's laptop view counts only while its session runs and only from its start (HomeLive keeps a
+ *  coach's last view a while: a batter started again at once must not draw the last session's rise). */
+function ofThisSession(at, session) { return !!session && !(Number(at) < Number(session.started) - 5); }
 function stepIn(view) { const b = bigs(view).find((w) => w.word.includes('step')); return b ? b.n : null; }
 function stepAfter(cur, now, before) {
   if (now === null || (before !== null && now <= before)) return null;
@@ -704,4 +714,4 @@ function stop() {
   if (S.el && S.el.alarm) S.el.alarm.remove();
   S.el = null; S.views = new Map(); S.sigs = {}; S.rise = []; S.pendingCheck = 0; S.lastAlarm = ''; // numbers only, dropped with the screen
 }
-export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, mount, stop };
+export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, recipeOf, ofThisSession, mount, stop };

@@ -256,6 +256,11 @@ class KitchenService:
             "diet": r.diet,
             "minutes": r.minutes,
             "ingredients": len(r.ingredients),
+            # R9.1 I1: his own recipe's ingredient names and steps, for the kitchen camera's prep
+            # checklist and cooking steps and Helpers' "What the camera looks for" (his words,
+            # shown with textContent; never sent to the laptop)
+            "names": [i.name for i in r.ingredients],
+            "steps": list(r.steps),
             "nutrition": key_line(d) if d is not None and d.matched else None,
             # I1: every nutrient, for the tab's expandable list ([name, "amount unit"])
             "nutrition_full": [list(x) for x in n.panel(d)] if d is not None else [],

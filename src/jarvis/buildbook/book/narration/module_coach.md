@@ -3,12 +3,12 @@ chapter: module_coach
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
-  "pg_module_coach": "65c8e041cfe48b1b"
+  "pg_module_coach": "d7fa601ec40bbf63"
   "pg_card_c84": "6d8fd97b2507e133"
-  "pg_card_c85": "4ad7f3dea318a6b5"
-  "pg_card_c86": "096c1d7c3f2206cd"
-  "pg_card_c87": "bd530ae14ca816bc"
-  "pg_card_c88": "e9fa33a70f4efff2"
+  "pg_card_c85": "3fd4a680dddbed9b"
+  "pg_card_c86": "56f3ad8c0dbb96fb"
+  "pg_card_c87": "7f11b1b2b1001886"
+  "pg_card_c88": "610a0856505d9595"
   "pg_card_c89": "bd5e1902aaa160d1"
   "pg_card_c91": "61b62056af1bd0bc"
   "pg_card_c92": "8ddfced87dda6a38"
@@ -16,17 +16,22 @@ pages:
   "pg_card_c94": "9189df338f043642"
   "pg_card_c95": "1dfb288fd1bf4596"
   "pg_card_c96": "6434711242275569"
-  "pg_card_c97": "fd18c0316410fe7f"
-  "pg_card_c98": "ffc0b392fd6352c2"
-  "pg_card_c99": "b166ec4731a117e5"
+  "pg_card_c97": "49a3900d5446f7b2"
+  "pg_card_c98": "d681acbc0bc42719"
+  "pg_card_c99": "58797be25b4838cb"
+  "pg_card_c100": "45be017e1366c6f7"
+  "pg_card_c101": "b516f373a9e20bd1"
+  "pg_card_c102": "2043ded98a7159d8"
+  "pg_card_c103": "e50c22a6bd8cc74e"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, at your workout spot and in your kitchen, all on your own devices.
 - [show:plain] The home camera sees the whole of you at the desk, and its pictures are looked at on the home laptop only.
 - The laptop's webcam is for short sessions with your face and hands, and for reading your blood-pressure monitor.
 - A phone on a tripod is your trainer for strength, flow, dynamic moves and gentler practice measures.
-- And your phone in the kitchen logs meals, reads labels, lists your pantry and measures food.
-- Posture notes, a strip of your day, screen time, short exercises, that reading and the kitchen's measures all come from fixed rules, never from an AI.
+- Your phone in the kitchen logs meals, reads labels, lists your pantry and measures food.
+- And a camera over the kitchen counter, read on the home laptop, checks your tiffin, your prep bowls, a pot and your batter.
+- Posture notes, a strip of your day, screen time, short exercises, that reading and the kitchen's coaches all come from fixed rules, never from an AI.
 - Nothing is recorded: only counts, times and scores are kept, sealed, and you can export or delete them in the Privacy panel.
 - [show:overview] Here is the whole path, from a camera to a kept result.
 - [node:tap] It starts with you, switching a coach on.
@@ -35,9 +40,12 @@ pages:
 - [edge:switches>webcam] On the webcam, the engine in your browser does the looking, and hands each result only to the coach your tap started.
 - [count:{{fact:src/jarvis/vision/results.py:BODIES_MAX}}] It now follows up to {{fact:src/jarvis/vision/results.py:BODIES_MAX}} bodies, sees hands, and reads a monitor's digits.
 - [edge:switches>phone] On the tripod phone, a session fills the screen, and the phone's own browser does the looking for the workout coaches.
-- [edge:switches>home] On the home camera, the home laptop reads the smaller stream, looks at each frame and drops it.
+- [edge:switches>home] [node:home] On the home and kitchen cameras, the home laptop reads the smaller stream, looks at each frame and drops it.
+- The kitchen camera is read only after its no-cloud check, and only in a session you start.
 - [edge:tap>kitchen] [node:kitchen] In the kitchen, your phone looks once at a photo you take.
 - [node:faces] Who a body is comes only from faces enrolled with consent; anyone else is a guest of that session.
+- [edge:home>rules] The kitchen camera skips this step: it follows no one, and what it keeps is yours.
+- Its boil-over warning is said aloud even with Voice off, and pushed to your phone as well.
 - [node:rules] Fixed rules then turn what was seen into short views and tallies, never a picture.
 - [edge:rules>nudge] A slouch held for {{fact:src/jarvis/coach/home/posture.py:HOLD_S}} seconds brings one quiet posture note, if you switched it on, and it goes only to you.
 - [node:target] The coaches follow everyone, only you, or one enrolled person, set by voice or on screen.
@@ -53,6 +61,7 @@ pages:
 - [show:fails] A model file whose bytes differ from its pin is never loaded, so the coaches that need it don't start.
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
 - A kitchen photo a coach can't read says why and keeps nothing.
+- Before the kitchen camera passes its no-cloud check no kitchen coach looks, and a boil-over warning needs the laptop awake and online.
 - And the workout coaches haven't yet run on a real upright phone.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
 - [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
@@ -83,6 +92,7 @@ pages:
 - The check takes only an address on your home network, and the laptop talks to that camera alone.
 - [count:{{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}}] With the camera's internet blocked, the second stage passes only when everything answers in all {{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}} rounds, {{fact:src/jarvis/homebridge/camcheck.py:GAP_S}} seconds apart.
 - The camera's login stays on the laptop, and the answer names only which pieces worked.
+- Since R9.1 the laptop keeps each address that passed, and a camera new to the Kitchen spot waits until you allow its coaches.
 - [show:example] In the example, a new camera passes on your Wi-Fi, then again with its internet blocked, and is added for the desk.
 - [show:costs] It costs nothing: a few small sealed writes, and a check that talks only to the camera on your own network.
 - [show:fails] A change read at an old version is refused, and without the token key camera setup stays off rather than keep anything in clear.
@@ -143,6 +153,7 @@ pages:
 - [count:{{fact:src/jarvis/coach/home/runtime.py:AWAY_KEEP_S}}] A known body keeps its state for up to {{fact:src/jarvis/coach/home/runtime.py:AWAY_KEEP_S}} seconds out of view.
 - [count:{{fact:src/jarvis/coach/live.py:LIVE_TTL_S}}] In the cloud, each body's newest view is held in memory for {{fact:src/jarvis/coach/live.py:LIVE_TTL_S}} seconds, and never stored.
 - Cameras off closes the stream and the models at once, and the plugin reads its own copy of the stream, never touching Frigate.
+- Since R9.1 a second loop beside it reads the kitchen camera, and the laptop's object model is the browser's own pinned file.
 - [show:example] In the example, a visitor at the desk is a guest of that session, and your upright is remembered while you step out.
 - [show:costs] It costs nothing: free software, MediaPipe and OpenCV, on your home laptop, with no AI call.
 - [show:fails] Until the kit's setup has fetched the pose files, or with a file that isn't the pinned one, nothing loads, and a report that fails a check is counted and dropped.
@@ -229,6 +240,7 @@ pages:
 - [show:how] A confirmed product is checked against what a printed table can say, and a wrong one is refused, naming the number to fix.
 - Each pantry item may carry how much is left and a best-before day, and a meal cooked from a saved recipe takes its ingredients down.
 - [count:{{fact:src/jarvis/helpers/kitchen/stock.py:SOON_DAYS}}] An item is marked from {{fact:src/jarvis/helpers/kitchen/stock.py:SOON_DAYS}} days before its best-before day, and your morning brief names what is running low.
+- Since R9.1 the brief's kitchen line goes on with your batter's rise, after what is running low.
 - A basket photo shows the share of each food group you bought, and your ticks always win.
 - The jar helper reads a label aloud on the first clear read, and after a few unclear reads says it can't read it.
 - [show:example] In the example, a biscuit packet's protein is corrected before Confirm, and the toor dal goes down after a cooked dal.
@@ -250,9 +262,55 @@ pages:
 - Asking Claude about a dish shows its price first, and only Send once sends the photo, through the door that counts every picture.
 - Helpers, Kitchen adds today's meals, your plate beside the guide, and the pantry's markers.
 - The pane speaks only through one helper, so a safety line is said even with Voice off.
+- Since R9.1 the pane opens on the kitchen camera's section, with these photo coaches a tap away.
 - [show:example] In the example, a plate of dosa is confirmed, a jar of garam masala is read aloud, and a sweet is sent once to Claude.
 - [show:costs] It costs nothing, except the paid dish check, priced on its button.
 - [show:fails] A blocked camera says how to allow it, and a photo a coach can't read keeps nothing.
+- [page:pg_card_c100] [show:title] The sixteenth part is the kitchen camera, on the home laptop.
+- [show:plain] A camera fixed over the counter has its pictures looked at on the home laptop only, as the home camera's are.
+- It serves the kitchen coaches alone: never in the camera watcher, no alarm, nothing recorded, and it looks only while a coach you started runs.
+- [show:how] [count:{{fact:src/jarvis/home/ports.py:MAX_RUNTIMES}}] It is a second loop beside the home camera's, at most {{fact:src/jarvis/home/ports.py:MAX_RUNTIMES}} in all, each with its own stop.
+- It has no pose model and no face matching, so nobody in the kitchen is followed or named.
+- Its stream stays shut until the laptop's own record shows the camera passed the no-cloud check.
+- The browser's measure task runs on the laptop too, giving numbers only, inside the regions a coach asks for.
+- And the browser's pinned object model runs there, loaded only when its fingerprint matches; whatever it finds outside your spots is dropped.
+- The spots you mark stay on the laptop as boxes and numbers, never pixels, and the cloud sees only their counts.
+- In the cloud, one sealed record keeps your lists, plans and sessions, and only numbers and fixed labels go down to the laptop.
+- [show:example] In the example, a new kitchen camera passes its check, waits for Allow the kitchen coaches, and stops within a frame at "Jarvis, cameras off".
+- [show:costs] It costs nothing a month: arithmetic and a small model on your own laptop, with no AI call.
+- [show:fails] A wrong address or id means no kitchen loop, and before the no-cloud check passes the stream is never opened.
+- [page:pg_card_c101] [show:title] The seventeenth part is the tiffin, its lid clips and your prep bowls.
+- [show:plain] The tiffin check says which place in your packed box looks empty, against your own packing list.
+- It checks that a place holds something, never what it is, and when it isn't sure it asks you.
+- [show:how] First the box's own ring shows whether it sits on its spot, and how the light changed since you marked it.
+- [count:{{fact:src/jarvis/coach/home/tiffin.py:FILLED_AT}}] A place scoring {{fact:src/jarvis/coach/home/tiffin.py:FILLED_AT}} or more against its empty look is filled, a low score is empty, and in between it asks you.
+- Each lid clip is compared with how it looked shut and open, and an unclear clip gets a "please look".
+- The prep checklist ticks a saved recipe's ingredients as their bowls fill, and a tick stays, even when the bowl goes into the pot.
+- Your own ticks always win, and your answer to a tiffin check is kept with that check.
+- [show:example] In the example, compartment two looks empty, the dal goes in, and clip four is still open.
+- [show:costs] It costs nothing: fixed rules on your home laptop.
+- [show:fails] A box off its spot gets no verdict, and pale food in a white bowl may wait for your own tick.
+- [page:pg_card_c102] [show:title] The eighteenth part is boil-over watch, the batter and cooking steps.
+- [show:plain] Boil-over watch is an extra warning only, never a fire or gas detector, and JARVIS never touches the stove.
+- When foam climbs a pot's rim, it says "Your pot may boil over. Check the stove." aloud, even with Voice off, and sends the same line to your phone.
+- [show:how] [count:{{fact:src/jarvis/coach/home/boil_over.py:SLICES}}] The rim is cut into {{fact:src/jarvis/coach/home/boil_over.py:SLICES}} bands, each learned for its first seconds, and steam that lifts every band is not foam.
+- A warning comes when the foam line has climbed most of the bands and is still rising, and each warning is pushed once, as urgent.
+- The batter check reads your jar every few minutes overnight, and its rise and trend reach your morning brief.
+- Cooking steps shows a saved recipe one step at a time, moving on when the camera sees a step done, or when you say "Jarvis, next".
+- [show:example] In the example, milk foams at the rim, the phone says the warning aloud, and the brief later reports the batter's rise.
+- [show:costs] It costs nothing: fixed rules on the laptop, and the free push channels.
+- [show:fails] The warning needs your home internet and the laptop awake, and a pot already foaming in the first seconds is warned only after them.
+- [page:pg_card_c103] [show:title] The nineteenth part is the Kitchen camera section, and the laptop's set-up page.
+- [show:plain] In Camera, Kitchen, Kitchen camera you see the camera's state, your set-ups, the coaches and what each found, named from your own list.
+- It never shows a picture: only words and numbers reach it from the laptop.
+- [show:how] While it is open and a coach runs, it asks for the newest views every few seconds.
+- A boil-over warning fills a red banner and is said through the one safety helper, even with Voice off, and repeated while it lasts.
+- If no new view of the pot arrives for a while, it says it can't see the pot and asks you to watch it yourself.
+- Helpers, Kitchen gains your tiffin lists and what the camera looks for in each recipe step.
+- [count:{{fact:src/jarvis/homebridge/kitchen_page.py:STILL_KEEP_S}}] You mark your spots on the laptop's own page, on a still kept in memory at most {{fact:src/jarvis/homebridge/kitchen_page.py:STILL_KEEP_S}} seconds, never written or sent.
+- [show:example] In the example, the banner turns red and the phone says the warning aloud with Voice off, until Meena taps Dismiss.
+- [show:costs] It costs nothing, and it polls only while it is open and a coach runs.
+- [show:fails] If you leave the section, the warning still reaches you by the push alone.
 - [page:pg_service_google_cloud_storage] [show:title] Last, Google Cloud Storage, the one outside service in this chapter.
 - [show:plain] It is Google's file store, where MediaPipe publishes the model files the home laptop's coaches use.
 - Nothing of yours ever goes to it: no picture, no result and no account detail.

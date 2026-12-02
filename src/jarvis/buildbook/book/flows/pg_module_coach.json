@@ -36,7 +36,7 @@
     },
     {
       "id": "home",
-      "label": "Home camera, on the laptop",
+      "label": "Home and kitchen cameras",
       "kind": "step",
       "rank": 2,
       "col": 1,
@@ -192,6 +192,12 @@
       "from": "kitchen",
       "to": "confirm",
       "label": "nothing before",
+      "style": "side"
+    },
+    {
+      "from": "home",
+      "to": "rules",
+      "label": "kitchen: no faces",
       "style": "side"
     }
   ]

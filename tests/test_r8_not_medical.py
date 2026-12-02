@@ -279,6 +279,13 @@ R91_PY = tuple(
     )
 )  # fmt: skip
 LAPTOP_PAGE = ROOT / "src" / "jarvis" / "homebridge" / "static"
+# R9.1 review (row 5): R9.1's other owner-facing words (Helpers' sections, Camera setup's spot and
+# switch, the alert's name) and the Book's four new cards
+R91_SHOWN_JS = ("console-helpers-kitchen.js", "console-camera-setup.js", "console-alerts.js")
+R91_BOOK = tuple(
+    ROOT / "src" / "jarvis" / "buildbook" / "book" / "pages" / f"pg_card_c{n}.md"
+    for n in range(100, 104)
+)
 OWN_LISTS = frozenset(camera_words.VERDICTS)  # the scan's own list, never said
 
 
@@ -311,6 +318,28 @@ def test_the_kitchen_camera_words_pass_the_kitchen_scan_and_never_give_a_verdict
     for name in R91_COACHES:
         said += _js_strings(STATIC / name)
     assert len(said) > 60
+    assert camera_problems(said) == []
+
+
+def _book_lines(path: Path) -> list[str]:
+    body = path.read_text("utf-8").split("---", 2)[-1]  # the page, after its front matter
+    return [line.strip() for line in body.splitlines() if line.strip()]
+
+
+def _kit_section(path: Path, head: str) -> list[str]:
+    lines = path.read_text("utf-8").split(head, 1)[1].split("\n\n", 1)[0].splitlines()
+    return [line.strip() for line in lines if line.strip() and not set(line.strip()) <= {"-"}]
+
+
+def test_r91s_words_beyond_the_coaches_pass_the_kitchen_scan_and_never_give_a_verdict() -> None:
+    """R9.1 review (row 5): the words R9.1 added outside its coaches and the laptop's page reach
+    the same scan: Helpers' tiffin lists and step tags, Camera setup's kitchen spot and switch,
+    the boil-over alert's name, the Book's cards C100 to C103 and the home kit's own section."""
+    said = [s for name in R91_SHOWN_JS for s in _js_strings(STATIC / name) if s not in R11_LINES]
+    for path in R91_BOOK:
+        said += _book_lines(path)
+    said += _kit_section(ROOT / "deploy" / "home" / "README.txt", "Kitchen camera (optional, R9.1)")
+    assert len(said) > 500 and any("not a fire or gas detector" in s for s in said)
     assert camera_problems(said) == []
 
 

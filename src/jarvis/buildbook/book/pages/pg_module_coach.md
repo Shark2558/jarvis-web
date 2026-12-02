@@ -203,7 +203,7 @@ sources:
   "tests/browser/test_r8_desk_pane.py": "25c040b7e5f7b2c5"
   "tests/browser/test_r91_camera_setup.py": "783e08e085b2071c"
   "tests/browser/test_r91_i1_smoke.py": "5efc226216105a4e"
-  "tests/browser/test_r91_kitchen_camera.py": "1ff1a622bd42cb51"
+  "tests/browser/test_r91_kitchen_camera.py": "484b61c90c926ba6"
   "tests/browser/test_r9_i1_smoke.py": "f104915d91867177"
   "tests/browser/test_r9_kitchen_pane.py": "ffc398928a93db88"
   "tests/fixtures/r8/driver.mjs": "05b6d1364da07b75"

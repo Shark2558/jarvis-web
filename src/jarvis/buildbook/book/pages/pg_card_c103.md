@@ -23,7 +23,7 @@ sources:
   "src/jarvis/homebridge/static/kitchen.js": "abc3f34b221d3502"
   "src/jarvis/voice/commands.py": "1b9447e9f5e1a326"
   "tests/browser/test_r91_i1_smoke.py": "5efc226216105a4e"
-  "tests/browser/test_r91_kitchen_camera.py": "1ff1a622bd42cb51"
+  "tests/browser/test_r91_kitchen_camera.py": "484b61c90c926ba6"
   "tests/test_r91_console_seams.py": "451c7c16f8f94dfc"
   "tests/test_r91_e_part.py": "d831a442d4b1bfb6"
   "tests/test_r91_f_page.py": "0a640b8cbe6280e5"

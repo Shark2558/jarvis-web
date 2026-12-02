@@ -4,7 +4,7 @@
 # end (as segments after a degree square, or as a printed icon); a screen of letters (Lo, Hi, Err)
 # is the line {value: 0, score: 0}, never a number; a digit cut off at the edge never reads as a
 # sure number. **The BP reading must not change**: R8's own screens read exactly as the v1 body
-# read them at r10-i0 (tests/fixtures/r10/bp_v1.json), and the BP rule still refuses a decimal.
+# read them at r10-i0 (tests/fixtures/r10/bp_v1.mjs), and the BP rule still refuses a decimal.
 # Every screen here is made up (tests/fixtures/r10/thermo.mjs).
 from __future__ import annotations
 

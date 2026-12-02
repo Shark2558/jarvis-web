@@ -3,7 +3,7 @@
 // picture, a real thermometer or a real reading. Node, no package, ASCII only; CI only.
 //   bpSets() -> {sets: {name: [[[value, score], ...] per screen]}, monitors: {name: counts}}   R8's screens read again
 //                                     by the engine's reader (console-vision-r8.js readDisplay): the BP reading must not
-//                                     change with digits v2 (4.7); tests/fixtures/r10/bp_v1.json is this, taken from the
+//                                     change with digits v2 (4.7); tests/fixtures/r10/bp_v1.mjs is this, taken from the
 //                                     v1 body at r10-i0 (9065acdc) before builder A changed it
 //   screen(o) -> {w, h, px: RGBA, truth}   one made-up thermometer screen, the part inside his corners (below)
 //   screens(kind, split, n) -> [{o, truth}] the sets the tests and evals/r10/thermometer.py read: 'plain' (the release's
@@ -12,12 +12,10 @@
 //   readSet(kind, split, n, unit, mutate) -> the reader and the use case's rule on a set: each screen's truth, lines
 //                                     and what console-coach-thermo.js proposes (its view and tally)
 // Imported by tests/r10_fakes.run_node with every other fixture here, so nothing runs at import time.
-import fs from 'node:fs';
 import { rng, seeds, splitOf } from './seeds.mjs';
 
 const STATIC = new URL('../../../src/jarvis/api/static/', import.meta.url);
 const R8 = new URL('../r8/', import.meta.url);
-const BASELINE = new URL('bp_v1.json', import.meta.url);
 
 const engineReader = (path) => import(path ? new URL(`file://${path}`).href : new URL('console-vision-r8.js', STATIC).href);
 const pairs = (lines) => (Array.isArray(lines) ? lines : []).map((l) => [l.value, l.score]);
@@ -49,8 +47,8 @@ export async function bpSets() {
   return { sets, monitors };
 }
 
-/** The v1 baseline, as recorded (tests/fixtures/r10/bp_v1.json). */
-export function bpBaseline() { return JSON.parse(fs.readFileSync(BASELINE, 'utf8')); }
+/** The v1 baseline, as recorded (tests/fixtures/r10/bp_v1.mjs). */
+export async function bpBaseline() { return (await import(new URL('bp_v1.mjs', import.meta.url).href)).BP_V1; }
 
 // ---- a thermometer's screen -------------------------------------------------------------------------------------------
 // The part of the screen inside his corners: one reading in seven-segment digits with one decimal point (37.8, 101.3),

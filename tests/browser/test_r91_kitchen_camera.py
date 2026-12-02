@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 import test_r9_kitchen_pane as r9
+from playwright.sync_api import Error as PlaywrightError
 from test_console import PHONE, Console
 from test_r9_kitchen_pane import WIDE, wo
 from test_ui_audit import NAMELESS_JS, WRAP_JS, _assert_clean
@@ -574,11 +575,25 @@ def helpers_tiffin(k: Cam) -> None:
 SHOT_STATES = ("none", "ready", "live", "unsure", "warn", "steps", "lists")
 
 
+def _scroll(k: Cam, css: str) -> None:
+    """Scroll a card into view, again if it was redrawn meanwhile (PR #54: the camera's details
+    arrive just after the section opens, and the card is redrawn once with them)."""
+    loc = k.page.locator(css)
+    for attempt in range(3):
+        loc.wait_for()
+        try:
+            loc.scroll_into_view_if_needed(timeout=5000)
+            return
+        except PlaywrightError as exc:
+            if "not attached" not in str(exc) or attempt == 2:
+                raise
+
+
 def _to(k: Cam, state: str) -> list[str]:
     if state == "lists":
         k.state("ready")
         helpers_tiffin(k)
-        k.page.locator("#r91-lists").scroll_into_view_if_needed()
+        _scroll(k, "#r91-lists")
         return ["#p-helpers .hp-pane:not([hidden])"]
     k.open(state)
     if state == "warn":
@@ -591,7 +606,7 @@ def _to(k: Cam, state: str) -> list[str]:
         "unsure": "#r91-latch",
         "steps": "#r91-steps",
     }[state]
-    k.page.locator("#p-camera " + target).scroll_into_view_if_needed()
+    _scroll(k, "#p-camera " + target)
     return ["#p-camera .hp-pane:not([hidden])"]
 
 

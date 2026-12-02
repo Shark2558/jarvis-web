@@ -303,9 +303,12 @@ const CHECKS = {
     && d.hands.every((h) => only(h, ['side', 'score', 'points']) && ['left', 'right'].includes(h.side) && inUnit(h.score)
       && Array.isArray(h.points) && h.points.length === 21
       && h.points.every((p) => only(p, ['x', 'y', 'z']) && num(p.x, -1, 2) && num(p.y, -1, 2) && num(p.z, -10, 10))),
-  // R8 I0 (D7): a seven-segment display's lines, top to bottom (the server's DigitsData)
+  // R8 I0 (D7): a seven-segment display's lines, top to bottom (the server's DigitsData); R10 I0 (S6): v2, a line may
+  // carry dp (0..2 digits after a decimal point) and unit ('', 'C' or 'F'), and value has at most 4 digits
   digits: (d) => only(d, ['lines']) && Array.isArray(d.lines) && d.lines.length <= 4
-    && d.lines.every((l) => only(l, ['value', 'score']) && Number.isInteger(l.value) && l.value >= 0 && l.value <= 999 && inUnit(l.score)),
+    && d.lines.every((l) => only(l, ['value', 'score', 'dp', 'unit']) && Number.isInteger(l.value) && l.value >= 0
+      && l.value <= 9999 && inUnit(l.score) && (l.dp === undefined || [0, 1, 2].includes(l.dp))
+      && (l.unit === undefined || ['', 'C', 'F'].includes(l.unit))),
   // R9 I0 (S1, ADR-65): numbers only, exactly one shape (the server's MeasureData)
   measure: (d) => measureOk(d),
 };
@@ -703,8 +706,8 @@ const handsTask = {
   run: (frame, opts) => R8.runHands(frame, opts || {}, KIT8),
   check: CHECKS.hands,
 };
-const digitsTask = {
-  id: 'digits', v: 1, input: 'both',
+const digitsTask = { // R10 I0 (S6): v2, a thermometer's decimal point and its C or F (the body: console-vision-r8.js)
+  id: 'digits', v: 2, input: 'both',
   load: guard(async () => { await r8(); await R8.loadDigits(KIT8); }),
   run: (frame, opts) => R8.runDigits(frame, opts || {}, KIT8),
   check: CHECKS.digits,

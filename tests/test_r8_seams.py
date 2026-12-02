@@ -92,7 +92,7 @@ def test_digits_are_a_displays_lines_and_nothing_else() -> None:
                          {"value": 71, "score": 0.9}]}  # fmt: skip
     assert parse_result(_result("digits", reading)) is not None
     for bad in (
-        {"lines": [{"value": 1000, "score": 0.9}]},
+        {"lines": [{"value": 10000, "score": 0.9}]},  # R10 I0 (S6): 4 digits (1000 fits now)
         {"lines": [{"value": 12.5, "score": 0.9}]},
         {"lines": [{"value": 1, "score": 0.9}] * 5},
         {"lines": [{"value": 120, "score": 0.9, "label": "systolic"}]},

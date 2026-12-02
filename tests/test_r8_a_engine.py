@@ -46,7 +46,8 @@ def test_each_task_loads_only_its_pinned_files_from_jarvis() -> None:
             "/static/vendor/vision/r7-1/vision_wasm_internal.wasm",
         }
     tasks = {t["id"]: t for t in out["tasks"]}
-    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 1
+    # R10 I0 (S6): digits v2, a decimal point and the C or F glyph (docs/plans/r10-care.md 4.7)
+    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 2
 
 
 def test_a_model_whose_bytes_differ_from_its_pin_is_not_installed() -> None:

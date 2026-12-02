@@ -1,4 +1,4 @@
-Version v9.0.1 · 1 Dec 2026, 13:30 IST · Release R9 · Status: Current · Owner: 🛠 Mark XXVII
+Version v10.0.1 · 3 Dec 2026, 01:52 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R7 — Part B integration notes (camera and the vision engine)
 
@@ -110,6 +110,19 @@ brain ─▶ gateway ─▶ vision_results (R1) ─▶ kept results, read text f
   `measure` shell is registered before the seal in the R9 block; its body lives in
   `console-vision-r9.js` (R9 builder C), imported on first use like R8's and R13's modules (at I0
   it says "not installed"). The new core's SHA-256 is pinned by the same test.
+- **R10 I0's contract lines (3 Dec 2026, `docs/plans/r10-care.md` v10.0.1 section 4.7, seam S6;
+  ADR-76; `docs/plans/r10-integration/I0-SEAMS.md`).** `digits` v2 reads a thermometer too:
+  `vision/results.py`'s `DigitLine` gains `dp` (0..`DIGIT_DP_MAX` 2: the digits after a decimal
+  point the reader saw, so 37.8 is `value` 378, `dp` 1) and `unit` ("", "C" or "F": a
+  seven-segment C or F at the line's right end), and `value` widens to 0..`DIGIT_MAX` 9999 (at
+  most 4 digits); a v1 line `{value, score}` still fits (whole and unitless). `console-vision.js`'s
+  `CHECKS.digits` matches it and the task is `v: 2`; both sit below Part B's marker, so the port
+  core's SHA-256 is unchanged. The body (`console-vision-r8.js`, its digits section; R10 builder A)
+  keeps a decimal point (a small square blob at the baseline between two digits) instead of
+  dropping it as a speck, matches C and F by their segments, and scores a line with any other
+  letter below 0.8. **The blood-pressure reading does not change**: `jarvis.coach.bp.
+  proposal_from_digits` and `console-coach-bp.js`'s `proposal` refuse a line with `dp` above 0 or
+  a unit (a monitor shows neither), and R8's display screens are read again as a regression.
 - The port core of `console-vision.js`: **changed in v7.0.2 by two contract lines** (the Workshop's
   decisions on the reviews), now SHA-256 `f26e439a…0860` (I0's was `9e5ae773…82c6`), pinned by
   `tests/test_r7_b_console.py::test_the_port_core_is_the_agreed_one_byte_for_byte`. Part B's tasks
@@ -354,6 +367,7 @@ engine and guard, `dc7aba6` eval and Part B tests, `976853a` browser tests.
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v10.0.1 | 3 Dec 2026, 01:52 IST | R10 | R10 I0: the contract lines section 3 requires for `digits` v2 (`DigitLine.dp` and `.unit`, `DIGIT_MAX` 9999, `CHECKS.digits` and the task's `v: 2`; the core's SHA-256 unchanged) and the blood-pressure reading's refusal of a decimal point or a unit | 🛠 Mark XXVIII |
 | v9.0.1 | 1 Dec 2026, 13:30 IST | R9 | R9 I0: the contract lines section 3 requires for the `measure` task (`MeasureData`: shares, lab, level or area, numbers only), the one-photo driver `still()` (only the named use cases, once) and the R9 task shell | 🛠 Mark XXVII |
 | v8.0.1 | 28 Nov 2026, 04:20 IST | R8 | R8 I0: the contract lines section 3 requires for the `hands` and `digits` tasks, `pose` v2's `bodies` (the owner's D6), the live driver (`live` with a tracking target, one body at a time, `tally`, `tracks`, `reset`, results only to the named use cases, `stream`'s `opts.rate`) and the R8 task shells | 🛠 Mark XXVI |
 | v13.0.1 | 15 Nov 2026, 18:40 IST | R13 | R13 I0: the contract lines section 3 requires for the wardrobe tasks, the `r13-1` release and the two named pixel panels (plan review H6) | 🛠 Mark XXI |

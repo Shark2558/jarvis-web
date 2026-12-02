@@ -1,7 +1,8 @@
 # tests/test_r10_seams.py -- R10 I0 seams (docs/plans/r10-care.md v10.0.1 section 7.1): S1 the
 # registry's six care entries and their tallies, S3 the keyring purpose `care`, S4 the passkey
-# purpose `care_open` bound to one person in Care, S10 the coach store and the AI's coach_results
-# tool refuse every care use case. Numbers and fixed labels only: never a word of
+# purpose `care_open` bound to one person in Care, S6 `digits` v2's contract (a decimal point, four
+# digits, the C or F glyph; the BP reading refuses both), S10 the coach store and the AI's
+# coach_results tool refuse every care use case. Numbers and fixed labels only: never a word of
 # his, a box, a point or a picture kept.
 from __future__ import annotations
 
@@ -11,12 +12,14 @@ from typing import Any, get_args
 import pytest
 
 from jarvis import keyring
+from jarvis.coach import bp
 from jarvis.coach import usecases as u
 from jarvis.permissions.groups import PermissionRejected
 from jarvis.permissions.models import CARE_OPEN_TARGET, TARGETED_PURPOSES, Purpose
 from jarvis.permissions.service import purpose_binding
 
 ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT / "tests" / "fixtures" / "r10" / "core.mjs"
 STATIC = ROOT / "src" / "jarvis" / "api" / "static"
 PERSON = "cp_0123456789ab"
 NOON = 1764743400  # 3 Dec 2026, 12:00 IST
@@ -188,3 +191,77 @@ def test_the_ais_coach_results_tool_never_names_a_care_check() -> None:
     assert not set(SIX) & set(tools.USES)
     assert not set(SIX) & set(tools.SCHEMA["properties"]["use"]["enum"])
     assert "tiffin" in tools.USES and "bp-reading" in tools.USES
+
+
+# ---- S6 · `digits` v2's contract -----------------------------------------------------------------
+DIGITS_GOOD = [
+    {"lines": [{"value": 378, "score": 0.95, "dp": 1, "unit": "C"}]},  # 37.8 °C
+    {"lines": [{"value": 1013, "score": 0.9, "dp": 1, "unit": "F"}]},  # 101.3 °F
+    {"lines": [{"value": 9999, "score": 0.5, "dp": 2, "unit": ""}]},
+    {"lines": [{"value": 128, "score": 0.97}, {"value": 82, "score": 0.95}]},  # v1 still fits
+    {"lines": []},
+]
+DIGITS_BAD = [
+    {"lines": [{"value": 10000, "score": 0.9, "dp": 0, "unit": ""}]},  # five digits
+    {"lines": [{"value": 378, "score": 0.9, "dp": 3, "unit": "C"}]},
+    {"lines": [{"value": 378, "score": 0.9, "dp": -1, "unit": "C"}]},
+    {"lines": [{"value": 378, "score": 0.9, "dp": 1, "unit": "K"}]},
+    {"lines": [{"value": 378, "score": 0.9, "dp": 1.5, "unit": "C"}]},
+    {"lines": [{"value": 378, "score": 0.9, "dp": 1, "unit": "C", "text": "Lo"}]},
+    {"lines": [{"value": 37.8, "score": 0.9}]},
+    {"lines": [{"value": 1, "score": 0.9}] * 5},
+]
+
+
+def test_a_digit_line_carries_a_decimal_point_four_digits_and_a_unit() -> None:
+    from jarvis.vision.results import DIGIT_MAX, DigitLine, DigitsData
+
+    assert DIGIT_MAX == 9999
+    line = DigitLine.model_validate({"value": 378, "score": 0.95, "dp": 1, "unit": "C"})
+    assert (line.value, line.dp, line.unit) == (378, 1, "C")
+    v1 = DigitLine.model_validate({"value": 128, "score": 0.97})
+    assert (v1.dp, v1.unit) == (0, "")  # a v1 line reads as whole and unitless
+    for good in DIGITS_GOOD:
+        DigitsData.model_validate(good)
+    for bad in DIGITS_BAD:
+        with pytest.raises(ValueError):
+            DigitsData.model_validate(bad)
+
+
+def test_the_cores_digits_check_matches_the_servers() -> None:
+    from r8_fakes import run_node
+
+    assert run_node(CORE, "mod.digitsChecks", DIGITS_GOOD) == [True] * len(DIGITS_GOOD)
+    assert run_node(CORE, "mod.digitsChecks", DIGITS_BAD) == [False] * len(DIGITS_BAD)
+    assert run_node(CORE, "mod.taskVersion", "digits") == 2
+
+
+def test_the_bp_reading_refuses_a_decimal_point_or_a_unit() -> None:
+    from r8_fakes import run_node
+
+    whole = [(128, 0.97, 0, ""), (82, 0.95, 0, ""), (71, 0.9, 0, "")]
+    assert bp.proposal_from_digits(whole) == bp.BpProposal(systolic=128, diastolic=82, pulse=71)
+    assert bp.proposal_from_digits([(128, 0.97), (82, 0.95), (71, 0.9)]) is not None  # v1 pairs
+    cases = [
+        whole,
+        [(128, 0.97, 1, ""), (82, 0.95, 0, ""), (71, 0.9, 0, "")],  # 12.8 is never a guess
+        [(128, 0.97, 0, ""), (82, 0.95, 0, "C"), (71, 0.9, 0, "")],  # a monitor shows no C
+        [(128, 0.97, 0, ""), (82, 0.95, 0, ""), (71, 0.9, 2, "F")],
+    ]
+    for lines in cases[1:]:
+        assert bp.proposal_from_digits(lines) is None, lines
+    for lines in cases:
+        js = run_node(
+            "console-coach-bp.js",
+            "mod.proposal",
+            [{"value": v, "score": s, "dp": d, "unit": n} for v, s, d, n in lines],
+        )
+        py = bp.proposal_from_digits(lines)
+        assert js == (py.model_dump() if py else None), lines
+
+
+def test_the_contract_line_names_digits_v2() -> None:
+    doc = (ROOT / "docs" / "plans" / "r7-integration" / "INTEGRATION-B.md").read_text("utf-8")
+    contract = doc[doc.index("## 3. Contract files") : doc.index("## Change log")]
+    assert "R10 I0's contract lines" in contract and "`digits` v2" in contract
+    assert "| v10.0.1 |" in doc[doc.index("## Change log") :]

@@ -193,7 +193,8 @@ def test_things_in_view_reach_every_bodys_session() -> None:
 def test_hands_and_pose_v2_are_registered_and_say_not_installed() -> None:
     out = run_dom("r8tasks")
     tasks = {t["id"]: t for t in out["tasks"]}
-    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 1
+    # R10 I0 (S6): digits v2 (docs/plans/r10-care.md 4.7)
+    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 2
     assert out["sealed"] is True
     assert out["errors"] == {
         "pose": "not installed",

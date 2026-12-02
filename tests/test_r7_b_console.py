@@ -290,8 +290,9 @@ def test_each_task_registers_through_the_port() -> None:
         "[textTask, codeTask, objectsTask, poseTask, qualityTask].forEach((t) => register(t));"
         in js
     )
-    for task in ("text", "code", "objects", "quality", "hands", "digits"):
+    for task in ("text", "code", "objects", "quality", "hands"):
         assert f"id: '{task}', v: 1, input: 'both'" in js, task
+    assert "id: 'digits', v: 2, input: 'both'" in js  # R10 I0 (S6): digits v2
     assert "id: 'pose', v: 2, input: 'both'" in js  # R8 I0: pose v2 (bodies, D6)
     assert "[handsTask, digitsTask].forEach((t) => register(t));" in js
     assert js.index("[handsTask, digitsTask]") < js.index("sealRegistry();\n")

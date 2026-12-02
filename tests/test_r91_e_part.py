@@ -138,7 +138,7 @@ def _strings(path: Path) -> list[str]:
 def test_the_screen_moves_to_the_laptops_step_only_forward_and_only_when_it_rose() -> None:
     cases = [
         [0, 1, None],  # the first view, step 1 of n: the screen is there already
-        [2, 2, 2],  # he said "Jarvis, next" twice; the laptop's 30 s refresh still says step 2: stays on 3
+        [2, 2, 2],  # he said "Jarvis, next" twice; the laptop's refresh still says 2: stays
         [2, 1, 1],  # the same, step 1 on the laptop: stays
         [0, 2, 1],  # the camera saw step 1 done: the screen moves to step 2
         [3, 3, 2],  # the camera saw step 2 done, but he is ahead already: stays on 4
@@ -148,7 +148,7 @@ def test_the_screen_moves_to_the_laptops_step_only_forward_and_only_when_it_rose
     assert node("steps", cases=cases) == [None, None, None, 1, None, None, 3]
 
 
-def test_cooking_steps_say_watching_only_when_the_gate_passed_and_the_recipe_has_a_camera_step() -> None:
+def test_cooking_steps_say_watching_only_when_the_gate_passed_and_a_step_is_seen() -> None:
     on, off = {"visual": True}, {"visual": False}
     tagged = {"recipe": "upma0001", "events": ["none", "added", "stirring"]}
     voice = {"recipe": "upma0001", "events": ["none", "none"]}
@@ -158,12 +158,22 @@ def test_cooking_steps_say_watching_only_when_the_gate_passed_and_the_recipe_has
 
 def test_his_recipe_from_helpers_kitchen_gives_the_ingredient_names_the_screen_reads() -> None:
     rows = [
-        {"id": "upma0001", "title": "Upma", "ingredients": 2, "names": ["Rava", "Onion"], "steps": ["Heat", "Add"]},
+        {
+            "id": "upma0001",
+            "title": "Upma",
+            "ingredients": 2,
+            "names": ["Rava", "Onion"],
+            "steps": ["Heat", "Add"],
+        },
         {"id": "dosa0001", "title": "Dosa", "ingredients": [{"name": "Batter"}], "steps": ["Pour"]},
         {"id": "idli0001", "title": "Idli", "ingredients": 3},
     ]
     got = node("recipe", rows=rows)
-    assert [[i["name"] for i in r["ingredients"]] for r in got] == [["Rava", "Onion"], ["Batter"], []]
+    assert [[i["name"] for i in r["ingredients"]] for r in got] == [
+        ["Rava", "Onion"],
+        ["Batter"],
+        [],
+    ]
     assert [r["steps"] for r in got] == [["Heat", "Add"], ["Pour"], []]
 
 

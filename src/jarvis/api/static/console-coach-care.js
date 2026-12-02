@@ -46,13 +46,13 @@ const TILT = () => import('./console-coach-tilt.js'); // the bed incline's pure 
 const CSS = Object.freeze(['/static/console-kitchen.css', '/static/console-kitchen-camera.css', '/static/console-care.css']);
 // the registry's tasks (jarvis.coach.usecases, S1, frozen): held equal by tests/test_r10_d_pane.py
 const TASKS = Object.freeze({ 'thermo': ['digits', 'quality'], 'fall-survey': ['objects', 'quality'],
-  'sleep-setup': ['objects', 'pose', 'quality', 'measure'], 'skin': ['measure', 'quality'], 'bed-incline': ['quality'],
+  'sleep-setup': ['objects', 'quality', 'measure'], 'skin': ['measure', 'quality'], 'bed-incline': ['quality'],
   'nebuliser': ['pose', 'measure'] });
 const M = window.JarvisMobile;
 const PERSON = /^cp_[0-9a-f]{12}$/;
 const WHO = '(?:me|cp_[0-9a-f]{12})';
-const ASKS = new RegExp('^/v1/(?:faces$|care(?:$|/(?:settings|people(?:/cp_[0-9a-f]{12})?|readings(?:\\?who=' + WHO +
-  '&days=\\d{1,3}|/cr_[0-9a-f]{12})?|skin(?:/open|\\?who=' + WHO + ')?)$))');
+const ASKS = new RegExp('^/v1/(?:faces$|care(?:$|/(?:settings|people(?:/(?:me|cp_[0-9a-f]{12}))?|readings(?:\\?who=' + WHO + // I1: people/me
+  '&days=\\d{1,3}|/cr_[0-9a-f]{12})?|skin(?:/open|(?:/sk_[0-9a-f]{12})?\\?who=' + WHO + ')?)$))'); // I1: one skin result
 const PROVES = /^\/v1\/care\/(?:skin\/open|people\/cp_[0-9a-f]{12})$/; // the two routes a passkey proof may ride
 const NOT_KEYS = /^(?:x|y|box|boxes|point|points|tap|taps|photo|image|picture|frame|pixels|canvas|blob|url|src|video)$/i;
 const VIEW_HEADER = 'X-Care-View';
@@ -284,6 +284,7 @@ const personOf = (who) => people().find((p) => p.id === who) || null;
 const nameOf = (who) => (who === 'me' ? 'you' : (personOf(who) || { name: 'them' }).name);
 const titleName = (who) => (who === 'me' ? 'You' : nameOf(who));
 const possessive = (who) => (who === 'me' ? 'Your' : nameOf(who) + '\u2019s');
+const setupOf = (who) => (who === 'me' ? (S.data && S.data.me) || null : personOf(who)); // I1: a clinician's range and the kit, Me's too
 const ageOf = (who) => (who === 'me' ? 'adult' : (personOf(who) || { age_group: 'adult' }).age_group);
 const due = (p) => !!p && Number.isFinite(Date.parse(p.consent_at)) && Date.now() - Date.parse(p.consent_at) > YEAR_MS;
 const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
@@ -302,18 +303,22 @@ function whoLine(who) {
   p.append(icon('person', 1.8), span);
   return p;
 }
+const clinOf = (c) => (c && Number.isInteger(c.bed_from) && Number.isInteger(c.bed_to) ? { from: c.bed_from, to: c.bed_to } : null);
+const refsOf = (r) => (r && typeof r === 'object' ? r : { parts: [], mask: [] });
 function normal(v) { // GET /v1/care, field by field
   const o = v && typeof v === 'object' ? v : {}, str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
   const int = (x, lo, hi, d) => (Number.isInteger(x) && x >= lo && x <= hi ? x : d);
   const list = (Array.isArray(o.people) ? o.people : []).filter((p) => p && PERSON.test(p.id) && typeof p.name === 'string' && p.name.trim()).slice(0, 8);
   const found = list.map((p) => Object.freeze({ id: p.id, name: p.name.slice(0, 40), relation: str(p.relation, 12) || 'other',
     age_group: AGES[p.age_group] ? p.age_group : 'adult', child: p.child === true, consent_at: str(p.consent_at, 40), face: str(p.face, 20),
-    clinician: p.clinician && Number.isInteger(p.clinician.bed_from) && Number.isInteger(p.clinician.bed_to) ? { from: p.clinician.bed_from, to: p.clinician.bed_to } : null,
-    references: p.references && typeof p.references === 'object' ? p.references : { parts: [], mask: [] } }));
+    clinician: clinOf(p.clinician),
+    references: refsOf(p.references) }));
+  const me = o.me && typeof o.me === 'object' ? o.me : {}; // I1: "me"'s own bed range and nebuliser set-up
   const st = o.settings && typeof o.settings === 'object' ? o.settings : {}, k = st.keep_days || {};
   const groups = o.checks && typeof o.checks === 'object' ? o.checks : GROUPS, only = (g) => (Array.isArray(g) ? g.filter((x) => CHECKS[x]) : []);
   const statements = o.statements && typeof o.statements === 'object' ? o.statements : {};
   return Object.freeze({ sealed: o.sealed !== false, people: Object.freeze(found), rev: int(o.rev, 0, 1e9, 0), mask_live: o.mask_live === true,
+    me: Object.freeze({ id: 'me', clinician: clinOf(me.clinician), references: refsOf(me.references) }),
     settings: Object.freeze({ readings: int(k.readings, 7, 365, 90), skin: int(k.skin, 7, 365, 30), unit: st.unit === 'F' ? 'F' : 'C' }),
     statements: Object.freeze({ version: str(statements.version, 8) || 'cc1', adult: str(statements.adult, 600), child: str(statements.child, 600) }),
     checks: Object.freeze({ everyone: only(groups.everyone), for_someone: only(groups.for_someone) }),
@@ -710,7 +715,7 @@ function bandLines(c10, age) {
 
 // ---- the kit the parts draw with, and the mode -------------------------------------------------------------------------
 function kit() {
-  return Object.freeze({ check: S.check, who: S.who, data: () => S.data, person: () => personOf(S.who), personOf, nameOf, titleName, possessive, ageOf,
+  return Object.freeze({ check: S.check, who: S.who, data: () => S.data, person: () => personOf(S.who), setup: () => setupOf(S.who), personOf, nameOf, titleName, possessive, ageOf,
     mk, button, iconButton, icon, chip, card, acts, tiles, big, fine, bold, sec, sub, seg, field, select, checks, steps, tick, promise, head, whoLine,
     shoot, stageEl, newPhoto, drop, pickPhoto, thumb, masked, look, run: runTask, keep, api, said, plainErr, back, reload: load, of, texts, unix,
     skinDoor: (who, deps) => skinDoor(who, deps), tempChart, bandLines, bedGuide, gauge, shownTemp, day, short, dayTime, today, cap, sv, tilt: TILT, vision: vis, camera: cam,

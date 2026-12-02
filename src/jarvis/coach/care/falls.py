@@ -172,6 +172,10 @@ ROOM_CHECKS: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {room: tuple(c.id for c in CHECKLIST if c.section in secs) for room, secs in _SECTIONS.items()}
 )
 
+_ROOMS_OF: Mapping[str, tuple[str, ...]] = MappingProxyType(
+    {c.id: tuple(r for r in ROOM_IDS if c.id in ROOM_CHECKS[r]) for c in CHECKLIST}
+)
+
 
 class FallChecklist:
     """The `Checklist` port: the brochure's questions for a room, each with its tip, by id."""
@@ -185,8 +189,16 @@ class FallChecklist:
         ]
 
     def sources(self) -> list[dict[str, str]]:
-        return [{"use": "fall-survey", "name": NAME, "publisher": PUBLISHER, "address": ADDRESS,
-                 "reviewed": YEAR}]  # fmt: skip
+        """R10 I1 (D's screens): one row a question, the source named on each (the keys A's rows
+        carry), with its id, the rooms it is asked in (space-separated), the question and the tip
+        word for word: `{use: "fall-survey", name, publisher, address, reviewed, id, rooms,
+        question, tip}`. Never a copy in the console: it shows these rows."""
+        return [
+            {"use": "fall-survey", "name": NAME, "publisher": PUBLISHER, "address": ADDRESS,
+             "reviewed": YEAR, "id": c.id, "rooms": " ".join(_ROOMS_OF[c.id]),
+             "question": c.question.text, "tip": c.tip.text}
+            for c in CHECKLIST
+        ]  # fmt: skip
 
 
 def refusal(tally: Mapping[str, Any]) -> str | None:

@@ -488,12 +488,14 @@ NUMBERS = [
 def test_only_numbers_flags_and_short_words_pass_the_request_guard(tmp_path: Path) -> None:
     paths = ["/v1/care", "/v1/care/people/cp_0123456789ab", "/v1/care/readings?who=me&days=30", "/v1/care/readings/cr_0123456789ab",
              "/v1/care/skin/open", "/v1/care/skin?who=cp_0123456789ab", "/v1/care/settings", "/v1/faces",
-             "/v1/kitchen/meals", "/v1/care/readings?who=fp_0123456789ab&days=30", "/v1/coach/results", "/v1/care/skin/x"]  # fmt: skip
+             "/v1/care/people/me", "/v1/care/skin/sk_0123456789ab?who=me",  # I1: Me's set-up, one skin result
+             "/v1/kitchen/meals", "/v1/care/readings?who=fp_0123456789ab&days=30", "/v1/coach/results", "/v1/care/skin/x",
+             "/v1/care/skin/sk_0123456789ab", "/v1/care/people/fp_0123456789ab"]  # fmt: skip
     out = _node(
         {"run": "unit", "bodies": [[p, b] for p, b, _ in NUMBERS], "paths": paths}, tmp_path
     )
     assert out["ok"] == [ok for _, _, ok in NUMBERS]
-    assert out["asks"] == [True] * 8 + [False] * 4
+    assert out["asks"] == [True] * 10 + [False] * 6
 
 
 def test_the_panes_tasks_are_the_registrys() -> None:
@@ -559,9 +561,10 @@ def test_skin_is_only_ever_reached_through_its_door() -> None:
         "K.api(" not in skin
     )  # every skin request goes through door.api (the view token), never the plain api
     assert (
-        skin.count("door.api(") == 2
+        skin.count("door.api(") == 3  # I1: + one result's Delete, through the same door
         and "'/v1/care/skin'" in skin
         and "'/v1/care/skin?who=' + who" in skin
+        and "'/v1/care/skin/' + r.id + '?who=' + who, { method: 'DELETE' }" in skin
     )
     pane = _code(PANE)
     assert "P.prove('care_open', who)" in pane and pane.index(

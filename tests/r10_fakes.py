@@ -217,6 +217,10 @@ class FakeSkin:
         self._check(token)
         return await self.store.keep_skin(uid, M.skin_of(who, raw.get("tally"), NOON.isoformat()))
 
+    async def delete(self, uid: str, who: str, token: str, sid: str) -> bool:
+        self._check(token)
+        return await self.store.delete_skin(uid, who, sid)
+
 
 @dataclass
 class FakeMaskGate:

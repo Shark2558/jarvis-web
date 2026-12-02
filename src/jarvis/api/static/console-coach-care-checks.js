@@ -192,7 +192,7 @@ function paintTrend(K, box, rows, u, who) {
 // ==== row 261: the fall survey ============================================================================================
 function survey(host, K, st) {
   const { mk, fine, L } = K, who = K.who, f = frame(host, K, { title: named(K, 'Fall hazards'), inspect: true }), body = f.body;
-  const S = { room: 'bedroom', n: 0, orig: null, shown: null, cur: null, floor: FLOOR, path: 0.5, seen: [], finds: [], answers: {}, dim: '', ticks: new Set(), tally: null };
+  const S = { room: 'bedroom', n: 0, orig: null, shown: null, cur: null, floor: FLOOR, path: 0.5, seen: [], said: [], finds: [], answers: {}, dim: '', ticks: new Set(), tally: null };
   const clear = () => { K.drop(S.orig); S.orig = null; S.shown = null; wipe(body); };
   st.on(() => { if (S.cur) S.cur.stop(); clear(); });
   const roomWord = () => (ROOMS.find(([v]) => v === S.room) || ['', 'Room'])[1];
@@ -210,7 +210,7 @@ function survey(host, K, st) {
   function shoot() { if (S.cur) S.cur.stop(); S.cur = K.shoot({ hint: 'Stand in ' + SHOTS[Math.min(S.n, 2)] + '; the whole floor in the photo.', head: f.h, onPhoto: got }); body.replaceChildren(S.cur.el); }
   const setup = () => ({ room: S.room, floor: S.floor, path: [S.path - PATH_W / 2, S.path + PATH_W / 2], photo: S.n });
   async function got(p) {
-    clear(); S.orig = p; S.n = Math.min(3, S.n + 1); body.replaceChildren(looking(K));
+    clear(); S.orig = p; S.n = Math.min(3, S.n + 1); S.dim = ''; body.replaceChildren(looking(K));
     let res; // the rules see the photo first; the screen shows only its blurred copy
     try { res = await K.look('fall-survey', p, setup()); } catch (e) { res = { view: [], tally: null, error: e }; }
     const shown = await K.masked(p);
@@ -221,8 +221,9 @@ function survey(host, K, st) {
   }
   function found(res) {
     const items = K.of(res.view, 'checklist').flatMap((w) => (Array.isArray(w.items) ? w.items : [])).filter((i) => i && typeof i.text === 'string').slice(0, 9);
+    const dots = (K.of(res.view, 'targets')[0] || {}).dots || []; // I1: B's marks, in the findings' order
     S.finds[S.n - 1] = items.map((i, k) => ({ key: S.n + '-' + k, text: i.text.slice(0, 80), why: typeof i.why === 'string' ? i.why.slice(0, 120) : '',
-      x: Number.isFinite(i.x) ? i.x : null, y: Number.isFinite(i.y) ? i.y : null }));
+      x: dots[k] && Number.isFinite(dots[k].x) ? dots[k].x : null, y: dots[k] && Number.isFinite(dots[k].y) ? dots[k].y : null }));
     S.tally = res.tally;
     S.seen[S.n - 1] = res.tally && res.tally.seen ? res.tally.seen : { furniture: 0, floor: 0, pet: 0, dim: false };
   }
@@ -285,9 +286,18 @@ function survey(host, K, st) {
     }
     if (!ol.children.length) s.append(fine('The camera saw nothing in the way in this photo.'));
     else s.append(ol);
-    const next = S.n < 3 ? K.button('Next photo', 'primary', () => shoot()) : null;
-    s.append(K.acts(next, K.button('Retake', '', () => { Object.keys(S.answers).filter((k) => k.startsWith(S.n + '-')).forEach((k) => delete S.answers[k]); S.n -= 1; shoot(); }), K.button('Tick the rest', next ? '' : 'primary', ticksScreen)));
+    const next = S.n < 3 ? K.button('Next photo', 'primary', () => settled(shoot, warn)) : null, warn = mk('p', 'lerr');
+    warn.setAttribute('role', 'alert');
+    s.append(warn, K.acts(next, K.button('Retake', '', () => { Object.keys(S.answers).filter((k) => k.startsWith(S.n + '-')).forEach((k) => delete S.answers[k]); S.n -= 1; shoot(); }), K.button('Tick the rest', next ? '' : 'primary', () => settled(ticksScreen, warn))));
     finds.replaceChildren(s);
+  }
+  async function settled(go, warn) { // I1: this photo's answers through B's rule (its counts, his "Not a hazard"s), once each is answered
+    if (!S.orig) { go(); return; }
+    const answers = (S.finds[S.n - 1] || []).map((x) => ({ yes: 'yes', not: 'no' })[S.answers[x.key]] || null), dark = { dark: 'yes', lighter: 'no' }[S.dim];
+    let res = null; try { res = await K.look('fall-survey', S.orig, Object.assign(setup(), { answers, dark }), { fresh: false, tasks: ['quality'] }); } catch (e) { warn.textContent = K.said(e); return; }
+    if (!st.alive) return;
+    if (!res.tally) { warn.textContent = K.texts(res.view, ['line']).find((t) => t !== L.dim) || K.WORDS.failed; return; }
+    S.seen[S.n - 1] = res.tally.seen; S.said[S.n - 1] = res.tally.said_not; go();
   }
   function photoScreen() {
     const cap = mk('figcaption', '', 'Photo ' + S.n + ' of 3 \u00b7 ' + SHOTS[S.n - 1]), out = [fig];
@@ -317,9 +327,9 @@ function survey(host, K, st) {
     body.replaceChildren(s);
   }
   async function keep(qs) {
-    const sum = S.seen.reduce((a, x) => ({ furniture: a.furniture + (x.furniture || 0), floor: a.floor + (x.floor || 0), pet: a.pet + (x.pet || 0), dim: a.dim || !!x.dim }), { furniture: 0, floor: 0, pet: 0, dim: false });
+    const sum = S.seen.slice(0, S.n).reduce((a, x) => ({ furniture: a.furniture + (x.furniture || 0), floor: a.floor + (x.floor || 0), pet: a.pet + (x.pet || 0), dim: a.dim || !!x.dim }), { furniture: 0, floor: 0, pet: 0, dim: false });
     const said = Object.values(S.answers), tally = { started_at: st.t0, ended_at: Math.max(st.t0, K.unix()), room: S.room, seen: sum,
-      said_not: said.filter((a) => a === 'not').length, ticks: [...S.ticks].filter((id) => /^[a-z][a-z0-9_]{1,31}$/.test(id)).slice(0, 40), photos: S.n };
+      said_not: S.said.slice(0, S.n).reduce((a, x) => a + (x || 0), 0), ticks: [...S.ticks].filter((id) => /^[a-z][a-z0-9_]{1,31}$/.test(id)).slice(0, 40), photos: S.n };
     clear(); body.replaceChildren(looking(K));
     try { await K.keep('fall-survey', who, tally); } catch (e) { body.replaceChildren(fine(K.said(e)), K.acts(K.button('Back to the photos', 'primary', ticksScreen))); return; }
     if (st.alive) keptCard(tally, qs, said);
@@ -385,10 +395,11 @@ function sleep(host, K, st) {
     body.replaceChildren(looking(K));
     let res = null;
     try {
-      for (const [id] of SLEEP) {
-        const x = S.photos[id], base = { photo: id, retakes: S.retakes, after_s: Math.max(0, x.s - S.photos.day.s) };
-        res = await K.look('sleep-setup', x.orig, base, { fresh: id === 'day', tasks: ['objects', 'pose', 'quality'] });
-        for (let i = 0; i < 9; i += 1) res = await K.look('sleep-setup', x.orig, Object.assign({ mode: 'mean', region: 'cell' + i, box: { x: (i % 3) / 3, y: Math.floor(i / 3) / 3, w: 1 / 3, h: 1 / 3 } }, base), { fresh: false, tasks: ['measure'] });
+      for (const [id] of SLEEP) { // I1: B's protocol (console-coach-sleepcam.js): shot, take, the pane's own pose, the cells
+        const x = S.photos[id], shot = { day: 'day', second: 'day2', night: 'night' }[id], n = shot === 'night' ? 6 : 3, base = { shot, take: id + x.s };
+        let person; if (shot === 'day') { const q = await K.run('pose', x.orig, {}); person = (q && (q.points || (q.bodies && q.bodies[0] && q.bodies[0].points))) || []; }
+        res = await K.look('sleep-setup', x.orig, Object.assign({ person }, base), { fresh: shot === 'day', tasks: shot === 'day' ? ['objects', 'quality'] : ['quality'] });
+        for (let i = 0; i < n * n; i += 1) res = await K.look('sleep-setup', x.orig, Object.assign({ key: (n === 3 ? 'c' : 'n') + i, mode: 'mean', box: { x: (i % n) / n, y: Math.floor(i / n) / n, w: 1 / n, h: 1 / n } }, base), { fresh: false, tasks: ['measure'] });
       }
     } catch (e) { res = { view: [], tally: null, error: e }; }
     if (!st.alive) return;
@@ -456,7 +467,7 @@ function keptCard(K, body, lead, rows, more, again) {
 
 // ==== row 273: the bed incline ===========================================================================================
 function incline(host, K, st) {
-  const { mk, fine, L } = K, who = K.who, p = K.person(), clin = p && p.clinician ? p.clinician : null;
+  const { mk, fine, L } = K, who = K.who, p = K.setup(), clin = p && p.clinician ? p.clinician : null; // I1: Me's range too
   const f = frame(host, K, { title: 'Bed incline', who: true, first: L.angleOnly }), body = f.body;
   const S = { way: 'sensor', zero: null, zeroWas: null, tilt: null, photo: null, taps: [], roll: null, cur: null, live: null };
   const clear = () => { K.drop(S.photo); S.photo = null; S.taps = []; wipe(body); };
@@ -570,7 +581,7 @@ function incline(host, K, st) {
     }
     async function measure() {
       let res;
-      try { res = await K.look('bed-incline', S.photo, { taps: S.taps.slice(), roll_d10: S.roll === null ? 0 : S.roll, aspect: S.photo.width / Math.max(1, S.photo.height), from_d10: clin ? clin.from * 10 : null, to_d10: clin ? clin.to * 10 : null }); } catch (e) { res = { view: [], tally: null, error: e }; }
+      try { res = await K.look('bed-incline', S.photo, { way: 'photo', taps: S.taps.slice(), level: S.roll === null ? 0 : Math.abs(S.roll) / 10, clinician: clin ? { bed_from: clin.from, bed_to: clin.to } : null }); } catch (e) { res = { view: [], tally: null, error: e }; } // I1: B's setup
       if (!st.alive) return;
       const t = res.tally;
       say.remove();
@@ -584,7 +595,7 @@ function incline(host, K, st) {
 
 // ==== row 278: the nebuliser =============================================================================================
 function nebuliser(host, K, st) {
-  const { mk, fine, L } = K, who = K.who, p = K.person(), d = K.data();
+  const { mk, fine, L } = K, who = K.who, p = K.setup(), d = K.data(); // I1: Me keeps a kit too (PUT people/me)
   const refs = p && p.references ? p.references : { parts: [], mask: [] }, sig = (part) => (Array.isArray(refs.parts) ? refs.parts : []).find((x) => x && x.part === part) || null;
   const S = { cur: null, photo: null, seen: {}, ticked: {}, joins: [false, false, false], at: 0, sigs: [], stream: null };
   const clear = () => { K.drop(S.photo); S.photo = null; wipe(host); };

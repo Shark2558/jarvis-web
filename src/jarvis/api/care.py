@@ -25,6 +25,7 @@ text. Care is on the console only: no AI tool, Telegram, brief, push or nudge re
                                        token for 5 minutes (C's `Skin`; audited)
     GET    /v1/care/skin?who=          the view token in `X-Care-View`
     POST   /v1/care/skin               {who, tally}: the view token in `X-Care-View`
+    DELETE /v1/care/skin/{sid}?who=    one result (R10 I1): the view token in `X-Care-View`
     PUT    /v1/care/settings           keep days per kind, the unit (A's `People.settings`)
 
 `app.state.care` is a `CareApp` (wired by `api/r10_wiring.py`); without it, or with
@@ -58,6 +59,7 @@ from jarvis.coach.care.models import (
     ME,
     PERSON_ID,
     READING_ID,
+    SKIN_ID,
     SKIN_WHO,
     is_who,
 )
@@ -419,6 +421,28 @@ async def care_skin_keep(
             return _not_built()
         kept = await a.skin.keep(uid, who, token, body)
         return _answer(201, {"kept": kept.model_dump(mode="json")})
+
+    return await _do(request, work)
+
+
+@router.delete("/skin/{sid}", response_model=None)
+async def care_skin_forget(
+    request: Request,
+    sid: str = Path(pattern=SKIN_ID.pattern),
+    who: str = Query(pattern=SKIN_WHO.pattern),
+    token: str = Header(default="", alias=VIEW_HEADER, max_length=128),
+    uid: str = Depends(current_user),
+) -> JSONResponse:
+    """R10 I1 (D's history): one skin result, behind the same passkey door."""
+
+    async def work(a: CareApp) -> JSONResponse:
+        refused = _console_only(request)
+        if refused is not None:
+            return refused
+        if a.skin is None:
+            return _not_built()
+        gone = await a.skin.delete(uid, who, token, sid)
+        return _answer(200 if gone else 404, {"deleted": gone})
 
     return await _do(request, work)
 

@@ -15,7 +15,8 @@ tracking, the strictest part of Care, behind its own door.
   `keep` asks for the person's yes again ("me" needs none), keeps one `SkinTally` (the eight
   reaches, the colour change, the white paper, the reviewer and their answer) through
   `models.skin_of`: numbers and fixed labels only, never a picture or a point (a tally holding
-  anything else is refused whole), and audits the keep.
+  anything else is refused whole), and audits the keep. `delete(uid, who, key, sid)` (R10 I1):
+  one result, through the same door, audited.
 
 The doors live in this instance's memory only (Cloud Run may answer from another instance: he
 opens again, with his passkey). Logs carry class names only: never a name, a number, a person id
@@ -42,7 +43,7 @@ from jarvis.tools.audit import AuditTrail
 log = get_logger(__name__)
 
 AGENT = "owner"
-OPEN_TOOL, KEEP_TOOL = "care_skin_open", "care_skin_keep"
+OPEN_TOOL, KEEP_TOOL, DELETE_TOOL = "care_skin_open", "care_skin_keep", "care_skin_delete"
 DOORS_MAX = 32  # open doors this instance holds at once (the oldest closes first)
 KEY_BYTES = 32
 OPEN_FIRST = "Open skin tracking with your passkey first."
@@ -126,6 +127,14 @@ class SkinService:
         await self._record(KEEP_TOOL, "kept", uid, who, strict=False)
         return kept
 
+    async def delete(self, uid: str, who: str, token: str, sid: str) -> bool:
+        """R10 I1 (D's history line): one result, only through an open door; audited."""
+        self._through(uid, who, token)
+        gone = await self._store.delete_skin(uid, who, sid)
+        if gone:
+            await self._record(DELETE_TOOL, "deleted", uid, who, strict=False)
+        return gone
+
     # ---- the audit -----------------------------------------------------------------------------
     async def _record(self, tool: str, outcome: str, uid: str, who: str, *, strict: bool) -> None:
         """When (the entry's own time) and whose skin: never a number, never the key. An open is
@@ -144,6 +153,7 @@ class SkinService:
 
 __all__ = [
     "CLOSED",
+    "DELETE_TOOL",
     "DOORS_MAX",
     "KEEP_TOOL",
     "NOT_KEPT",

@@ -287,8 +287,7 @@ function settings(host, K) {
   unitSec.append(K.seg({ name: 'Thermometer unit', cls: 'two', value: s.unit, options: [['C', '\u00b0C'], ['F', '\u00b0F']], onPick: (u) => { v.unit = u; } }),
     fine('Used when the thermometer\u2019s screen shows no unit. A reading in \u00b0F is kept as \u00b0C and shown your way.'));
   const angles = K.sec('Clinician\u2019s bed angle', 'r10-angles', 'r8-add'), inputs = new Map();
-  d.people.forEach((p) => angles.append(angleRow(K, p, inputs)));
-  if (!d.people.length) angles.append(fine('Add a person first: the angle is set for each person, from their clinician.'));
+  [{ id: 'me', name: 'You', clinician: d.me ? d.me.clinician : null }, ...d.people].forEach((p) => angles.append(angleRow(K, p, inputs))); // I1: Me's range too
   const err = mk('p', 'lerr'), state = mk('p', 'snote');
   err.setAttribute('role', 'alert'); state.setAttribute('role', 'status');
   const save = K.button('Save', 'primary', async () => {
@@ -310,7 +309,7 @@ function settings(host, K) {
     } catch (e) { state.className = 'snote bad'; state.textContent = K.said(e); }
     save.disabled = false;
   });
-  angles.append(fine('Only the angle a clinician gave, typed once for each person: the bed incline check says inside, below or above it.'), err, K.acts(save), state);
+  angles.append(fine('Only the angle a clinician gave, typed once for you and each person: the bed incline check says inside, below or above it.'), err, K.acts(save), state);
   host.replaceChildren(h.el, K.promise(), keepSec, unitSec, angles);
   if (K.opts.angle) setTimeout(() => angles.scrollIntoView({ block: 'start' }), 0); else h.back.focus();
 }
@@ -429,7 +428,7 @@ export function skin(host, P, K) {
         const dir = Math.floor(i / 10), k = 1.1 + 0.2 * (i % 10), a = (dir * 45 - 90) * Math.PI / 180;
         const px = c.x * W + k * r * Math.cos(a), py = c.y * H + k * r * Math.sin(a), clamp = (v) => Math.min(1, Math.max(0, v));
         const box = { x: clamp((px - side / 2) / W), y: clamp((py - side / 2) / H), w: Math.min(1, side / W), h: Math.min(1, side / H) };
-        res = await K.look('skin', ph, { step: 'box', mode: 'mean', dir, ring: i % 10, box, white_box: white }, { fresh: i === 0, tasks: ['measure'] });
+        res = await K.look('skin', ph, { mode: 'mean', box, white_box: white, taps: { centre: { x: c.x, y: c.y }, edge: { x: e.x, y: e.y } }, cell: { d: dir, k: i % 10 } }, { fresh: i === 0, tasks: ['measure'] }); // I1: C's setup
         if (i % 4 === 3) m.replaceChildren(meter(K, i + 1));
       }
     } catch (err) { res = { view: [], tally: null, error: err }; }
@@ -479,9 +478,12 @@ export function skin(host, P, K) {
       const t = r.tally, row = mk('div', 'hp-row r8-sess r10-hist'), mini = mk('span', 'r10-mini'), txt = mk('div', 'hp-txt');
       mini.append(ring(K, t.reach_d10.map((x) => x / 10), true));
       txt.append(mk('b', '', K.dayTime(r.at)), mk('small', '', 'Change ' + (t.change_d10 / 10).toFixed(1) + ' \u00b7 furthest ' + (Math.max(...t.reach_d10) / 10).toFixed(1) + '\u00d7 \u00b7 ' + (who2[t.reviewer] || 'Reviewer') + ': ' + (t.matches ? 'matches' : 'doesn\u2019t match')));
-      row.append(mini, txt); s.append(row);
+      const del = /^sk_[0-9a-f]{12}$/.test(String(r.id)) ? K.button('Delete', '', async () => { // I1: one result, through the same door
+        del.disabled = true; try { await door.api('/v1/care/skin/' + r.id + '?who=' + who, { method: 'DELETE' }); if (gen === st.gen) history('Deleted one result.'); } catch (e) { state.textContent = K.said(e); del.disabled = false; } }) : null;
+      if (del) del.setAttribute('aria-label', 'Delete the result of ' + K.dayTime(r.at));
+      row.append(mini, txt, ...(del ? [del] : [])); s.append(row);
     });
-    s.append(fine('Kept ' + K.data().settings.skin + ' days (Settings). Deleting all of it is in Privacy, with your passkey.'), K.acts(K.button('Another check', 'primary', agree)));
+    s.append(fine('Kept ' + K.data().settings.skin + ' days (Settings). Delete one result here; deleting all of it is in Privacy, with your passkey.'), K.acts(K.button('Another check', 'primary', agree)));
     state.textContent = note || '';
   }
   doorCard(false);

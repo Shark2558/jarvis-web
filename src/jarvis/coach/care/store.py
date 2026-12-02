@@ -310,6 +310,24 @@ class CareStore:
         found = self._open_skin(uid, who, await self._docs.get(self._skin_path(uid, who)))
         return sorted(found, key=lambda r: r.at, reverse=True)
 
+    async def delete_skin(self, uid: str, who: str, sid: str) -> bool:
+        """R10 I1 (D's history): one skin result of one person; False when it isn't there."""
+        self._ring_or_off()
+        path = self._skin_path(uid, who)
+
+        async def work(tx: DocTx) -> bool:
+            items = self._open_skin(uid, who, await tx.get(path))
+            left = [r for r in items if r.id != sid]
+            if len(left) == len(items):
+                return False
+            if left:
+                tx.set(path, self._skin_doc(uid, who, left))
+            else:
+                tx.delete(path)
+            return True
+
+        return await self._docs.transaction(work)
+
     async def _skin_rows(self, uid: str) -> list[tuple[str, Doc]]:
         return [(i, d) for i, d in await self._rows(SKIN, uid) if is_who(d.get("who"))]
 

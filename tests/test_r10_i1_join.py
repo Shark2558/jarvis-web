@@ -22,6 +22,7 @@ import base64
 import importlib.util
 import json
 import math
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -161,12 +162,13 @@ async def test_every_care_route_answers_for_real_and_none_says_not_built(
         token = (await call("POST", "/skin/open", json={"who": pid})).json()["token"]
         view = {"X-Care-View": token}
         await call("POST", "/skin", json={"who": pid, "tally": SKIN}, headers=view)
-        await call("GET", f"/skin?who={pid}", headers=view)
+        sid = (await call("GET", f"/skin?who={pid}", headers=view)).json()["skin"][0]["id"]
+        await call("DELETE", f"/skin/{sid}?who={pid}", headers=view)
         await call("DELETE", f"/readings/{kept.json()['kept']['id']}")
         await call("DELETE", f"/people/{pid}", json={})  # dev: no passkey enrolled
         assert 501 not in got.values(), got
         assert all(code < 300 for code in got.values()), got
-        assert len(got) == 12  # every route of plan 4.9 (+ "me"'s set-up)
+        assert len(got) == 13  # every route of plan 4.9 (+ "me"'s set-up, + one skin result)
 
 
 # ---- A and B: the sourced rows the console picks its words from ----------------------------------
@@ -180,7 +182,11 @@ async def test_the_band_rows_and_the_checklist_row_share_their_source_keys(
                    for r in rows), rows  # fmt: skip
         thermo = [r for r in rows if r["use"] == "thermo"]
         assert len(thermo) == len(BANDS) and {r["publisher"] for r in thermo} == {"NHS"}
-        assert [r["use"] for r in rows if r["use"] != "thermo"] == ["fall-survey"]
+        cdc = [r for r in rows if r["use"] != "thermo"]  # D's shape: a row a CDC question
+        assert {r["use"] for r in cdc} == {"fall-survey"} and len(cdc) == len(falls.CHECKLIST)
+        assert all({"id", "rooms", "question", "tip"} <= set(r) for r in cdc)
+        hall = [r["id"] for r in cdc if "hall" in r["rooms"].split()]
+        assert hall == list(body["checklist"]["rooms"]["hall"])  # the same as B's `checklist`
         child = next(r for r in thermo if r["ages"] == "child baby_3_6m baby_under_3m")
         assert child["line"] == (
             "38 °C or more: a high temperature (by NHS, High temperature (fever) in children, "
@@ -305,6 +311,52 @@ async def test_mes_nebuliser_set_up_and_bed_range_are_kept_like_a_persons(
             "references": {"parts": [], "mask": []},
             "clinician": None,
         }
+
+
+# ---- D's item: one skin result deleted, behind the same door ------------------------------------
+async def test_one_skin_result_is_deleted_only_through_the_open_door(settings: Settings) -> None:
+    async with running(sealed(settings)) as (app, c):
+        uid = primary_user_id(app.state.settings)
+        view = await _open_skin(c, "me")
+        for _ in range(2):
+            r = await c.post("/v1/care/skin", json={"who": "me", "tally": SKIN}, headers=view)
+            assert r.status_code == 201
+        sid = (await c.get("/v1/care/skin?who=me", headers=view)).json()["skin"][0]["id"]
+        shut = await c.delete(f"/v1/care/skin/{sid}?who=me")  # no view token: the door asks first
+        assert (shut.status_code, shut.json()["detail"]) == (422, "Open skin tracking with your "
+                                                             "passkey first.")  # fmt: skip
+        assert (await c.delete(f"/v1/care/skin/{sid}?who=me", headers=view)).json() == {
+            "deleted": True
+        }
+        again = await c.delete(f"/v1/care/skin/{sid}?who=me", headers=view)
+        assert again.status_code == 404
+        assert len(await app.state.care.store.skin(uid, "me")) == 1
+        tail = await app.state.gateway.audit.tail(5)
+        assert [e.tool for e in tail.entries][-1] == "care_skin_delete"
+        assert "sk_" not in json.dumps([e.model_dump(mode="json") for e in tail.entries])
+        bad = await c.delete("/v1/care/skin/sk_nothex?who=me", headers=view)
+        assert bad.status_code == 422
+
+
+# ---- D's item: linking someone from Faces reads names only, the owner's only ---------------------
+FACES_KEYS = {"id", "name", "relation", "child", "vip", "state", "consent_at", "consent_version",
+              "renewal_due", "pictures", "laptop_code"}  # fmt: skip
+
+
+async def test_faces_gives_the_link_names_and_ids_only_and_only_to_the_owner(
+    settings: Settings,
+) -> None:
+    async with running(sealed(settings, api_token=SecretStr("r10-i1-made-up"))) as (_app, c):
+        assert (await c.get("/v1/faces")).status_code == 401  # nobody but the owner
+        r = await c.get("/v1/faces", headers={"Authorization": "Bearer r10-i1-made-up"})
+        assert r.status_code == 200, r.text
+        assert all(set(p) <= FACES_KEYS for p in r.json()["people"])  # never a picture or a face
+    pane = (SRC / "api" / "static" / "console-coach-care-people.js").read_text(encoding="utf-8")
+    body = pane[pane.index("async function faces(") :]
+    body = body[: body.index("\nfunction ")]
+    used = set(re.findall(r"\bp\.([a-z_]+)", body))
+    assert used == {"id", "name", "state"}, used  # the pane reads a name and an id, nothing else
+    assert "/v1/faces'" in body and body.count("K.api(") == 1  # one GET, nothing sent
 
 
 # ---- everyone: Privacy, the sweep, the coach store and the AI's tool -----------------------------
@@ -455,3 +507,29 @@ def test_the_six_r10_evals_are_gated_in_the_mock_run() -> None:
         assert path in gated, part
         name, g = gated[path]
         assert g is True and name.endswith("(gated)"), part
+
+
+# ---- phase 2: D's pane calls each builder's module in its own documented shape -------------------
+def _js(name: str) -> str:
+    return (SRC / "api" / "static" / name).read_text(encoding="utf-8")
+
+
+def test_the_panes_calls_carry_each_modules_own_setup() -> None:
+    checks, people, pane = (_js(f"console-coach-care{x}.js") for x in ("-checks", "-people", ""))
+    # B's fall survey: its marks (targets), his answers and the dim answer through its own rule
+    assert "K.of(res.view, 'targets')" in checks
+    assert "Object.assign(setup(), { answers, dark })" in checks and "tasks: ['quality']" in checks
+    assert "S.said.slice(0, S.n)" in checks  # "Not a hazard"s counted by B's rule, never the pane's
+    # B's sleep set-up: shot, take, the pane's own pose as `person`, the 3 x 3 and 6 x 6 cells
+    assert "{ day: 'day', second: 'day2', night: 'night' }" in checks
+    assert "K.run('pose', x.orig, {})" in checks and "(n === 3 ? 'c' : 'n') + i" in checks
+    # B's photo way: way, level, his clinician's range by its own keys
+    assert "way: 'photo', taps: S.taps.slice(), level:" in checks
+    assert "clinician: clin ? { bed_from: clin.from, bed_to: clin.to } : null" in checks
+    # "me" has a set-up (the bed range, the kit): K.setup(), PUT /v1/care/people/me
+    assert checks.count("p = K.setup()") == 2 and "setupOf" in pane
+    assert "people(?:/(?:me|cp_[0-9a-f]{12}))?" in pane
+    assert "{ id: 'me', name: 'You', clinician: d.me ? d.me.clinician : null }" in people
+    # C's skin: its taps and cell keys on each of the 80 calls
+    taps = "taps: { centre: { x: c.x, y: c.y }, edge: { x: e.x, y: e.y } }"
+    assert f"{taps}, cell: {{ d: dir, k: i % 10 }}" in people

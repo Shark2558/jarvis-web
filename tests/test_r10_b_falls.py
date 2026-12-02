@@ -137,10 +137,19 @@ def test_each_room_gets_the_questions_the_camera_cant_answer() -> None:
 
 def test_the_port_names_its_source() -> None:
     port: Checklist = falls.FallChecklist()
-    [src] = port.sources()
-    assert src["name"] == "Check for Safety: A Home Fall Prevention Checklist for Older Adults"
-    assert src["publisher"].startswith("CDC") and src["reviewed"] == "2017"
-    assert src["address"].startswith("https://www.cdc.gov/steadi/")
+    rows = port.sources()  # R10 I1: one row a CDC question, the source named on each
+    assert [r["id"] for r in rows] == [c.id for c in falls.CHECKLIST]
+    for src in rows:
+        assert src["use"] == "fall-survey"
+        assert src["name"] == "Check for Safety: A Home Fall Prevention Checklist for Older Adults"
+        assert src["publisher"].startswith("CDC") and src["reviewed"] == "2017"
+        assert src["address"].startswith("https://www.cdc.gov/steadi/")
+        c = falls.BY_ID[src["id"]]
+        assert (src["question"], src["tip"]) == (c.question.text, c.tip.text)
+        rooms = src["rooms"].split()
+        assert rooms and all(src["id"] in falls.ROOM_CHECKS[r] for r in rooms)
+    stairs = {r["id"] for r in rows if "stairs" in r["rooms"].split()}
+    assert stairs == set(falls.ROOM_CHECKS["stairs"])
 
 
 def test_a_kept_survey_ticks_only_its_rooms_own_questions() -> None:

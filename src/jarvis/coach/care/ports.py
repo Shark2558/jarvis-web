@@ -114,6 +114,10 @@ class Skin(Protocol):
 
     async def keep(self, uid: str, who: str, token: str, raw: Mapping[str, Any]) -> SkinResult: ...
 
+    async def delete(self, uid: str, who: str, token: str, sid: str) -> bool:
+        """R10 I1: one result, through the same open door; audited."""
+        ...
+
 
 class MaskGate(Protocol):
     def live(self) -> bool:

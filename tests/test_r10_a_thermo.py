@@ -98,7 +98,8 @@ def test_the_bands_port_and_its_sources_for_the_console() -> None:
     rows = port.sources()
     assert all(isinstance(v, str) for row in rows for v in row.values())
     assert {r["use"] for r in rows} == {"thermo"} and len(rows) == len(T.BANDS)
-    assert rows[0]["url"] == "https://www.nhs.uk/symptoms/fever-in-children/"
+    assert rows[0]["address"] == "https://www.nhs.uk/symptoms/fever-in-children/"
+    assert rows[0]["name"] == "High temperature (fever) in children"  # I1: B's source keys
     assert {r["reviewed"] for r in rows} == {"19 October 2026", "3 January 2024"}
 
     def pick(c10: int, age: str) -> tuple[str, ...]:  # what the console does with these rows

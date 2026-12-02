@@ -32,9 +32,10 @@ NEVER = (
 )
 PEOPLE_WHAT = (
     "The people you look after in Care: the name you typed, relation, age group and their yes "
-    "(when, and whether a parent or guardian gave it), your clinician's bed angle and the "
-    "nebuliser's reference numbers, and your Care settings. Deleting removes every person and all "
-    "their care readings and checks; your own stay."
+    "(when, and whether a parent or guardian gave it), the clinician's bed angle and the "
+    "nebuliser's reference numbers (theirs and your own), and your Care settings. Deleting removes "
+    "every person, all their care readings and checks, and your own bed angle and nebuliser "
+    "numbers; your own readings and checks stay."
 )
 READINGS_WHAT = (
     "The numbers you confirmed in Care, for you and the people you look after: thermometer "

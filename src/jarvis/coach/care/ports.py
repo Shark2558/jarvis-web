@@ -6,8 +6,9 @@ until R10's I1 join wires it; a None port answers 501 "not built yet", and a stu
 
 - `People` (builder A, `people.py`): the people he adds, each with their own yes (`consent.check`),
   their age group, a link to someone in Faces, his clinician's bed range, the nebuliser's
-  references; renewal of the yearly yes; removing a person (the route checks the passkey) deletes
-  everything of theirs (`CareStore.forget_person`); his Care settings.
+  references (and "me"'s own references and bed range: R10 I1); renewal of the yearly yes;
+  removing a person (the route checks the passkey) deletes everything of theirs
+  (`CareStore.forget_person`); his Care settings.
 - `Readings` (A, `readings.py`): a confirmed reading of one of the five checks that keep readings
   (`reading_of`: nothing before Confirm; `consent.may_keep`: no yes, no reading), his list and
   delete; `sweep` after `meals_sweep` in the morning job.
@@ -31,7 +32,14 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Protocol
 
-from jarvis.coach.care.models import CarePeople, CarePerson, CareSettings, Reading, SkinResult
+from jarvis.coach.care.models import (
+    CarePeople,
+    CarePerson,
+    CareSettings,
+    MeCare,
+    Reading,
+    SkinResult,
+)
 
 NOT_BUILT = "That isn't built yet."
 VIEW_S = 300  # D5: a skin view token lives 5 minutes
@@ -55,6 +63,10 @@ class People(Protocol):
     async def add(self, uid: str, raw: Mapping[str, Any]) -> CarePerson: ...
 
     async def change(self, uid: str, pid: str, raw: Mapping[str, Any]) -> CarePerson: ...
+
+    async def change_me(self, uid: str, raw: Mapping[str, Any]) -> MeCare:
+        """R10 I1: "me"'s nebuliser references and clinician's bed range (no name, no yes)."""
+        ...
 
     async def remove(self, uid: str, pid: str) -> int:
         """The person and all their data (the route checked the passkey); the number gone."""

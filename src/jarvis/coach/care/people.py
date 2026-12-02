@@ -11,6 +11,8 @@
   each reading) without a new yes; crossing between adult and child needs the other one's yes in
   the same change (`given_by`, `consent_version`, `confirm`), recorded now. `renew` is Faces'
   yearly question: his tap after asking the person restarts the year.
+- **"Me"** (R10 I1, closing builder C's gap): his own nebuliser references and clinician's bed
+  range (`change_me`), kept as a person's are; never a name or a yes.
 - **Remove** a person (the route checked his passkey): their readings, their skin results, then
   the person and their yes last (`CareStore.forget_person`).
 - **Settings**: the keep days per kind and the thermometer's unit, merged into what he has.
@@ -37,6 +39,7 @@ from jarvis.coach.care.models import (
     CarePerson,
     CareSettings,
     Clinician,
+    MeCare,
     References,
     Relation,
     is_person,
@@ -60,6 +63,7 @@ _ADD_KEYS = frozenset({"name", "relation", "age_group", "face", "given_by", "con
 _CHANGE_KEYS = frozenset({"name", "relation", "age_group", "face", "clinician", "references",
                           "renew", "given_by", "consent_version", "confirm"})  # fmt: skip
 _SETTINGS_KEYS = frozenset({"keep_days", "unit"})
+_ME_KEYS = frozenset({"references", "clinician"})  # R10 I1: "me" has a set-up, never a yes
 AGE_GROUPS: tuple[str, ...] = get_args(AgeGroup)
 RELATIONS: tuple[str, ...] = get_args(Relation)
 
@@ -117,6 +121,20 @@ def _child(age: object) -> bool:
     if age not in AGE_GROUPS:
         raise Refused(PICK_WORDS)
     return age != "adult"
+
+
+def _set_up(raw: Mapping[str, Any]) -> dict[str, Any]:
+    """His clinician's bed range (or none) and the nebuliser's references: numbers only."""
+    out: dict[str, Any] = {}
+    if "clinician" in raw:
+        c = raw["clinician"]
+        out["clinician"] = (
+            None if c is None else _fits(lambda: Clinician.model_validate(c), NUMBERS_WORDS)
+        )
+    if "references" in raw:
+        out["references"] = _fits(lambda: References.model_validate(raw["references"]),
+                                   NUMBERS_WORDS)  # fmt: skip
+    return out
 
 
 def _unique(people: tuple[CarePerson, ...], name: str, but: str = "") -> None:
@@ -189,14 +207,7 @@ class CarePeopleService:
             if raw["face"] is not None:
                 await self._face_name(uid, raw["face"])
             out["face"] = raw["face"]
-        if "clinician" in raw:
-            c = raw["clinician"]
-            out["clinician"] = (
-                None if c is None else _fits(lambda: Clinician.model_validate(c), NUMBERS_WORDS)
-            )
-        if "references" in raw:
-            out["references"] = _fits(lambda: References.model_validate(raw["references"]),
-                                       NUMBERS_WORDS)  # fmt: skip
+        out.update(_set_up(raw))
         if "renew" in raw:
             if raw["renew"] is not True:
                 raise Refused(BAD_WORDS)
@@ -233,6 +244,17 @@ class CarePeopleService:
             _unique(cur.people, new.name, but=pid)
             left = tuple(new if p.id == pid else p for p in cur.people)
             return cur.model_copy(update={"people": left}), new
+
+        return await self._store.change_people(uid, put)
+
+    async def change_me(self, uid: str, raw: Mapping[str, Any]) -> MeCare:
+        """R10 I1: his own nebuliser set-up and clinician's bed range as "me" (no name, no yes)."""
+        _only(raw, _ME_KEYS)
+        changes = _set_up(raw)
+
+        def put(cur: CarePeople) -> tuple[CarePeople, MeCare]:
+            me = cur.me.model_copy(update=changes)
+            return cur.model_copy(update={"me": me}), me
 
         return await self._store.change_people(uid, put)
 

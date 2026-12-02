@@ -133,6 +133,9 @@ class FakePeople:
     async def change(self, uid: str, pid: str, raw: Mapping[str, Any]) -> M.CarePerson:
         raise NotBuilt()
 
+    async def change_me(self, uid: str, raw: Mapping[str, Any]) -> M.MeCare:
+        raise NotBuilt()
+
     async def remove(self, uid: str, pid: str) -> int:
         return await self.store.forget_person(uid, pid)
 

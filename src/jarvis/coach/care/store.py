@@ -37,6 +37,7 @@ from jarvis.coach.care.models import (
     CarePeople,
     CareSettings,
     Keep,
+    MeCare,
     Reading,
     SkinResult,
     is_person,
@@ -380,7 +381,7 @@ class CareStore:
             return {kind: []}
         if kind == PEOPLE:
             got = (await self.people(uid)).model_dump(mode="json")
-            return {"people": got["people"], "settings": got["settings"]}
+            return {"people": got["people"], "settings": got["settings"], "me": got["me"]}
         if kind == READINGS:
             days = (self._today() - date(2000, 1, 1)).days + 1
             found = await self.readings(uid, days=days)
@@ -392,12 +393,21 @@ class CareStore:
         return {"skin": out}
 
     async def delete_people(self, uid: str) -> int:
-        """Privacy's "People in Care": every person and all their care data ("me"'s stays)."""
+        """Privacy's "People in Care": every person and all their care data ("me"'s readings
+        stay); R10 I1: "me"'s own nebuliser set-up and bed range in this record go too."""
         people = (await self.people(uid)).people if self.sealed else ()
         gone = 0
         for person in people:
             gone += await self.forget_person(uid, person.id)
-        return gone
+        if not self.sealed:
+            return gone
+
+        def clear(cur: CarePeople) -> tuple[CarePeople | None, int]:
+            if cur.me == MeCare():
+                return None, 0
+            return cur.model_copy(update={"me": MeCare()}), 1
+
+        return gone + await self.change_people(uid, clear)
 
     async def delete_readings(self, uid: str) -> int:
         rows = await self._rows(READINGS, uid)

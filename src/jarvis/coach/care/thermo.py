@@ -165,10 +165,12 @@ class NhsBands:
 
     def sources(self) -> list[dict[str, str]]:
         """One row per band for `GET /v1/care`'s sources (strings only): the console's thermometer
-        check picks a reading's lines from them (`setup.bands`), as `lines` does here."""
+        check picks a reading's lines from them (`setup.bands`), as `lines` does here. R10 I1:
+        the page under the same keys as builder B's checklist row (`use, name, publisher,
+        address, reviewed`)."""
         return [
-            {"use": "thermo", "publisher": b.page.publisher, "title": b.page.title,
-             "url": b.page.url.text, "reviewed": _day(b.page.reviewed),
+            {"use": "thermo", "name": b.page.title, "publisher": b.page.publisher,
+             "address": b.page.url.text, "reviewed": _day(b.page.reviewed),
              "next_review": _day(b.page.next_review), "ages": " ".join(b.ages),
              "from_c10": str(b.from_c10), "urgent": "yes" if b.urgent else "no",
              "line": _line(b)}

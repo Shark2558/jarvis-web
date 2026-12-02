@@ -5,13 +5,15 @@ JARVIS`), `no-store`, JSON object bodies of at most 16 KB, every write spending 
 `care` bucket (R8's `write_limit`). Errors are `{error, detail}` in plain words, never library
 text. Care is on the console only: no AI tool, Telegram, brief, push or nudge reads these.
 
-    GET    /v1/care                    his people (their yes), the statements, his settings, the
-                                       checks shown (D3's two groups), the named sources and
+    GET    /v1/care                    his people (their yes), `me` (his own set-up: R10 I1),
+                                       the statements, his settings, the checks shown (D3's two
+                                       groups), the named sources and
                                        (R10 B, S5's contract line) `checklist`: the CDC's
                                        questions and tips for each room, by id (B's `Checklist`;
                                        None until wired), so the console never holds its own copy
     POST   /v1/care/people             add a person with their own yes (A's `People`)
-    PUT    /v1/care/people/{pid}       name, relation, age group, clinician range, renewal, refs
+    PUT    /v1/care/people/{pid}       name, relation, age group, clinician range, renewal, refs;
+                                       `me` (R10 I1): his own refs and clinician range -> {me}
     DELETE /v1/care/people/{pid}       {proof}: the person and ALL their data (the passkey:
                                        `privacy_delete`, target `care:<pid>`)
     GET    /v1/care/readings?who=&days= a person's readings, newest first (A's `Readings`)
@@ -53,6 +55,7 @@ from jarvis.coach.care.consent import STATEMENTS, ConsentRejected
 from jarvis.coach.care.models import (
     CONSENT_VERSION,
     KEEP_DAYS_RANGE,
+    ME,
     PERSON_ID,
     READING_ID,
     SKIN_WHO,
@@ -245,6 +248,7 @@ async def care(request: Request, uid: str = Depends(current_user)) -> JSONRespon
             "sealed": a.store.sealed,
             "people": [p.model_dump(mode="json") for p in doc.people],
             "settings": doc.settings.model_dump(mode="json"),
+            "me": doc.me.model_dump(mode="json"),
             "statements": {"version": CONSENT_VERSION, "adult": adult, "child": child},
             "checks": {k: list(v) for k, v in CHECK_GROUPS.items()},
             "mask_live": a.mask.live() if a.mask is not None else False,
@@ -270,11 +274,14 @@ async def care_add(request: Request, uid: str = Depends(current_user)) -> JSONRe
 
 @router.put("/people/{pid}", response_model=None)
 async def care_change(
-    request: Request, pid: str = Path(pattern=PERSON_ID.pattern), uid: str = Depends(current_user)
+    request: Request, pid: str = Path(pattern=SKIN_WHO.pattern), uid: str = Depends(current_user)
 ) -> JSONResponse:
     async def work(a: CareApp) -> JSONResponse:
         if a.people is None:
             return _not_built()
+        if pid == ME:  # R10 I1: his own set-up (references, bed range); never a name or a yes
+            me = await a.people.change_me(uid, await _body(request))
+            return _answer(200, {"me": me.model_dump(mode="json")})
         person = await a.people.change(uid, pid, await _body(request))
         return _answer(200, {"person": person.model_dump(mode="json")})
 

@@ -185,7 +185,8 @@ class FallChecklist:
         ]
 
     def sources(self) -> list[dict[str, str]]:
-        return [{"name": NAME, "publisher": PUBLISHER, "address": ADDRESS, "reviewed": YEAR}]
+        return [{"use": "fall-survey", "name": NAME, "publisher": PUBLISHER, "address": ADDRESS,
+                 "reviewed": YEAR}]  # fmt: skip
 
 
 def refusal(tally: Mapping[str, Any]) -> str | None:

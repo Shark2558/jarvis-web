@@ -156,6 +156,14 @@ class CarePerson(_Frozen):
         return self
 
 
+class MeCare(_Frozen):
+    """R10 I1 (S2's contract line, closing builder C's gap): his own set-up as "me", as a person's:
+    the nebuliser's references (numbers only) and his clinician's bed range. "Me" needs no yes."""
+
+    references: References = References()
+    clinician: Clinician | None = None
+
+
 class Keep(_Frozen):
     readings: KeepDays = READINGS_KEEP_DAYS
     skin: KeepDays = SKIN_KEEP_DAYS
@@ -171,6 +179,7 @@ class CarePeople(_Frozen):
     rev: int = Field(default=0, ge=0)
     people: tuple[CarePerson, ...] = Field(default=(), max_length=MAX_PEOPLE)
     settings: CareSettings = CareSettings()
+    me: MeCare = MeCare()  # R10 I1: his own nebuliser set-up and bed range
 
     @model_validator(mode="after")
     def _unique(self) -> CarePeople:
@@ -180,6 +189,13 @@ class CarePeople(_Frozen):
 
     def person(self, pid: str) -> CarePerson | None:
         return next((p for p in self.people if p.id == pid), None)
+
+    def clinician(self, who: str) -> Clinician | None:
+        """His clinician's bed range for "me" or a person in Care (None: not set, or nobody)."""
+        if who == ME:
+            return self.me.clinician
+        found = self.person(who)
+        return found.clinician if found is not None else None
 
 
 class Reading(_Frozen):
@@ -265,6 +281,7 @@ __all__ = [
     "GivenBy",
     "Keep",
     "MaskLook",
+    "MeCare",
     "PartSignature",
     "Reading",
     "References",

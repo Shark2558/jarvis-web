@@ -7,7 +7,10 @@
   `app.state.care` (`CareApp`), its readings' days from `care_keep_days`; the builders' ports stay
   None (501 `not_built`) until R10's I1 join fills them (A: People, Readings, Bands; B: Checklist;
   C: Skin, MaskGate).
-- `join_r10(app, s, docs)`: the app's step after R9.1's join.
+- `join_r10(app, s, docs, audit)`: the app's step after R9.1's join. R10 I1 fills the builders'
+  ports (`join_ports`): A's `People` (a Faces link fills in a name only when Faces is wired),
+  `Readings` (B's refusals and C's D10 gate inside) and the NHS's `Bands`; B's CDC `Checklist`;
+  C's skin door over the app's own audit chain and `MaskGate` (`MASK_LIVE`).
 - `r10_privacy_sources(app)`: Privacy's three Care rows, registered after R9.1's.
 - `r10_tick_jobs(app)`: `care_sweep`, the morning tick's job after R9's `meals_sweep` (readings
   and skin past his keep days), only when Care can keep anything (the token key).
@@ -25,13 +28,21 @@ from fastapi import FastAPI
 
 from jarvis.api.care import CareApp
 from jarvis.api.care import router as care_router
+from jarvis.coach.care.falls import FallChecklist
+from jarvis.coach.care.nebuliser import MaskGateService
+from jarvis.coach.care.people import CarePeopleService, FacesNames
 from jarvis.coach.care.privacy import care_privacy
+from jarvis.coach.care.readings import ReadingsService
+from jarvis.coach.care.skin import SkinService
 from jarvis.coach.care.store import CareStore
+from jarvis.coach.care.thermo import NhsBands
 from jarvis.config import Settings
+from jarvis.faces.store import FacesStore
 from jarvis.keyring import Keyring
 from jarvis.logging import get_logger
 from jarvis.privacy.sources import CallbackSource
 from jarvis.storage.docs import Docs
+from jarvis.tools.audit import AuditTrail
 
 log = get_logger(__name__)
 
@@ -60,11 +71,39 @@ def wire_r10(
     return found
 
 
-def join_r10(app: FastAPI, s: Settings, docs: Docs) -> CareApp | None:
-    """The app's step (after R9.1's join): `wire_r10`; I1 fills the builders' ports."""
+def join_ports(
+    app: FastAPI,
+    care: CareApp,
+    s: Settings,
+    docs: Docs,
+    ring: Keyring | None,
+    audit: AuditTrail,
+    now: Callable[[], datetime],
+) -> CareApp:
+    """R10 I1: the builders' services into `CareApp`'s ports (each route answers for real)."""
+    store = care.store
+    faces = (
+        FacesNames(FacesStore(docs, ring, prefix=s.firestore_prefix))
+        if ring is not None and getattr(app.state, "faces", None) is not None
+        else None  # without Faces a link is refused in plain words
+    )
+    mask = MaskGateService()
+    care.people = CarePeopleService(store, now=now, faces=faces)
+    care.readings = ReadingsService(store, now=now, mask=mask)
+    care.bands = NhsBands()
+    care.checklist = FallChecklist()
+    care.skin = SkinService(store, audit=audit, now=now)
+    care.mask = mask
+    return care
+
+
+def join_r10(app: FastAPI, s: Settings, docs: Docs, audit: AuditTrail) -> CareApp | None:
+    """The app's step (after R9.1's join): `wire_r10`, then the builders' ports (R10 I1)."""
     found = getattr(app.state, "helpers_now", None)
     now: Callable[[], datetime] = found if callable(found) else (lambda: datetime.now(UTC))
-    return wire_r10(app, s, docs, Keyring.from_settings(s), now)
+    ring = Keyring.from_settings(s)
+    care = wire_r10(app, s, docs, ring, now)
+    return join_ports(app, care, s, docs, ring, audit, now) if care is not None else None
 
 
 def _wired(app: FastAPI) -> CareApp | None:
@@ -109,6 +148,7 @@ __all__ = [
     "SWEEP_JOB",
     "CareSweep",
     "install_r10_routes",
+    "join_ports",
     "join_r10",
     "r10_privacy_sources",
     "r10_tick_jobs",

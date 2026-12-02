@@ -512,7 +512,7 @@ def _lifespan(
             r8.join_r8(app, s, docs)  # R8 I1: coaches, cameras, the home views (its tool, rows)
             r9.join_r9(app, s, docs, audit)  # R9 I1: the kitchen (A-D's ports over R11's parts)
             r91.join_r91(app, s, docs)  # R9.1 I1: the kitchen camera (E-H over R8's home path)
-            r10.join_r10(app, s, docs)  # R10 I0: Care (its store; I1 joins A-D's ports)
+            r10.join_r10(app, s, docs, audit)  # R10 I1: Care (its store and A-C's ports)
             closers.register_new()
             _wire_gateway(app, s, inj, built, docs, audit)
             closers.register_new()

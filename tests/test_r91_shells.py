@@ -13,7 +13,7 @@ import r91_fakes as K
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from jarvis.coach.home import MEASURE_MODES, NOT_BUILT, MeasureAsk
+from jarvis.coach.home import MEASURE_MODES, MeasureAsk
 from jarvis.coach.home import measure as M
 from jarvis.coach.home import setups as S
 from jarvis.home.ports import SetupCount
@@ -144,13 +144,13 @@ def test_a_set_up_that_isnt_numbers_in_the_frame_is_refused(bad: dict[str, Any])
         S.Setups.model_validate(bad)
 
 
-def test_the_store_is_builder_fs_and_says_not_built_yet(tmp_path: Path) -> None:
+def test_the_store_is_builder_fs_and_reads_nothing_into_no_set_up(tmp_path: Path) -> None:
+    # builder F filled the store (tests/test_r91_f_page.py holds it): no file is no set-up
     store = S.SetupStore(tmp_path)
     assert store.path == tmp_path / "kitchen_setups.json"
-    for call in (store.load, store.forget, store.counts, lambda: store.save(S.Setups()),
-                 lambda: store.for_part(K.part("tiffin"))):  # fmt: skip
-        with pytest.raises(S.NotBuilt, match=NOT_BUILT):
-            call()
+    assert store.load() == S.Setups() and store.counts() == ()
+    assert store.for_part(K.part("tiffin")) is None
+    store.forget()
     assert list(tmp_path.iterdir()) == []  # nothing written
 
 
@@ -166,7 +166,7 @@ def _client() -> TestClient:
     return TestClient(app, base_url="http://localhost:8098")
 
 
-def test_the_kitchen_page_checks_the_host_and_the_sign_in_then_says_not_built_yet() -> None:
+def test_the_kitchen_page_checks_the_host_and_the_sign_in_then_says_not_set_up() -> None:
     c = _client()
     evil = c.get("/kitchen/api/setups", headers={"host": "evil.example:8098"})
     assert evil.status_code == 403 and evil.json()["error"] == "bad_host"
@@ -177,14 +177,15 @@ def test_the_kitchen_page_checks_the_host_and_the_sign_in_then_says_not_built_ye
     assert ok.status_code == 200 and "Path=/kitchen" in ok.headers["set-cookie"]
     assert "HttpOnly" in ok.headers["set-cookie"] and "SameSite=strict" in ok.headers["set-cookie"]
     csrf = {"x-csrf": ok.json()["csrf"]}
-    got = c.get("/kitchen/api/setups")
-    assert got.status_code == 501 and got.json() == {"error": "not_built", "detail": NOT_BUILT}
+    got = c.get("/kitchen/api/setups")  # builder F: no kitchen camera in this bridge
+    assert got.status_code == 200 and got.json()["camera"] is None
     assert got.headers["cache-control"] == "no-store"
     assert c.post("/kitchen/api/still").status_code == 403  # no CSRF token: refused
-    for method, path in (("POST", "/kitchen/api/still"), ("DELETE", "/kitchen/api/still"),
-                         ("PUT", "/kitchen/api/setups/box/1"),
+    for method, path in (("POST", "/kitchen/api/still"), ("PUT", "/kitchen/api/setups/box/1"),
                          ("DELETE", "/kitchen/api/setups/jar/2")):  # fmt: skip
-        assert c.request(method, path, headers=csrf).status_code == 501, path
+        got = c.request(method, path, headers=csrf, json={"step": "box"})
+        assert got.status_code == 404 and got.json()["error"] == "not_set_up", path
+    assert c.delete("/kitchen/api/still", headers=csrf).status_code == 200
     assert c.put("/kitchen/api/setups/bowl/1", headers=csrf).status_code == 422
     other = c.post("/kitchen/api/still", headers={**csrf, "origin": "https://evil.example"})
     assert other.status_code == 403 and other.json()["error"] == "bad_origin"
@@ -192,8 +193,8 @@ def test_the_kitchen_page_checks_the_host_and_the_sign_in_then_says_not_built_ye
     assert c.get("/kitchen/api/setups").status_code == 401
 
 
-def test_the_kitchen_page_itself_waits_for_builder_f_and_the_faces_page_is_unchanged() -> None:
+def test_the_kitchen_page_is_builder_fs_and_the_faces_page_is_unchanged() -> None:
     c = _client()
-    assert c.get("/kitchen").status_code == 501  # static/kitchen.html is builder F's
+    assert c.get("/kitchen").status_code == 200  # static/kitchen.html is builder F's
     assert c.get("/kitchen/other.js").status_code == 404
     assert c.post("/faces/api/login", json={"code": CODE}).status_code == 200

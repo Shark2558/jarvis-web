@@ -22,6 +22,10 @@ joint angles only (degrees, at most `ANGLES_MAX` rows of `JOINTS_MAX` angles), n
 a picture. R8.1 review: his routines are listed (ids, kinds and sizes), exported (the angles) and
 deleted all at once for Privacy's "Your recorded routines" row (`jarvis.coach.privacy`, passkey);
 they are kept until he deletes them or records one again. Logs carry class names and counts only.
+
+R10 I0 (docs/plans/r10-care.md 4.5, seam S10; frozen): a care use case (the registry's spot `care`)
+is always `Dropped` here: care data is per person with that person's yes and sealed under `care`
+(`jarvis.coach.care`), so it can never land under `coach` or reach the AI's `coach_results` tool.
 """
 
 from __future__ import annotations
@@ -37,7 +41,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from jarvis.coach.bp import BpReading
 from jarvis.coach.people import CoachOff, is_who
-from jarvis.coach.usecases import parse_tally
+from jarvis.coach.usecases import BY_ID, parse_tally
 from jarvis.integrations.vault import VaultError
 from jarvis.keyring import KEY_ID, Keyring
 from jarvis.logging import get_logger
@@ -101,9 +105,17 @@ def _uid(uid: str) -> str:
     return uid
 
 
+def is_care(use: object) -> bool:
+    """A care use case (R10): kept only by `jarvis.coach.care`, sealed `care`, console only."""
+    found = BY_ID.get(use) if isinstance(use, str) else None
+    return found is not None and found.spot == "care"
+
+
 def item_of(use: str, who: str, session: str, raw: object, kept_at: str) -> dict[str, Any]:
     """The stored form, or `Dropped`: the tally re-written by its model."""
     if not is_who(who) or not SESSION.match(str(session)):
+        raise Dropped()
+    if is_care(use):  # R10 S10: never under `coach` (ADR-75)
         raise Dropped()
     if use == BP_USE:
         try:
@@ -431,5 +443,6 @@ __all__ = [
     "Dropped",
     "Routine",
     "RoutineStore",
+    "is_care",
     "item_of",
 ]

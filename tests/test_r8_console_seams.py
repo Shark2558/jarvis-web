@@ -312,7 +312,8 @@ def test_the_panes_register_their_modes_and_load_their_use_cases() -> None:
     assert "modes.register('desk'," in desk and "modes.register('workout'," in workout
     assert "modes.register('cameras'," in setup and "import('./console-vision-check.js')" in setup
     for u in USE_CASES:
-        if not u.module.endswith(".js") or u.spot == "kitchen":  # R9's pane: test_r9_console_seams
+        # R9's pane: test_r9_console_seams; R10's Care pane (builder D): test_r10_d_pane
+        if not u.module.endswith(".js") or u.spot in ("kitchen", "care"):
             continue
         pane = desk if u.spot == "desk" else workout
         assert f"'{u.id}': () => import('./{u.module}')" in pane, u.id

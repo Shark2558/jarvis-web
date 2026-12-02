@@ -296,7 +296,7 @@ pages:
 - [show:how] [count:{{fact:src/jarvis/coach/home/boil_over.py:SLICES}}] The rim is cut into {{fact:src/jarvis/coach/home/boil_over.py:SLICES}} bands, each learned for its first seconds, and steam that lifts every band is not foam.
 - A warning comes when the foam line has climbed most of the bands and is still rising, and each warning is pushed once, as urgent.
 - The batter check reads your jar every few minutes overnight, and its rise and trend reach your morning brief.
-- Cooking steps shows a saved recipe one step at a time, moving on when the camera sees a step done, or when you say "Jarvis, next".
+- Cooking steps shows a saved recipe one step at a time, moving on when you say "Jarvis, next", because watching the pot for each step isn't reliable enough yet.
 - [show:example] In the example, milk foams at the rim, the phone says the warning aloud, and the brief later reports the batter's rise.
 - [show:costs] It costs nothing: fixed rules on the laptop, and the free push channels.
 - [show:fails] The warning needs your home internet and the laptop awake, and a pot already foaming in the first seconds is warned only after them.

@@ -10,6 +10,7 @@
 # most 10 s, never returned). The join runs the evals against F's real engine.
 from __future__ import annotations
 
+import ast
 import importlib.util
 import math
 import sys
@@ -395,6 +396,39 @@ def jar_setup(jar: Any, *, slot: int = 1) -> Setups:
     return Setups.model_validate({"jars": [mark]})
 
 
+# ---- no kitchen module calls a home device (JARVIS never controls the stove) ------------------
+HOME_DEVICE_MODULES = ("jarvis.home.devices", "jarvis.home.tools", "jarvis.home.client",
+                       "jarvis.home.link", "jarvis.homebridge", "jarvis.tools")  # fmt: skip
+DEVICE_CALLS = frozenset({"call_service", "turn_on", "turn_off", "toggle", "set_state",
+                          "HomeCaller", "DeviceService", "HomeTools", "call"})  # fmt: skip
+
+
+def kitchen_modules(src: Any) -> tuple[Any, ...]:
+    """Every kitchen module (the six rules, their words, measure, set-ups; the cloud package)."""
+    home = ("tiffin.py", "latch.py", "prep.py", "boil_over.py", "batter.py", "cook_steps.py",
+            "kitchen_words.py", "measure.py", "setups.py")  # fmt: skip
+    return (*(src / "coach" / "home" / f for f in home),
+            *sorted((src / "coach" / "kitchen").glob("*.py")))  # fmt: skip
+
+
+def device_calls(source: str) -> list[str]:
+    """What in a module could reach a home device: an import of the device path, or a call of a
+    device service by name. Empty: it never controls the stove or anything else at home."""
+    found: list[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom | ast.Import):
+            names = [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            names += [a.name for a in node.names]
+            if isinstance(node, ast.ImportFrom) and node.module == "jarvis.home.ports":
+                names = [a.name for a in node.names if a.name in DEVICE_CALLS]
+            found += [n for n in names if n.startswith(HOME_DEVICE_MODULES) or n in DEVICE_CALLS]
+        elif isinstance(node, ast.Attribute) and node.attr in DEVICE_CALLS:
+            found.append(node.attr)
+        elif isinstance(node, ast.Name) and node.id in DEVICE_CALLS:
+            found.append(node.id)
+    return found
+
+
 def load(name: str) -> Any:
     """A fixture module of tests/fixtures/r9_1 by its file name, loaded by path."""
     key = f"r91_{name}"
@@ -408,6 +442,8 @@ def load(name: str) -> Any:
     return mod
 
 
-__all__ = ["BANDS", "WHITE", "HMeasure", "bands_of", "crop", "edges_of", "grey", "jar_setup",
-           "lab_of", "level_of", "load", "pot_setup", "ref_of", "run_for", "small",
-           "steady_looks", "world"]  # fmt: skip
+__all__ = [
+    *("BANDS", "DEVICE_CALLS", "HOME_DEVICE_MODULES", "WHITE", "HMeasure", "bands_of", "crop"),
+    *("device_calls", "edges_of", "grey", "jar_setup", "kitchen_modules", "lab_of", "level_of"),
+    *("load", "pot_setup", "ref_of", "run_for", "small", "steady_looks", "world"),
+]

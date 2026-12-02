@@ -6,7 +6,6 @@
 # numbers; and the "no kitchen module calls a home device" scan.
 from __future__ import annotations
 
-import ast
 import json
 from pathlib import Path
 from typing import Any
@@ -241,39 +240,13 @@ def test_its_words_never_give_a_verdict_and_never_touch_the_stove() -> None:
 
 
 # ---- no kitchen module calls a home device (JARVIS never controls the stove) ---------------------
-KITCHEN_MODULES = (
-    *(SRC / "coach" / "home" / f for f in ("tiffin.py", "latch.py", "prep.py", "boil_over.py",
-      "batter.py", "cook_steps.py", "kitchen_words.py", "measure.py", "setups.py")),
-    *sorted((SRC / "coach" / "kitchen").glob("*.py")),
-)  # fmt: skip
-HOME_DEVICE_MODULES = ("jarvis.home.devices", "jarvis.home.tools", "jarvis.home.client",
-                       "jarvis.home.link", "jarvis.homebridge", "jarvis.tools")  # fmt: skip
-DEVICE_CALLS = frozenset({"call_service", "turn_on", "turn_off", "toggle", "set_state",
-                          "HomeCaller", "DeviceService", "HomeTools", "call"})  # fmt: skip
-
-
-def device_calls(source: str) -> list[str]:
-    """What in a module could reach a home device: an import of the device path, or a call of a
-    device service by name. Empty: it never controls the stove or anything else at home."""
-    found: list[str] = []
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.ImportFrom | ast.Import):
-            names = [node.module or ""] if isinstance(node, ast.ImportFrom) else []
-            names += [a.name for a in node.names]
-            if isinstance(node, ast.ImportFrom) and node.module == "jarvis.home.ports":
-                names = [a.name for a in node.names if a.name in DEVICE_CALLS]
-            found += [n for n in names if n.startswith(HOME_DEVICE_MODULES) or n in DEVICE_CALLS]
-        elif isinstance(node, ast.Attribute) and node.attr in DEVICE_CALLS:
-            found.append(node.attr)
-        elif isinstance(node, ast.Name) and node.id in DEVICE_CALLS:
-            found.append(node.id)
-    return found
+KITCHEN_MODULES = H.kitchen_modules(SRC)
 
 
 @pytest.mark.parametrize("path", KITCHEN_MODULES, ids=lambda p: p.name)
 def test_no_kitchen_module_calls_a_home_device(path: Path) -> None:
     assert path.is_file(), path
-    assert device_calls(path.read_text("utf-8")) == [], path.name
+    assert H.device_calls(path.read_text("utf-8")) == [], path.name
 
 
 def test_the_device_scan_finds_a_rule_that_switches_the_stove() -> None:
@@ -281,6 +254,6 @@ def test_the_device_scan_finds_a_rule_that_switches_the_stove() -> None:
         "from jarvis.home.devices import DeviceService\n"
         "async def off(d):\n    await d.call('stove')"
     )
-    assert device_calls(planted) != []
-    assert device_calls("x.turn_off('switch.stove')") == ["turn_off"]
-    assert device_calls(json.dumps({"ok": 1})) == []
+    assert H.device_calls(planted) != []
+    assert H.device_calls("x.turn_off('switch.stove')") == ["turn_off"]
+    assert H.device_calls(json.dumps({"ok": 1})) == []

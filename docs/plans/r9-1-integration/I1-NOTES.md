@@ -91,18 +91,18 @@ H recorded on F's real measure (scratch merge): F1 0.815, worst prompt 4.1 s on 
 | `batter` (H) | all 5 pass: worst top line 1.3 % of the jar's height (3,438 readings, 7 jars), bubble precision **0.904**, repeatable, "doubled" only from 100 %, 108 tallies fit | both fail | 119 s |
 | `cook_steps` (H, D11) | §6 | all 3 fail | 312 s |
 
-The join's later changes touch no rule; `kitchen_camera` and `boil_over` (whose device scan reads every kitchen module, the join's `held.py` among them) were run again on the final code (§8).
+The join's later changes touch no rule; `kitchen_camera` and `boil_over` (whose device scan reads every kitchen module, the join's `held.py` among them) were run again on the final code: the same results (§8a).
 
 ## 8. Runs (once each; failing files again after their fix)
 
 - **Unit, run 1** (126 files: every `tests/test_r91_*.py` and every existing file that imports or names a module the merges or the join changed, except the app's ubiquitous `create_app` users; `/tmp/venv-12`): **4,652 passed, 7 failed** in 14 min 33 s. Fixed: H's three session tests (the join's stop and fold semantics), `test_r91_seams` (S1 offered; I0-SEAMS' version line), `test_r9_seams` (offered). Left: `test_arch_coverage.py::test_the_real_guide_passes` (the Book's cards C100–C103 not written yet; it fails the same at `r9-1-i0`). Re-run of the failing and touched files: **232 passed**.
-- **Unit, run 2** (after the smoke run's fixes: every `test_r91_*`, R8's spots, health, wiring, homevision and camcheck files, R11's kitchen files, R9's join, seams and stock, the not-medical scan, the assets test): see §8a.
 - **Browser** (`/tmp/venv-c`, Chromium): the smoke run `tests/browser/test_r91_i1_smoke.py` **8 passed**; the touched files (`test_r91_kitchen_camera`, `test_r91_camera_setup`, `test_r9_kitchen_pane`, `test_r9_i1_smoke`, `test_r11_d_kitchen`, `test_r8_camera_setup`, `test_alerts`): **158 passed, 6 failed** — R9's smoke (4: the Kitchen pane now opens on the kitchen camera with a token key; it taps Photo coaches first) and two of E's (a closed-page route callback and a card drawn again under a scroll: flakes); re-run **33 passed**.
-- `ruff check`, `ruff format --check` on every changed Python file; `mypy` (strict) on every changed `src` file: clean.
 
 ### 8a. Unit run 2 and the evals' second run
 
-Running at the time of this edition's first commit; the result is filled in by the next commit.
+- **Unit, run 2** (55 files: every `tests/test_r91_*.py`, R8's `b_spots`, `b_health`, `i1_wiring`, `review_limits`, `seams`, `b_camcheck`, `review_me_face`, `j_homevision`, R11's `d_*`, R9's `i1_join`, `seams`, `b_stock`, the not-medical scan, the assets test; 2 Dec 09:51–09:56 IST): **1,762 passed, 0 failed**.
+- **The evals again on the final code** (09:57–10:05 IST): `kitchen_camera` all 9 pass, its 7 controls fail (CPU 2.8 ms a look); `boil_over` all 6 pass with the same numbers (recall 1.0 on 26 pots, min lead 4.4 s, 0 false alerts, 1,442 views with the extra-warning words, **no device reached in 20 kitchen modules, the join's `held.py` among them**), its 4 controls fail.
+- **Lint and types on the final code:** `ruff check` and `ruff format --check` on all 80 changed Python files; `mypy` (strict) on all 35 changed `src` files: clean.
 
 ## 9. The smoke run (`/home/claude/notes/r9-1/smoke/`, outside the repo; every one looked at beside the approved mockups)
 

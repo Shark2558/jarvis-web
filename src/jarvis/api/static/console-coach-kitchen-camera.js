@@ -79,7 +79,7 @@ const WIN = typeof window === 'undefined' ? null : window;
 const M = () => (WIN && WIN.JarvisMobile) || null;
 const S = { K: null, host: null, el: null, doc: null, off: '', views: new Map(), held: {}, tally: {}, recipes: new Map(), recipesAt: 0,
   timers: [], voice: true, gen: 0, busy: false, step: 0, ticks: new Set(), started: {}, pending: null, wake: null, fxWas: false,
-  alarm: null, alarmAt: 0, sigs: {}, polling: false, liveOff: false, rise: [], pendingCheck: 0, lastAlarm: '' };
+  alarm: null, alarmAt: 0, sigs: {}, polling: false, liveOff: false, rise: [], pendingCheck: 0, lastAlarm: '', told: null };
 
 // ---- pure: the words, the names, the guard (tests/test_r91_e_part.py runs these in Node) ------------------------------
 /** A laptop line may be shown only when it is one of the fixed kitchen words: nothing else from the laptop is shown. */
@@ -338,6 +338,13 @@ function move(d) { // cooking steps: Back / Next (his tap or "Jarvis, next")
   return true;
 }
 function sayStep() { const r = ctx().cook, st = arr(r && r.steps)[S.step]; if (st) speak(txt(st, 120)); }
+/** R9.1 review: the Camera panel's header (console-camera-panel.js) says "Kitchen camera on" while it looks, told once a
+ *  change; its "Off" is this device's own camera. */
+function tellLooking(on) {
+  if (S.told === on || typeof document === 'undefined') return;
+  S.told = on;
+  document.dispatchEvent(new CustomEvent('jarvis:kitchen-looking', { detail: { looking: on } }));
+}
 function openHere() { // Camera, Kitchen, Kitchen camera: opened first, as every phrase does
   if (WIN && WIN.JarvisDeck) WIN.JarvisDeck.open('camera', { focus: true });
   const m = M(), p = m && m.parts && m.parts.panel;
@@ -442,6 +449,7 @@ function paintVoice() { const b = S.el && S.el.voice; if (!b) return; b.textCont
 function paintCamera(c) {
   const el = S.el, cam = c.cam;
   if (!cam) {
+    tellLooking(false);
     const box = mk('div', 'bnote r91-none'), p = mk('p', ''), ol = mk('ol', 'r9-tips');
     p.append(mk('b', '', S.off && !S.doc ? S.off : W.none), document.createTextNode(S.off && !S.doc ? '' : W.noneWhy));
     W.noneSteps.forEach((t) => ol.append(mk('li', '', t)));
@@ -450,6 +458,7 @@ function paintCamera(c) {
     return;
   }
   const looking = cam.looking === true || running().length > 0 && cam.on !== false && cam.passed !== false;
+  tellLooking(looking);
   const row = mk('div', 'hp-row r8-cam'), t = mk('div', 'hp-txt'), b = mk('b', '', 'Kitchen camera'), a = mk('div', 'hp-acts');
   b.append(cam.on === false ? chip('', 'Off') : cam.passed === false ? chip('amber', 'Not checked') : looking ? chip('ok', 'Camera on') : chip('', 'Not looking'));
   const health = mk('span', 'r8-health'), dot = mk('i', 'dot' + (cam.on === false || cam.passed === false ? ' warn' : cam.seen_at ? ' ok' : ''));
@@ -710,8 +719,8 @@ function mount(host, K) {
 }
 function stop() {
   S.timers.forEach((t) => clearInterval(t)); S.timers = [];
-  awake(false); banner(false);
+  awake(false); banner(false); tellLooking(false);
   if (S.el && S.el.alarm) S.el.alarm.remove();
   S.el = null; S.views = new Map(); S.sigs = {}; S.rise = []; S.pendingCheck = 0; S.lastAlarm = ''; // numbers only, dropped with the screen
 }
-export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, recipeOf, ofThisSession, mount, stop };
+export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, recipeOf, ofThisSession, tellLooking, mount, stop };

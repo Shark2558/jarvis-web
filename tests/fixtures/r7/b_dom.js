@@ -354,6 +354,7 @@ async function look(input) { // the Camera panel end to end, with the spy
     else if (st.op === 'lock') s.JarvisCamera.lock('voice');
     else if (st.op === 'wake') cam.wake.splice(0).forEach((f) => f());
     else if (st.op === 'close') { panel.hidden = true; fire('jarvis:panel', { id: 'camera', open: false }); }
+    else if (st.op === 'kitchen') fire('jarvis:kitchen-looking', { looking: !!st.looking }); // R9.1 review
     for (let i = 0; i < 6; i += 1) await settle();
   }
   const out = doc.all().find((n) => n.className === 'cam-out');

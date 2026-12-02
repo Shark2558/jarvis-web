@@ -89,6 +89,10 @@ else if (scenario === 'repeats') { // a warning that lasts 70 s: said at once, a
 } else if (scenario === 'ours') out = arg.cases.map(([at, started]) => mod.ofThisSession(at, started === null ? null : { started }));
 else if (scenario === 'recipe') out = arg.rows.map((r) => mod.recipeOf(r));
 else if (scenario === 'visual') out = arg.cases.map(([cam, tag]) => mod.visualFor(cam, tag));
+else if (scenario === 'looking') { // R9.1 review: the Camera panel's header hears when the kitchen camera looks
+  const seen = []; globalThis.document.dispatchEvent = (e) => { seen.push([e.type, e.detail && e.detail.looking]); return true; };
+  arg.calls.forEach((on) => mod.tellLooking(on)); out = seen;
+}
 else if (scenario === 'names') out = arg.ids.map((id) => mod.nameOf(id, arg.ctx));
 else if (scenario === 'items') out = mod.items(arg.view);
 else if (scenario === 'rows') {
@@ -132,6 +136,12 @@ def _code(path: Path) -> str:
 
 def _strings(path: Path) -> list[str]:
     return [t.text for t in tokens(path.read_text("utf-8")) if t.kind in ("str", "tmpl")]
+
+
+# ---- R9.1 review (row 4): the Camera panel's header says "Kitchen camera on" while it looks ------------------------
+def test_the_section_tells_the_camera_panel_when_the_kitchen_camera_starts_and_stops_looking() -> None:
+    got = node("looking", calls=[True, True, False, False, True])
+    assert got == [["jarvis:kitchen-looking", True], ["jarvis:kitchen-looking", False], ["jarvis:kitchen-looking", True]]
 
 
 # ---- R9.1 I1: the laptop's refresh never undoes his "Jarvis, next" --------------------------------------------------

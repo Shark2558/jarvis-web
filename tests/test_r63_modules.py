@@ -47,6 +47,12 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
         "C101",
         "C102",
         "C103",
+        "C104",  # R10: Care
+        "C105",
+        "C106",
+        "C107",
+        "C108",
+        "C109",
     )
     # R5.2 extends Voice (its laptop parts sit with their domain, as C17, C39 and C77 do)
     voice = next(m for m in modules.MODULES if m.id == "voice")
@@ -58,8 +64,9 @@ def test_twenty_modules_with_wardrobe_phone_calls_then_the_coaches_last() -> Non
 def test_every_card_of_the_real_guide_is_in_exactly_one_module() -> None:
     cards = modules.guide_cards(GUIDE.read_text(encoding="utf-8"))
     assert (
-        len(cards) == 103 and cards[0] == "C01" and cards[-1] == "C103"
-    )  # R8: C84-C90; R8.1: C91-C95; R9: C96-C99; R9.1: C100-C103, the first three-digit ids
+        len(cards) == 109 and cards[0] == "C01" and cards[-1] == "C109"
+    )  # R8: C84-C90; R8.1: C91-C95; R9: C96-C99; R9.1: C100-C103, the first three-digit ids;
+    # R10: C104-C109
     modules.check(cards)  # no GenError
     assert modules.module_of("C16") == "brain" and modules.module_of("C57") == "book"
     assert modules.module_of("C76") == "calls" and modules.module_of("C81") == "voice"
@@ -67,6 +74,7 @@ def test_every_card_of_the_real_guide_is_in_exactly_one_module() -> None:
     assert modules.module_of("C91") == "coach" and modules.module_of("C95") == "coach"  # R8.1
     assert modules.module_of("C96") == "coach" and modules.module_of("C99") == "coach"  # R9
     assert modules.module_of("C100") == "coach" and modules.module_of("C103") == "coach"  # R9.1
+    assert modules.module_of("C104") == "coach" and modules.module_of("C109") == "coach"  # R10
 
 
 def test_a_card_in_no_module_fails_the_generator() -> None:

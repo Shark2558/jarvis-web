@@ -116,12 +116,12 @@ def test_d3_every_page_from_the_guide_and_the_code(pack: FactPack) -> None:
     # R9: C96-C99 in that module too (no new module, screen or service: Camera -> Kitchen); R9.1:
     # C100-C103 there too (the Kitchen camera is a section of Camera -> Kitchen)
     assert kinds.count("chapter") == 8 and kinds.count("module") == 20
-    assert kinds.count("card") == 103 and kinds.count("screen") == 24
-    assert kinds.count("service") == 36 and len(pack.pages) == 191
+    assert kinds.count("card") == 109 and kinds.count("screen") == 24
+    assert kinds.count("service") == 36 and len(pack.pages) == 197
     assert all(p.refs for p in pack.pages if p.kind in ("card", "module", "screen"))
     assert all(set(p.refs) <= set(pack.index.paths) for p in pack.pages)
     every_card = [c for m in pack.modules for c in m.cards]
-    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 103
+    assert sorted(every_card) == sorted(set(every_card)) and len(every_card) == 109
     for cid, (_, files) in pages_index.CHAPTER_SOURCES.items():
         assert all(f in pack.index.paths for f in files), cid  # the fixed lists still exist
 

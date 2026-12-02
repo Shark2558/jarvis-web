@@ -129,3 +129,195 @@ def test_skin_still_refuses_anyone_but_me_or_a_person_in_care(settings: Settings
         ):
             got = c.request(method, path, json=body, headers=AUTH)
             assert got.status_code == 422, (method, path, got.text)
+
+
+# ---- the skin service (`jarvis.coach.care.skin`): the door, the audit, numbers only --------------
+class BrokenAudit:
+    async def append(self, **kw: Any) -> Any:
+        raise RuntimeError("the audit store is down")
+
+
+async def _with_person(store: Any, pid: str = PID) -> None:
+    from r10_fakes import person
+
+    def put(cur: M.CarePeople) -> tuple[M.CarePeople, None]:
+        return cur.model_copy(update={"people": (*cur.people, person(pid))}), None
+
+    await store.change_people(UID, put)
+
+
+def _service(store: Any = None, audit: Any = None, clock: Any = None) -> Any:
+    from r10_fakes import Clock
+
+    from jarvis.coach.care.skin import SkinService
+    from jarvis.tools.audit import AuditLog
+
+    return SkinService(
+        store if store is not None else care_store(Keyring(KEY)),
+        audit=audit if audit is not None else AuditLog(),
+        now=clock or Clock(),
+    )
+
+
+async def test_every_open_is_audited_with_when_and_whose_and_never_a_number() -> None:
+    from jarvis.tools.audit import AuditLog
+
+    audit, store = AuditLog(), care_store(Keyring(KEY))
+    await _with_person(store)
+    skin = _service(store, audit)
+    first = await skin.open(UID, "me")
+    second = await skin.open(UID, PID)
+    assert first != second and len(first) >= 32  # a fresh door each time
+    entries = (await audit.tail(10)).entries
+    assert [(e.tool, e.outcome) for e in entries] == [("care_skin_open", "opened")] * 2
+    assert "me" in entries[0].detail and PID in entries[1].detail
+    for e in entries:
+        assert first not in e.model_dump_json() and second not in e.model_dump_json()
+        assert not any(ch.isdigit() for ch in e.detail.replace(PID, "")), e.detail
+    assert await audit.verify_all()
+
+
+async def test_no_audit_no_door() -> None:
+    from jarvis.coach.care.store import CareUnavailable
+
+    with pytest.raises(CareUnavailable):
+        await _service(audit=BrokenAudit()).open(UID, "me")
+
+
+async def test_a_person_without_a_yes_has_no_skin_door_and_me_needs_none() -> None:
+    from jarvis.coach.care.consent import NoConsent
+
+    skin = _service()
+    with pytest.raises(NoConsent):
+        await skin.open(UID, PID)  # nobody added: no yes on record
+    assert await skin.open(UID, "me")
+    with pytest.raises(ValueError):
+        await skin.open(UID, "fp_0123456789ab")
+
+
+async def test_the_door_is_bound_to_whose_skin_and_closes_after_5_minutes() -> None:
+    from datetime import timedelta
+
+    from r10_fakes import Clock
+
+    from jarvis.coach.care.ports import VIEW_S, Refused
+
+    clock, store = Clock(), care_store(Keyring(KEY))
+    await _with_person(store)
+    skin = _service(store, clock=clock)
+    mine = await skin.open(UID, "me")
+    kept = await skin.keep(UID, "me", mine, {"who": "me", "tally": tally("skin")})
+    assert kept.who == "me" and [r.id for r in await skin.list(UID, "me", mine)] == [kept.id]
+    for uid, who, token in ((UID, PID, mine), ("someone-else", "me", mine), (UID, "me", "nope")):
+        with pytest.raises(Refused):
+            await skin.list(uid, who, token)
+    clock.at += timedelta(seconds=VIEW_S - 1)
+    assert await skin.list(UID, "me", mine)
+    clock.at += timedelta(seconds=2)
+    with pytest.raises(Refused, match="5 minutes"):
+        await skin.list(UID, "me", mine)
+    with pytest.raises(Refused):
+        await skin.keep(UID, "me", mine, {"who": "me", "tally": tally("skin")})
+
+
+async def test_a_new_open_closes_the_last_door_for_the_same_skin() -> None:
+    from jarvis.coach.care.ports import Refused
+
+    skin = _service()
+    old = await skin.open(UID, "me")
+    new = await skin.open(UID, "me")
+    assert await skin.list(UID, "me", new) == []
+    with pytest.raises(Refused):
+        await skin.list(UID, "me", old)
+
+
+async def test_only_numbers_are_kept_never_a_picture_or_a_point() -> None:
+    from jarvis.coach.care.ports import Refused
+
+    skin = _service()
+    door = await skin.open(UID, "me")
+    for bad in (
+        {**tally("skin"), "points": [[0.41, 0.52]]},
+        {**tally("skin"), "picture": "data:image/png;base64,AAAA"},
+        {**tally("skin"), "reviewer": "doctor"},
+        {k: v for k, v in tally("skin").items() if k != "matches"},  # the reviewer's answer: always
+        "not a tally",
+    ):
+        with pytest.raises(Refused):
+            await skin.keep(UID, "me", door, {"who": "me", "tally": bad})
+    assert await skin.list(UID, "me", door) == []
+
+
+async def test_a_person_whose_yes_is_gone_gets_nothing_kept_even_behind_an_open_door() -> None:
+    from jarvis.coach.care.consent import NoConsent
+
+    store = care_store(Keyring(KEY))
+    await _with_person(store)
+    skin = _service(store)
+    door = await skin.open(UID, PID)
+    await store.forget_person(UID, PID)
+    with pytest.raises(NoConsent):
+        await skin.keep(UID, PID, door, {"who": PID, "tally": tally("skin")})
+
+
+async def test_the_open_doors_are_few_and_none_outlives_its_5_minutes() -> None:
+    from jarvis.coach.care.skin import DOORS_MAX
+
+    skin = _service()
+    doors = [await skin.open(f"owner-{i}", "me") for i in range(DOORS_MAX + 5)]
+    assert skin.open_doors() <= DOORS_MAX
+    assert await skin.list(f"owner-{DOORS_MAX + 4}", "me", doors[-1]) == []
+
+
+def test_the_owner_tracks_his_own_skin_through_the_real_door(settings: Settings) -> None:
+    """The Workshop's test, end to end: the passkey (every time), the 5-minute door, the audit,
+    numbers only."""
+    from datetime import timedelta
+
+    from r10_fakes import Clock
+
+    from jarvis.tools.audit import AuditLog
+
+    store, audit, clock, perms = care_store(Keyring(KEY)), AuditLog(), Clock(), Perms()
+    skin = _service(store, audit, clock)
+    with _client(settings, CareApp(store, skin=skin), perms) as c:
+        opened = c.post("/v1/care/skin/open", headers=AUTH, json={"who": "me"})
+        assert opened.status_code == 200 and opened.json()["expires_in"] == 300
+        view = {**AUTH, "X-Care-View": opened.json()["token"]}
+        kept = c.post("/v1/care/skin", headers=view, json={"who": "me", "tally": tally("skin")})
+        assert kept.status_code == 201 and set(kept.json()["kept"]) == {"id", "at", "who", "tally"}
+        point = {**tally("skin"), "points": [[0.4, 0.5]]}
+        bad = c.post("/v1/care/skin", headers=view, json={"who": "me", "tally": point})
+        assert bad.status_code == 422
+        assert len(c.get("/v1/care/skin?who=me", headers=view).json()["skin"]) == 1
+        clock.at += timedelta(seconds=301)
+        late = c.get("/v1/care/skin?who=me", headers=view)
+        assert late.status_code == 422 and "passkey" in late.json()["detail"]
+        assert c.get("/v1/care/skin?who=me", headers=AUTH).status_code == 422  # no door, nothing
+    assert perms.asked == [("care_open", "me")]
+
+
+async def test_the_audit_names_the_skin_door_and_each_keep() -> None:
+    from jarvis.tools.audit import AuditLog
+
+    audit = AuditLog()
+    skin = _service(audit=audit)
+    door = await skin.open(UID, "me")
+    await skin.keep(UID, "me", door, {"who": "me", "tally": tally("skin")})
+    tools = [(e.tool, e.outcome) for e in (await audit.tail(10)).entries]
+    assert tools == [("care_skin_open", "opened"), ("care_skin_keep", "kept")]
+
+
+async def test_a_keep_is_never_undone_by_an_audit_outage_after_it() -> None:
+    from jarvis.tools.audit import AuditLog
+
+    class FailsOnKeep(AuditLog):
+        async def append(self, **kw: Any) -> Any:
+            if kw.get("tool") == "care_skin_keep":
+                raise RuntimeError("the audit store is down")
+            return await super().append(**kw)
+
+    skin = _service(audit=FailsOnKeep())
+    door = await skin.open(UID, "me")
+    kept = await skin.keep(UID, "me", door, {"who": "me", "tally": tally("skin")})
+    assert [r.id for r in await skin.list(UID, "me", door)] == [kept.id]

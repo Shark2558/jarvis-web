@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,6 +20,7 @@ from jarvis.coach.care.ports import Bands, Refused
 
 ADULT = "38 °C or above: a high temperature (by NHS, High temperature (fever) in adults, 2026)."
 CHILD = "38 °C or more: a high temperature (by NHS, High temperature (fever) in children, 2024)."
+STATIC_JS = Path(__file__).resolve().parents[1] / "src/jarvis/api/static/console-coach-thermo.js"
 URGENT = ("The NHS (High temperature (fever) in children, 2024) says a baby this age with this "
           "temperature needs urgent medical advice. Talk to your doctor now.")  # fmt: skip
 
@@ -213,3 +215,106 @@ def test_a_kept_reading_that_says_two_things_is_refused(kw: dict[str, Any]) -> N
     with pytest.raises(Refused) as got:
         T.check_kept(_tally(**kw))
     assert W.scan([str(got.value)]) == [] and "pydantic" not in str(got.value).lower()
+
+
+# ---- console-coach-thermo.js: the same rule, the NHS's lines from the server, the plan's words --
+THERMO_JS = "tests/fixtures/r10/thermo.mjs"
+SETUP = {"box": {"x": 0.1, "y": 0.2, "w": 0.8, "h": 0.4}, "unit": "C", "age_group": "adult"}
+
+
+def _propose(lines: Any, **setup: Any) -> dict[str, Any]:
+    from r10_fakes import ROOT, run_node
+
+    got: dict[str, Any] = run_node(ROOT / THERMO_JS, "mod.propose", lines, {**SETUP, **setup})
+    return got
+
+
+def _texts(view: list[dict[str, Any]]) -> list[str]:
+    return [w["text"] for w in view if "text" in w]
+
+
+def test_the_use_case_registers_thermo_and_says_fit_the_screen_first() -> None:
+    from r10_fakes import ROOT, run_node
+
+    got = run_node(ROOT / THERMO_JS, "mod.empty")
+    for state in (got["none"], got["other"]):
+        assert state == {"view": [{"kind": "tip", "text": W.FIT_SCREEN}], "tally": None}
+    shown = _propose([_line(378, unit="C")])
+    assert (shown["id"], shown["tasks"]) == ("thermo", ["digits", "quality"])
+
+
+@pytest.mark.parametrize(
+    ("lines", "unit"),
+    [
+        ([_line(378, unit="C")], "F"),
+        ([_line(378)], "C"),
+        ([_line(1013, 0.88, unit="F")], "C"),
+        ([_line(986)], "F"),
+        ([_line(986)], "C"),
+        ([_line(254, unit="C")], "C"),
+        ([_line(385, dp=0, unit="C")], "C"),
+        ([_line(378, 0.79, unit="C")], "C"),
+        ([_line(378), _line(371)], "C"),
+        ([_line(12, 0.9, dp=0), _line(378, unit="C")], "C"),
+        ([], "C"),
+        ([{"value": 0, "score": 0, "dp": 0, "unit": ""}], "C"),
+        ([_line(378, 0.885, unit="C")], "C"),  # x.5 rounds the same way on both sides
+        ([_line(1004, unit="F")], "C"),
+        (None, "C"),  # the task failed its check: no lines
+    ],
+)
+def test_the_console_rule_is_the_servers_rule(lines: Any, unit: str) -> None:
+    shown = _propose(lines, unit=unit)
+    want = T.read(lines if lines is not None else [], unit)
+    texts = _texts(shown["view"])
+    if want.kind != "reading":
+        assert shown["tally"] is None and texts == [want.words]
+        return
+    tally = shown["tally"]
+    assert (tally["temp_c10"], tally["unit"], tally["score"]) == (
+        want.temp_c10,
+        want.unit,
+        want.score,
+    )
+    assert (tally["read"], tally["corrected"]) == ("camera", False)
+    from jarvis.coach.usecases import parse_tally
+
+    assert parse_tally("thermo", tally) is not None
+    T.check_kept(tally)  # what the pane sends on Confirm is what the server keeps
+    big = next(w for w in shown["view"] if w["kind"] == "big")
+    assert (str(big["n"]), big["word"]) == (want.shown, f"°{want.unit}")
+    assert W.IS_THIS_RIGHT in texts
+    how = "from the screen" if want.seen == "screen" else "as you set it"
+    assert f"read by the camera · °{want.unit} {how}" in texts
+
+
+@pytest.mark.parametrize("age", ["adult", "child", "baby_3_6m", "baby_under_3m"])
+@pytest.mark.parametrize("c10", [375, 379, 380, 389, 390, 401])
+def test_the_band_lines_are_the_servers_nhs_lines_urgent_first(age: str, c10: int) -> None:
+    bands = [r for r in T.NhsBands().sources() if r["use"] == "thermo"]
+    shown = _propose([_line(c10, unit="C")], age_group=age, bands=bands)
+    roles = [(w.get("role"), w["text"]) for w in shown["view"] if w["kind"] == "line"]
+    want = T.lines(c10, age)
+    urgent = [t for r, t in roles if r == "urgent"]
+    told = urgent + [t for r, t in roles if r in ("band", "talk")]
+    assert tuple(told) == want
+    if urgent:  # a baby's urgent row comes before anything else
+        assert shown["view"][0] == {"kind": "line", "role": "urgent", "text": urgent[0]}
+    assert len(shown["view"]) <= 8 and W.scan(_texts(shown["view"])) == []
+
+
+def test_without_the_servers_rows_no_band_line_is_made_up() -> None:
+    shown = _propose([_line(395, unit="C")], age_group="baby_under_3m", bands=[])
+    assert [w.get("role") for w in shown["view"]] == ["ask", "reading", "how"]
+    assert shown["tally"]["temp_c10"] == 395
+
+
+def test_the_console_words_are_the_plans_fixed_lines() -> None:
+    js = (STATIC_JS).read_text(encoding="utf-8")
+    for line in (W.FIT_SCREEN, W.IS_THIS_RIGHT, W.CANT_READ, W.LETTERS, W.NOT_BODY, TALK_TO_DOCTOR):
+        assert f'"{line}"' in js or f"'{line}'" in js, line
+    from r7_jsguard import tokens
+
+    strings = " ".join(t.text for t in tokens(js) if t.kind in ("str", "tmpl"))
+    for word in ("NHS", "High temperature", "38C", "112", "fever"):
+        assert word not in strings, word  # a source's words come only from the server's rows

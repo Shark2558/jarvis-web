@@ -78,3 +78,43 @@ async def test_g89_an_older_clear_document_reads_and_a_bad_seal_drops_only_the_v
     await docs.write([Set(path, {**doc, "parts": {"ha": True}, "vision": "not-sealed"})])
     status = await store.status(UID)
     assert status is not None and status.parts == {"ha": True}  # the link still reads
+
+
+# ---- row 3: G's recall gate says plainly which number it uses ----------------------------------
+def _load_eval(name: str) -> Any:
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    mod_name = f"r91_review_eval_{name}"
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
+    path = Path(__file__).resolve().parents[1] / "evals" / "r9_1" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(mod_name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_tiffin_recall_case_names_the_clear_picture_number_as_the_gate() -> None:
+    ev = _load_eval("packing")
+    case = ev.recall_case(clear=0.95, every=0.80, caught=1.0, missing=120, missed=0)
+    m = case["metrics"]
+    assert case["passed"] and m["recall_clear_pictures_gated"] == 0.95
+    assert m["recall_every_picture_not_gated"] == 0.80
+    assert "clear pictures" in m["gate"] and "never called seen" in m["gate"]
+    assert not ev.recall_case(clear=0.85, every=0.95, caught=1.0, missing=120, missed=0)["passed"]
+    assert not ev.recall_case(clear=1.0, every=0.9, caught=1.0, missing=120, missed=1)["passed"]
+
+
+def test_the_prep_recall_case_names_the_clear_picture_number_as_the_gate() -> None:
+    ev = _load_eval("prep")
+    case = ev.recall_case(clear=0.93, every=0.80, bowls=148, lag=2.0, whole="32/32", white="1/2")
+    m = case["metrics"]
+    assert case["passed"] and m["recall_clear_pictures_gated"] == 0.93
+    assert m["recall_every_picture_not_gated"] == 0.80 and "clear pictures" in m["gate"]
+    assert not ev.recall_case(clear=0.89, every=0.95, bowls=9, lag=None, whole="", white="")[
+        "passed"
+    ]

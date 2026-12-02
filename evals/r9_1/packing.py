@@ -235,6 +235,25 @@ def _clear(look: Any) -> bool:
     return bool(not look.grey and look.light < GLARE_LIGHT)
 
 
+RECALL_GATE = (
+    "missing-item recall >= 0.90 on clear pictures (in colour, not washed out); on every picture "
+    "a left-out item is called empty or asked (>= 0.90) and never called seen"
+)  # R9.1 review: the gate's own words, printed with the case
+
+
+def recall_case(*, clear: float, every: float, caught: float, missing: int, missed: int) -> Case:
+    """Row 243's case from its numbers: `clear` (strict recall on the clear pictures) is the gate;
+    `every` (strict recall on every picture) is reported, never gated."""
+    failures = [] if clear >= 0.90 else [f"missing-item recall on clear pictures {clear} < 0.90"]
+    if caught < 0.90:
+        failures.append(f"left-out items called empty or asked {caught} < 0.90")
+    if missed:
+        failures.append(f"{missed} left-out items called seen")
+    return _case("recall", failures, gate=RECALL_GATE, recall_clear_pictures_gated=clear,
+                 recall_every_picture_not_gated=every, caught=caught, missing=missing,
+                 missed=missed)  # fmt: skip
+
+
 async def recall() -> Case:
     """Strict recall (a left-out item called empty) on the clear pictures; on a washed-out one a
     smooth white food and an empty steel compartment read the same white and the check asks him
@@ -244,13 +263,8 @@ async def recall() -> Case:
     clear = _box_stats([r for r in runs if _clear(r.case.look)])
     rate, clear_rate = _rate(st["found"], st["missing"]), _rate(clear["found"], clear["missing"])
     caught = _rate(st["missing"] - st["missed"], st["missing"])  # called empty, or he is asked
-    failures = [] if clear_rate >= 0.90 else [f"missing-item recall {clear_rate} < 0.90"]
-    if caught < 0.90:
-        failures.append(f"left-out items called empty or asked {caught} < 0.90")
-    if st["missed"]:
-        failures.append(f"{st['missed']} left-out items called seen")
-    return _case("recall", failures, recall=clear_rate, recall_with_glare=rate, caught=caught,
-                 missing=st["missing"], missed=st["missed"])  # fmt: skip
+    return recall_case(clear=clear_rate, every=rate, caught=caught, missing=st["missing"],
+                       missed=st["missed"])  # fmt: skip
 
 
 async def false_rejection() -> Case:
@@ -442,6 +456,7 @@ async def control() -> dict[str, Any]:
 
 def main() -> int:
     logging.getLogger("jarvis").setLevel(logging.ERROR)  # a control's refused reports are expected
+    print(f"the gate (row 243): {RECALL_GATE}")
     results = asyncio.run(cases())
     for r in results:
         print(("PASS " if r["passed"] else "FAIL ") + r["id"] + f"  {r['metrics']}"

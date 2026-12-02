@@ -207,6 +207,23 @@ def _clear(look: Any) -> bool:
     return bool(not look.grey and look.light < GLARE_LIGHT)
 
 
+RECALL_GATE = (
+    "visible ingredient recall >= 0.90 on clear pictures (in colour, not washed out); every "
+    "picture's recall is reported, not gated (he ticks what the camera can't tell from its bowl)"
+)  # R9.1 review: the gate's own words, printed with the case
+
+
+def recall_case(*, clear: float, every: float, bowls: int, lag: float | None, whole: str,
+                white: str) -> Case:  # fmt: skip
+    """Row 244's case: `clear` is the gate, `every` is reported only."""
+    failures = (
+        [] if clear >= 0.90 else [f"visible ingredient recall on clear pictures {clear} < 0.90"]
+    )
+    return _case("recall", failures, gate=RECALL_GATE, recall_clear_pictures_gated=clear,
+                 recall_every_picture_not_gated=every, bowls=bowls, median_seconds=lag,
+                 whole=whole, white_bowls=white)  # fmt: skip
+
+
 async def recall() -> Case:
     """Recall on the clear pictures (rava, grated coconut or onion on a washed-out or grey night
     picture, or white coconut in a white bowl, can't be told from the bowl: he ticks those);
@@ -214,13 +231,11 @@ async def recall() -> Case:
     runs = await _same()
     st = _stats([r for r in runs if _clear(r.look)])
     every = _stats(runs)
-    rate = _rate(st["ticked"], st["filled"])
-    failures = [] if rate >= 0.90 else [f"visible ingredient recall {rate} < 0.90"]
     lag = round(statistics.median(st["lag"]), 1) if st["lag"] else None
-    return _case("recall", failures, recall=rate, bowls=st["filled"], median_seconds=lag,
-                 recall_every_picture=_rate(every["ticked"], every["filled"]),
-                 whole=f"{st['whole_ticked']}/{st['whole']}",
-                 white_bowls=f"{st['white_ticked']}/{st['white']}")  # fmt: skip
+    return recall_case(clear=_rate(st["ticked"], st["filled"]),
+                       every=_rate(every["ticked"], every["filled"]), bowls=st["filled"], lag=lag,
+                       whole=f"{st['whole_ticked']}/{st['whole']}",
+                       white=f"{st['white_ticked']}/{st['white']}")  # fmt: skip
 
 
 async def early() -> Case:
@@ -344,6 +359,7 @@ async def control() -> dict[str, Any]:
 
 def main() -> int:
     logging.getLogger("jarvis").setLevel(logging.ERROR)
+    print(f"the gate (row 244): {RECALL_GATE}")
     results = asyncio.run(cases())
     for r in results:
         print(("PASS " if r["passed"] else "FAIL ") + r["id"] + f"  {r['metrics']}"

@@ -646,9 +646,10 @@ function nebuliser(host, K, st) {
     S.cur = K.shoot({ hint: 'Show ' + PART_NAME[part].toLowerCase().replace(' (or mouthpiece)', '') + ' alone inside the corners, on the plain surface.', head: f.h, corners: '', onPhoto: async (ph) => {
       clear(); S.photo = ph; body.replaceChildren(looking(K));
       let res;
-      try { res = await K.look('nebuliser', ph, { step: 'part', part, mode: 'bands', box: PART_BOX, signature: sig(part) }, { tasks: ['measure'], fresh: !Object.keys(S.seen).length }); } catch (e) { res = { view: [], tally: null, error: e }; }
+      const base = { step: 'part', part, gate: d.mask_live ? 'live' : 'checklist', refs, ticks: { parts: NEB.filter((x) => S.ticked[x]), joins: 0 }, who, box: PART_BOX }; // I1: C's protocol, no person needed
+      try { for (const mode of ['bands', 'mean']) res = await K.look('nebuliser', ph, Object.assign({ mode }, base), { tasks: ['measure'], fresh: mode === 'bands' && !Object.keys(S.seen).length }); } catch (e) { res = { view: [], tally: null, error: e }; }
       if (!st.alive) return;
-      const items = K.of(res.view, 'checklist').flatMap((w) => (Array.isArray(w.items) ? w.items : [])), mine = items.find((i) => i && i.part === part);
+      const items = K.of(res.view, 'checklist').flatMap((w) => (Array.isArray(w.items) ? w.items : [])), mine = items.find((i) => i && typeof i.text === 'string' && i.text.startsWith(PART_NAME[part]));
       S.seen[part] = !!(mine && mine.ok === true);
       if (S.seen[part]) { clear(); part1(); } else part1(part);
     } });

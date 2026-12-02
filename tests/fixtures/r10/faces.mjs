@@ -99,7 +99,8 @@ async function looks(seed, clock, V) { // the person's own two looks, taken once
 
 export async function maskRun(o) {
   const { V, clock } = await engine({ base: o.base, pose: (frame) => frame.points || [] });
-  await load(V, 'console-coach-nebuliser.js', o.base);
+  // R10 I1: the live mask path waits behind the module's LIVE (MASK_LIVE False); the gate's eval runs it in its own copy
+  await load(V, 'console-coach-nebuliser.js', o.base, (src) => src.replace('const LIVE = false;', 'const LIVE = true;'));
   const out = [];
   for (const seed of o.list || seeds('faces', o.split, o.n)) {
     const r = rng(seed + 5), place = ['right', 'low', 'high'][Math.floor(seed / 6) % 3], mask = kitMask(rng(seed + 31));

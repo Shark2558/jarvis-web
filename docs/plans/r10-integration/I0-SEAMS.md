@@ -1,4 +1,4 @@
-Version v10.0.3 · 3 Dec 2026, 05:00 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.4 · 3 Dec 2026, 05:40 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 — the I0 seams (code against these)
 
@@ -126,6 +126,7 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | S2, S5 (I1 phase 2, D's item 3) | **One skin result deleted**: `Skin.delete(uid, who, token, sid)` through the same open door, audited `care_skin_delete` (never the number); `CareStore.delete_skin(uid, who, sid)`; `DELETE /v1/care/skin/{sid}?who=` with `X-Care-View` (404 when gone) | `tests/test_r10_i1_join.py::test_one_skin_result_is_deleted_only_through_the_open_door` |
 | S5 (I1 phase 2, D's item 1) | B's `Checklist.sources()` is one row a CDC question: `{use: "fall-survey", name, publisher, address, reviewed, id, rooms (space-separated), question, tip}`; `checklist` unchanged | `tests/test_r10_b_falls.py::test_the_port_names_its_source`, the join's source-keys test |
 | S2 (I1 phase 2, item 6) | Privacy's "People in Care" keeps its "passkey" class (export and delete behind the passkey) while it holds only "me"'s set-up | `tests/test_r10_i1_join.py::test_the_skin_and_people_exports_need_the_passkey_like_their_deletes` |
+| S1, S2 (I1, the Workshop's decision of 3 Dec) | **The nebuliser's parts need no person.** While `MASK_LIVE` is False the registry's `nebuliser` is `measure`, `still` (was `pose measure`, `live` 5/s) and the module registers `tasks: LIVE ? ['pose', 'measure'] : ['measure']` with `const LIVE = false` held equal to `MASK_LIVE`. Why: R8's engine tells a pose-asking use case a photo's Result only through a body it holds, and a parts photo has nobody in it, so the parts never reached C's rule on the phone. The live mask path stays in the module for a re-tune: `evals/r10/nebuliser.py`'s gate runs it in its own copy with LIVE on (`skin.mjs` `load(..., edit)`); a re-tune that passes sets both to true and moves the registry back | `tests/test_r10_i1_parts.py` (a part with nobody in view recognised through the real engine; the gate, the module and the registry held together), `tests/test_r10_seams.py` (S1 pin), D's `TASKS` pin |
 
 ## Change log
 
@@ -134,3 +135,4 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | v10.0.1 | 3 Dec 2026, 02:40 IST | R10 | First edition: seams S1–S14 with their files, contracts, owners and tests; the differences from the plan; who owns which file; what each builder must know; what is left for I1 and the Book | 🛠 Mark XXVIII |
 | v10.0.2 | 3 Dec 2026, 04:10 IST | R10 | I1 join (phase 1): builders A, B and C's contract lines merged; I1's own: the source keys aligned, "me"'s set-up, each check's rule in `Readings.keep`, `join_r10` filling every port | 🛠 Mark XXVIII |
 | v10.0.3 | 3 Dec 2026, 05:00 IST | R10 | I1 phase 2: one skin result deleted behind the door, the CDC rows in D's shape, the People row's class with "me"'s set-up | 🛠 Mark XXVIII |
+| v10.0.4 | 3 Dec 2026, 05:40 IST | R10 | I1: the nebuliser's parts need no person (`measure` only while `MASK_LIVE` is False) | 🛠 Mark XXVIII |

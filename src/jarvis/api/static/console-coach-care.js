@@ -47,7 +47,7 @@ const CSS = Object.freeze(['/static/console-kitchen.css', '/static/console-kitch
 // the registry's tasks (jarvis.coach.usecases, S1, frozen): held equal by tests/test_r10_d_pane.py
 const TASKS = Object.freeze({ 'thermo': ['digits', 'quality'], 'fall-survey': ['objects', 'quality'],
   'sleep-setup': ['objects', 'quality', 'measure'], 'skin': ['measure', 'quality'], 'bed-incline': ['quality'],
-  'nebuliser': ['pose', 'measure'] });
+  'nebuliser': ['measure'] }); // I1: the registry's (pose only behind MASK_LIVE)
 const M = window.JarvisMobile;
 const PERSON = /^cp_[0-9a-f]{12}$/;
 const WHO = '(?:me|cp_[0-9a-f]{12})';

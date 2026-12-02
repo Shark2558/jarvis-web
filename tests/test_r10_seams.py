@@ -40,7 +40,7 @@ def test_the_six_care_entries_run_on_the_phone_in_his_hand() -> None:
         "sleep-setup": (264, ("objects", "quality", "measure"), "still", 0.0, "sleepcam"),
         "skin": (265, ("measure", "quality"), "still", 0.0, "skin"),
         "bed-incline": (273, ("quality",), "still", 0.0, "incline"),
-        "nebuliser": (278, ("pose", "measure"), "live", 5.0, "nebuliser"),
+        "nebuliser": (278, ("measure",), "still", 0.0, "nebuliser"),  # I1: pose only with MASK_LIVE
     }
     for uid, (row, tasks, mode, rate, js) in want.items():
         c = u.BY_ID[uid]

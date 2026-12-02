@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 sources:
   "src/jarvis/api/privacy.py": "26b8bb3f25b86ee7"
-  "src/jarvis/api/static/console-privacy.js": "7184a1fe77763ae0"
+  "src/jarvis/api/static/console-privacy.js": "337b45452ddeb5a6"
   "src/jarvis/api/static/console.html": "6bf7eb0ad6bc821c"
 ---
 ## In plain words

@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   ".github/pull_request_template.md": "507326d6a36186c6"
-  ".github/workflows/ci.yml": "9a6b5662e765a438"
+  ".github/workflows/ci.yml": "21a14ce01893dbd6"
   "Dockerfile": "2b925ebcbd25ec7c"
   "Makefile": "3c446b64c5b9cb98"
   "deploy/backup_setup.sh": "354cd02d8afbcc3f"

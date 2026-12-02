@@ -256,7 +256,7 @@ sources:
   "src/jarvis/api/static/console-permissions.css": "013b8de0c2d32ce9"
   "src/jarvis/api/static/console-permissions.js": "eb3446689d3bd5f1"
   "src/jarvis/api/static/console-privacy.css": "3c0872e0e81355c0"
-  "src/jarvis/api/static/console-privacy.js": "7184a1fe77763ae0"
+  "src/jarvis/api/static/console-privacy.js": "337b45452ddeb5a6"
   "src/jarvis/api/static/console-r111-files.css": "11c92b5a5272b3cd"
   "src/jarvis/api/static/console-r111-files.js": "1fec6c5ad6de99be"
   "src/jarvis/api/static/console-r111-look.css": "33b08fae278aab27"

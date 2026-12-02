@@ -26,7 +26,7 @@ sources:
   "tests/browser/test_r91_kitchen_camera.py": "1ff1a622bd42cb51"
   "tests/test_r91_console_seams.py": "451c7c16f8f94dfc"
   "tests/test_r91_e_part.py": "d831a442d4b1bfb6"
-  "tests/test_r91_f_page.py": "038d3a3e9d6d47d0"
+  "tests/test_r91_f_page.py": "0a640b8cbe6280e5"
   "tests/test_r91_kitchen.py": "3ee6df692bab7f9f"
 ---
 ## In plain words

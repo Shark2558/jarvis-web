@@ -1,0 +1,4 @@
+/* src/jarvis/api/static/console-care.css -- R10 I0 stub, R10 builder D's from then on (docs/plans/r10-care.md 4.3;
+   seam S11): the Care pane's places only (loaded by console-coach-care.js). The console's own tokens and classes; no
+   new colours, fonts, radii or shadows (the owner's rule: never change the aesthetics). */
+.care-pane{display:grid;gap:8px}

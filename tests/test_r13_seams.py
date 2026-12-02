@@ -489,6 +489,9 @@ PANELS += ("console-coach-desk.js", "console-coach-workout.js", "console-camera-
 # R9 I0 (S11): Camera -> Kitchen and its two parts (they hand his photo to JarvisVision.still)
 PANELS += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
 PANELS += ("console-coach-kitchen-measure.js",)
+# R10 I0 (S7): Camera -> Care and its two parts (they blur on their own canvas and hand his photo
+# to JarvisVision.still; the checks part reads the tilt sensor)
+PANELS += ("console-coach-care.js", "console-coach-care-people.js", "console-coach-care-checks.js")
 ENGINE = ("console-vision.js", "console-camera.js")  # the port and the camera's own door
 ENGINE += ("console-vision-r8.js", "console-vision-check.js")  # R8: A's task bodies, setup test
 ENGINE += ("console-vision-r9.js",)  # R9 I0 (S3): measure's body (C)
@@ -557,7 +560,8 @@ def test_the_camera_panel_mounts_one_wardrobe_mode_and_stops_it() -> None:
     assert "['wardrobe', 'Wardrobe']" in js and "window.JarvisCameraModes = Object.freeze(" in js
     # R8 I0 (S16): + Desk, Workout (pixel panes) and the Cameras pane's setup, each once
     assert "['desk', 'Desk'], ['workout', 'Workout']" in js
-    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen']" in js  # R9
+    # R9, R10 I0 (S7): + kitchen, care
+    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen', 'care']" in js
     assert "if (!MODE_IDS.includes(id) || MODES[id]" in js
     assert "stopLive(); stopModes(); clear();" in js  # the panel hidden: the mode stops too
     assert "if (PIXEL_MODES.includes(S.tab)) stopLive(); stopModes(S.tab);" in js

@@ -7,7 +7,7 @@
 //   ?do=look     the Camera panel; the camera itself starts only on a tap on that screen (Part B)
 //   ?do=sos      the SOS sheet (Part D: JarvisMobile.parts.sos.open()); sending still needs the hold
 //   ?do=shared   the share tray (console-r7-share.js: JarvisMobile.parts.share.open())
-//   ?do=desk, ?do=workout, ?do=cameras, ?do=kitchen   R8 I0 (S17), R9 I0 (S11): that pane of the Camera panel; never the camera
+//   ?do=desk, ?do=workout, ?do=cameras, ?do=kitchen, ?do=care   R8 I0 (S17), R9 I0 (S11), R10 I0 (S7): that pane of the Camera panel; never the camera
 //   ?open=<p>    the panel <p>, one of the dock's own panels (PANELS)
 // Only these: each key at most once, its value exactly from WORDS or PANELS; anything else is ignored. `do` wins
 // over `open`. Both keys are taken out of the address at once (history.replaceState), so a reload never repeats a
@@ -17,12 +17,12 @@
 // A tapped alert (console-sw.js) hands its target to the JARVIS window already open over the BroadcastChannel
 // 'jarvis-launch' ({type: 'launch', open, do}); a window that is not on screen keeps it until it is (15 s).
 const M = window.JarvisMobile;
-const WORDS = Object.freeze(['talk', 'look', 'sos', 'shared', 'desk', 'workout', 'cameras', 'kitchen']); // R8: + 3 panes, R9: + 1
+const WORDS = Object.freeze(['talk', 'look', 'sos', 'shared', 'desk', 'workout', 'cameras', 'kitchen', 'care']); // R8: + 3 panes, R9, R10: + 1
 const PANELS = Object.freeze(['chat', 'brief', 'approvals', 'activity', 'history', 'memory', 'integrations', 'vault',
   'things', 'notes', 'privacy', 'home', 'faces', 'vitals', 'connectors', 'people', 'book', 'voice', 'media',
   'construct', 'helpers', 'camera', 'calls']);
 const KEYS = ['do', 'open'];
-const PANES = ['desk', 'workout', 'cameras', 'kitchen']; // R8, R9: they open a pane of the Camera panel
+const PANES = ['desk', 'workout', 'cameras', 'kitchen', 'care']; // R8, R9, R10: they open a pane of the Camera panel
 const KEEP = 'jarvis_r7_launch_v1';
 const KEEP_MS = 10 * 60 * 1000;
 const UNSEEN_MS = 15000;

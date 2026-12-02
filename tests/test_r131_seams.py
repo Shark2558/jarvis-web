@@ -919,7 +919,7 @@ def test_the_size_guards_hold() -> None:
     for path in (SRC / "wardrobe").rglob("*.py"):
         assert _lines(path) <= 400, path.name
     assert _lines(SRC / "api" / "r13_wiring.py") <= 400
-    assert _lines(SRC / "api" / "console.py") <= 475
+    assert _lines(SRC / "api" / "console.py") <= 476  # R10 I0 +1: console_r10_assets
     assert _lines(SRC / "wardrobe" / "styling" / "actions.py") <= 400
     new = [
         SRC / "llm" / "tryon.py",

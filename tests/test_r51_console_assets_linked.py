@@ -217,6 +217,19 @@ NOT_IN_PAGE = {
         "console-coach-kitchen-camera.js",
         "'/static/console-kitchen-camera.css'",
     ),
+    # R10 I0 (docs/plans/r10-care.md S7, S11): the Care pane, its parts, its stylesheet, the six
+    # use cases and the tilt's pure rule (D keeps these loads in the pane)
+    "console-coach-care.js": ("console-r7.js", "import('./console-coach-care.js')"),
+    **{
+        name: ("console-coach-care.js", f"import('./{name}')")
+        for name in (
+            *("console-coach-care-people.js", "console-coach-care-checks.js"),
+            *("console-coach-thermo.js", "console-coach-fallsurvey.js", "console-coach-skin.js"),
+            *("console-coach-sleepcam.js", "console-coach-incline.js", "console-coach-tilt.js"),
+            "console-coach-nebuliser.js",
+        )
+    },
+    "console-care.css": ("console-coach-care.js", "'/static/console-care.css'"),
 }
 # R6.4: linked from the full book's page (book-read.html), served by api/book_read.READ_ASSETS
 ON_READ_PAGE = {"console-book-read.js", "console-book-chapter.js"}

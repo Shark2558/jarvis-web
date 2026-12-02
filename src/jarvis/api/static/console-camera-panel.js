@@ -17,8 +17,8 @@ const panel = document.getElementById('p-camera');
 const host = document.getElementById('cameraBody');
 const meta = document.getElementById('cameraMeta');
 const P = '/v1/vision';
-const TABS = [['look', 'Look'], ['results', 'Results'], ['cameras', 'Cameras'], ['wardrobe', 'Wardrobe'], ['desk', 'Desk'], ['workout', 'Workout'], ['kitchen', 'Kitchen']]; // R13, R8, R9: modes' panes
-const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen'], PIXEL_MODES = ['wardrobe', 'desk', 'workout', 'kitchen']; // R8 I0 (S16), R9 I0 (S11)
+const TABS = [['look', 'Look'], ['results', 'Results'], ['cameras', 'Cameras'], ['wardrobe', 'Wardrobe'], ['desk', 'Desk'], ['workout', 'Workout'], ['kitchen', 'Kitchen'], ['care', 'Care']]; // R13, R8, R9, R10: 4 + 4
+const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen', 'care'], PIXEL_MODES = ['wardrobe', 'desk', 'workout', 'kitchen', 'care']; // R8 I0 (S16), R9 I0 (S11), R10 I0 (S7)
 const TASKS = [['text', 'Read text'], ['code', 'Read a code (QR or barcode)'], ['quality', 'Light and sharpness'],
   ['objects', 'Everyday things'], ['pose', 'Body points']];
 const STREAMED = ['objects', 'pose', 'quality']; // live at a capped rate; text and codes are read on demand
@@ -174,7 +174,7 @@ function choose(id) {
 }
 // R13 I0 (docs/plans/r13-wardrobe.md D9, seam 12): Camera -> Wardrobe is a mode a named pixel panel module
 // (console-wardrobe-scan.js) mounts here: register(id, {mount(host, P), stop()}); it stops whenever its tab or
-// this panel goes away. Only MODE_IDS, each once (R8: Desk, Workout and the Cameras pane's setup; R9: Kitchen); P is this panel's own builders.
+// this panel goes away. Only MODE_IDS, each once (R8: Desk, Workout and the Cameras pane's setup; R9: Kitchen; R10: Care); P is this panel's own builders.
 const MODES = {};
 function stopModes(but) { Object.keys(MODES).forEach((id) => { if (id !== but) { try { MODES[id].stop(); } catch (_) {} } }); }
 window.JarvisCameraModes = Object.freeze({ register(id, mode) {

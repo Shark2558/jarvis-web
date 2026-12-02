@@ -268,6 +268,8 @@ R91_PY = tuple(
         "coach/home/kitchen_words.py", "coach/home/tiffin.py", "coach/home/latch.py",
         "coach/home/prep.py", "coach/home/boil_over.py", "coach/home/batter.py",
         "coach/home/cook_steps.py", "coach/home/setups.py", "coach/home/measure.py",
+        "coach/kitchen/boil_alert.py", "coach/kitchen/steps.py", "coach/kitchen/sessions.py",
+        "helpers/kitchen/brief.py",  # R9.1 builder H
         "coach/kitchen/models.py", "coach/kitchen/store.py", "coach/kitchen/ports.py",
         "coach/kitchen/privacy.py", "api/kitchen_camera.py", "api/r91_wiring.py",
         "homebridge/kitchen_page.py",

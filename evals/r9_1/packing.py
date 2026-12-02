@@ -18,10 +18,10 @@ shut, then all open), as the laptop's page keeps them: reference numbers, never 
 
 Cases (each {"id": "packing:<case>", "passed", "failures", "metrics"}):
   recall          row 243 missing-item recall >= 90 %: a left-out compartment or beside thing is
-                  called empty (set-up and check under the same light, every variation but the
-                  washed-out one, where white food and empty steel read the same white and the
-                  check asks him: there, left-out items called empty or asked >= 90 %); a
-                  left-out item is never called seen
+                  called empty (set-up and check under the same light, on every clear picture:
+                  in colour and not washed out; on a washed-out one white food and empty steel
+                  read the same white and the check asks him); over every variation, left-out
+                  items called empty or asked >= 90 %, and never called seen
   false_rejection row 243 false rejection <= 5 %: a complete box with any place called empty
   unsure          row 243 "unsure" <= 10 % of places on clean fixtures, and every unsure place
                   asks him ("Please look at compartment 2.", always)
@@ -79,6 +79,7 @@ SEEDS = tuple(range(1, 21))  # boxes per variation
 CLIP_SEEDS = tuple(range(1, 11))
 CHANGED_SEEDS = tuple(range(1, 9))
 GLARE_LIGHT = 1.3  # I0's VARIATIONS: light 1.4 (cool) washes the steel box out to white
+# (exported for prep.py's eval: the same clear pictures)
 Case = dict[str, Any]
 
 
@@ -224,18 +225,19 @@ async def _same_light() -> list[Ran]:
 
 
 # ---- row 243 -------------------------------------------------------------------------------------
-def _glare(look: Any) -> bool:
-    """The washed-out picture: steel and white food both read pure white (light 1.4)."""
-    return bool(look.light >= GLARE_LIGHT)
+def _clear(look: Any) -> bool:
+    """A clear picture: in colour (the kitchen light on) and not washed out (at light 1.4 steel
+    and white food both read pure white)."""
+    return bool(not look.grey and look.light < GLARE_LIGHT)
 
 
 async def recall() -> Case:
-    """Strict recall (a left-out item called empty) on every variation but the washed-out one,
-    where a smooth white food and an empty steel compartment read the same white and the check
-    asks him instead; there, and everywhere, a left-out item is never called seen."""
+    """Strict recall (a left-out item called empty) on the clear pictures; on a washed-out one a
+    smooth white food and an empty steel compartment read the same white and the check asks him
+    instead. On every picture a left-out item is never called seen."""
     runs = await _same_light()
     st = _box_stats(runs)
-    clear = _box_stats([r for r in runs if not _glare(r.case.look)])
+    clear = _box_stats([r for r in runs if _clear(r.case.look)])
     rate, clear_rate = _rate(st["found"], st["missing"]), _rate(clear["found"], clear["missing"])
     caught = _rate(st["missing"] - st["missed"], st["missing"])  # called empty, or he is asked
     failures = [] if clear_rate >= 0.90 else [f"missing-item recall {clear_rate} < 0.90"]

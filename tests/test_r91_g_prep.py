@@ -183,6 +183,25 @@ async def test_no_bowl_ticks_before_it_fills_whatever_the_light_since_he_marked_
     assert "s3" not in ticks and "s4" not in ticks
 
 
+@pytest.mark.parametrize("look", S.VARIATIONS, ids=lambda v: f"{v.tint}-{v.light}-{v.grey}")
+async def test_steel_and_white_bowls_never_tick_early_when_the_light_changed(look: Any) -> None:
+    bowls = {1: Bowl("onion", 8.0, dish="white"), 2: Bowl("peas", 12.0), 3: Bowl(dish="white"),
+             4: Bowl(), 5: Bowl(whole="banana", at=16.0, dish="white")}  # fmt: skip
+    case = F.prep_case(F.TS.LabMeasure(), seed=12, bowls=bowls, look=look, setup_look=S.Look(),
+                       seconds=24.0)  # fmt: skip
+    ticks = _ticks(await _session(case))
+    for n, b in bowls.items():
+        if f"s{n}" in ticks:
+            assert (b.food or b.whole) and ticks[f"s{n}"] >= b.at + 1.0, (n, ticks)
+
+
+async def test_a_bowl_already_filled_when_he_starts_waits_for_his_tick() -> None:
+    bowls = {1: Bowl("chillies", 0.0), 2: Bowl("tomato", 6.0)}
+    ticks = _ticks(await _session(F.prep_case(F.TS.LabMeasure(), seed=13, bowls=bowls,
+                                              seconds=14.0)))  # fmt: skip
+    assert "s1" not in ticks and "s2" in ticks  # it never changed while he watched: his tick
+
+
 async def test_the_view_changes_only_when_a_spot_ticks() -> None:
     bowls = {1: Bowl("onion", 5.0), 2: Bowl()}
     w = await _session(F.prep_case(F.TS.LabMeasure(), seed=8, bowls=bowls, seconds=60.0))

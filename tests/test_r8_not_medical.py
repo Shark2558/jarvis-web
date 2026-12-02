@@ -269,9 +269,9 @@ R91_PY = tuple(
         "coach/home/prep.py", "coach/home/boil_over.py", "coach/home/batter.py",
         "coach/home/cook_steps.py", "coach/home/setups.py", "coach/home/measure.py",
         "coach/kitchen/models.py", "coach/kitchen/store.py", "coach/kitchen/ports.py",
+        "coach/kitchen/lists.py", "coach/kitchen/prep_plan.py",  # R9.1 builder G's two services
         "coach/kitchen/privacy.py", "api/kitchen_camera.py", "api/r91_wiring.py",
         "homebridge/kitchen_page.py",
-        "coach/kitchen/lists.py", "coach/kitchen/prep_plan.py",  # R9.1 builder G's two services
     )
 )  # fmt: skip
 LAPTOP_PAGE = ROOT / "src" / "jarvis" / "homebridge" / "static"

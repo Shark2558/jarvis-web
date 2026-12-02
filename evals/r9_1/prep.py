@@ -17,7 +17,9 @@ built, else G's stand-in with the same Lab maths; the output says which.
 Cases (each {"id": "prep:<case>", "passed", "failures", "metrics"}):
   recall          row 244 visible ingredient recall >= 90 %: a bowl on his plan that filled (or a
                   whole fruit or vegetable put in it) ticks before the session ends (set-up and
-                  session under the same light, every variation); how long it took is reported
+                  session under the same light, on every clear picture: in colour and not washed
+                  out); every variation's recall, the white bowls' and how long it took are
+                  reported
   early           row 244: no bowl ticks before it fills (an empty bowl, a hand passing): 0
   corrections     row 244 checklist correction rate counted: his ticks (the bowls still waiting
                   when he is done) and unticks (any early tick) are folded into the kept tally,
@@ -66,6 +68,7 @@ SEEDS = tuple(range(1, 9))
 CHANGED_SEEDS = tuple(range(1, 5))
 SECONDS = 60.0
 TICK_LOOKS = 2.0  # a bowl may tick no sooner than this after it fills (3 looks a second apart)
+GLARE_LIGHT = 1.3  # I0's VARIATIONS: light 1.4 (cool) washes pale food and steel out to white
 Case = dict[str, Any]
 
 
@@ -199,12 +202,23 @@ def _rate(a: int, b: int) -> float:
 
 
 # ---- the cases -----------------------------------------------------------------------------------
+def _clear(look: Any) -> bool:
+    """A clear picture: in colour (the kitchen light on while he cooks) and not washed out."""
+    return bool(not look.grey and look.light < GLARE_LIGHT)
+
+
 async def recall() -> Case:
-    st = _stats(await _same())
+    """Recall on the clear pictures (rava, grated coconut or onion on a washed-out or grey night
+    picture, or white coconut in a white bowl, can't be told from the bowl: he ticks those);
+    every variation's recall and the white bowls' are reported."""
+    runs = await _same()
+    st = _stats([r for r in runs if _clear(r.look)])
+    every = _stats(runs)
     rate = _rate(st["ticked"], st["filled"])
     failures = [] if rate >= 0.90 else [f"visible ingredient recall {rate} < 0.90"]
     lag = round(statistics.median(st["lag"]), 1) if st["lag"] else None
     return _case("recall", failures, recall=rate, bowls=st["filled"], median_seconds=lag,
+                 recall_every_picture=_rate(every["ticked"], every["filled"]),
                  whole=f"{st['whole_ticked']}/{st['whole']}",
                  white_bowls=f"{st['white_ticked']}/{st['white']}")  # fmt: skip
 

@@ -12,6 +12,11 @@ the spot numbers and, for a banana, apple, orange, broccoli or carrot, its COCO 
   bowl, so part of the spot is the bowl's rim: semolina in a white bowl scores about 9); a spot
   seen filled on 3 looks in a row ticks (a hand passing over a bowl for a moment does not). A tick
   stays: the bowl may go into the pot. A ticked spot is not measured again.
+- **It must have filled while he watched:** each spot's first look in the session (four numbers,
+  in memory on the laptop, never sent) is a second empty look: a spot ticks only when it is also
+  filled against that one. A light since he marked his spots that no single change explains
+  (steel and white bowls washed out differently) then never ticks a bowl; a bowl already filled
+  when he starts is his to tick.
 - **A whole fruit or vegetable:** its label found by `objects` inside its spot (score >= 0.5) on
   2 of the last 3 looks ticks it too.
 - **The light since he marked the spots:** each look, the change that makes the most unticked
@@ -74,6 +79,7 @@ class State:
     pending: frozenset[int] = frozenset()  # found on the look not yet measured
     light: Light = PLAIN
     done_at: int | None = None
+    start: tuple[tuple[int, tuple[float, float, float, float]], ...] = ()  # each spot's first look
 
     @property
     def seen(self) -> frozenset[int]:
@@ -156,11 +162,19 @@ def _look(st: State, regions: Mapping[str, Any], slot: Mapping[str, Any], at: in
     runs = dict(st.runs)
     found = (*st.found, st.pending)[-OBJECT_WINDOW:]
     ticked = list(st.ticked)
+    start = dict(st.start)
     for n in waiting:
         part = _spot(slot, n)
         mean, empty = regions.get(f"s{n}"), part.get("empty") if part else None
-        filled = part is not None and fill_verdict(mean, empty, light, filled_at=FILLED_AT)
-        runs[n] = runs.get(n, 0) + 1 if filled == SEEN else 0
+        now = lab_of(mean)
+        if now is not None and n not in start:
+            start[n] = (*now[0], now[1])  # its first look in this session: four numbers
+        first = start.get(n)
+        filled = part is not None and fill_verdict(mean, empty, light, filled_at=FILLED_AT) == SEEN
+        if filled and first is not None:  # it must also have changed since he started
+            then = {"lab": first[:3], "spread": first[3]}
+            filled = (fill_score(mean, then) or 0.0) >= FILLED_AT
+        runs[n] = runs.get(n, 0) + 1 if filled else 0
         by_objects = sum(n in f for f in found) >= OBJECT_LOOKS
         if runs[n] >= RUN or by_objects:
             ticked.append((n, at))
@@ -168,7 +182,8 @@ def _look(st: State, regions: Mapping[str, Any], slot: Mapping[str, Any], at: in
     if done is None and st.spots and len({s for s, _ in ticked}) == len(set(st.spots)):
         done = at
     return replace(st, light=light, runs=tuple(sorted(runs.items())), found=found,
-                   ticked=tuple(ticked), pending=frozenset(), last=at, done_at=done)  # fmt: skip
+                   ticked=tuple(ticked), pending=frozenset(), last=at, done_at=done,
+                   start=tuple(sorted(start.items())))  # fmt: skip
 
 
 class Prep:

@@ -271,6 +271,7 @@ R91_PY = tuple(
         "coach/kitchen/models.py", "coach/kitchen/store.py", "coach/kitchen/ports.py",
         "coach/kitchen/privacy.py", "api/kitchen_camera.py", "api/r91_wiring.py",
         "homebridge/kitchen_page.py",
+        "homebridge/homevision.py", "coach/home/objects_onnx.py", "camera/kitchen_seen.py",  # F
     )
 )  # fmt: skip
 LAPTOP_PAGE = ROOT / "src" / "jarvis" / "homebridge" / "static"

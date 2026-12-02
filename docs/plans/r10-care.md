@@ -1,4 +1,4 @@
-Version v10.0.1 · 3 Dec 2026, 00:45 IST · Release R10 · Status: Draft · Owner: 🛠 Mark XXVIII
+Version v10.0.2 · 3 Dec 2026, 02:55 IST · Release R10 · Status: Approved · Owner: 🛠 Mark XXVIII
 
 # R10 — Care & health assist: the plan
 
@@ -281,6 +281,8 @@ Privacy's three rows and 7.4's batter target choice use existing patterns (no mo
 
 **Approval stop:** this plan and the mockups go to the owner with four questions. Nothing is built before his answer; "go with the defaults" is an answer.
 
+**His answer (3 Dec 2026, 02:53 IST): "go with the defaults".** Q1: the mockups are approved as drawn (`r10-mockups` @ `6c49f5d`, screens 1–4; `r10-mockups-b` @ `fc8f489`, screens 5–8; never merged), and builder D builds exactly from them. Q2: rows 279 and 280 stay Pending. Q3: Care is for him until he adds a person, each with their own yes. Q4: a small target choice on the Batter rise card, doubled unless he picks another (7.4, item 2). The I0 seams (`r10-i0`) were built while the question was open, because no answer could change them; the Workshop also decided that skin works for "Me" as well as for a person he adds (I0-SEAMS.md).
+
 - **Q1 · The mockups.** "Do these screens look right?" Default: **approved as drawn**; D builds exactly from them.
 - **Q2 · Medicine reminders and the pill-organiser check (rows 279 and 280).** They need a camera fixed where the medicines are kept, read on the home laptop like the kitchen camera. "Use the kitchen camera's spot if your medicines are kept in the kitchen, a care-corner camera later (about ₹2,000), or leave them?" Default: **leave them Pending**; either camera is its own plan later, and they remind only, never confirming a dose.
 - **Q3 · Who Care is for.** "Who at home will you use Care for: yourself, a parent, a child, someone else?" Default: **you only, until you add a person**, each with their own yes (a parent's or guardian's for a child); the set-up and skin checks are built and wait under "For someone at home who uses one".
@@ -345,3 +347,4 @@ Privacy's three rows and 7.4's batter target choice use existing patterns (no mo
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
 | v10.0.1 | 3 Dec 2026, 00:45 IST | R10 | First edition: the six phone rows (260, 261, 264, 265, 273, 278) with acceptance tests from the workbook's exit checks and the release exit checks (thermometer 20 of 20, fall hazards in 10 test photos, the care scan); decisions D1–D17 (Q1–Q4 need the owner's answer); Camera → Care as the eighth tab; people with their own yes; the `care` key and three Privacy rows; restricted access and a passkey for skin; `digits` v2; the tilt sensor; the six checks' fixed rules with the NHS and CDC sources; the faces eval fix; ADR-75 to ADR-79; I0 seams S1–S14; builders A–D; R9.1's three follow-ups (section 7.4); evals on held-out made-up data; mockups and the approval stop; owner steps; ₹0; risks; what checking the code found | 🛠 Mark XXVIII |
+| v10.0.2 | 3 Dec 2026, 02:55 IST | R10 | Approved: his answer "go with the defaults" recorded in section 9 (Q1 mockups approved, Q2 rows 279–280 Pending, Q3 him until he adds a person, Q4 the batter target choice); skin also for "Me" | 🛠 Mark XXVIII |

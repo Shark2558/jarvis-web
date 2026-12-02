@@ -121,8 +121,8 @@ def test_bad_ids_and_bodies_are_refused_in_plain_words(settings: Settings) -> No
             ("DELETE", "/v1/care/readings/ct_0123456789ab", {}),
             ("GET", "/v1/care/readings?who=fp_0123456789ab", None),
             ("GET", "/v1/care/readings?days=366", None),
-            ("GET", "/v1/care/skin?who=me", None),
-            ("POST", "/v1/care/skin/open", {"who": "me"}),
+            ("GET", "/v1/care/skin?who=ME", None),  # "me" is allowed (C's contract line)
+            ("POST", "/v1/care/skin/open", {"who": "fp_0123456789ab"}),
             ("POST", "/v1/care/skin", {"who": "fp_0123456789ab"}),
         ):
             got = c.request(method, path, json=body, headers=AUTH)

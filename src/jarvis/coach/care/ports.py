@@ -17,9 +17,9 @@ until R10's I1 join wires it; a None port answers 501 "not built yet", and a stu
 - `Checklist` (builder B, `falls.py`): the CDC's STEADI questions and tips for a room, word for
   word with the source, each by its id (`jarvis.coach.usecases.CHECK_ID`).
 - `Skin` (builder C, `skin.py`): the strictest: `open` after the passkey (the route checks
-  `care_open` bound to the person) gives a view token held in the instance's memory for
-  `VIEW_S` seconds, every open audited (when and which person id, never a number); `list` and
-  `keep` need the token.
+  `care_open` bound to the person, or to "me": C's contract line on S2) gives a view token held
+  in the instance's memory for `VIEW_S` seconds, every open audited (when and which person id,
+  never a number); `list` and `keep` need the token.
 - `MaskGate` (C, `nebuliser.py`): whether the live mask check ships (`MASK_LIVE`, held equal to
   `evals/r10/nebuliser.py`'s recorded answer); otherwise the checklist he ticks.
 

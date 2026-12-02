@@ -332,7 +332,8 @@ async def test_his_routines_are_joint_angles_only() -> None:
 def test_the_coach_key_purpose_is_its_own() -> None:
     from jarvis.keyring import PURPOSES, Keyring
 
-    assert PURPOSES[-1] == "coach" and len(PURPOSES) == len(set(PURPOSES)) == 28
+    # R10 appended "care" after "coach" (never sealed under it: docs/plans/r10-care.md D4)
+    assert PURPOSES[-2:] == ("coach", "care") and len(PURPOSES) == len(set(PURPOSES)) == 29
     ring = Keyring(KEY)
     blob = ring.cipher("coach").encrypt(b"x", aad="coach_results/u/v1")
     with pytest.raises(Exception):  # noqa: B017 - the vision key never opens a coach blob

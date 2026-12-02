@@ -226,7 +226,7 @@ TOUR = {
     "layers.count": 8,
     "brain.balanced_model": "Claude Sonnet 5.5",
     "undo.keep_days": 30,
-    "keys.purposes": 28,  # R18 + 1 (calls), R8 + 1 (coach)
+    "keys.purposes": 29,  # R18 + 1 (calls), R8 + 1 (coach), R10 + 1 (care)
     "services.count": 36,  # R18: Microsoft Azure Speech, Sarvam, Bhashini, Hugging Face; R8: GCS
     "approvals.max_new_cards": 5,
     "memory.facts_per_turn": 12,

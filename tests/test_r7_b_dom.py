@@ -390,6 +390,18 @@ def test_a_lock_or_idle_stop_updates_the_words_and_the_stage() -> None:
     assert out["meta"] == "Switched off"
 
 
+def test_the_header_says_kitchen_camera_on_while_it_looks_and_this_device_is_off() -> None:
+    # R9.1 review (row 4): the header said "Off" (this device) beside live kitchen results
+    kitchen = {"op": "kitchen", "looking": True}
+    assert run_dom("look", steps=[{"op": "open"}, kitchen])["meta"] == "Kitchen camera on"
+    done = run_dom("look", steps=[{"op": "open"}, kitchen, {"op": "kitchen", "looking": False}])
+    assert done["meta"] == "Off"
+    live = run_dom("look", steps=[*LOOK, press("Start the camera"), kitchen])
+    assert live["meta"] == "On"  # this device's own camera, live, comes first
+    locked = run_dom("look", steps=[*LOOK, press("Start the camera"), {"op": "lock"}])
+    assert locked["meta"] == "Switched off"
+
+
 def test_the_keyboard_focus_stays_on_a_button_when_the_buttons_are_repainted() -> None:
     out = run_dom("look", steps=[*LOOK, press("Start the camera")])
     assert out["focus"] in ("Take a photo", "Stop", "Read now")

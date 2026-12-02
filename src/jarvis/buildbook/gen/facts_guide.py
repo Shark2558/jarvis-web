@@ -34,7 +34,7 @@ STATIC = "src/jarvis/api/static/"
 CONSOLE = STATIC + "console.html"
 SHOW = STATIC + "book.html"
 SHOW_TITLE = "The Build Book show"
-_HEAD = re.compile(r"^####\s+(C\d{2})\s+·\s+(.+?)\s*$")
+_HEAD = re.compile(r"^####\s+(C\d{2,3})\s+·\s+(.+?)\s*$")  # R9.1 I0 S16: C100 on
 _ANY_HEAD = re.compile(r"^#{1,4}\s")
 _PANEL = re.compile(r"\bid=\"p-([a-z0-9-]+)\"")
 _SCRIPT = re.compile(r"<script[^>]*\bsrc=\"[^\"]*?/?([\w.-]+\.m?js)\"")

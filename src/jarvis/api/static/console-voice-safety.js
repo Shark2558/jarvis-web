@@ -4,7 +4,9 @@
 // his Voice switch is on; a SAFETY line is spoken even with Voice off, because he may not be able to read the screen
 // (upside down in a handstand; at the stove for R9.1's boil-over). A line is a safety line only when it is in
 // SAFETY_LINES, word for word: a caller can't mark any other line as safety, and a use case never reaches this module
-// (only the panes import it). The list grows only by a contract line (R9.1's builder H adds the boil-over warning).
+// (only the panes import it). The list grows only by a contract line. R9.1 I0 (seam S12, docs/plans/r9-1-kitchen-
+// camera.md v9.1.1 4.7; contract line in docs/plans/r9-1-integration/I0-SEAMS.md) adds the boil-over warning and the
+// lost-pot line; src/jarvis/coach/home/kitchen_words.py holds the same list in Python (a test keeps them equal).
 //   SAFETY_LINES                         the lines spoken even with Voice off
 //   isSafety(text) -> bool               the line is in SAFETY_LINES
 //   shouldSpeak(text, voiceOn) -> bool   voiceOn, or a safety line (pure: the rule the panes' tests pin)
@@ -16,6 +18,8 @@ export const SAFETY_LINES = Object.freeze([
   'Come down now.', // R8.1 handstand: past his hold's limit
   'Come down now. Confirm a wall or a spotter first.', // R8.1 handstand: up with no wall or spotter confirmed
   'I cannot see you. Come down safely.', // R8.1 handstand: lost from view while upside down
+  'Your pot may boil over. Check the stove.', // R9.1 row 249 boil-over: spoken and pushed (D7)
+  "I can't see the pot now. Please watch it yourself.", // R9.1 row 249: the screen lost the pot's views (D8)
 ]);
 const MAX = 120;
 

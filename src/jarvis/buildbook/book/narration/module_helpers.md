@@ -3,16 +3,16 @@ chapter: module_helpers
 written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
-  "pg_module_helpers": "e50be1fa83665e56"
+  "pg_module_helpers": "38bd055945ab3d2c"
   "pg_card_c11": "c363f6aaf81452c8"
   "pg_card_c19": "a0a2ca2c74371c24"
   "pg_card_c25": "3b3602091ba6a386"
   "pg_card_c26": "3fbb57daabb8a34e"
   "pg_card_c27": "a359e0092bd4311d"
-  "pg_card_c60": "1d8030f9fc29855c"
+  "pg_card_c60": "0326f9879f358882"
   "pg_card_c61": "19c50f91a3140994"
   "pg_screen_brief": "fbee37aa8b7acb8d"
-  "pg_screen_helpers": "64f1b54d15465d15"
+  "pg_screen_helpers": "3d11ae8faf8044b4"
   "pg_service_ndma_sachet": "4a3772611c568f90"
   "pg_service_open_meteo": "7e33c0d4296e2e5f"
 ---
@@ -88,6 +88,7 @@ pages:
 - [count:{{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}}] At night, at most {{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}} different disaster warnings ring, and the rest fold into one morning summary.
 - After a recipe idea, a code check has the last word, so meat is never shown to a vegetarian kitchen.
 - Since R9 the pantry keeps a level or grams and a best-before day for each item, and the brief names what is running low first.
+- Since R9.1 Kitchen also holds your tiffin lists and what the kitchen camera looks for in each recipe step, and the brief adds your batter's rise.
 - The expiry nudge stays off until you switch it on, and then comes at most once a day.
 - [count:{{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}}] The posture nudge goes only to you, once for each slouch the home camera sees, at most {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}} an hour and {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_DAY}} a day.
 - [show:example] In the example, Vikram taps Pay on his electricity bill, approves with his passkey, and a UPI link and QR code appear once, for his own app and his PIN.
@@ -114,6 +115,7 @@ pages:
 - [show:costs] The helpers use free sources and JARVIS's own records, and the Kitchen tab itself never calls the AI.
 - [show:fails] [count:{{fact:src/jarvis/api/helpers.py:CHANGES_PER_MINUTE}}] If a change fails, the tab says so, with the reason, and changes are limited to {{fact:src/jarvis/api/helpers.py:CHANGES_PER_MINUTE}} a minute.
 - When the kitchen's own routes are off, its R9 sections are left out, and the tab reads as before.
+- Since R9.1 the tab also shows Tiffin lists and What the camera looks for, left out when the kitchen camera's route fails.
 - [page:pg_service_ndma_sachet] [show:title] Now two free outside services, starting with NDMA SACHET.
 - [show:plain] It is the government's public feed of official disaster and weather warnings, and JARVIS is only a second channel after the official app, SMS and cell broadcast.
 - Nothing about you goes to SACHET: the matching against your district happens inside JARVIS.

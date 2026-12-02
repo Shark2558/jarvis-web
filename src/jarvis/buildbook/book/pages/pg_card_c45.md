@@ -3,7 +3,7 @@ page: pg_card_c45
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "src/jarvis/alerts.py": "e93c85427930b795"
+  "src/jarvis/alerts.py": "b83f7bc58547ae8e"
   "src/jarvis/telegram/alerts.py": "4dd37fab0cde0151"
 ---
 ## In plain words

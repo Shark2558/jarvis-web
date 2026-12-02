@@ -33,13 +33,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name -----------------------------------------------
 def test_the_version_is_thirteen_point_one() -> None:
-    assert jarvis.__version__ == "9.0.0"  # R9 I0 (8.1.1 before; 13.1.0 at R13.1); persona p13.0
+    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (13.1.0 at R13.1); persona p13.0
 
 
 def test_the_real_repository_is_r13_1_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9"  # R8.1 at R8.1, R18 at R18 (R6.3 at R6.3 I0)
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
+    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R18 at R18 (R6.3 at R6.3 I0)
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 
@@ -902,7 +902,7 @@ def test_the_book_knows_the_mannequins_licences() -> None:
 
 # ---- size guards, "no real clock", ₹ only ------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 745  # R13.1 732; R18 I1 +4, R5.2 +1, R8 +2, R9 +2 +2
+    assert _lines(SRC / "api" / "app.py") <= 749  # R13.1 732; R18 +4, R5.2 +1, R8 +2, R9 +4, R9.1 4
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") <= 741  # not edited (713)
     assert _lines(SRC / "config.py") <= 793  # R18 +2, R5.2 +1, R8 +1: the base classes' imports

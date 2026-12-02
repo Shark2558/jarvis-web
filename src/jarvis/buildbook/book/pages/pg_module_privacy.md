@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXIV
 written_on: 2026-11-24
 sources:
   "src/jarvis/api/privacy.py": "26b8bb3f25b86ee7"
-  "src/jarvis/api/static/console-privacy.js": "7184a1fe77763ae0"
+  "src/jarvis/api/static/console-privacy.js": "337b45452ddeb5a6"
 ---
 ## In plain words
 The privacy panel is one screen in the console that lists every kind of data JARVIS keeps about you and your family. For each kind it shows what it is, how many items there are, how long they are kept, where they live and whether JARVIS encrypts them itself. Each kind has an Export button, and a Delete button wherever removing it makes sense. Nothing JARVIS remembers is hidden from you, and whatever you want gone leaves from this one place, with your passkey asked first for anything that would be gone for good.

@@ -15,6 +15,9 @@ R7 (docs/plans/r7-mobile.md D25): five more; `R7_ALERT_KINDS` lists them.
 R14 (docs/plans/r14-hardening.md D6): nine more; `R14_ALERT_KINDS` lists them.
 R13 (docs/plans/r13-wardrobe.md D19): four more; `R13_ALERT_KINDS` lists them.
 R8 (docs/plans/r8-vision.md 4.7, seam S15): one more, the posture nudge; `R8_ALERT_KINDS` lists it.
+R9.1 (docs/plans/r9-1-kitchen-camera.md 4.7, D7, seam S11): one more, the boil-over warning pushed
+to his phone (urgent, no off switch: an extra warning only, never a fire or gas detector);
+`R91_ALERT_KINDS` lists it.
 """
 
 from __future__ import annotations
@@ -107,6 +110,10 @@ AlertKind = Literal[
     "outfit_changed",
     "laundry_overdue",
     "wardrobe_review",
+    # R9.1 (docs/plans/r9-1-kitchen-camera.md D7, seam S11): the kitchen camera's boil-over
+    # warning, "urgent" (rings at night), pushed with every warning while a watch runs; opens
+    # Camera -> Kitchen. Its text is the fixed safety line, never his words.
+    "kitchen_boil_over",
 ]
 HOME_ALERT_KINDS: tuple[AlertKind, ...] = (
     "home_intruder",
@@ -204,6 +211,7 @@ R13_ALERT_KINDS: tuple[AlertKind, ...] = (
 )
 R8_ALERT_KINDS: tuple[AlertKind, ...] = ("nudge_posture",)
 R9_ALERT_KINDS: tuple[AlertKind, ...] = ("nudge_expiry",)  # R9 S13 (docs/plans/r9-kitchen.md D8)
+R91_ALERT_KINDS: tuple[AlertKind, ...] = ("kitchen_boil_over",)  # R9.1 S11 (D7)
 
 
 __all__ = [
@@ -214,6 +222,7 @@ __all__ = [
     "R14_ALERT_KINDS",
     "R7_ALERT_KINDS",
     "R8_ALERT_KINDS",
+    "R91_ALERT_KINDS",
     "R9_ALERT_KINDS",
     "AlertKind",
     "AlertResult",

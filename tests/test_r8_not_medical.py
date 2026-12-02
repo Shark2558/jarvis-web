@@ -8,6 +8,11 @@
 # string of jarvis.meals.words are held to the KITCHEN scan (jarvis.meals.words: R8's list plus
 # diet judgement; a label's "mg" after a number is a quantity, never a dose), with its own
 # negative controls.
+# R9.1 I0 (docs/plans/r9-1-kitchen-camera.md 6.7, seam S14): R9.1's words (jarvis.coach.home.
+# kitchen_words, the six kitchen rules, the set-ups and measure, jarvis.coach.kitchen, the routes,
+# the laptop's kitchen page and its static files when builder F adds them) and its console part are
+# held to the kitchen scan AND to kitchen_words.VERDICTS (never "done", "safe" or "spoiled", never
+# "leave the stove", never the stove or the gas worked by JARVIS), with negative controls.
 from __future__ import annotations
 
 import ast
@@ -19,7 +24,9 @@ import pytest
 from r7_jsguard import tokens
 
 from jarvis.api.console_r9_assets import R9_ASSETS
+from jarvis.api.console_r91_assets import R91_ASSETS
 from jarvis.coach import bp
+from jarvis.coach.home import kitchen_words as camera_words
 from jarvis.coach.words import COACH_WORDS, NOT_MEDICAL, SAFETY, medical_hits, scan
 from jarvis.meals import words as kitchen
 
@@ -27,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "jarvis" / "api" / "static"
 HOME = ROOT / "src" / "jarvis" / "coach" / "home"
 R9_COACHES = tuple(sorted(n for n in R9_ASSETS if n.startswith("console-coach-")))
+R91_COACHES = tuple(sorted(n for n in R91_ASSETS if n.startswith("console-coach-")))
 
 
 def _js_strings(path: Path) -> list[str]:
@@ -64,6 +72,9 @@ def test_every_fixed_coach_word_may_be_said() -> None:
 
 @pytest.mark.parametrize("path", sorted(STATIC.glob("console-coach-*.js")), ids=lambda p: p.name)
 def test_no_console_coach_says_anything_medical(path: Path) -> None:
+    if path.name in R91_COACHES:  # R9.1 (S14): the kitchen scan and the cooking verdicts
+        assert camera_problems(_js_strings(path)) == [], path.name
+        return
     if path.name in R9_COACHES:  # R9: the kitchen scan, stricter (below)
         assert kitchen.scan(_js_strings(path)) == [], path.name
         return
@@ -248,6 +259,106 @@ def test_a_refusal_with_a_field_key_mg_or_library_words_is_caught(planted: str) 
 @pytest.mark.parametrize("path", sorted(HOME.glob("*.py")), ids=lambda p: p.name)
 def test_no_home_rule_says_anything_medical(path: Path) -> None:
     assert scan(_py_strings(path)) == [], path.name
+
+
+# ---- R9.1 (S14): the kitchen camera's words -----------------------------------------------------
+R91_PY = tuple(
+    ROOT / "src" / "jarvis" / p
+    for p in (
+        "coach/home/kitchen_words.py", "coach/home/tiffin.py", "coach/home/latch.py",
+        "coach/home/prep.py", "coach/home/boil_over.py", "coach/home/batter.py",
+        "coach/home/cook_steps.py", "coach/home/setups.py", "coach/home/measure.py",
+        "coach/kitchen/boil_alert.py", "coach/kitchen/steps.py", "coach/kitchen/sessions.py",
+        "helpers/kitchen/brief.py",  # R9.1 builder H
+        "coach/kitchen/models.py", "coach/kitchen/store.py", "coach/kitchen/ports.py",
+        "coach/kitchen/lists.py", "coach/kitchen/prep_plan.py",  # R9.1 builder G's two services
+        "coach/kitchen/privacy.py", "api/kitchen_camera.py", "api/r91_wiring.py",
+        "homebridge/kitchen_page.py",
+        "homebridge/homevision.py", "coach/home/objects_onnx.py", "camera/kitchen_seen.py",  # F
+        "api/r91_join.py", "coach/kitchen/held.py",  # R9.1 I1
+    )
+)  # fmt: skip
+LAPTOP_PAGE = ROOT / "src" / "jarvis" / "homebridge" / "static"
+# R9.1 review (row 5): R9.1's other owner-facing words (Helpers' sections, Camera setup's spot and
+# switch, the alert's name) and the Book's four new cards
+R91_SHOWN_JS = ("console-helpers-kitchen.js", "console-camera-setup.js", "console-alerts.js")
+R91_BOOK = tuple(
+    ROOT / "src" / "jarvis" / "buildbook" / "book" / "pages" / f"pg_card_c{n}.md"
+    for n in range(100, 104)
+)
+OWN_LISTS = frozenset(camera_words.VERDICTS)  # the scan's own list, never said
+
+
+def camera_problems(lines: list[str]) -> list[tuple[str, list[str]]]:
+    """The kitchen scan's hits and the cooking verdicts, per line."""
+    out = []
+    for line in lines:
+        hits = [*kitchen.kitchen_hits(line), *camera_words.verdict_hits(line)]
+        if hits:
+            out.append((line, hits))
+    return out
+
+
+def _page_strings(path: Path) -> list[str]:
+    if path.suffix == ".js":
+        return _js_strings(path)
+    raw = path.read_text("utf-8")
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
+    return [s.strip() for s in re.split(r"<[^>]+>", text) if s.strip()]
+
+
+def test_the_kitchen_camera_words_pass_the_kitchen_scan_and_never_give_a_verdict() -> None:
+    assert len(R9_COACHES) + len(R91_COACHES) == 15  # R9's 14 and R9.1's Kitchen camera part
+    assert all(path.is_file() for path in R91_PY)
+    said = [*camera_words.KITCHEN_WORDS, *camera_words.SAFETY_LINES]
+    for path in R91_PY:
+        said += [s for s in _py_strings(path) if " " in s.strip() and s not in OWN_LISTS]
+    for path in sorted(LAPTOP_PAGE.glob("kitchen.*")):  # builder F's page, once it is there
+        said += _page_strings(path)
+    for name in R91_COACHES:
+        said += _js_strings(STATIC / name)
+    assert len(said) > 60
+    assert camera_problems(said) == []
+
+
+def _book_lines(path: Path) -> list[str]:
+    body = path.read_text("utf-8").split("---", 2)[-1]  # the page, after its front matter
+    return [line.strip() for line in body.splitlines() if line.strip()]
+
+
+def _kit_section(path: Path, head: str) -> list[str]:
+    lines = path.read_text("utf-8").split(head, 1)[1].split("\n\n", 1)[0].splitlines()
+    return [line.strip() for line in lines if line.strip() and not set(line.strip()) <= {"-"}]
+
+
+def test_r91s_words_beyond_the_coaches_pass_the_kitchen_scan_and_never_give_a_verdict() -> None:
+    """R9.1 review (row 5): the words R9.1 added outside its coaches and the laptop's page reach
+    the same scan: Helpers' tiffin lists and step tags, Camera setup's kitchen spot and switch,
+    the boil-over alert's name, the Book's cards C100 to C103 and the home kit's own section."""
+    said = [s for name in R91_SHOWN_JS for s in _js_strings(STATIC / name) if s not in R11_LINES]
+    for path in R91_BOOK:
+        said += _book_lines(path)
+    said += _kit_section(ROOT / "deploy" / "home" / "README.txt", "Kitchen camera (optional, R9.1)")
+    assert len(said) > 500 and any("not a fire or gas detector" in s for s in said)
+    assert camera_problems(said) == []
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "The milk is done, Sir.",
+        "Your rice is fully cooked.",
+        "The batter has gone bad.",
+        "The curd is safe to eat.",
+        "I'll turn off the gas for you.",
+        "You can walk away from the stove now.",
+        "Lower the flame a little.",
+    ],
+)
+def test_the_kitchen_camera_negative_controls_are_caught(planted: str) -> None:
+    assert camera_problems(["Compartment 2 looks empty.", planted]) == [
+        (planted, [*kitchen.kitchen_hits(planted), *camera_words.verdict_hits(planted)])
+    ]
 
 
 def test_a_category_is_its_published_name_and_its_source_only() -> None:

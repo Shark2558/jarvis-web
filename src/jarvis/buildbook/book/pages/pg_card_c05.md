@@ -8,7 +8,7 @@ sources:
   "src/jarvis/voice/adc.py": "215d50701bc56fe5"
   "src/jarvis/voice/calls_bridge.py": "dee4357bb0a42ba0"
   "src/jarvis/voice/catalogue.py": "a7d5423e32e6e4ec"
-  "src/jarvis/voice/commands.py": "5ca394b92b9316c6"
+  "src/jarvis/voice/commands.py": "1b9447e9f5e1a326"
   "src/jarvis/voice/google_cloud.py": "70b3d0637df4a58b"
   "src/jarvis/voice/laptop.py": "c05c622c3b08fee0"
   "src/jarvis/voice/ports.py": "5c43ac1ddeeb1566"
@@ -31,7 +31,7 @@ sources:
   "src/jarvis/voice/wav.py": "a96c3a9747fcada4"
 ---
 ## In plain words
-The voice service is how JARVIS speaks and listens on the server. It turns replies into a British voice with Google's Text-to-Speech, and your recorded speech into text with Google's Speech-to-Text, in Indian English (`src/jarvis/voice/service.py`). It decides what is fit to be read aloud, keeps to Google's free allowance where it can, and asks your monthly limit before any paid call (`src/jarvis/voice/speakable.py`). No recording is ever stored (`src/jarvis/voice/wav.py`). Since {{fact:release.label}}, once your laptop's speech kit is set up, your listening goes first to the engine your voice session chose, on the laptop while it is healthy, then to Google, then to the browser, and your corrections apply after (`src/jarvis/voice/routing.py`).
+The voice service is how JARVIS speaks and listens on the server. It turns replies into a British voice with Google's Text-to-Speech, and your recorded speech into text with Google's Speech-to-Text, in Indian English (`src/jarvis/voice/service.py`). It decides what is fit to be read aloud, keeps to Google's free allowance where it can, and asks your monthly limit before any paid call (`src/jarvis/voice/speakable.py`). No recording is ever stored (`src/jarvis/voice/wav.py`). Since R5.2, once your laptop's speech kit is set up, your listening goes first to the engine your voice session chose, on the laptop while it is healthy, then to Google, then to the browser, and your corrections apply after (`src/jarvis/voice/routing.py`).
 
 ## Example (made up)
 You hold the mic button and say "what's on my calendar tomorrow?". The console sends the 2.4-second clip, Google returns three guesses, and the best one is shown as what JARVIS heard. JARVIS answers in a calm British voice at your chosen speed of 1.1. The reply held a link and a small table: the voice says "the link on screen" and skips the table. This month you have used 31 minutes of listening, inside the free 54, so it cost nothing.

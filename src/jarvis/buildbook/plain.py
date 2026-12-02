@@ -192,6 +192,7 @@ ALERT_WORDS: Mapping[str, str] = MappingProxyType(
         "nudge_focus": "My top priority now",
         "nudge_posture": "A nudge to sit up straight",
         "nudge_expiry": "A nudge: food to use soon",
+        "kitchen_boil_over": "My pot may boil over (an extra warning only)",
         "weather_note": "A minor weather note",
         "series_checkin": "A planned session: did it happen?",
         "faces_to_name": "New faces to name from my photo folder",

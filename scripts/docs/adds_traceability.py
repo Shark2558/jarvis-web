@@ -93,6 +93,9 @@ class Home:
 
 _W = ("src/jarvis/wardrobe",)
 _V = ("src/jarvis/vision", "src/jarvis/camera")
+# R9 and R9.1: the kitchen's code is the meals package, the coaches (the kitchen camera's
+# rules on the laptop, its cloud half) and the console's kitchen coaches, beside vision
+_K = ("src/jarvis/meals", "src/jarvis/coach", "src/jarvis/api/static", *_V)
 
 # Workbook module -> layer, skill, code. A module not listed here maps to "—" (and the chapter
 # lists it under "Modules with no architectural home"), so a new module shows up at once.
@@ -164,15 +167,17 @@ MODULES: Mapping[str, Home] = {
     "Build book": Home("X", "code", ("src/jarvis/buildbook",)),
     "Architecture guide": Home("X", "code", ("docs/architecture", "scripts", ".claude")),
     "Versioning": Home("X", "code", ("src/jarvis/about.py", "scripts", ".github")),
-    "Vision engine": Home("L2", "health", _V),
+    "Vision engine": Home("L2", "health", (*_V, "src/jarvis/api/static")),  # R9: row 400's helper
     "Vision & fitness": Home("L5", "health", _V),
     "Fitness coach": Home("L5", "health", _V),
     "Activity": Home("L5", "health", _V),
     "Activity (AI)": Home("L5", "automation", ()),
     "Privacy": Home("X", "security", ("src/jarvis/privacy", "src/jarvis/camera")),
     "Cameras": Home("L6", "security", ("src/jarvis/homebridge", "src/jarvis/camera")),
-    "Kitchen": Home("L5", "health", ("src/jarvis/helpers", "src/jarvis/groceries")),
-    "Kitchen & nutrition": Home("L5", "health", _V),
+    "Kitchen": Home(
+        "L5", "health", ("src/jarvis/helpers", "src/jarvis/groceries", "src/jarvis/meals")
+    ),  # R9: rows 175, 176
+    "Kitchen & nutrition": Home("L5", "health", _K),  # R9 and R9.1 (the kitchen camera)
     "Care & health assist": Home("L5", "health", ("src/jarvis/health", "src/jarvis/vision")),
     "Kitchen / wardrobe (AI)": Home("L5", "creative", ()),
     "Wardrobe": Home("L5", "task", _W),
@@ -312,6 +317,26 @@ OVERRIDES: Mapping[int, str] = MappingProxyType({
     178: "src/jarvis/helpers/kitchen/nutrition.py",
     179: "src/jarvis/helpers/kitchen/spend.py",
     180: "src/jarvis/helpers/kitchen/blocks.py",
+    # R9 (live 2 Dec 2026) and R9.1, reviewed by R9.1's Book writer against the code on 2 Dec 2026:
+    # each the file that does the row's job (R9.1's rows show once the workbook says Done)
+    175: "src/jarvis/api/static/console-coach-fridge.js",  # the pantry from a photo
+    176: "src/jarvis/helpers/kitchen/stock.py",  # running low and use soon
+    241: "src/jarvis/api/static/console-coach-dish.js",  # the dish coach, then the meal kept
+    242: "src/jarvis/api/static/console-coach-label.js",
+    243: "src/jarvis/coach/home/tiffin.py",  # R9.1
+    244: "src/jarvis/coach/home/prep.py",  # R9.1
+    245: "src/jarvis/api/static/console-coach-plate.js",
+    246: "src/jarvis/coach/home/cook_steps.py",  # R9.1
+    249: "src/jarvis/coach/home/boil_over.py",  # R9.1
+    250: "src/jarvis/api/static/console-coach-fill.js",
+    251: "src/jarvis/api/static/console-coach-basket.js",
+    252: "src/jarvis/api/static/console-coach-ripe.js",
+    253: "src/jarvis/api/static/console-coach-jar.js",
+    255: "src/jarvis/api/static/console-coach-gasket.js",
+    256: "src/jarvis/api/static/console-coach-trim.js",
+    257: "src/jarvis/coach/home/batter.py",  # R9.1
+    258: "src/jarvis/api/static/console-coach-browning.js",
+    259: "src/jarvis/coach/home/latch.py",  # R9.1
     185: "src/jarvis/helpers/nudges/hydrate.py",
     186: "src/jarvis/helpers/today/pending.py",
     187: "src/jarvis/helpers/nudges/activity.py",
@@ -353,6 +378,8 @@ OVERRIDES: Mapping[int, str] = MappingProxyType({
     392: "src/jarvis/offline/config.py",
     393: "src/jarvis/billing/service.py",
     394: "src/jarvis/api/static/console-book-fx.js",
+    400: "src/jarvis/api/static/console-voice-safety.js",  # R9: safety lines said with Voice off
+    401: "src/jarvis/api/static/console-coach-kitchen.js",  # R9.1 D15: `chip()`'s data-status
 })
 
 # Done rows the review could not tie to one file or folder, and why.

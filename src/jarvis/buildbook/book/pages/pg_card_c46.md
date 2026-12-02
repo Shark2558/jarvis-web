@@ -4,12 +4,12 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "src/jarvis/api/notify.py": "d9e0d5160b289278"
-  "src/jarvis/api/static/console-alerts.js": "9009d3f1b7899bd9"
+  "src/jarvis/api/static/console-alerts.js": "c9ba7722b06e1059"
   "src/jarvis/notify/__init__.py": "5049b7ae5c33b9b6"
   "src/jarvis/notify/held.py": "34791b705596ae81"
-  "src/jarvis/notify/models.py": "5670a8b715bd616d"
+  "src/jarvis/notify/models.py": "d5af4a7133322492"
   "src/jarvis/notify/policy.py": "cd52f4b574bf73c4"
-  "src/jarvis/notify/ports.py": "b53ed0e098410e9d"
+  "src/jarvis/notify/ports.py": "c90d97a77509aa18"
   "src/jarvis/notify/privacy.py": "80e53bf2627ef2f1"
   "src/jarvis/notify/quiet.py": "18a4db9f43b67131"
   "src/jarvis/notify/service.py": "49bed4fc6715565a"
@@ -31,7 +31,7 @@ Every feature calls `PolicyAlerts`, which hands the alert to `NotifyService` and
 Emergency words are known in English, Hindi, Malayalam and Odia, and a doubtful match errs on the side of ringing (`emergency`). Quiet hours follow your time zone and may cross midnight (`in_quiet`, `user_timezone`). By default only urgent alerts ring (`NotifySettings`), but a short list of important ones, such as a laptop gone quiet, a red Vitals line or JARVIS's own health, still ring in waking hours (`src/jarvis/notify/policy.py`).
 `Storm` then limits bursts: burglar rings stop at {{fact:src/jarvis/notify/storm.py:MAX_URGENT_IN_WINDOW}} in a short window, {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_HOUR}} an hour and {{fact:src/jarvis/notify/storm.py:MAX_INTRUDER_PER_DAY}} a day, the rest becoming one summary; nudges, the posture coach's among them, stop at {{fact:src/jarvis/notify/storm.py:MAX_NUDGES_PER_HOUR}} an hour, self-health rings at {{fact:src/jarvis/notify/storm.py:MAX_SELF_PER_HOUR}}, and a hazard is never capped.
 Telegram and Web Push are tried side by side, normal alerts sharing {{fact:src/jarvis/notify/service.py:PUSH_PER_HOUR}} pushes an hour (`NotifyService`). `TelegramHomeAlerts` gives urgent kinds their own bucket of {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_HOUR}} an hour and {{fact:src/jarvis/notify/telegram_out.py:URGENT_PER_DAY}} a day.
-Held alerts are kept as kind and time only, at most {{fact:src/jarvis/notify/store.py:MAX_HELD}} (`notify_held`), and `summary` sends them as one message when quiet hours end. Each decision writes one `audit` line with kinds and counts, never words.
+The kitchen camera's boil-over warning is an urgent kind with no switch to silence it while a watch you started runs (`src/jarvis/notify/models.py`). Held alerts are kept as kind and time only, at most {{fact:src/jarvis/notify/store.py:MAX_HELD}} (`notify_held`), and `summary` sends them as one message when quiet hours end. Each decision writes one `audit` line with kinds and counts, never words.
 
 ## What it costs
 Nothing: no rupees and no AI call, because `decide` is plain rules (`src/jarvis/notify/policy.py`). It keeps your alert settings with the VIP list encrypted (`notify`), up to {{fact:src/jarvis/notify/store.py:MAX_HELD}} held alerts as kind and time (`notify_held`), and short-lived storm counters (`notify_rate`).

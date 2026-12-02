@@ -137,7 +137,7 @@ sources:
   "src/jarvis/phone/privacy.py": "d01b0b502884a563"
   "src/jarvis/phone/service.py": "df810d687109baa0"
   "src/jarvis/phone/store.py": "855ca94f94e9df14"
-  "src/jarvis/webpush/service.py": "1d2d3fd81187469f"
+  "src/jarvis/webpush/service.py": "1ec5d4a8a933e4dd"
   "tests/fixtures/r7/phone_vectors.json": "8609e0c92f7c1280"
 ---
 ## In plain words

@@ -167,6 +167,19 @@ SUITES = [
     # R9 D: "Kitchen & nutrition vision" -- the basket's food-group mix and the spoken jar helper,
     # on synthetic data through the real modules; each control must fail its case
     ("r9 basket_jar (gated)", [sys.executable, str(HERE / "r9" / "basket_jar.py")], True),
+    # R9.1 I1: "Your kitchen camera" -- the laptop's second stream, measure and set-ups (F), the
+    # tiffin, lid clips and prep (G), boil-over, batter and the cooking steps' D11 gate (H), each
+    # on made-up footage through the real runtime; each suite's broken controls must fail it
+    (
+        "r9_1 kitchen_camera (gated)",
+        [sys.executable, str(HERE / "r9_1" / "kitchen_camera.py")],
+        True,
+    ),
+    ("r9_1 packing (gated)", [sys.executable, str(HERE / "r9_1" / "packing.py")], True),
+    ("r9_1 prep (gated)", [sys.executable, str(HERE / "r9_1" / "prep.py")], True),
+    ("r9_1 boil_over (gated)", [sys.executable, str(HERE / "r9_1" / "boil_over.py")], True),
+    ("r9_1 batter (gated)", [sys.executable, str(HERE / "r9_1" / "batter.py")], True),
+    ("r9_1 cook_steps (gated)", [sys.executable, str(HERE / "r9_1" / "cook_steps.py")], True),
 ]
 
 

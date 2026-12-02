@@ -11,7 +11,7 @@ sources:
   "src/jarvis/api/helpers_today.py": "706db24ddb5a160b"
   "src/jarvis/api/r11_wiring.py": "b586d73a7a3cfb65"
   "src/jarvis/api/static/console-helpers-house.js": "8ebbcafaaac2bc67"
-  "src/jarvis/api/static/console-helpers-kitchen.js": "171bd54b437269b8"
+  "src/jarvis/api/static/console-helpers-kitchen.js": "5631426a0e6cc48d"
   "src/jarvis/api/static/console-helpers-nudges.js": "357f2dc49663617b"
   "src/jarvis/api/static/console-helpers-today.js": "8443c7b4b68f86fb"
   "src/jarvis/api/static/console-helpers.css": "e022adf2c67b5b6b"
@@ -46,20 +46,20 @@ sources:
   "src/jarvis/helpers/kinds.py": "c25ee50bf486bb99"
   "src/jarvis/helpers/kitchen/__init__.py": "6c8ec0278ab116a0"
   "src/jarvis/helpers/kitchen/blocks.py": "3113370d19f65142"
-  "src/jarvis/helpers/kitchen/brief.py": "289e66352c25eaa6"
+  "src/jarvis/helpers/kitchen/brief.py": "2a9e1af5cf49441b"
   "src/jarvis/helpers/kitchen/data/fdc_subset.json": "8425fb005dde139c"
   "src/jarvis/helpers/kitchen/diet.py": "b737b7954210aa9b"
   "src/jarvis/helpers/kitchen/diet_words.py": "6bf2cbd734db0f32"
   "src/jarvis/helpers/kitchen/models.py": "2613a5568ffd7516"
   "src/jarvis/helpers/kitchen/nutrition.py": "a2458bbba89e83b0"
   "src/jarvis/helpers/kitchen/pantry.py": "5d05d50d48e895de"
-  "src/jarvis/helpers/kitchen/part.py": "557eb9565e91b975"
+  "src/jarvis/helpers/kitchen/part.py": "80ae8597bb460a2d"
   "src/jarvis/helpers/kitchen/phrases.py": "1e6cbd0c87e9c5a0"
   "src/jarvis/helpers/kitchen/privacy.py": "264ab50648bfee15"
   "src/jarvis/helpers/kitchen/receipt_items.py": "af2ebed63e523272"
   "src/jarvis/helpers/kitchen/receipts.py": "d0ecdb07b603b244"
   "src/jarvis/helpers/kitchen/recipes.py": "eba12f014f416aa9"
-  "src/jarvis/helpers/kitchen/service.py": "8e81ada6e69b5ad3"
+  "src/jarvis/helpers/kitchen/service.py": "f5a5cda986e600fe"
   "src/jarvis/helpers/kitchen/spend.py": "7d33789baccc1983"
   "src/jarvis/helpers/kitchen/stock.py": "102ec28df6b22776"
   "src/jarvis/helpers/kitchen/store.py": "2615571e20b44ba3"
@@ -121,11 +121,11 @@ The jobs ride the existing clocks: `Composite` runs the regular ones on the watc
 A job that reads your Google data, such as birthdays, breach notices or receipts, asks the tool gateway first through `BackgroundReads`, reads only on Allow and leaves one audit line.
 When a permission row stops a helper you switched on, `PauseCheck` shows one fixed line naming the row.
 `PostureNudger` sends the posture nudge, off until you switch it on, once for each slouch the home camera reports about you, never about a guest or someone you enrolled, and at most {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_HOUR}} an hour and {{fact:src/jarvis/helpers/kinds.py:POSTURE_PER_DAY}} a day whatever your caps (`src/jarvis/helpers/nudges/posture.py`).
-`WeatherJob` reads Open-Meteo about every {{fact:settings.weather_poll_minutes}} minutes for your rounded location, and `DisasterJob` NDMA SACHET's warnings every {{fact:settings.disaster_poll_minutes}} minutes, keeping your district's.
+`WeatherJob` reads Open-Meteo about every {{fact:settings.weather_poll_minutes}} minutes for your rounded place, `DisasterJob` NDMA SACHET every {{fact:settings.disaster_poll_minutes}} minutes, for your district.
 At night `CapTeller` lets at most {{fact:src/jarvis/helpers/house/night.py:MAX_NIGHT_RINGS}} different disaster warnings ring and folds the rest into one morning summary.
 A recipe idea is one AI call to a brain that doesn't learn from what it is told, after a check of your monthly limit; then the code check `allows` has the last word, so meat is never shown to a vegetarian kitchen (`src/jarvis/helpers/kitchen/diet.py`).
 `src/jarvis/helpers/kitchen/nutrition.py:describe` gives rough nutrition from a bundled copy of USDA FoodData Central, labelled as US reference values.
-Since R9 the pantry keeps a level or grams and a best-before day per item, the brief names what is running low first, and the expiry nudge, off until you switch it on, comes at most once a day (`src/jarvis/helpers/kitchen/stock.py`, `src/jarvis/helpers/nudges/expiry.py`).
+Since R9 the pantry keeps a level or grams and a best-before day per item, the brief names what is running low first, and the expiry nudge, off until you switch it on, comes at most once a day (`src/jarvis/helpers/kitchen/stock.py`, `src/jarvis/helpers/nudges/expiry.py`). Since R9.1 Kitchen adds tiffin lists and the camera's step events, the brief the batter's rise (`BatterLine`).
 Each helper's data is sealed with its own key and has a Privacy row to list, export and delete it (`src/jarvis/helpers/privacy.py`).
 
 ## What it costs

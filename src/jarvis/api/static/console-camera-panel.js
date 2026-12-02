@@ -38,7 +38,7 @@ const ASK_WORDS = 'Ask the AI about this photo (about ' + ASK_COST + ')';
 const ASK_DEFAULT = 'What can you see in this photo?';
 const PHOTO_SIDE = 2000;
 const S = { tab: 'look', task: 'text', status: null, view: null, stream: null, photo: null, result: null, seq: 0, start: 0,
-  sendFor: null, asking: false };
+  sendFor: null, asking: false, kitchen: false };
 const mk = (tag, cls, text) => (M ? M.mk(tag, cls, text) : document.createElement(tag));
 const signedIn = () => !!(window.JarvisConsole && typeof window.JarvisConsole.ready === 'function' && window.JarvisConsole.ready());
 const Cam = () => window.JarvisCamera || null;
@@ -223,7 +223,7 @@ function paintActs() {
 }
 function paintMeta() {
   const c = Cam();
-  const word = !c ? 'Off' : c.live() ? 'On' : c.locked() ? 'Switched off' : 'Off';
+  const word = c && c.live() ? 'On' : S.kitchen ? 'Kitchen camera on' : c && c.locked() ? 'Switched off' : 'Off'; // R9.1 review
   if (meta) meta.textContent = word;
   camSub.textContent = c && c.locked()
     ? 'Switched off for JARVIS on this device. Only a tap switches it on again.'
@@ -472,6 +472,7 @@ document.addEventListener('jarvis:camera', () => {
   paintActs();
 });
 document.addEventListener('jarvis:pictures-sent', sentLine);
+document.addEventListener('jarvis:kitchen-looking', (e) => { S.kitchen = !!(e && e.detail && e.detail.looking); paintMeta(); });
 document.addEventListener('jarvis:brain', () => { if (!outBox.hidden) paintSend(!!S.photo); });
 document.addEventListener('jarvis:brainmode', () => { if (!outBox.hidden) paintSend(!!S.photo); });
 

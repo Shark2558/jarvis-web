@@ -33,6 +33,7 @@ import jarvis.api.r13_wiring as r13
 import jarvis.api.r14_wiring as r14
 import jarvis.api.r18_wiring as r18
 import jarvis.api.r52_wiring as r52
+import jarvis.api.r91_wiring as r91
 from jarvis import __version__ as VERSION
 from jarvis.activity.service import ActivityService
 from jarvis.activity.store import ActivityStore
@@ -451,6 +452,7 @@ _CLOSABLES: tuple[tuple[str, str], ...] = (
     ("push", "aclose"),  # R3 D11: Web Push's pinned client
     ("github", "aclose"),  # R4 C: the GitHub client's one httpx client
     ("r18_parts", "aclose"),  # R18: the call hub, the language check, the speech client
+    ("kitchen_join", "aclose"),  # R9.1 I1: a held tiffin check is kept as it was
 )
 
 
@@ -508,6 +510,7 @@ def _lifespan(
             await r18.wire_r18(app, s, docs, audit)  # R18: calls, before the gateway (its tools)
             r8.join_r8(app, s, docs)  # R8 I1: coaches, cameras, the home views (its tool, rows)
             r9.join_r9(app, s, docs, audit)  # R9 I1: the kitchen (A-D's ports over R11's parts)
+            r91.join_r91(app, s, docs)  # R9.1 I1: the kitchen camera (E-H over R8's home path)
             closers.register_new()
             _wire_gateway(app, s, inj, built, docs, audit)
             closers.register_new()
@@ -703,6 +706,7 @@ def _include_routers(app: FastAPI, s: Settings, verifier: GoogleOIDCVerifier | N
     install_calls_routes(app)  # R18: /v1/calls (501 until I1 wires the parts), its 2 sockets
     r8.install_r8_routes(app)  # R8: /v1/coach (+ /day), /v1/camera (wired at join_r8)
     r9.install_r9_routes(app)  # R9 I0: /v1/kitchen (404 kitchen_off until I1 wires it)
+    r91.install_r91_routes(app)  # R9.1 I0: /v1/kitchen/camera (404 kitchen_camera_off until I1)
     _mount_scheduler(app, s, verifier)
     app.include_router(console_router)
 

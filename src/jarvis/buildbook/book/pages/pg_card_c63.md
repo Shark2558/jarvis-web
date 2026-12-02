@@ -5,8 +5,8 @@ written_on: 2026-12-01
 sources:
   "evals/r7/vision.py": "3ad779c565a4c206"
   "scripts/vision_assets.py": "e8420e012b066755"
-  "src/jarvis/api/console.py": "ccd939bc98377864"
-  "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"
+  "src/jarvis/api/console.py": "f36dfbf911c73fe1"
+  "src/jarvis/api/static/console-camera-panel.js": "376675593a89fd45"
   "src/jarvis/api/static/console-camera.css": "61a6fa2762e9256d"
   "src/jarvis/api/static/console-camera.js": "246204617846e6f1"
   "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"

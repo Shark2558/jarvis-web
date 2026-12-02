@@ -4,12 +4,12 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 pages:
   "pg_module_home": "fa63017004bff55e"
-  "pg_card_c38": "71fd1bc7bf43fb20"
-  "pg_card_c39": "611c619cdc3f9092"
+  "pg_card_c38": "6ef7ab94de7a0919"
+  "pg_card_c39": "4e1fc926d4284940"
   "pg_card_c40": "b8a8f56fd4f45bc5"
   "pg_card_c63": "86452046ffa85b22"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "f52534b31e31b1d7"
+  "pg_screen_camera": "72d447dbe98959fc"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"
@@ -49,6 +49,7 @@ pages:
 - [node:test] The test call proves that the laptop at that address is the one that asked.
 - [edge:test>save] [node:save] When the answer comes back signed, the link is saved, sealed with the home key.
 - [edge:test>retry] [node:retry] If no answer comes, the code is kept for a retry, and the failed call doesn't count as a wrong try.
+- Since R9.1, what the cloud sends home also carries your kitchen camera sessions, as numbers only, never your words.
 - [show:how] [count:{{fact:src/jarvis/home/signing.py:NONCE_TTL_S}}] Every message carries a time, a fresh random number and a signature, and a number seen in the last {{fact:src/jarvis/home/signing.py:NONCE_TTL_S}} seconds is refused.
 - [count:{{fact:src/jarvis/home/ports.py:MAX_EXPOSED}}] You choose which devices JARVIS may see, at most {{fact:src/jarvis/home/ports.py:MAX_EXPOSED}}: lights are everyday, plugs ask for a passkey, and locks and gates always do.
 - [show:example] In the example, the laptop falls asleep one night while the alarm is armed, and minutes later your phone rings: camera alerts are off until it is back.
@@ -57,6 +58,7 @@ pages:
 - [page:pg_card_c39] [show:title] The second part is the home bridge itself.
 - [show:plain] It is the only thing at home the internet can reach, and it answers only signed calls from your own JARVIS.
 - It filters camera events at home, keeps faces and photos there, and serves a private Faces page that opens only on the laptop.
+- Since R9.1 it also runs a second loop for the kitchen camera, and the same private server shows the kitchen set-up page.
 - [show:how] [count:{{fact:src/jarvis/homebridge/heartbeat.py:DEFAULT_INTERVAL_S}}] Every {{fact:src/jarvis/homebridge/heartbeat.py:DEFAULT_INTERVAL_S}} seconds, its heartbeat reports how Home Assistant, Frigate, the cameras and faces are doing.
 - [count:{{fact:src/jarvis/homebridge/snapshot.py:MAX_LONG_SIDE}}] One small snapshot may go with an alert, only if you opted in, cleaned of all metadata, at most {{fact:src/jarvis/homebridge/snapshot.py:MAX_LONG_SIDE}} pixels on its long side.
 - [count:{{fact:src/jarvis/homebridge/retention.py:UNKNOWN_HOURS}}] Face attempts of strangers are deleted after {{fact:src/jarvis/homebridge/retention.py:UNKNOWN_HOURS}} hours, and the others after {{fact:src/jarvis/homebridge/retention.py:KEPT_DAYS}} days.
@@ -104,6 +106,7 @@ pages:
 - [show:plain] It looks through this device's camera, or at a photo you choose, and that camera has its own off switch.
 - [show:how] In Look you pick what to look for; Keep saves only the result, and Results lists what you kept, each with Delete.
 - In Cameras you give each camera a spot and a room, switch any of them off, and check that a home camera works with no cloud service.
+- Since R9.1 the home kit's kitchen camera is offered there too, and its coaches wait until you allow them.
 - The desk coaches have their own pane here, so do the workout coaches, for a phone on a tripod, and since R9 the kitchen coaches have a Kitchen tab.
 - [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, you set up your desk webcam, and later "Jarvis, cameras off" stops every camera while the alarm stays armed.
 - [show:costs] Looking is free, and asking the AI about a photo shows its rough price in rupees first.

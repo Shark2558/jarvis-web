@@ -146,9 +146,11 @@ def create_local_app(
     port: int = PORT,
     now: Callable[[], float] = time.time,
     groups: Callable[[], Any] | None = None,
+    kitchen: Callable[[], Any] | None = None,
 ) -> FastAPI:
     """`groups` (R11.1 O7): finds the face-groups plugin when a request arrives (None: that part
-    is not in this bridge). Only this page ever shows a group's crops."""
+    is not in this bridge). Only this page ever shows a group's crops. `kitchen` (R9.1, D3): the
+    kitchen camera's part, for the kitchen set-up page (`kitchen_page.py`, `/kitchen`)."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     sessions = Sessions(now)
     hosts = {f"localhost:{port}", f"127.0.0.1:{port}"}
@@ -159,7 +161,8 @@ def create_local_app(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         if request.headers.get("host", "") not in hosts:
-            return _plain(403, "bad_host", "Open this page as http://localhost:8098/faces.")
+            page = "kitchen" if request.url.path.startswith("/kitchen") else "faces"  # R9.1 review
+            return _plain(403, "bad_host", f"Open this page as http://localhost:8098/{page}.")
         origin = request.headers.get("origin")
         if request.method not in ("GET", "HEAD") and origin is not None and origin not in origins:
             return _plain(403, "bad_origin", "That request came from another site.")
@@ -272,6 +275,9 @@ def create_local_app(
         return _reply(200, {"ok": True})
 
     _group_routes(app, session, groups)
+    from jarvis.homebridge.kitchen_page import kitchen_routes  # R9.1 S6 (it imports this module)
+
+    kitchen_routes(app, session, sessions, code, kitchen)
     return app
 
 
@@ -344,6 +350,7 @@ async def serve_local_page(library: FaceLibrary, ctx: BridgeContext) -> None:
         port=port,
         now=ctx.now,
         groups=lambda: ctx.peers.get("facegroups"),
+        kitchen=lambda: ctx.peers.get("homevision"),  # R9.1 S6: builder F's kitchen part
     )
     config = uvicorn.Config(
         app, host=bind_host(ctx.env), port=port, log_level="warning", access_log=False

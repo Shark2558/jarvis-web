@@ -104,6 +104,7 @@ DEFAULT_URGENCY: Mapping[str, Urgency] = MappingProxyType(
         "faces_to_name": "info",
         # R7 D25: an SOS and a new phone ring at night; a contact who left rings by day
         "sos_sent": "urgent",
+        "kitchen_boil_over": "urgent",  # R9.1 S11 (D7): rings, every warning, even at night
         "phone_linked": "urgent",
         "sos_contact_left": "important",
         "phone_unlinked": "info",

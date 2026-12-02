@@ -268,11 +268,15 @@ def test_the_kit_carries_the_four_home_rules_and_says_it_is_newer() -> None:
     from jarvis.home import kit
     from jarvis.homebridge.config import BRIDGE_VERSION
 
-    assert sorted(REGISTRY) == ["activity", "bp-posture", "posture", "seated"]
+    # R9.1 I0 (S3): + the kitchen camera's six (stubs until builders G and H)
+    kitchen = ["batter", "boil-over", "cook-steps", "latch", "prep", "tiffin"]
+    assert sorted(REGISTRY) == sorted(["activity", "bp-posture", "posture", "seated", *kitchen])
     names = set(zipfile.ZipFile(io.BytesIO(kit.build("https://jarvis.example.app"))).namelist())
-    for rule in ("posture", "activity", "seated", "bp_posture"):
+    for rule in ("posture", "activity", "seated", "bp_posture", "report", "kitchen_words"):
         assert f"JARVIS-Home/bridge-src/jarvis/coach/home/{rule}.py" in names, rule
-    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.3.0"
+    for rule in kitchen:
+        assert f"JARVIS-Home/bridge-src/jarvis/coach/home/{rule.replace('-', '_')}.py" in names
+    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.4.0"  # R9.1 I0 (0.3.0 at R8 I1)
     assert kit.outdated("0.2.0")  # an R11.1 bridge is told to update its kit
 
 

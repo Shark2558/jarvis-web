@@ -18,6 +18,15 @@ standard library and pydantic.
 - Cloud ports: `HomeEventHandler` (webhook dispatch by event type; several handlers may take one
   type), `HomeCaller` (cloud -> bridge calls, `HomeOffline` / `HomeRefused`), `ArmReader` and
   `StateSource` (parts of the bridge state other workstreams own).
+
+R9.1 I0 (docs/plans/r9-1-kitchen-camera.md v9.1.1 4.3, 4.5, seam S2; frozen): the coach part gains
+`allowed` (the home cameras that may look now: the set-up still), `kitchen` (his running kitchen
+sessions, `KitchenPart`: a use, a slot, compartment and spot numbers, COCO labels from a fixed
+list, step events, `once`, `every_s`, `until`; numbers and fixed labels only, never his words or a
+region) and `forget_rev` (Privacy's "Forget" of the laptop's set-ups). The heartbeat's home vision
+part gains `camera` and `setups` (`SetupCount`: kind, slot and counts, never a box), and
+`HeartbeatParts.homevisions` holds up to two runtimes (the home camera's and the kitchen camera's)
+beside the old `homevision` (an older kit still reports that one).
 """
 
 from __future__ import annotations
@@ -68,6 +77,30 @@ VIEW_KINDS: tuple[str, ...] = (
 MAX_VIEW = 8
 MAX_TALLY_KEYS = 24
 MAX_HOME_USES = 4
+# R9.1 I0 (S2): the kitchen camera's sessions and set-ups (numbers and fixed labels only)
+MAX_RUNTIMES = 2  # one per home camera: the home camera's and the kitchen camera's
+KitchenUse = Literal["tiffin", "prep", "cook-steps", "boil-over", "batter", "latch"]
+KitchenObject = Literal[  # COCO labels the laptop's `objects` may look for (fruit: three)
+    "spoon", "fork", "bottle", "banana", "apple", "orange", "broccoli", "carrot"
+]  # fmt: skip
+StepEvent = Literal["added", "stirring", "boiling", "lid_on", "lid_off", "none"]
+SetupKind = Literal["box", "prep", "pot", "jar"]
+# R9.1 builder F (a contract line in docs/plans/r9-1-integration/I0-SEAMS.md): why a runtime is not
+# looking, as a fixed code (never words, never an address): the no-cloud check has not passed for
+# its camera (D4), or its stream doesn't answer
+VisionWhy = Literal["not_passed", "no_stream"]
+KITCHEN_SESSION_USES: tuple[str, ...] = get_args(KitchenUse)
+KITCHEN_OBJECTS: tuple[str, ...] = get_args(KitchenObject)
+STEP_EVENTS: tuple[str, ...] = get_args(StepEvent)
+SETUP_KINDS: tuple[str, ...] = get_args(SetupKind)
+MAX_SLOT = 5  # up to 5 boxes, 3 pots, 3 jars, one prep set (plan 4.5)
+MAX_COMPARTMENTS = 8
+MAX_BESIDE = 4
+MAX_CLIPS = 6
+MAX_PREP_SPOTS = 8
+MAX_STEPS = 10
+MAX_SETUPS = 12
+MAX_SMALL = MAX_COMPARTMENTS + MAX_BESIDE + MAX_CLIPS
 MAX_EVENT_BYTES = 16 * 1024  # D5: any event without an opted-in snapshot
 MAX_WEBHOOK_BYTES = 128 * 1024  # D5: the route's cap
 MAX_SNAPSHOT_BYTES = 80 * 1024  # D12: one JPEG, <= 640 px on the long side
@@ -171,8 +204,28 @@ class CameraPart(_Wire):
     online: StrictBool
 
 
+KitchenSlot = Annotated[StrictInt, Field(ge=1, le=MAX_SLOT)]
+Compartment = Annotated[StrictInt, Field(ge=1, le=MAX_COMPARTMENTS)]
+BesideSpot = Annotated[StrictInt, Field(ge=1, le=MAX_BESIDE)]
+PrepSpot = Annotated[StrictInt, Field(ge=1, le=MAX_PREP_SPOTS)]
+
+
+class SetupCount(_Wire):
+    """R9.1 (S2): one set-up kept on the laptop, as the cloud may see it: its kind, slot and
+    counts (D5's too-small parts among them), never a region, a reference or a picture."""
+
+    kind: SetupKind
+    slot: KitchenSlot
+    parts: Annotated[StrictInt, Field(ge=0, le=MAX_PREP_SPOTS)] = 0  # compartments, prep spots
+    beside: Annotated[StrictInt, Field(ge=0, le=MAX_BESIDE)] = 0  # a box's spots beside it
+    clips: Annotated[StrictInt, Field(ge=0, le=MAX_CLIPS)] = 0  # a box's lid clips
+    small: Annotated[StrictInt, Field(ge=0, le=MAX_SMALL)] = 0  # parts under 24 x 24 px (D5)
+    lid: StrictBool = False  # a pot's lid-on reference was taken
+
+
 class HomeVisionPart(_Wire):
-    """R8 (D3, D4): the home vision plugin's health: which model, how fast, what it runs."""
+    """R8 (D3, D4): the home vision plugin's health: which model, how fast, what it runs. R9.1
+    (S2): which home camera's runtime it is, and (the kitchen camera) its set-ups' counts."""
 
     running: StrictBool
     model: Literal["lite", "full"] | None = None
@@ -180,6 +233,9 @@ class HomeVisionPart(_Wire):
     uses: tuple[Annotated[StrictStr, StringConstraints(pattern=USE_ID)], ...] = Field(
         default=(), max_length=MAX_HOME_USES
     )
+    camera: CameraId | None = None  # R9.1
+    setups: tuple[SetupCount, ...] = Field(default=(), max_length=MAX_SETUPS)  # R9.1
+    why: VisionWhy | None = None  # R9.1 builder F (contract line): why it isn't looking
 
 
 class HeartbeatParts(_Wire):
@@ -194,6 +250,8 @@ class HeartbeatParts(_Wire):
     # while the link is down or the camera part could not start: burglar alerts can't arrive.
     mqtt: StrictBool | None = None
     homevision: HomeVisionPart | None = None  # R8 J: the home camera's coach runtime
+    # R9.1 (S2, G41): every runtime, one per home camera (the home camera's, the kitchen's)
+    homevisions: tuple[HomeVisionPart, ...] | None = Field(default=None, max_length=MAX_RUNTIMES)
 
     def merged(self, other: HeartbeatParts) -> HeartbeatParts:
         """These parts with every part `other` reported laid over them."""
@@ -415,6 +473,31 @@ class SettingsState(_Wire):
 UseId = Annotated[StrictStr, StringConstraints(pattern=USE_ID)]
 
 
+class KitchenThing(_Wire):
+    """A thing `objects` may find inside one spot: a beside spot (tiffin) or a prep spot (prep)."""
+
+    spot: PrepSpot
+    label: KitchenObject
+
+
+class KitchenPart(_Wire):
+    """R9.1 (S2): one running kitchen session, for the kitchen camera's runtime: which coach, on
+    which set-up slot, what to look for (numbers and fixed labels) and until when. His list's and
+    his recipe's words stay in the cloud; the laptop's own set-up has the regions."""
+
+    use: KitchenUse
+    slot: KitchenSlot
+    compartments: tuple[Compartment, ...] = Field(default=(), max_length=MAX_COMPARTMENTS)
+    beside: tuple[BesideSpot, ...] = Field(default=(), max_length=MAX_BESIDE)  # tiffin
+    spots: tuple[PrepSpot, ...] = Field(default=(), max_length=MAX_PREP_SPOTS)  # prep's spots
+    things: tuple[KitchenThing, ...] = Field(default=(), max_length=MAX_PREP_SPOTS)
+    steps: tuple[StepEvent, ...] = Field(default=(), max_length=MAX_STEPS)  # cook-steps
+    target: Annotated[StrictInt, Field(ge=50, le=200)] = 100  # batter: his rise target, %
+    once: StrictBool = False  # a check: 3 looks, its tally, the end (tiffin, latch)
+    every_s: Annotated[StrictInt, Field(ge=0, le=3600)] = 0  # batter: a check this often
+    until: Epoch  # the session's end (D6), the laptop stops looking then
+
+
 class CoachState(_Wire):
     """R8 (D3, D6, D11): the coach part of the state push. Which use cases run on which home camera,
     the tracking target, and "cameras off". It never carries or changes the alarm's arm state, and
@@ -428,6 +511,11 @@ class CoachState(_Wire):
     person: PersonId | None = None
     all_off: StrictBool = False
     me: PersonId | None = None
+    # R9.1 (S2): the home cameras that may look now (the set-up still), his kitchen sessions, and
+    # Privacy's "Forget" of the laptop's set-ups (a newer rev: the laptop deletes its file)
+    allowed: tuple[CameraId, ...] = Field(default=(), max_length=MAX_CAMERAS)
+    kitchen: tuple[KitchenPart, ...] = Field(default=(), max_length=len(KITCHEN_SESSION_USES))
+    forget_rev: Rev = 0
 
     @model_validator(mode="after")
     def _check(self) -> CoachState:
@@ -435,6 +523,8 @@ class CoachState(_Wire):
             raise ValueError("a person target names one consented id")
         if any(len(u) > MAX_HOME_USES for u in self.uses.values()):
             raise ValueError("too many coaches on one camera")
+        if len({k.use for k in self.kitchen}) != len(self.kitchen):
+            raise ValueError("one session per kitchen coach")
         return self
 
 
@@ -552,6 +642,15 @@ __all__ = [
     "CoachReport",
     "CoachState",
     "HomeVisionPart",
+    "KITCHEN_OBJECTS",
+    "KITCHEN_SESSION_USES",
+    "MAX_RUNTIMES",
+    "SETUP_KINDS",
+    "STEP_EVENTS",
+    "KitchenPart",
+    "KitchenThing",
+    "SetupCount",
+    "VisionWhy",
     "SCREENTIME_ROUTE",
     "ArmMode",
     "ArmReader",

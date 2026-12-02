@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
   "src/jarvis/api/coach.py": "32b204731fbaebf8"
-  "src/jarvis/api/static/console-camera-panel.js": "ca00df1682bdb8f4"
+  "src/jarvis/api/static/console-camera-panel.js": "376675593a89fd45"
   "src/jarvis/api/static/console-coach-workout.js": "62f49504baf60309"
   "src/jarvis/api/static/console-coach.css": "a47a3436bdecc4a2"
   "src/jarvis/api/static/console-vision.js": "32fc798d5529118e"

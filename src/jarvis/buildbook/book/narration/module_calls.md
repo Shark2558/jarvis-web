@@ -11,7 +11,7 @@ pages:
   "pg_card_c78": "bd6b45b8791412dd"
   "pg_screen_calls": "60dd09b61813e44c"
   "pg_service_bhashini": "a4bf466c164e02cb"
-  "pg_service_hugging_face": "a07c266bd94ade44"
+  "pg_service_hugging_face": "eb9fc1f9b17fb703"
   "pg_service_microsoft_azure_speech": "bd6ab0f24b41a616"
   "pg_service_sarvam": "d8259dec318dc923"
 ---
@@ -119,7 +119,7 @@ pages:
 - Before every call it checks VB-CABLE, Phone Link, and that no Bluetooth headset is connected to the laptop.
 - It writes down your microphones before changing anything, and undoes a switch that Windows doesn't confirm.
 - A phone menu's key is played into the call as its tone.
-- Since {{fact:release.label}}, the desk finds the laptop speech kit's key in its own folder, where its installer copies it, and can reach the kit on the laptop itself.
+- Since R5.2, the desk finds the laptop speech kit's key in its own folder, where its installer copies it, and can reach the kit on the laptop itself.
 - It offers that speech only for a language the kit both hears and speaks, and this first kit hears English only and has no voice, so every call still uses cloud speech.
 - [show:costs] It costs nothing, and talks only to JARVIS.
 - [show:fails] [count:{{fact:src/jarvis/calldesk/session.py:DISCONNECT_GRACE_S}}] A link lost for more than {{fact:src/jarvis/calldesk/session.py:DISCONNECT_GRACE_S}} seconds during a call releases everything on the laptop.
@@ -167,7 +167,7 @@ pages:
 - Its price for this use is unknown, so JARVIS never counts it as free.
 - [page:pg_service_hugging_face] [show:title] Hugging Face is where the language check finds its FLEURS test clips.
 - [show:plain] It is never used during a call.
-- Since {{fact:release.label}}, the laptop speech kit also downloads its pinned Whisper listening models from it, once, onto your laptop, when you install the kit.
+- Since R5.2, the laptop speech kit also downloads its pinned Whisper listening models from it, once, onto your laptop, when you install the kit.
 - Neither needs a key, and nothing about you goes there.
 - [page:pg_service_microsoft_azure_speech] [show:title] Microsoft Azure Speech is an optional speech option, on its free tier.
 - [show:plain] [count:{{fact:settings.voice_azure_f0_stt_free_seconds}}] Its free tier gives {{fact:settings.voice_azure_f0_stt_free_seconds}} seconds of hearing a month, and it stops at its allowance, so it can never bill.

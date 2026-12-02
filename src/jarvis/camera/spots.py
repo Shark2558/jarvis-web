@@ -21,6 +21,13 @@ every `RECHECK_S` while it runs); `why_off` says why in plain words.
 whole with its `rev` (a stale change is refused, never merged) or by "cameras off". Each saved
 change calls `on_change(uid, spots)` (I1: the coach part of the bridge's state push), best effort.
 A document that can't be opened is `CameraUnavailable` and is never overwritten.
+
+R9.1 I0 (docs/plans/r9-1-kitchen-camera.md v9.1.1 4.3, seam S7, G75; frozen): the spot `kitchen`
+is a coach spot, and a camera has its own coach switch `coach` (default True, so an R8 document
+reads unchanged and its desk coaches keep running). A camera that comes to the kitchen spot (new,
+or moved there) is saved with `coach` False until he taps "Allow the kitchen coaches" (a later
+change that keeps it in the kitchen with `coach` True). `coach_allowed` needs looking allowed AND
+the switch; `why_off`, rooms and "never" apply unchanged (the set-up still needs looking allowed).
 """
 
 from __future__ import annotations
@@ -46,8 +53,8 @@ RECHECK_S = 60  # a live device reads the switches this often (and when its came
 PURPOSE = "vision"
 CameraId = Annotated[str, StringConstraints(pattern=LABEL_ID)]
 Words = Annotated[str, StringConstraints(min_length=1, max_length=40, pattern=r"^[^<>\x00-\x1f]+$")]
-Spot = Literal["desk", "workout", "table", "room", "none"]
-COACH_SPOTS: frozenset[str] = frozenset({"desk", "workout", "table"})
+Spot = Literal["desk", "workout", "table", "kitchen", "room", "none"]  # R9.1: + kitchen
+COACH_SPOTS: frozenset[str] = frozenset({"desk", "workout", "table", "kitchen"})
 OffBy = Literal["voice", "button", "tool"]
 
 ALL_OFF = "Every camera is switched off. Tap Allow in Camera, Cameras, to switch them on."
@@ -76,6 +83,7 @@ class Camera(_Strict):
     spot: Spot = "none"
     room: CameraId | None = None
     on: bool = True
+    coach: bool = True  # R9.1 (S7): its own coach switch; a new kitchen camera waits for his tap
 
     @model_validator(mode="after")
     def _kind_and_source(self) -> Camera:
@@ -132,8 +140,23 @@ def why_off(spots: Spots, camera: str) -> str:
 
 
 def coach_allowed(spots: Spots, camera: str) -> bool:
-    """A coach may be started on it: looking allowed (so never in a "never" room)."""
-    return looking_allowed(spots, camera)
+    """A coach may be started on it: looking allowed (so never in a "never" room) and, R9.1, its
+    own coach switch on."""
+    cam = spots.camera(camera)
+    return cam is not None and cam.coach and looking_allowed(spots, camera)
+
+
+def kitchen_waits(cur: Spots, new: Spots) -> Spots:
+    """R9.1 (S7): `new` with the coach switch off on every camera that comes to the kitchen spot
+    in this change (a new camera, or one moved there): he allows its coaches with his own tap."""
+    was = {c.id: c.spot for c in cur.cameras}
+    cams = tuple(
+        c.model_copy(update={"coach": False})
+        if c.spot == "kitchen" and was.get(c.id) != "kitchen"
+        else c
+        for c in new.cameras
+    )
+    return new if cams == new.cameras else new.model_copy(update={"cameras": cams})
 
 
 def home_uses(spots: Spots, wanted: Mapping[str, Sequence[str]]) -> dict[str, tuple[str, ...]]:
@@ -197,7 +220,7 @@ class SpotsStore:
         def change(cur: Spots) -> Spots | None:
             if cur.rev != base_rev:
                 raise StaleSpots
-            fresh = new.model_copy(update={"rev": cur.rev + 1})
+            fresh = kitchen_waits(cur, new).model_copy(update={"rev": cur.rev + 1})
             same = fresh.model_copy(update={"rev": cur.rev}) == cur
             return None if same else fresh
 
@@ -283,6 +306,7 @@ __all__ = [
     "StaleSpots",
     "coach_allowed",
     "home_uses",
+    "kitchen_waits",
     "looking_allowed",
     "view_of",
     "why_off",

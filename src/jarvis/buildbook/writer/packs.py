@@ -43,7 +43,8 @@ BINARY = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".gz", ".zip", ".wof
 MEMBER_CAP = 2_000_000  # a member over this is never read whole into a pack
 TRIM_MIN = 200  # a trimmed block shorter than this is left out
 HEAD_LINES, FUNC_LINES, PLAN_SECTIONS = 30, 40, 6
-_CARD = re.compile(r"^#### (C\d{2}) · .*?(?=^#{2,4} |\Z)", re.M | re.S)
+_CARD = re.compile(r"^#### (C\d{2,3}) · .*?(?=^#{2,4} |\Z)", re.M | re.S)  # R9.1 S16
+CARD_SOURCE = re.compile(r"C\d{2,3}")  # a page's card source (R9.1 I0 S16: C100 on)
 _PLAN_HEAD = re.compile(r"^## ", re.M)
 _COMMENT = re.compile(r"^\s*(?://|#|/\*|\*|<!--)")
 _FUNC = re.compile(r"^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\s*\(|^\s*fun\s+\w+\s*\(")
@@ -269,7 +270,7 @@ def build(
     text, one release's) scrubs a block that many pages quote once (review M-4)."""
     cited = [summary(ref, tree[ref]) for ref in page.refs if ref in tree]
     sigs = [(f"code:{ref}", summary(ref, tree[ref])) for ref in page.refs if ref in tree]
-    cids = [s for s in page.sources if re.fullmatch(r"C\d{2}", s)]
+    cids = [s for s in page.sources if CARD_SOURCE.fullmatch(s)]
     card = [(f"card:{c}", t) for c, t in cards(tree.get(GUIDE, ""), cids).items()]
     may = allowed(page, facts, cited)
     head = f"Page {page.id}: {page.title} ({page.kind}, part {page.part})"
@@ -286,6 +287,7 @@ def build(
 
 
 __all__ = [
+    "CARD_SOURCE",
     "GUIDE",
     "PROMPT_RESERVE",
     "Pack",

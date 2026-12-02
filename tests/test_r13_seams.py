@@ -69,13 +69,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name ------------------------------------------------
 def test_the_version_is_thirteen() -> None:
-    assert jarvis.__version__ == "9.0.0"  # R9 I0 (8.1.1 at R8.1 hotfix 1; nothing compares)
+    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9; nothing compares)
 
 
 def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R9"  # R8.1 at R8.1, R18 at R18
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
+    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R8.1 at R8.1, R18 at R18
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"  # r9-kitchen.md at R9
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 
@@ -83,7 +83,7 @@ def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
 def test_four_kinds_make_fifty_six() -> None:
     every = get_args(AlertKind)
     assert R13_ALERT_KINDS == KINDS13
-    assert len(every) == len(set(every)) == 58 and set(DEFAULT_URGENCY) == set(every)  # R9 + 1
+    assert len(every) == len(set(every)) == 59 and set(DEFAULT_URGENCY) == set(every)  # R9.1 + 1
     assert [DEFAULT_URGENCY[k] for k in KINDS13] == ["important"] * 3 + ["info"]
     # the three important ones ring by day and are held at night, never dropped like a nudge
     assert set(KINDS13[:3]) <= DAYTIME_RING_KINDS and "wardrobe_review" not in DAYTIME_RING_KINDS
@@ -608,7 +608,7 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 745  # R18 I1 +4; R5.2 I1 +1; R8, R9 I0 +2; R9 I1 +2
+    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):

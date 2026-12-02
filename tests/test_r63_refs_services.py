@@ -87,7 +87,8 @@ def test_every_reference_of_the_real_guide_resolves() -> None:
     cov = _script("arch_coverage")
     text = (ROOT / cov.GUIDE).read_text(encoding="utf-8")
     cards = cov.cards(cov._section(text, "Component catalogue"))
-    assert len(cards) == 99  # R18: C74-C78; R5.2: C79-C83; R8: C84-C90; R8.1: C91-C95; R9: C96-C99
+    assert len(cards) == 103  # R18 C74-C78; R5.2 C79-C83; R8 C84-C90; R8.1 C91-C95; R9 C96-C99;
+    # R9.1 C100-C103
     found = [
         (c.name, s, p) for c in cards for s, p in refs.resolve(ROOT, c.fields["Where in the code"])
     ]

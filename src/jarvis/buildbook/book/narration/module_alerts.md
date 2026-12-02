@@ -5,7 +5,7 @@ written_on: 2026-11-30
 pages:
   "pg_module_alerts": "c4de2f0d49fd9474"
   "pg_card_c45": "699f6085c906507d"
-  "pg_card_c46": "3b53f1aafeea7a93"
+  "pg_card_c46": "c9d1f406637814b7"
   "pg_card_c47": "dbf64a48366605fd"
   "pg_service_web_push": "18d33fd4669f3e8f"
 ---
@@ -69,6 +69,7 @@ pages:
 - [edge:switch>feed] [node:feed] A kind you switched off is dropped, or only kept for the console feed.
 - [edge:switch>rules] [node:rules] A kind that is on goes to the fixed rules.
 - A test always rings, and so do a hazard, an emergency word, and an urgent kind such as a burglar.
+- Since R9.1 the kitchen camera's boil-over warning is urgent too, and no switch can silence it while a watch you started runs.
 - Emergency words are known in English, Hindi, Malayalam and Odia, and a doubtful match errs on the side of ringing.
 - A nudge at night is dropped, and a VIP rings.
 - [edge:rules>hold] [node:hold] In quiet hours, an important alert is held, kept as its kind and time only.

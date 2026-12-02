@@ -120,6 +120,8 @@ COACH_PANES += ("console-coach-bpcard.js",)  # R8 K: the BP reading card (no cam
 # R9 I0 (S11): Camera -> Kitchen, a pixel pane, and its two parts (E); the seal's pure rule (C)
 COACH_PANES += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
 COACH_PANES += ("console-coach-kitchen-measure.js",)
+# R9.1 I0 (S13): the Kitchen camera section, a part of the Kitchen pane (no pixels: E)
+COACH_PANES += ("console-coach-kitchen-camera.js",)
 PURE_MODULES = ("console-coach-geom.js", "console-coach-bp.js", "console-dock-layout.js")
 PURE_MODULES += ("console-coach-gasket.js",)
 

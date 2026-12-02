@@ -7,7 +7,7 @@ sources:
   "src/jarvis/webpush/__init__.py": "6a7d1f301950b48d"
   "src/jarvis/webpush/ece.py": "558c58d5e81093d4"
   "src/jarvis/webpush/endpoints.py": "f093e1a3089e1073"
-  "src/jarvis/webpush/service.py": "1d2d3fd81187469f"
+  "src/jarvis/webpush/service.py": "1ec5d4a8a933e4dd"
   "src/jarvis/webpush/store.py": "328fec2a3c105f94"
   "src/jarvis/webpush/vapid.py": "73bc1debde0e6e20"
 ---

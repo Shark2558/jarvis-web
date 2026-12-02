@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   ".github/pull_request_template.md": "507326d6a36186c6"
-  ".github/workflows/ci.yml": "9a6b5662e765a438"
+  ".github/workflows/ci.yml": "21a14ce01893dbd6"
   "Dockerfile": "2b925ebcbd25ec7c"
   "Makefile": "3c446b64c5b9cb98"
   "deploy/backup_setup.sh": "354cd02d8afbcc3f"
@@ -12,7 +12,7 @@ sources:
   "deploy/run-real-evals.sh": "3e7d08fb0a07cf43"
   "docs/github-backfill.tsv": "08260a54febc5a52"
   "evals/r14/backup.py": "163e8845efbe7c01"
-  "evals/run_all_mock.py": "4aac07bb08bdd3ff"
+  "evals/run_all_mock.py": "ac511eb9b39d1138"
   "evals/run_real.py": "ce0ae50e362c19f3"
   "render.yaml": "f4d4dcab2c0f7920"
   "requirements.lock": "9c015550bb6a8ae7"

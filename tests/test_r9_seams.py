@@ -109,12 +109,12 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
     assert u.BY_ID["jar"].keeps is False and u.BY_ID["gasket"].tasks == ()  # a guided test
     assert {c.id for c in r9 if c.health} == {"dish", "plate"}  # meals are health data (ADR-67)
     r91 = [c for c in kitchen if c.release == "R9.1"]
-    assert all(not c.offered and c.waits == u.KITCHEN_CAMERA for c in r91)  # listed until R9.1
+    assert all(c.offered and c.waits == "" for c in r91)  # listed until R9.1; offered since its I1
     # D1 (option b): the fixed kitchen camera, read on the home laptop, a home rule each
     assert all(c.source == "home" and c.module.startswith("jarvis.coach.home.") for c in r91)
     assert "home laptop" in u.KITCHEN_CAMERA
     listed = {r["id"]: r for r in u.listing()}
-    assert listed["dish"]["mode"] == "still" and listed["tiffin"]["offered"] is False
+    assert listed["dish"]["mode"] == "still" and listed["tiffin"]["offered"] is True
 
 
 @pytest.mark.parametrize(
@@ -178,10 +178,11 @@ def test_the_registry_covers_r9s_18_rows_with_17_use_cases_and_their_tallies() -
         ),  # fmt: skip
         ("trim", _tally(before_area=60, after_area=42, kept=70, before_g=250.0, after_g=180.0)),
         ("browning", _tally(delta_e=6.4, score=21, minutes=35.0, photos=3)),
-        ("tiffin", _tally(items=4, missing=1, confirmed=True)),
-        ("boil-over", _tally(warnings=1, minutes=22.0)),
-        ("batter", _tally(rise=80, bubbles=120, hours=9.5)),
-        ("latch", _tally(clips=4, open=1, asked=True)),
+        # R9.1 I0 (S1): tiffin and latch keep `unsure`, boil-over `dismissed`, batter `per_hour`
+        ("tiffin", _tally(items=4, missing=1, unsure=0, confirmed=True)),
+        ("boil-over", _tally(warnings=1, minutes=22.0, dismissed=0)),
+        ("batter", _tally(rise=80, bubbles=120, hours=9.5, per_hour=8.4)),
+        ("latch", _tally(clips=4, open=1, unsure=0, asked=True)),
     ],
 )
 def test_each_kitchen_tally_fits_its_model(use: str, good: dict[str, Any]) -> None:
@@ -721,10 +722,10 @@ def test_the_version_is_nine_and_the_book_names_r9() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "9.0.0"  # exact: test_about.py
+    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9); exact: test_about.py
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9"
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-kitchen.md"
+    assert plans.release_label(repo) == "R9.1"  # R9.1 I0 (R9 at R9)
+    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
 
 
 def test_the_seams_notes_and_the_rows_are_written() -> None:

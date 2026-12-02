@@ -27,7 +27,7 @@ sources:
   "src/jarvis/api/seeme.py": "7e11a9d91c1d664c"
   "src/jarvis/api/static/console-helpers-wardrobe.js": "acd25c1703c9f832"
   "src/jarvis/api/static/console-media.js": "9470b3411b87efe1"
-  "src/jarvis/api/static/console-privacy.js": "7184a1fe77763ae0"
+  "src/jarvis/api/static/console-privacy.js": "337b45452ddeb5a6"
   "src/jarvis/api/static/console-r111-files.js": "1fec6c5ad6de99be"
   "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
   "src/jarvis/api/static/console-r7.js": "ffeeb5cdbb5b69a0"

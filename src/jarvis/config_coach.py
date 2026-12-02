@@ -16,6 +16,13 @@ R9 I0 (docs/plans/r9-kitchen.md v9.0.1 section 7.1, seam S14): `KitchenVisionCon
   only from his tap; nothing is kept without the token key or before he confirms).
 - `kitchen_ask_enabled`: "Ask Claude about this dish" is offered (D4: built, used only on his tap,
   after its price card; off here, the route answers 404 `ask_off`).
+
+R9.1 I0 (docs/plans/r9-1-kitchen-camera.md v9.1.1 section 7.1, seam S10): `KitchenCameraConfig`, a
+base of `KitchenVisionConfig`, for the same reason:
+
+- `kitchen_camera_enabled`: the kitchen camera's routes and store are offered (a camera still
+  looks only in a session he starts, after its no-cloud check; off here, the routes answer 404
+  `kitchen_camera_off` and no kitchen session reaches the laptop).
 """
 
 from __future__ import annotations
@@ -26,7 +33,11 @@ COACH_KEEP_DAYS = 90
 COACH_KEEP_RANGE = (7, 365)
 
 
-class KitchenVisionConfig(BaseModel):
+class KitchenCameraConfig(BaseModel):
+    kitchen_camera_enabled: bool = True
+
+
+class KitchenVisionConfig(KitchenCameraConfig):
     kitchen_vision_enabled: bool = True
     kitchen_ask_enabled: bool = True
 
@@ -38,4 +49,10 @@ class CoachConfig(KitchenVisionConfig):
     )
 
 
-__all__ = ["COACH_KEEP_DAYS", "COACH_KEEP_RANGE", "CoachConfig", "KitchenVisionConfig"]
+__all__ = [
+    "COACH_KEEP_DAYS",
+    "COACH_KEEP_RANGE",
+    "CoachConfig",
+    "KitchenCameraConfig",
+    "KitchenVisionConfig",
+]

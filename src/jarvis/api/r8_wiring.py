@@ -151,6 +151,9 @@ class CoachSwitches:
         self.live: HomeLive | None = None
         self.clock = clock
         self._last: dict[str, tuple[float, Wanted]] = {}
+        # R9.1 I1: the kitchen camera's sessions, `allowed` and `forget_rev` laid over the desk
+        # coaches (`r91_wiring.KitchenJoin.extend`); None: R8's coach part as it was
+        self.kitchen: Callable[[str, Spots, Wanted], Awaitable[Wanted]] | None = None
 
     async def read(self, uid: str) -> Wanted | None:
         last = self._last.get(uid)
@@ -163,6 +166,8 @@ class CoachSwitches:
             target, me = await self._target.read(uid)
             found = spots if spots is not None else await self._setup.spots.get(uid)
             wanted = wanted_of(found, target, me)
+            if self.kitchen is not None:
+                wanted = await self.kitchen(uid, found, wanted)
         except Exception as exc:  # noqa: BLE001 - unreadable: HomeLive uses the last push
             log.warning("coach switches unreadable", extra={"error": type(exc).__name__})
             self._last.pop(uid, None)
@@ -176,10 +181,7 @@ class CoachSwitches:
         wanted = await self._fresh(uid, spots)
         if wanted is None:
             return
-        target = TrackTarget(kind=wanted.target, person=wanted.person)  # type: ignore[arg-type]
-        await self.live.push(
-            uid, uses=dict(wanted.uses), target=target, all_off=wanted.all_off, me=wanted.me
-        )
+        await self.live.send(uid, wanted)  # R9.1 I1: the whole part, the kitchen's fields too
 
 
 class CoachReports:
@@ -190,9 +192,18 @@ class CoachReports:
 
     def __init__(self, live: HomeLive, nudger: PostureNudger | None, read: CoachSwitches) -> None:
         self._live, self._nudger, self._read = live, nudger, read
+        # R9.1 I1 (`r91_wiring.KitchenJoin`): a kitchen report amended with what only the cloud
+        # knows before HomeLive keeps it (his "Not boiling over", prep's ticks, a held tiffin
+        # check), then its boil-over push; None: R8's path as it was
+        self.amend: Callable[[str, CoachReport], Awaitable[CoachReport]] | None = None
+        self.after: Callable[[str, CoachReport], Awaitable[None]] | None = None
 
     async def handle(self, uid: str, event: Any) -> None:
+        if self.amend is not None and isinstance(event, CoachReport):
+            event = await self.amend(uid, event)
         await self._live.handle(uid, event)
+        if self.after is not None and isinstance(event, CoachReport):
+            await self._after(uid, event)
         if self._nudger is None or not isinstance(event, CoachReport):
             return
         wanted = await self._read.read(uid)
@@ -203,6 +214,18 @@ class CoachReports:
             await on_report(self._nudger, uid, event)
         except Exception as exc:  # noqa: BLE001 - a nudge never makes the bridge resend a report
             log.warning("posture nudge failed", extra={"error": type(exc).__name__})
+
+    async def _after(self, uid: str, event: CoachReport) -> None:
+        """R9.1 I1: only for a coach that is on (or when the switches can't be read: a warning is
+        better pushed than lost); a failed push never makes the bridge resend the report."""
+        wanted = await self._read.read(uid)
+        if wanted is not None and not wanted.on(event.camera, event.use):
+            return
+        assert self.after is not None
+        try:
+            await self.after(uid, event)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("a coach report's push failed", extra={"error": type(exc).__name__})
 
 
 # ---- the faces lookup ("track <name>") and the tool's names -----------------------------------
@@ -297,6 +320,10 @@ def _camera_setup(
         for sw in switches:
             await sw.push(uid, spots)
 
+    # R9.1 I1: R8's readers with the kit's own runtimes (the kitchen camera is never in Frigate);
+    # a late import, as `r91_wiring` builds on this module
+    from jarvis.api import r91_wiring as r91
+
     camera = getattr(st, "camera", None)
     return build_camera_setup(
         docs,
@@ -304,8 +331,8 @@ def _camera_setup(
         prefix=s.firestore_prefix,
         caller=getattr(st, "home_client", None),
         arm=camera.alarm if camera is not None else None,
-        home_cameras=_home_cameras(app),
-        home_seen=_home_seen(app),
+        home_cameras=r91.home_cameras(app),
+        home_seen=r91.home_seen(app),
         on_change=changed,
     )
 
@@ -325,7 +352,7 @@ def join_r8(app: FastAPI, s: Settings, docs: Docs) -> None:
     st.camera_setup = setup = _camera_setup(app, s, docs, ring, switches)
     coach = wire_r8(app, s, docs, ring, lambda: datetime.now(UTC))
     caller = getattr(st, "home_client", None)
-    st.coach_screen = st.coach_day = None
+    st.coach_screen = st.coach_day = st.coach_switches = st.coach_reports = None
     if coach is None:
         return
     st.coach_screen = BridgeScreenTime(caller, tz=s.user_timezone, clock=time.time)
@@ -342,9 +369,11 @@ def join_r8(app: FastAPI, s: Settings, docs: Docs) -> None:
     switches.append(sw)
     if isinstance(coach.target, PushedTarget):
         coach.target.on_change = sw.push
+    st.coach_switches = sw  # R9.1 I1: the kitchen's hooks join these two (`r91_wiring`)
+    st.coach_reports = reports = CoachReports(live, _nudger(app), sw)
     hook = getattr(st, "home_webhook", None)
     if hook is not None:
-        hook.join(CoachReports(live, _nudger(app), sw), live)
+        hook.join(reports, live)
 
 
 # ---- Vitals (wired at R4, before R8): read late ------------------------------------------------

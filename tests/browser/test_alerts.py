@@ -41,9 +41,11 @@ KEYS = [
     "outfit_ready", "outfit_changed", "laundry_overdue", "wardrobe_review",  # R13 I0
     "nudge_posture",  # R8 S15: the posture coach's nudge
     "nudge_expiry",  # R9 S13: the pantry's use-soon nudge (R9 review: the pin moves)
+    "kitchen_boil_over",  # R9.1 S11: the kitchen camera's boil-over warning (no switch)
 ]  # fmt: skip
-# no switch (notify.models.NO_SWITCH): R7 I0 added an SOS sent and a phone linked
-FIXED = {"home_intruder", "home_hazard", "home_summary", "sos_sent", "phone_linked"}
+# no switch (notify.models.NO_SWITCH): R7 I0 added an SOS sent and a phone linked; R9.1 boil-over
+FIXED = {"home_intruder", "home_hazard", "home_summary", "sos_sent", "phone_linked",
+         "kitchen_boil_over"}  # fmt: skip
 LEVEL = {"home_intruder": "urgent", "home_hazard": "urgent", "home_summary": "urgent",
          "home_greeting": "info", "home_online": "info", "offline_on": "info",
          "offline_off": "info", "brief_ready": "info",
@@ -51,7 +53,8 @@ LEVEL = {"home_intruder": "urgent", "home_hazard": "urgent", "home_summary": "ur
          "faces_to_name": "info", "sos_sent": "urgent", "phone_linked": "urgent",
          "phone_unlinked": "info", "watch_stale": "info",
          "health_fault": "urgent", "vitals_critical": "urgent",
-         "selfwatch_ok": "info", "backup_ok": "info", "wardrobe_review": "info"}  # fmt: skip
+         "selfwatch_ok": "info", "backup_ok": "info", "wardrobe_review": "info",
+         "kitchen_boil_over": "urgent"}  # fmt: skip
 VAPID = "B" + "A" * 86
 # a real-looking (but fake) subscription the stubbed push manager returns
 SUB = {

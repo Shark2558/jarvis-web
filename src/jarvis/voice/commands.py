@@ -19,6 +19,13 @@ keeps them equal). ``local`` is R7's reply, kept when the server didn't confirm 
 (signed out, offline); ``all`` when it did; ``armed`` is added when the burglar alarm is still
 armed, which "cameras off" never changes (the Home panel, with its Disarm, opens beside it).
 ``{h}`` is the honorific.
+
+R9.1 (docs/plans/r9-1-kitchen-camera.md v9.1.1 4.8, seam S13): ``R91_PHRASES``, the kitchen
+camera's local phrases (no AI; they work with the AI off), also in the router's table
+(``console-voice-commands.js``) so builder E's Kitchen camera section registers them with
+``exact(id)``. Each only OPENS the Kitchen camera section first: no phrase starts a look the
+screen can't see stop. "next" alone is understood only after "Jarvis" (E's matcher checks
+``addressed``) and is never a hint.
 """
 
 from __future__ import annotations
@@ -121,6 +128,23 @@ R7_PHRASES: dict[str, tuple[str, ...]] = {
     ),
 }
 COMMAND_HINTS = (*COMMAND_HINTS, *(p for phrases in R7_PHRASES.values() for p in phrases))
+
+# R9.1 S13: the kitchen camera's phrases (the router's table holds the same lists)
+R91_PHRASES: dict[str, tuple[str, ...]] = {
+    "kitchen.tiffin": (
+        *("check the tiffin", "check my tiffin", "check the lunchbox", "check my lunchbox"),
+    ),
+    "kitchen.clips": ("check the clips", "check the lid clips", "check the latches"),
+    "kitchen.watch": ("watch the pot", "watch my pot", "watch the milk"),
+    "kitchen.unwatch": ("stop watching the pot", "stop watching the milk"),
+    "kitchen.next": ("next", "next step"),
+    "kitchen.back": ("go back a step", "previous step", "back a step"),
+    "kitchen.repeat": ("repeat the step", "say the step again", "repeat that step"),
+}
+COMMAND_HINTS = (
+    *COMMAND_HINTS,
+    *(p for phrases in R91_PHRASES.values() for p in phrases if " " in p),  # never "next"
+)
 
 # R8 D11 (ADR-54): the reply to "cameras off"; never a word that suggests the alarm was disarmed
 CAMERAS_OFF_REPLY: dict[str, str] = {

@@ -209,16 +209,19 @@ async def _do(request: Request, uid: str, work: Work) -> JSONResponse:
         return _answer(503, {"error": "unavailable", "detail": UNAVAILABLE})
 
 
+async def _with_health(a: CameraSetupApp, uid: str, view: dict[str, Any]) -> dict[str, Any]:
+    view["health"] = {
+        line.camera: {"last_seen": line.last_seen, "fps": line.fps, "ms": line.ms}
+        for line in await a.health.lines(uid)
+    }
+    view["now"] = round(time.time(), 1)
+    return view
+
+
 @router.get("/spots", response_model=None)
 async def camera_spots(request: Request, uid: str = Depends(current_user)) -> JSONResponse:
     async def work(a: CameraSetupApp) -> JSONResponse:
-        view = dict(await a.spots.view(uid))
-        view["health"] = {
-            line.camera: {"last_seen": line.last_seen, "fps": line.fps, "ms": line.ms}
-            for line in await a.health.lines(uid)
-        }
-        view["now"] = round(time.time(), 1)
-        return _answer(200, view)
+        return _answer(200, await _with_health(a, uid, dict(await a.spots.view(uid))))
 
     return await _do(request, uid, work)
 
@@ -232,7 +235,8 @@ async def camera_spots_put(request: Request, uid: str = Depends(current_user)) -
             raise ValueError("rev")
         new = Spots.model_validate(data)
         saved = await a.spots.put(uid, new, base_rev=base)
-        return _answer(200, view_of(saved))
+        # R9.1 I1: with each camera's health, so one just added says when the kit last saw it
+        return _answer(200, await _with_health(a, uid, view_of(saved)))
 
     return await _do(request, uid, work)
 

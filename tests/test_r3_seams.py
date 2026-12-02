@@ -164,7 +164,7 @@ def test_r3_alert_kinds_join_the_older_ones() -> None:
     # (36 -> 38; tests/test_r11_1_seams.py), R7 five (38 -> 43; tests/test_r7_seams.py), R14
     # nine (43 -> 52; tests/test_r14_seams.py), R13 four (52 -> 56; tests/test_r13_seams.py),
     # R8 one (56 -> 57; tests/test_r8_seams.py)
-    assert "test" in kinds and len(kinds) == len(set(kinds)) == 58  # R9 S13: nudge_expiry
+    assert "test" in kinds and len(kinds) == len(set(kinds)) == 59  # R9.1 S11: boil-over
 
 
 async def test_the_sink_takes_silent_and_photo_keywords() -> None:
@@ -205,6 +205,7 @@ def test_every_alert_kind_has_a_default_urgency() -> None:
         # R5.1 D13: vitals_critical / health_fault are now "important" daytime rings (see
         # tests/test_r51_int_notify.py), no longer urgent.
         "disaster_alert",  # R11 D5: a disaster warning near him rings at night (owner's rule)
+        "kitchen_boil_over",  # R9.1 S11 (D7): the boil-over warning rings, even at night
         "sos_sent",  # R7 D19: an SOS was sent (also how a mis-sent SOS shows)
         "phone_linked",  # R7 D5: whoever links a phone can send an SOS in his name
     }

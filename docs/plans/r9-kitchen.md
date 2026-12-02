@@ -1,4 +1,4 @@
-Version v9.0.2 · 1 Dec 2026, 16:10 IST · Release R9 · Status: Approved · Owner: 🛠 Mark XXVII
+Version v9.0.3 · 2 Dec 2026, 03:40 IST · Release R9 · Status: Approved · Owner: 🛠 Mark XXVII
 
 # R9 and R9.1 — Kitchen & nutrition vision: the plan
 
@@ -68,6 +68,8 @@ Each test is written from the row's own exit check in the workbook (copied in fu
 | 249 | Boil-over early warning (an extra warning only, never a fire or gas detector) | `boil-over` | `measure` (motion and foam at the rim) | **Pre-overflow warning recall** ≥ 90 % on synthetic pots; **false alerts** ≤ 1 per meal; always spoken, even with voice off; the words "This is an extra warning only. It is not a fire or gas detector." shown every session |
 | 257 | Dosa or idli batter fermentation check | `batter` | `measure` (level, bubbles) | **Rise** within 10 % of the marked jar's height; **bubble-event precision** ≥ 0.8; **trend repeatability:** the same photos give the same trend |
 | 259 | Tiffin lid-latch check | `latch` | `measure` (marked clip spots) | **Unlatched-clip recall** ≥ 95 %; **human verification** asked when unsure |
+
+**R9.1 has its own plan:** `docs/plans/r9-1-kitchen-camera.md` (v9.1.1, 2 Dec 2026) designs these six rows on the home laptop from the code; where the two differ (prep's tasks are `objects` and `measure`, the batter's rise is kept up to 300 %), that plan wins.
 
 **Row placement:** rows 247 (eating pace) and 248 (water at the desk) were built in R8.1 and R8. Row 254 (milk froth) was declined on 14 Nov and is not built. Row 124 (meal logging by photo, R17) overlaps row 241: R17's AI meal planner builds on R9's meal log; no row moves.
 
@@ -330,5 +332,6 @@ Privacy rows use the existing pattern (no mockup).
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
+| v9.0.3 | 2 Dec 2026, 03:40 IST | R9 | Section 2.2 points to R9.1's own plan, `docs/plans/r9-1-kitchen-camera.md` (v9.1.1), which wins where the two differ | 🛠 Mark XXVIII |
 | v9.0.2 | 1 Dec 2026, 16:10 IST | R9 | The owner's answers at the approval stop (1 Dec, about 14:00 IST): D1 option (b), a fixed kitchen camera on the home laptop, R9.1 its own pull request after R9; D2 all four mockups approved (E's notes: the computed price on the paid button, "Indian regional cuisines", the tabs 4 + 3); D4 build it (ADR-66 accepted); G58 yes: row 400 in R9's rows and E's scope, seam S16 (one shared speak helper; safety lines spoken even with Voice off); status Approved | 🛠 Mark XXVII |
 | v9.0.1 | 1 Dec 2026, 13:15 IST | R9 | First edition: R9's 12 phone rows and R9.1's 6 kitchen-camera rows with acceptance tests from their exit checks; decisions D1–D13 (D1, D2 and D4 need the owner's answer); the `still()` driver and the `measure` task, the kitchen spot in the registry, the meal log and dish learning, the paid dish check on R11.1's picture path, labels, pantry stock and running low, the measure coaches, basket and jar, the Kitchen pane; ADR-65 to ADR-69; privacy and safety; I0 seams S1–S15, builders A–E (and F–H for R9.1); evals; four mockups and the approval stop; owner steps; ₹0 cost and the paid check's ₹ per tap; risks; what checking the code found | 🛠 Mark XXVII |

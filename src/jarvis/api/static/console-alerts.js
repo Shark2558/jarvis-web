@@ -75,6 +75,7 @@
     ['wardrobe_review', 'Wardrobe pieces wait for a quick check'],
     ['nudge_posture', 'Nudge: sit up straight (the posture coach)'], // R8 S15
     ['nudge_expiry', 'Nudge: food in your pantry to use soon'], // R9 S13
+    ['kitchen_boil_over', 'Your pot may boil over (an extra warning only)'], // R9.1 S11 (D7)
   ];
   const LEVEL = { urgent: 'Urgent', important: 'Important', info: 'Just so you know' };
   const S = { data: undefined, vip: [], devices: [], error: '', loadedAt: 0, loading: null, busy: false, key: '' };

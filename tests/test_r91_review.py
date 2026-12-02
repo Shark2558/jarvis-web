@@ -118,3 +118,19 @@ def test_the_prep_recall_case_names_the_clear_picture_number_as_the_gate() -> No
     assert not ev.recall_case(clear=0.89, every=0.95, bowls=9, lag=None, whole="", white="")[
         "passed"
     ]
+
+
+# ---- row 6: the laptop's kitchen page names itself when another host is refused ----------------
+def test_a_refused_host_on_the_kitchen_page_names_the_kitchen_page() -> None:
+    from fastapi.testclient import TestClient
+
+    from jarvis.homebridge.local_page import create_local_app
+
+    app = create_local_app(object(), "made-up-code-123", kitchen=lambda: None)  # type: ignore[arg-type]
+    c = TestClient(app, base_url="http://localhost:8098")
+    evil = {"host": "evil.example:8098"}
+    kitchen = c.get("/kitchen", headers=evil)
+    assert kitchen.status_code == 403
+    assert "http://localhost:8098/kitchen" in kitchen.json()["detail"]
+    faces = c.get("/faces/api/people", headers=evil)
+    assert faces.status_code == 403 and "http://localhost:8098/faces" in faces.json()["detail"]

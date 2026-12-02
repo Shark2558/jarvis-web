@@ -161,7 +161,8 @@ def create_local_app(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         if request.headers.get("host", "") not in hosts:
-            return _plain(403, "bad_host", "Open this page as http://localhost:8098/faces.")
+            page = "kitchen" if request.url.path.startswith("/kitchen") else "faces"  # R9.1 review
+            return _plain(403, "bad_host", f"Open this page as http://localhost:8098/{page}.")
         origin = request.headers.get("origin")
         if request.method not in ("GET", "HEAD") and origin is not None and origin not in origins:
             return _plain(403, "bad_origin", "That request came from another site.")

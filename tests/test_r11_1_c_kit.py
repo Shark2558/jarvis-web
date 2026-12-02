@@ -18,6 +18,7 @@ import yaml
 from test_deploy_home import HOME, PUBLIC, _pins, make_stubs
 
 from jarvis.coach.home.engines import POSE_MODELS
+from jarvis.coach.home.objects_onnx import SSD_MODEL
 from jarvis.home import kit
 from jarvis.homebridge.face_engine import MODELS, RUNTIME_PACKAGES, ZOO_COMMIT
 
@@ -88,6 +89,7 @@ def _manifest() -> list[list[str]]:
 def test_the_kit_lists_each_model_as_the_bridge_pins_it() -> None:
     rows = {r[3]: r for r in _manifest()}
     pose = tuple(POSE_MODELS.values())  # R8: the home camera's pose models, pinned (ADR-50)
+    pose += (SSD_MODEL,)  # R9.1 F: the laptop's object model (R13's SSD, ADR-72)
     assert set(rows) == {m.name for m in (*MODELS, *pose)}
     for m in (*MODELS, *pose):
         sha, size, licence, name, url = rows[m.name]
@@ -103,8 +105,9 @@ def test_the_kit_lists_each_model_as_the_bridge_pins_it() -> None:
         assert ZOO_COMMIT in m.source and m.source.startswith(
             "https://media.githubusercontent.com/"
         )
-    for m in pose:
+    for m in pose[:-1]:
         assert m.source.startswith("https://storage.googleapis.com/mediapipe-models/"), m.name
+    assert SSD_MODEL.source.startswith("https://media.githubusercontent.com/media/onnx/models/")
 
 
 def test_the_models_licences_ship_with_the_kit_and_no_model_file_is_in_the_repository() -> None:

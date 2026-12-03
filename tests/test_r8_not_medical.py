@@ -481,3 +481,61 @@ def test_care_words_that_may_be_said_are_not_caught() -> None:
             "Inside the 30–45° your clinician set.", "Not sure: please check the mask in a mirror.",
             "Numbers only: the photo is gone."]  # fmt: skip
     assert care.scan(fine) == []
+
+
+# ---- R10 review: Care's cards in the Book and the guide reach the care scan ----------------------
+# The Book's cards C104 to C109 and the guide's own six cards are owner-facing words (R9.1's
+# review put C100 to C103 under the kitchen scan). They name what Care never says ("JARVIS never
+# gives a diagnosis, a medicine or a dose of its own", 'never "medicine"'): only that shape is let
+# through, "never" (or "never gives", "says", "states") and then a list of the plan's own nouns.
+# Any other use of a care word is caught, as on a screen.
+R10_BOOK = tuple(
+    ROOT / "src" / "jarvis" / "buildbook" / "book" / "pages" / f"pg_card_c{n}.md"
+    for n in range(104, 110)
+)
+GUIDE = ROOT / "docs" / "architecture" / "JARVIS-Architecture.md"
+_NEVER_NOUN = (
+    r"(?:an? |any |the )?[\"“]?"
+    r"(?:angle|band|diagnosis|medicine|dose|treatment|infection|picture)[\"”]?"
+)
+NEVER_LIST = re.compile(
+    rf"\bnever (?:gives? |says? |states? )?{_NEVER_NOUN}(?:(?:,| or| and|, or) {_NEVER_NOUN})*",
+    re.IGNORECASE,
+)
+
+
+def _guide_cards(first: int, last: int) -> list[str]:
+    lines = GUIDE.read_text("utf-8").splitlines()
+    out: list[str] = []
+    for n in range(first, last + 1):
+        start = next(i for i, ln in enumerate(lines) if ln.startswith(f"#### C{n} · "))
+        end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("#"))
+        out += [ln.strip() for ln in lines[start:end] if ln.strip()]
+    return out
+
+
+def care_book_problems(lines: list[str]) -> list[tuple[str, list[str]]]:
+    """The care scan's hits on each line once its "never ..." lists of the plan's nouns are out."""
+    return [(ln, hits) for ln in lines if (hits := care.care_hits(NEVER_LIST.sub(" ", ln)))]
+
+
+def test_r10s_cards_in_the_book_and_the_guide_pass_the_care_scan() -> None:
+    lines = [ln for path in R10_BOOK for ln in _book_lines(path)] + _guide_cards(104, 109)
+    assert len(lines) > 100 and sum("not a safety inspection" in ln for ln in lines) >= 2
+    assert care_book_problems(lines) == []
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "Never skip a dose.",
+        "Take the dose, never a picture.",
+        "It never sees an infection, so you may have an infection.",
+        "None gives a diagnosis of its own.",
+        "JARVIS gives a dose of its own.",
+    ],
+)
+def test_only_a_never_list_of_the_plans_own_nouns_is_let_through(planted: str) -> None:
+    fine = "JARVIS never gives a diagnosis, a medicine or a dose of its own."
+    assert care_book_problems([fine, 'The cup, never "medicine"; a session, never "treatment".']) == []
+    assert care_book_problems([fine]) == [] and len(care_book_problems([fine, planted])) == 1

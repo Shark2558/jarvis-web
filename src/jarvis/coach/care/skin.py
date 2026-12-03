@@ -46,6 +46,7 @@ AGENT = "owner"
 OPEN_TOOL, KEEP_TOOL, DELETE_TOOL = "care_skin_open", "care_skin_keep", "care_skin_delete"
 DOORS_MAX = 32  # open doors this instance holds at once (the oldest closes first)
 KEY_BYTES = 32
+KEEP_KEYS = frozenset({"who", "tally"})  # R10 review: anything else (a picture) refuses it whole
 OPEN_FIRST = "Open skin tracking with your passkey first."
 CLOSED = "Skin tracking closed after 5 minutes. Open it again with your passkey."
 NOT_KEPT = "That result can't be kept: only the numbers and the reviewer's answer are."
@@ -118,6 +119,8 @@ class SkinService:
 
     async def keep(self, uid: str, who: str, token: str, raw: Mapping[str, Any]) -> SkinResult:
         self._through(uid, who, token)
+        if not isinstance(raw, Mapping) or not set(raw) <= KEEP_KEYS:
+            raise Refused(NOT_KEPT)  # R10 review: never dropped quietly, as a reading's
         consent.may_keep(await self._store.people(uid), who)  # their yes, again
         try:
             result = skin_of(who, raw.get("tally"), self._now().isoformat())

@@ -99,6 +99,7 @@ CONSOLE_ONLY = "Open the JARVIS console in your browser to do this."
 REAUTH = "Sign in with Google again (within 5 minutes) to do this."
 PROOF_NEEDED = "This needs a passkey or a recent Google sign-in; this server has neither."
 VIEW_HEADER = "X-Care-View"
+OPEN_KEYS = frozenset({"who", "proof"})  # R10 review: skin's door takes these only
 WRITES_PER_MINUTE = 60
 DAYS_MAX = KEEP_DAYS_RANGE[1]
 # D3: which checks show, in two groups (thermometer and fall hazards for everyone; the set-up and
@@ -372,7 +373,7 @@ async def care_skin_open(request: Request, uid: str = Depends(current_user)) -> 
             return refused
         body = await _body(request)
         who = str(body.get("who", ""))
-        if not SKIN_WHO.match(who):  # "me" or a person in Care
+        if not SKIN_WHO.match(who) or not set(body) <= OPEN_KEYS:  # "me" or a person in Care
             raise ValueError(BAD)
         refused = await _prove(request, uid, "care_open", who, body.get("proof"))
         if refused is not None:

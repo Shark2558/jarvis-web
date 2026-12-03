@@ -31,6 +31,11 @@
 // A use case, held to the guard (tests/r7_jsguard.py): Results in, a view and a tally out; it reads no pixels, sends
 // nothing and keeps nothing; its words pass the care scan (jarvis.coach.care.words). View widgets: line {text},
 // tip {text}, checklist {items: [{text, ok}]}, bar {n, word}.
+// R10 I1 (the Workshop's decision; I0-SEAMS.md S1/S2): the parts never wait on a person. While the live mask check is
+// shut (jarvis.coach.care.nebuliser.MASK_LIVE, held equal to this by tests/test_r10_i1_parts.py) the use case asks only
+// `measure`, so a part's photo with nobody in it reaches it (R8 tells a pose-asking use case only through a body); the
+// live pose path below waits behind LIVE for a re-tune (evals/r10's gate runs it with LIVE turned on in its own copy).
+const LIVE = false;
 const SHARES_MAX = 0.25; // a part's band shares within this of its signature (the sum of the differences)
 const DE_MAX = 12; // and its mean colour within this Delta E
 const ONE_COLOUR = 0.95; // a box this much one colour band shows no part (only the surface): never "seen"
@@ -252,4 +257,4 @@ function summary(s) {
   return { view, tally: null };
 }
 
-JarvisVision.use({ id: 'nebuliser', tasks: ['pose', 'measure'], onResult, summary });
+JarvisVision.use({ id: 'nebuliser', tasks: LIVE ? ['pose', 'measure'] : ['measure'], onResult, summary });

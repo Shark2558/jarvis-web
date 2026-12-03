@@ -498,20 +498,20 @@ function incline(host, K, st) {
     ctl.append(btn);
     const said = mk('p', 'snote', msg || ''); said.setAttribute('role', 'status');
     body.replaceChildren(ways(), ...clinLine(), K.bedGuide(zeroed, zeroed ? 32 : 0), live,
-      K.steps([['Zero', zeroed ? 'Zeroed: the mattress tilts ' + (S.zero / 10).toFixed(1) + '\u00b0, taken out' : 'Lay the phone flat on the mattress (or the floor), tap Zero, hold still for 2 s', zeroed ? 'done' : 'now'],
+      K.steps([['Zero', zeroed ? 'Zeroed: the mattress tilts ' + (S.zeroDeg / 10).toFixed(1) + '\u00b0, taken out' : 'Lay the phone flat on the mattress (or the floor), tap Zero, hold still for 2 s', zeroed ? 'done' : 'now'],
         ['Measure', 'Lay it flat along the backrest, tap Measure, hold still for 2 s', zeroed ? 'now' : '']]), ctl, said,
       fine('The tilt sensor is read only after your tap, for 2 s, and never kept: only the angle is.'));
     async function go(b) {
       b.disabled = true; b.textContent = zeroed ? 'Measuring\u2026' : 'Zeroing\u2026';
-      const got = await sample((s, a, of) => { live.replaceChildren(...(zeroed && a !== null ? [(() => { const r = mk('div', 'r10-live'); r.setAttribute('role', 'status'); r.append(K.big(Math.round(Math.max(0, a - S.zero) / 10) + '\u00b0', 'backrest, live'), K.chip('amber', 'Hold still')); return r; })()] : []), meter(K, 'Still for ' + of + ' s', s.toFixed(1), of, s.toFixed(1) + ' of ' + of + ' s')); });
+      const got = await sample((s, a, of) => { live.replaceChildren(...(zeroed && a !== null ? [(() => { const r = mk('div', 'r10-live'); r.setAttribute('role', 'status'); r.append(K.big(Math.round(Math.max(0, a - S.zeroDeg) / 10) + '\u00b0', 'backrest, live'), K.chip('amber', 'Hold still')); return r; })()] : []), meter(K, 'Still for ' + of + ' s', s.toFixed(1), of, s.toFixed(1) + ' of ' + of + ' s')); });
       if (!st.alive) return;
       if (got.none) { S.way = 'photo'; photoWay('This phone has no tilt sensor JARVIS can read here, so use the side photo.'); return; }
-      const a = got.T.angleOf(got.samples);
-      if (a === null) { sensorWay('Hold still: the phone moved. Tap ' + (zeroed ? 'Measure' : 'Zero') + ' again.'); return; }
-      if (!zeroed) { S.zero = a; sensorWay(); return; }
-      const d10 = got.T.between(S.zero, a);
+      const a = got.T.angleOf(got.samples), g = got.T.gravityOf(got.samples); // I1: B's between() takes gravity, not angles
+      if (a === null || g === null) { sensorWay('Hold still: the phone moved. Tap ' + (zeroed ? 'Measure' : 'Zero') + ' again.'); return; }
+      if (!zeroed) { S.zero = g; S.zeroDeg = a; sensorWay(); return; }
+      const d10 = got.T.between(S.zero, g);
       if (!Number.isFinite(d10)) { sensorWay(K.WORDS.failed); return; }
-      result({ angle_d10: Math.max(0, Math.min(900, Math.round(d10))), way: 'sensor', zeroed: true, inside: insideOf(d10) }, (S.zero / 10).toFixed(1));
+      result({ angle_d10: Math.max(0, Math.min(900, Math.round(d10))), way: 'sensor', zeroed: true, inside: insideOf(d10) }, (S.zeroDeg / 10).toFixed(1));
     }
   }
   function result(t, zeroWords) {
@@ -596,14 +596,14 @@ function incline(host, K, st) {
 // ==== row 278: the nebuliser =============================================================================================
 function nebuliser(host, K, st) {
   const { mk, fine, L } = K, who = K.who, p = K.setup(), d = K.data(); // I1: Me keeps a kit too (PUT people/me)
-  const refs = p && p.references ? p.references : { parts: [], mask: [] }, sig = (part) => (Array.isArray(refs.parts) ? refs.parts : []).find((x) => x && x.part === part) || null;
+  let refs = p && p.references ? p.references : { parts: [], mask: [] }; const sig = (part) => (Array.isArray(refs.parts) ? refs.parts : []).find((x) => x && x.part === part) || null;
   const S = { cur: null, photo: null, seen: {}, ticked: {}, joins: [false, false, false], at: 0, sigs: [], stream: null };
   const clear = () => { K.drop(S.photo); S.photo = null; wipe(host); };
   st.on(() => { if (S.cur) S.cur.stop(); if (S.stream) S.stream.stop(); clear(); });
   let f = null;
   const screen = (title) => { f = frame(host, K, { title, who: true, first: L.nurse }); return f.body; };
   const stepH = (n, word) => K.sub('Step ' + n + ' of 3 \u00b7 ' + word);
-  const canSet = !!p, setUp = canSet && NEB.every((x) => sig(x));
+  const canSet = !!p; let setUp = canSet && NEB.every((x) => sig(x)); // I1: a kit set up now is reviewed now
   function setup() { // once for each kit: each part alone in the corners, its colours kept as numbers
     const body = screen('Nebuliser \u00b7 set up the kit'), part = NEB[S.at];
     if (S.cur) S.cur.stop();
@@ -618,6 +618,7 @@ function nebuliser(host, K, st) {
       S.at += 1;
       if (S.at < NEB.length) { setup(); return; }
       try { await K.api('/v1/care/people/' + p.id, { method: 'PUT', body: { references: { parts: S.sigs, mask: refs.mask || [] } } }); await K.reload(); } catch (e) { body.replaceChildren(fine(K.said(e))); return; }
+      refs = { parts: S.sigs.slice(), mask: refs.mask || [] }; setUp = true;
       S.at = 0; part1();
     } });
     body.replaceChildren(K.sub('Once for each kit \u00b7 part ' + (S.at + 1) + ' of 4'), S.cur.el,
@@ -646,9 +647,10 @@ function nebuliser(host, K, st) {
     S.cur = K.shoot({ hint: 'Show ' + PART_NAME[part].toLowerCase().replace(' (or mouthpiece)', '') + ' alone inside the corners, on the plain surface.', head: f.h, corners: '', onPhoto: async (ph) => {
       clear(); S.photo = ph; body.replaceChildren(looking(K));
       let res;
-      try { res = await K.look('nebuliser', ph, { step: 'part', part, mode: 'bands', box: PART_BOX, signature: sig(part) }, { tasks: ['measure'], fresh: !Object.keys(S.seen).length }); } catch (e) { res = { view: [], tally: null, error: e }; }
+      const base = { step: 'part', part, gate: d.mask_live ? 'live' : 'checklist', refs, ticks: { parts: NEB.filter((x) => S.ticked[x]), joins: 0 }, who, box: PART_BOX }; // I1: C's protocol, no person needed
+      try { for (const mode of ['bands', 'mean']) res = await K.look('nebuliser', ph, Object.assign({ mode }, base), { tasks: ['measure'], fresh: mode === 'bands' && !Object.keys(S.seen).length }); } catch (e) { res = { view: [], tally: null, error: e }; }
       if (!st.alive) return;
-      const items = K.of(res.view, 'checklist').flatMap((w) => (Array.isArray(w.items) ? w.items : [])), mine = items.find((i) => i && i.part === part);
+      const items = K.of(res.view, 'checklist').flatMap((w) => (Array.isArray(w.items) ? w.items : [])), mine = items.find((i) => i && typeof i.text === 'string' && i.text.startsWith(PART_NAME[part]));
       S.seen[part] = !!(mine && mine.ok === true);
       if (S.seen[part]) { clear(); part1(); } else part1(part);
     } });

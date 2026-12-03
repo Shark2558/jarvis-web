@@ -100,7 +100,7 @@ export async function partsRun(o) {
     V.reset('nebuliser');
     const base = { who: 'cp_0123456789ab', name: 'Amma', gate: o.gate || 'checklist', refs };
     clock.t += 1;
-    await V.still(['pose'], OPENER, { uses: ['nebuliser'], setup: { ...base, step: 'open', ticks: { parts: [], joins: 0 } } });
+    // R10 I1: no look at a person first: the parts are photos measured (the use case asks only measure)
     const looks = [], ticked = [];
     const show = async (asked, shown, ticks) => {
       const look = { dx: (r() - 0.5) * 0.16, dy: (r() - 0.5) * 0.16, s: lerp(0.9, 1.1, r()), light: lerp(0.75, 1.2, r()),
@@ -125,8 +125,8 @@ export async function partsRun(o) {
       if (!seen) ticked.push(asked); // he ticks a part the camera wasn't sure of: his tick wins
     }
     const joins = Math.floor(r() * 4);
-    clock.t += 0.3; // his final ticks (the pane sets them; here they ride on one more look at the person)
-    await V.still(['pose'], OPENER, { uses: ['nebuliser'], setup: { ...base, step: 'open', ticks: { parts: ticked, joins } } });
+    clock.t += 0.3; // his final ticks (the pane sets them; here they ride on one more measured look)
+    await V.still(['measure'], OPENER, { uses: ['nebuliser'], setup: { ...base, step: 'open', mode: 'mean', box: CORNERS, ticks: { parts: ticked, joins } } });
     const got = V.tally('nebuliser');
     out.push(JSON.parse(JSON.stringify({ seed, split: splitOf(seed), looks, tally: got.tally, view: got.view, ticked, joins })));
   }

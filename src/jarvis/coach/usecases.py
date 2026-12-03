@@ -683,7 +683,8 @@ USE_CASES: tuple[UseCase, ...] = (
     _care("sleep-setup", 264, "objects quality measure", "still", "sleepcam"),
     _care("skin", 265, "measure quality", "still", "skin"),
     _care("bed-incline", 273, "quality", "still", "incline"),  # the sensor way needs no task
-    _care("nebuliser", 278, "pose measure", "live", "nebuliser", 5.0),  # live pose, then a photo
+    # R10 I1 (I0-SEAMS.md S1): photos measured, no person needed; `pose measure` live with MASK_LIVE
+    _care("nebuliser", 278, "measure", "still", "nebuliser", 0.0),
 )
 BY_ID: Mapping[str, UseCase] = MappingProxyType({u.id: u for u in USE_CASES})
 ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)

@@ -78,9 +78,14 @@ export async function engine(o) {
   return { V: ctx.JarvisVision, clock };
 }
 
-export async function load(V, file, base) {
+export async function load(V, file, base, edit) { // edit (R10 I1): a changed copy of the module's source, e.g. the gate's LIVE
   globalThis.JarvisVision = V;
-  try { await import(fresh(file, base)); } finally { delete globalThis.JarvisVision; }
+  try {
+    if (typeof edit !== 'function') { await import(fresh(file, base)); return; }
+    const src = fs.readFileSync(new URL(file, dirOf(base)), 'utf8'), changed = edit(src);
+    if (changed === src) throw new Error('the edit changed nothing: update the fixture');
+    await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(changed));
+  } finally { delete globalThis.JarvisVision; }
 }
 
 // ---- drawing ---------------------------------------------------------------------------------------------------------

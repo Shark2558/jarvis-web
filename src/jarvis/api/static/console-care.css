@@ -136,6 +136,7 @@
 .r10-tip{font:400 10.5px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-ink)}
 .r10-src{margin:8px 0 0}
 #r10-fk .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#r10-res .tiles .tile:last-child b{white-space:normal} /* review: "Bottom right" wraps in its tile, never cut */
 #p-camera #r10-fk h4.r8-sub-h{margin:14px 0 2px}
 /* ---- screen 5: the sleep set-up's photos side by side; the bed incline's guide, live angle, level and bullet chart ---- */
 .r10-stage{min-height:0}

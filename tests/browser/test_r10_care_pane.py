@@ -101,10 +101,14 @@ SKIN = [{"id": f"sk_00000000000{i}", "at": _at(d, 10), "who": ACHAN, "tally": {"
         for i, (d, r, c, w, m) in enumerate([(0, [14, 19, 16, 12, 10, 10, 11, 13], 68, "nurse", True), (7, [13, 16, 14, 11, 10, 10, 10, 12], 51, "person", True),
                                               (14, [12, 15, 14, 11, 10, 10, 10, 11], 49, "nurse", False), (21, [11, 13, 12, 10, 10, 10, 10, 10], 32, "owner", True)])]  # fmt: skip
 TILT = """export const SAMPLE_S = 2; export const STILL_SPREAD = 0.3; export const NOT_BUILT = '';
-export function angleOf(s) { if (!s || !s.length) return null; const g = s[s.length - 1]; return Math.round(Math.acos(Math.abs(g.z) / Math.hypot(g.x, g.y, g.z)) * 1800 / Math.PI); }
-export function between(zero, back) { return zero === null || back === null ? null : back - zero; }"""
+const tenths = (r) => Math.round(r * 1800 / Math.PI), len = (g) => Math.hypot(g.x, g.y, g.z);
+export function gravityOf(s) { if (!s || !s.length) return null; const g = s[s.length - 1]; return { x: g.x, y: g.y, z: g.z }; }
+export function angleOf(s) { const g = gravityOf(s); return g ? tenths(Math.acos(Math.abs(g.z) / len(g))) : null; }
+export function between(zero, back) { if (!zero || !back) return null; return tenths(Math.acos(Math.max(-1, Math.min(1, (zero.x * back.x + zero.y * back.y + zero.z * back.z) / (len(zero) * len(back)))))); }"""
+# R10 review: I1 phase 3 hands B's rule the two gravity readings (gravityOf, then between of the two vectors), as the real
+# console-coach-tilt.js takes them; this stand-in kept the angles and every sensor measurement stopped at "zeroed"
 FAKES = """async () => {
-  const W = window, real = W.JarvisVision, C = W.__care = { thermo: 'confirm', mask: 'covers', pose: 'in', slow: 0, survey: 'three', sleep: 'usable', incline: 480 };
+  const W = window, real = W.JarvisVision, C = W.__care = { thermo: 'confirm', mask: 'covers', pose: 'in', slow: 0, survey: 'three', sleep: 'usable', incline: 480, reach: null };
   W.__stills = []; W.__runs = []; W.__proves = [];
   const T = (o) => Object.assign({ started_at: 1764768900, ended_at: 1764768960 }, o), last = {};
   const THERMO = { confirm: [378, []], kept: [384, []], baby: [392, []],
@@ -113,15 +117,16 @@ FAKES = """async () => {
     implausible: [0, [{ kind: 'tip', text: 'That doesn\\u2019t look like a body temperature. Check the screen, then retake or type it.' }, { kind: 'line', text: 'It shows 25.4 \\u00b0C, the room\\u2019s air, not a body.' }]] };
   const FINDS = [{ text: 'Furniture in the way', why: 'A chair covers part of the path.', x: 0.415, y: 0.66 }, { text: 'Something on the floor', why: 'A bag on the floor, by the bed.', x: 0.55, y: 0.8 },
     { text: 'A pet in the way', why: 'A cat on the path.', x: 0.43, y: 0.86 }];
+  const NEB = { cup: 'The cup', mask: 'The mask (or mouthpiece)', tubing: 'The tubing', compressor: 'The compressor' }; // C's partsList words
   const tallies = {
     'thermo': () => { const [c, view] = THERMO[C.thermo]; return c ? { view, tally: T({ temp_c10: c, unit: 'C', read: 'camera', corrected: false, score: 93 }) } : { view, tally: null }; },
     'fall-survey': (s) => ({ view: [{ kind: 'checklist', items: FINDS.slice(0, C.survey === 'three' ? 3 : 1).map((f) => Object.assign({ ok: null }, f)) }],
       tally: T({ room: s.room || 'bedroom', seen: { furniture: 1, floor: 1, pet: C.survey === 'three' ? 1 : 0, dim: true }, said_not: 0, ticks: [], photos: s.photo || 1 }) }),
     'sleep-setup': () => ({ view: [], tally: C.sleep === 'usable' ? T({ usable: true, reasons: [], retakes: 0, night: true }) : T({ usable: false, reasons: ['bed_left', 'night_unseen'], retakes: 0, night: true }) }),
     'bed-incline': () => ({ view: [], tally: T({ angle_d10: C.incline, way: 'photo', zeroed: false, inside: 'above' }) }),
-    'nebuliser': (s) => (s.step === 'part' ? { view: [{ kind: 'checklist', items: [{ text: s.part, part: s.part, ok: s.part !== 'compressor' }] }], tally: null }
+    'nebuliser': (s) => (s.step === 'part' ? { view: [{ kind: 'checklist', items: [{ text: NEB[s.part] + (s.part !== 'compressor' ? ': seen' : ': not sure'), ok: s.part !== 'compressor' }] }], tally: null } // review: C's item names
       : { view: [], tally: T({ parts_seen: 3, parts_ticked: 0, joins: 3, mask: C.mask, mode: 'live' }) }),
-    'skin': () => ({ view: [], tally: T({ reach_d10: [14, 19, 16, 12, 10, 10, 11, 13], change_d10: 68, white: true, reviewer: 'nurse', matches: true }) }),
+    'skin': () => ({ view: [], tally: T({ reach_d10: C.reach || [14, 19, 16, 12, 10, 10, 11, 13], change_d10: 68, white: true, reviewer: 'nurse', matches: true }) }),
   };
   const pt = (x, y) => ({ x, y, z: 0, visibility: 0.95 });
   const pose = () => { const dx = C.pose === 'out' ? 0.2 : 0, dy = C.pose === 'out' ? -0.12 : 0, j = C.pose === 'jitter' ? (Math.random() < 0.5 ? 0.03 : -0.03) : 0;
@@ -489,6 +494,35 @@ def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(
         opens = [w for w in r.sent if w[1] == "/v1/care/skin/open"]
         assert len(opens) == 2 and all(w[2]["proof"]["challenge_id"] == "ch_1" for w in opens)
         assert r.pictures() == [] and r.c.errors == []
+    finally:
+        r.close()
+
+
+def test_the_where_tile_shows_its_whole_direction_at_phone_width(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """R10 review: the skin result's "Where" tile cut "Bottom right" to "Bottom r..." at 390 px (the smoke run's
+    real measures); the mockup's "Top right" fitted. The tile's words now wrap inside it."""
+    r = rig(browser, server_url, token)
+    try:
+        r.care()
+        r.set("C.reach = [10, 10, 10, 24, 10, 10, 10, 10]")  # the furthest reach: bottom right
+        r.start("skin")
+        until(r.page, lambda: "open it with your passkey" in r.text(), "the door")
+        r.button("Open with your passkey").click()
+        until(r.page, lambda: "Only with your agreement." in r.text(), "the agreement")
+        r.page.locator("label[for='r10-ag']").click()
+        r.button("Take the photo").click()
+        r.snap()
+        box = r.page.locator("#p-camera .r10-tapc").bounding_box()
+        for fx, fy in ((0.82, 0.3), (0.38, 0.55), (0.54, 0.55)):
+            r.page.mouse.click(box["x"] + box["width"] * fx, box["y"] + box["height"] * fy)
+        r.button("Measure").click()
+        until(r.page, lambda: "Numbers only: the photo is gone." in r.text(), "the result", 20)
+        where = r.page.evaluate("""() => { const b = document.querySelector('#r10-res .tiles .tile:last-child b');
+          return [b.textContent, b.scrollWidth <= b.clientWidth + 1]; }""")
+        assert where == ["Bottom right", True]
+        assert r.c.errors == []
     finally:
         r.close()
 

@@ -124,3 +124,22 @@ def test_the_roadmap_names_no_next_build_until_the_owner_chooses() -> None:
         for sentence in words.replace("\n", ". ").split(". "):
             named_next = "medicine station" in sentence and "next" in sentence
             assert not named_next, (path.name, sentence)
+
+
+# ---- LOW (the Book writer's note): the releases merged before R9.1 went live are called live -----
+LIVE = ("R5.2", "R7", "R11.1", "R13", "R13.1", "R14", "R18")  # their cards (PRs #30 to #45)
+OPENING = (*LIVE, "R6.3.1")  # and the guide's opening (PR #41)
+
+
+def test_no_card_of_a_live_release_says_not_yet_deployed() -> None:
+    text = GUIDE.read_text("utf-8")
+    body = text[: text.index("## Change log")]  # the change log is history
+    cards = [ln for ln in body.splitlines() if ln.startswith("| What it does | Built in R")]
+    for label in LIVE:
+        heads = (f"| What it does | Built in {label} (", f"| What it does | Built in {label},")
+        mine = [ln for ln in cards if ln.startswith(heads)]
+        assert mine and not [ln[:70] for ln in mine if "not yet deployed" in ln], label
+    opening = " ".join(body[: body.index("For engineers")].split())
+    for part in opening.split(", and release ")[1:]:  # "R18, "Calls from your laptop" ... live"
+        if part.split(",")[0] in OPENING:
+            assert "not yet deployed" not in part, part[:70]

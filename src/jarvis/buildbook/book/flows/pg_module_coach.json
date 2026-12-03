@@ -108,7 +108,7 @@
     },
     {
       "id": "kitchen",
-      "label": "Kitchen phone, one photo",
+      "label": "Kitchen or Care, one photo",
       "kind": "step",
       "rank": 2,
       "col": 3,

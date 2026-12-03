@@ -4,19 +4,19 @@
   "nodes": [
     {
       "id": "built",
-      "label": "R9.1 built: kitchen camera",
+      "label": "R10 built: Care",
       "kind": "store",
       "rank": 0,
       "col": 0,
-      "ref": "docs/plans/r9-1-kitchen-camera.md"
+      "ref": "docs/plans/r10-care.md"
     },
     {
       "id": "left",
-      "label": "Open: camera to buy, steam",
+      "label": "Open: live proof, mask",
       "kind": "step",
       "rank": 0,
       "col": 1,
-      "ref": "docs/plans/r9-1-kitchen-camera.md"
+      "ref": "docs/plans/r10-care.md"
     },
     {
       "id": "guide",
@@ -36,7 +36,7 @@
     },
     {
       "id": "care",
-      "label": "Next: R10 care and health",
+      "label": "Next: the medicine station",
       "kind": "step",
       "rank": 2,
       "col": 0,
@@ -44,7 +44,7 @@
     },
     {
       "id": "later",
-      "label": "Later: care, more",
+      "label": "Later: smart home, more",
       "kind": "step",
       "rank": 3,
       "col": 0

@@ -14,7 +14,7 @@ pass (section 3).
 
 **Verdict:** approve after the fixes below. No CRITICAL, no HIGH. **2 MEDIUM** (Care's own browser
 test failed 8 of its 32 visual-gate states at the head, unseen since I1's phase 3; the
-traceability script crossed the 800-line ceiling), **6 LOW fixed** and **8 LOW left** with their
+traceability script crossed the 800-line ceiling), **7 LOW fixed** and **8 LOW left** with their
 reasons.
 
 ## 1. Findings
@@ -27,16 +27,17 @@ reasons.
 | 4 | LOW | `src/jarvis/api/static/console-coach-care-checks.js:210` (the survey's `shoot`) | After "Retake" or "Next photo" the fall survey kept the last photo (unblurred, in the pane's memory, off screen) until another was taken or he went back; the plan empties the photo on Confirm, Retake and Back | The survey's camera step drops the last photo and its blurred copy first | `tests/test_r10_d_pane.py::test_a_survey_photo_is_emptied_on_retake_and_on_the_next_photo` (both cases red: 640 pixels wide after the tap) |
 | 5 | LOW | `tests/test_r8_not_medical.py`; the guide's and the Book's C107 | The care scan held every R10 console file, module, route and eval view, but not the owner-facing cards C104 to C109 (the Book's pages and the guide's own; R9.1's review put C100 to C103 under the kitchen scan). They name what Care never says, and C107 said "none gives an angle, a band, a dose or a diagnosis" | The cards reach the care scan; the one shape let through is a "never ..." list of the plan's own nouns ("JARVIS never gives a diagnosis, a medicine or a dose of its own", 'never "medicine"'), with negative controls ("Never skip a dose." is caught); C107's two sentences say "never give" | `tests/test_r8_not_medical.py::test_r10s_cards_in_the_book_and_the_guide_pass_the_care_scan` (red on C107), `::test_only_a_never_list_of_the_plans_own_nouns_is_let_through` (5 controls) |
 | 6 | LOW | `src/jarvis/api/static/console-care.css` (the skin result's tiles) | At 390 px the skin result's "Where" tile cut "Bottom right" to "Bottom r..." (the smoke run's real measures; the console's tile is one line by design, for numbers); the mockup's "Top right" fitted | That tile's words wrap inside it: one layout line, no new colour, font or component | `tests/browser/test_r10_care_pane.py::test_the_where_tile_shows_its_whole_direction_at_phone_width` (red: clipped) |
-| 7 | LOW (the Book writer's note) | `docs/architecture/JARVIS-Architecture.md` (its opening, the cards of those releases, section 11) | The cards and the opening still said R5.2, R6.3.1, R6.4, R7, R11.1, R13, R13.1, R14 and R18 were "not yet deployed"; each was merged to main (PRs #30 to #45) before R9.1's merge, and main is what runs | They say live; R18's phone app and the two laptop programs still say they wait for his own first run. The guide v10.0.2; R13.1's docs pin moves with the words | `tests/test_r10_review.py::test_no_card_of_a_live_release_says_not_yet_deployed` (red on the old guide) |
-| 8 | LOW (the Book writer's note) | the guide's section 11; `pg_chapter_planned` (page, narration, flowchart); the tour's `roadmap.next` | The roadmap named the medicine station (rows 279 and 280) as next, but nothing is decided | The first row is "Nothing decided yet" and says what each remaining free item waits on: the medicine station on a camera he chooses, R12's smart-home extras on his list of devices, gesture control and the 3D maps on his approval, the wardrobe extras on his use; the tour says "Next: Nothing decided yet." | `tests/test_r10_review.py::test_the_roadmap_names_no_next_build_until_the_owner_chooses` (red: "Medicine station"); the pin in `tests/r63_fakes_a.py` |
-| 9 | LOW | `src/jarvis/buildbook/book/narration/module_coach.md` | The coach module's narration runs about 46 minutes (the Book writer's note; R9.1's was 37) | **Left**: the Book's tooling keeps one narration per module page, so a split is a new page and narration, the Book writer's call, not a simple change | — |
-| 10 | LOW | the Book's private checks | The owner-address check did not run (`JARVIS_OWNER_EMAILS` unset in this sandbox) and the private words file is not here: the private-word guard ran with the in-repo hashes only (the Book writer's note; nothing invented) | **Left**: the Workshop's run with both | — |
-| 11 | LOW | `evals/faces/run.py` (843 lines) | Over the ceiling | **Left**: it was 811 on `main`; R10's 32 lines are D16's fix (the plan put it there, 4.11); an eval harness, like a test file | — |
-| 12 | LOW | `src/jarvis/coach/care/store.py` (`forget_person` → `drop_readings`) | Removing a person skips a readings day whose record won't open (it can't be read to tell whose readings it holds), so such a day keeps theirs | **Left**: nobody can read it either; the sweep deletes it after his keep days, and Privacy's "Care readings and checks" delete removes it whole; refusing the removal would let one bad day block it for ever | — |
-| 13 | LOW | `console-coach-care-checks.js` (the bed incline's photo way) | The side photo of the bed is shown unblurred while he taps the backrest and the bed (a person may lie on it) | **Left**: the plan blurs the survey's and the sleep set-up's photos (4.3); this one is needed for his four taps, stays in the pane's memory and goes on Confirm, Retake and Back | — |
-| 14 | LOW | the photo way's level | The phone's tilt is read while the photo way's camera is open, not only after a tap (plan 4.8 says after his tap, for the sensor way) | **Left**: only the level in degrees is used (refused past 5°), never kept or sent with anything else | — |
-| 15 | LOW | `care_skin/{uid}_{who}`; the skin door's audit entries | The skin document's id, `who` and count, and each audited open ("skin tracking opened: me"), say whose skin results exist, in clear (never a number) | **Left**: the plan's S2 layout and ADR-77's audit (when and which person id); every sealed store's metadata is the same (`coach`, `care_readings`); the numbers are sealed under `care` | — |
-| 16 | LOW | `src/jarvis/api/console.py`, `scripts/docs/adds_traceability.py` | `ruff format --check` would reformat them | **Left**: both are unformatted on `main` too (compact tables); CI runs `ruff check`, clean | — |
+| 7 | LOW | `src/jarvis/api/static/console-coach-care-people.js:197` (`paintReadings`) | With one thermometer reading kept, Readings said "Last 1 readings" (and its chart "last 1 temperatures"; seen on the smoke run's screenshot) | "Last reading" and "last temperature" for one | `tests/test_r10_d_pane.py::test_one_thermometer_reading_is_the_last_reading_never_last_1_readings` (red for one reading) |
+| 8 | LOW (the Book writer's note) | `docs/architecture/JARVIS-Architecture.md` (its opening, the cards of those releases, section 11) | The cards and the opening still said R5.2, R6.3.1, R6.4, R7, R11.1, R13, R13.1, R14 and R18 were "not yet deployed"; each was merged to main (PRs #30 to #45) before R9.1's merge, and main is what runs | They say live; R18's phone app and the two laptop programs still say they wait for his own first run. The guide v10.0.2; R13.1's docs pin moves with the words | `tests/test_r10_review.py::test_no_card_of_a_live_release_says_not_yet_deployed` (red on the old guide) |
+| 9 | LOW (the Book writer's note) | the guide's section 11; `pg_chapter_planned` (page, narration, flowchart); the tour's `roadmap.next` | The roadmap named the medicine station (rows 279 and 280) as next, but nothing is decided | The first row is "Nothing decided yet" and says what each remaining free item waits on: the medicine station on a camera he chooses, R12's smart-home extras on his list of devices, gesture control and the 3D maps on his approval, the wardrobe extras on his use; the tour says "Next: Nothing decided yet." | `tests/test_r10_review.py::test_the_roadmap_names_no_next_build_until_the_owner_chooses` (red: "Medicine station"); the pin in `tests/r63_fakes_a.py` |
+| 10 | LOW | `src/jarvis/buildbook/book/narration/module_coach.md` | The coach module's narration runs about 46 minutes (the Book writer's note; R9.1's was 37) | **Left**: the Book's tooling keeps one narration per module page, so a split is a new page and narration, the Book writer's call, not a simple change | — |
+| 11 | LOW | the Book's private checks | The owner-address check did not run (`JARVIS_OWNER_EMAILS` unset in this sandbox) and the private words file is not here: the private-word guard ran with the in-repo hashes only (the Book writer's note; nothing invented) | **Left**: the Workshop's run with both | — |
+| 12 | LOW | `evals/faces/run.py` (843 lines) | Over the ceiling | **Left**: it was 811 on `main`; R10's 32 lines are D16's fix (the plan put it there, 4.11); an eval harness, like a test file | — |
+| 13 | LOW | `src/jarvis/coach/care/store.py` (`forget_person` → `drop_readings`) | Removing a person skips a readings day whose record won't open (it can't be read to tell whose readings it holds), so such a day keeps theirs | **Left**: nobody can read it either; the sweep deletes it after his keep days, and Privacy's "Care readings and checks" delete removes it whole; refusing the removal would let one bad day block it for ever | — |
+| 14 | LOW | `console-coach-care-checks.js` (the bed incline's photo way) | The side photo of the bed is shown unblurred while he taps the backrest and the bed (a person may lie on it) | **Left**: the plan blurs the survey's and the sleep set-up's photos (4.3); this one is needed for his four taps, stays in the pane's memory and goes on Confirm, Retake and Back | — |
+| 15 | LOW | the photo way's level | The phone's tilt is read while the photo way's camera is open, not only after a tap (plan 4.8 says after his tap, for the sensor way) | **Left**: only the level in degrees is used (refused past 5°), never kept or sent with anything else | — |
+| 16 | LOW | `care_skin/{uid}_{who}`; the skin door's audit entries | The skin document's id, `who` and count, and each audited open ("skin tracking opened: me"), say whose skin results exist, in clear (never a number) | **Left**: the plan's S2 layout and ADR-77's audit (when and which person id); every sealed store's metadata is the same (`coach`, `care_readings`); the numbers are sealed under `care` | — |
+| 17 | LOW | `src/jarvis/api/console.py`, `scripts/docs/adds_traceability.py` | `ruff format --check` would reformat them | **Left**: both are unformatted on `main` too (compact tables); CI runs `ruff check`, clean | — |
 
 No changed source file is over 800 lines now (the largest: `adds_traceability.py` 799,
 `console-vision-r8.js` 797, `console-coach-care-checks.js` 783, `usecases.py` 776,
@@ -109,11 +110,11 @@ its top; R10's Node tests skip without Node; nothing needs NumPy.
 ## 2. Contract lines, the guide and the Book
 
 **Contract lines:** none on a frozen seam. Row 3 adds a key check inside C's `SkinService.keep`
-and I0's skin-open route (bodies they already read); row 4 changes D's survey; row 6 one layout
-line of D's stylesheet.
+and I0's skin-open route (bodies they already read); row 4 changes D's survey, row 6 one layout
+line of D's stylesheet and row 7 two words of D's Readings.
 
-**The guide v10.0.2:** the live wording (row 7), the roadmap (row 8), C107's line (row 5).
-**The Book:** the planned chapter, its narration and flowchart (row 8; the page's two caps
+**The guide v10.0.2:** the live wording (row 8), the roadmap (row 9), C107's line (row 5).
+**The Book:** the planned chapter, its narration and flowchart (row 9; the page's two caps
 held), C107's page (row 5); every page whose cited file changed was read again and restamped
 (section 3). **Noted for later:** C107 and the plan (4.6, D10) say the mask is a checklist while
 `MASK_LIVE` is False; a re-tune that passes the bar changes both with `MASK_LIVE`, the module's
@@ -121,8 +122,22 @@ held), C107's page (row 5); every page whose cited file changed was read again a
 
 ## 3. The one final check pass
 
-Running now (behind `flock /tmp/jarvis-heavy.lock`, after every fix above); its numbers come in this
-section's next edition. Before it, each fix's own test files ran green (named in section 1).
+Run once each, after the fixes, never two heavy runs at once (`flock /tmp/jarvis-heavy.lock`). Two
+server restarts stopped the first whole-suite run (at 83 %) and the first mock-eval run (at
+R9.1's boil-over); each was run again from the start, their outputs kept outside the repository
+(`/home/claude/notes/r10/review-*`).
+
+| Check | Result |
+|---|---|
+| Unit suite, whole, Python 3.12 with coverage (`/tmp/venv-12`, `pytest -q --cov=jarvis` as CI runs it), head `57f0232f` (every code and test fix; later commits are the Book's restamp and this file) | **23,966 passed, 0 failed, 183 skipped** (48 min 51 s) |
+| Coverage | **95.17 %** of 120,945 statements (5,839 missed); `scripts/coverage_floor.py`: floor 95 %, passes; ECC's target 80 %. R10's modules 89 % to 100 % (`coach/care/store.py` 89 %, `api/care.py` 94 %, `api/r10_wiring.py` and `coach/care/people.py` 96 %, `consent.py` and `setups.py` 97 %, `models.py`, `readings.py` and `thermo.py` 98 %, `falls.py`, `nebuliser.py`, `skin.py`, `privacy.py`, `words.py` and `ports.py` 100 %) |
+| `ruff check src tests evals scripts` | clean (ruff 0.17.6) |
+| `ruff format --check`, every changed Python file | 105 of 107 formatted; the two are `main`'s own (row 17) |
+| `mypy src` | 1 error, the baseline (`memory/redis_store.py:67`), nothing new (1,198 files) |
+| Mock evals (`evals/run_all_mock.py`'s 69 suites, `/tmp/venv-b`, each suite's exit code kept) | **69 of 69 passed**. **R10's six, gated, on held-out seeds:** `thermometer` 8 of 8 (exit 20 of 20; harder 200: 184 right, **0 wrong**, 16 refused, 8 %; 60 of 60 refused that should be; corrected rate 7.3 %; 480 band lines checked); `falls` 6 of 6 (10 of 10 photos, 16 hazards; recall 0.978 on 40 rooms; 0 false hazards in 200 photos, 526 decoys; agreement 1.0); `sleep_setup` 6 of 6 (unusable called 0.99, usable 1.0, one retake fixes 1.0); `bed_incline` 6 of 6 (sensor MAE 0.145°, photo 0.996°, clinician 313 of 313, completion 1.0); `nebuliser` 7 of 7 (parts recognised 0.944, a wrong part 0.003, an empty box 0.009; checklist equal 1.0; D10's gate shut as recorded: right by tone 0.125 to 0.917, clear masks 0.403, 2 false "covers"; shipped as the checklist); `skin` 5 of 5 (reach within 0.25 r in 0.990 to 0.997 of directions on each of six tones, colour within 2 ΔE 1.0 on each; made-up reviewer concordance 0.958). Every R10 negative control fails its suite (**23 of 23**: 5, 4, 3, 3, 4, 4); the faces eval passes with D16's check |
+| Docs | `scripts/check_doc_versions.py`: all 39 documents versioned; `scripts/arch_coverage.py`: OK (74 packages and modules, 199 console modules, 2 Scheduler jobs, 36 outside services, 149 Firestore collections); after the restamp (`5fce1145`: 7 pages and 2 narrations read again), `pages --check` and `pages --narration-check`: **197 pages, 28 narrations, 0 problems**; the PR title `v10.0.0 · R10 Care & health assist · Mark XXVIII`: OK |
+| Browser (`JARVIS_BROWSER_TESTS=1`, `/tmp/venv-c`, Playwright 1.63.0, `-m browser`) | Running (R10's three files and every file touching a changed screen) |
+| Screens | After the browser run |
 
 ## 4. Left for the owner and the Workshop
 
@@ -132,10 +147,10 @@ section's next edition. Before it, each fix's own test files ran green (named in
    (clear plastic masks above all).
 3. **The PR:** GitHub runs Python 3.11 and the whole browser suite; the workbook marks the six
    rows Done after the merge, so the traceability pointers say "not Done" until then (expected).
-4. **The Book's private checks** (row 10): the owner-address check and the private words file.
+4. **The Book's private checks** (row 11): the owner-address check and the private words file.
 
 ## Change log
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v10.0.1 | 3 Dec 2026, 07:20 IST | R10 | First edition: 2 MEDIUM (Care's browser test after I1's phase 3; the 800-line ceiling) and 6 LOW fixed red first, 8 LOW left with reasons; the held-out re-measurements; the guide v10.0.2 and the Book; the one final check pass and its numbers | 🛠 Mark XXVIII |
+| v10.0.1 | 3 Dec 2026, 07:20 IST | R10 | First edition: 2 MEDIUM (Care's browser test after I1's phase 3; the 800-line ceiling) and 7 LOW fixed red first, 8 LOW left with reasons; the held-out re-measurements; the guide v10.0.2 and the Book; the one final check pass and its numbers | 🛠 Mark XXVIII |

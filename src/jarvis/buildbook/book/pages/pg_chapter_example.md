@@ -10,7 +10,7 @@ sources:
   "src/jarvis/api/static/console-activity.js": "531a9ab9aa75238e"
   "src/jarvis/api/static/console-approvals.js": "78988c35de701d28"
   "src/jarvis/api/static/console-approve-all.js": "1cd7335bb2a31ec1"
-  "src/jarvis/api/static/console-permissions.js": "eb3446689d3bd5f1"
+  "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
   "src/jarvis/api/static/console-voice-barge.js": "e6f3f5f38f7a27fe"
   "src/jarvis/api/static/console-voice-capture.js": "09f45d685b4b5ea0"
   "src/jarvis/api/static/console-voice-commands.js": "4c8375c421ddf9b2"

@@ -4,18 +4,18 @@ written_by: Workshop · Mark XXVII
 written_on: 2026-12-01
 sources:
   "src/jarvis/api/console_r9_assets.py": "b474befdd16dbe3c"
-  "src/jarvis/api/static/console-camera-panel.js": "376675593a89fd45"
+  "src/jarvis/api/static/console-camera-panel.js": "2a9faa12c8264a2e"
   "src/jarvis/api/static/console-camera.css": "61a6fa2762e9256d"
   "src/jarvis/api/static/console-coach-kitchen-meal.js": "fbfcacd208032e5b"
   "src/jarvis/api/static/console-coach-kitchen-measure.js": "389d07709746f7c8"
   "src/jarvis/api/static/console-coach-kitchen.js": "3591f2763e569138"
   "src/jarvis/api/static/console-helpers-kitchen.js": "5631426a0e6cc48d"
   "src/jarvis/api/static/console-kitchen.css": "1c02933d8ee00710"
-  "src/jarvis/api/static/console-r7-links.js": "55c23635e6606f3d"
+  "src/jarvis/api/static/console-r7-links.js": "5099439219ed4ee0"
   "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
   "src/jarvis/api/static/console-voice-safety.js": "ec13f12bb4808333"
   "tests/browser/test_r9_i1_smoke.py": "f104915d91867177"
-  "tests/browser/test_r9_kitchen_pane.py": "ffc398928a93db88"
+  "tests/browser/test_r9_kitchen_pane.py": "b9341d7b65dee989"
   "tests/test_r9_e_pane.py": "60d43046db11f1af"
 ---
 ## In plain words

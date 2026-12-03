@@ -11,7 +11,7 @@ sources:
   "src/jarvis/api/static/console-coach-reps.js": "479b94108e8ef5ab"
   "src/jarvis/api/static/console-coach-space.js": "adb3caf42ff1325b"
   "src/jarvis/api/static/console-coach-warmup.js": "e02a2c7ab3f825cf"
-  "src/jarvis/coach/usecases.py": "44eb2ae727b8e21a"
+  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
   "tests/fixtures/r8/strength_sequences.mjs": "059acb6347ebefa6"
   "tests/test_r81_e_coaches.py": "aa57441752524a0b"
 ---

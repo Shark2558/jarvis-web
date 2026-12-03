@@ -14,7 +14,7 @@ sources:
   "src/jarvis/api/static/console-book-tour.js": "6572936e962a23fa"
   "src/jarvis/api/static/console-book-voice.js": "d8758d303187cdc6"
   "src/jarvis/api/static/console-fx.js": "bb9dd7f373411a5f"
-  "src/jarvis/api/static/console-permissions.js": "eb3446689d3bd5f1"
+  "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
   "src/jarvis/api/static/console-voice-capture.js": "09f45d685b4b5ea0"
 ---
 ## In plain words

@@ -10,8 +10,8 @@ sources:
   "src/jarvis/api/static/console-coach-pilates.js": "5692d7b120d3630e"
   "src/jarvis/api/static/console-coach-taichi.js": "645c5612ac8d2b4a"
   "src/jarvis/api/static/console-coach-yoga.js": "e86bc1b4aeadfc67"
-  "src/jarvis/coach/store.py": "57fe6103c2cb1f35"
-  "src/jarvis/coach/usecases.py": "44eb2ae727b8e21a"
+  "src/jarvis/coach/store.py": "6a986b2769b8dd7a"
+  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
   "tests/fixtures/r8/flow_sequences.mjs": "340073ef4ed72e3e"
   "tests/test_r81_f_coaches.py": "d6544fc040430ffd"
 ---

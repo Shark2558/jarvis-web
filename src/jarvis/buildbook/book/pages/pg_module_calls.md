@@ -31,7 +31,7 @@ sources:
   "src/jarvis/api/static/console-calls-vitals.js": "63efa45173e7bab2"
   "src/jarvis/api/static/console-calls.css": "44de438f9258bf00"
   "src/jarvis/api/static/console-calls.js": "5820e269aee5d868"
-  "src/jarvis/api/static/console-r7.js": "ffeeb5cdbb5b69a0"
+  "src/jarvis/api/static/console-r7.js": "3c8649a18d6b1ff7"
   "src/jarvis/calldesk/__main__.py": "b52cff184c6aaccd"
   "src/jarvis/calldesk/app.py": "f57c7bbe509cf3e5"
   "src/jarvis/calldesk/audio.py": "44cb3d9825f2c75d"

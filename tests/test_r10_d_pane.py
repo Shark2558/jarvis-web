@@ -373,7 +373,9 @@ def test_the_photo_is_emptied_on_confirm_retake_and_back(tmp_path: Path, end: st
 
 
 @pytest.mark.parametrize("then", ["Retake", "Next photo"])
-def test_a_survey_photo_is_emptied_on_retake_and_on_the_next_photo(tmp_path: Path, then: str) -> None:
+def test_a_survey_photo_is_emptied_on_retake_and_on_the_next_photo(
+    tmp_path: Path, then: str
+) -> None:
     """R10 review: the survey kept its photo (unblurred, in memory) after Retake or Next photo
     until another was taken or he went back; it goes at once now, its blurred copy with it."""
     out = _node({"run": "survey", "then": then, "tallies": {"fall-survey": SURVEY}}, tmp_path)

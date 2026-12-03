@@ -191,6 +191,11 @@ if (SC.run === 'survey') {
   out.photo = p ? p.__id : null;
   out.noBlur = host.innerText.includes('isn’t shown');
   out.text = host.innerText;
+  if (SC.then) { // R10 review: the next photo, or a retake: this photo goes at once (its pixels and its blurred copy)
+    out.photoBefore = p ? p.width : -1; out.shownBefore = shown ? shown.width : -1;
+    await press(SC.then); await settle(30);
+    out.photoAfter = p ? p.width : -1; out.shownAfter = shown ? shown.width : -1;
+  }
 }
 if (SC.run === 'skin') {
   await start('skin');
@@ -364,6 +369,17 @@ def test_the_photo_is_emptied_on_confirm_retake_and_back(tmp_path: Path, end: st
         assert body["tally"]["temp_c10"] == 378 and body["tally"]["read"] == "camera"
     else:
         assert posts == []  # nothing is kept before Confirm
+    _bodies_ok(out)
+
+
+@pytest.mark.parametrize("then", ["Retake", "Next photo"])
+def test_a_survey_photo_is_emptied_on_retake_and_on_the_next_photo(tmp_path: Path, then: str) -> None:
+    """R10 review: the survey kept its photo (unblurred, in memory) after Retake or Next photo
+    until another was taken or he went back; it goes at once now, its blurred copy with it."""
+    out = _node({"run": "survey", "then": then, "tallies": {"fall-survey": SURVEY}}, tmp_path)
+    assert out["photoBefore"] > 0 and out["shownBefore"] > 0
+    assert out["photoAfter"] == 0 and out["shownAfter"] == 0
+    assert [r["path"] for r in out["req"] if r["method"] == "POST"] == []  # nothing kept
     _bodies_ok(out)
 
 

@@ -207,7 +207,7 @@ function survey(host, K, st) {
     s.append(ctl);
     body.replaceChildren(s);
   }
-  function shoot() { if (S.cur) S.cur.stop(); S.cur = K.shoot({ hint: 'Stand in ' + SHOTS[Math.min(S.n, 2)] + '; the whole floor in the photo.', head: f.h, onPhoto: got }); body.replaceChildren(S.cur.el); }
+  function shoot() { clear(); if (S.cur) S.cur.stop(); S.cur = K.shoot({ hint: 'Stand in ' + SHOTS[Math.min(S.n, 2)] + '; the whole floor in the photo.', head: f.h, onPhoto: got }); body.replaceChildren(S.cur.el); }
   const setup = () => ({ room: S.room, floor: S.floor, path: [S.path - PATH_W / 2, S.path + PATH_W / 2], photo: S.n });
   async function got(p) {
     clear(); S.orig = p; S.n = Math.min(3, S.n + 1); S.dim = ''; body.replaceChildren(looking(K));

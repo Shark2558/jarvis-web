@@ -36,7 +36,7 @@
     },
     {
       "id": "care",
-      "label": "Next: the medicine station",
+      "label": "Each item waits on you",
       "kind": "step",
       "rank": 2,
       "col": 0,
@@ -44,7 +44,7 @@
     },
     {
       "id": "later",
-      "label": "Later: smart home, more",
+      "label": "Later: subscriptions, more",
       "kind": "step",
       "rank": 3,
       "col": 0

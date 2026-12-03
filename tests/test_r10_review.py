@@ -98,3 +98,29 @@ def test_every_source_file_r10_changed_stays_under_the_800_line_ceiling() -> Non
     assert len(R10_SOURCES) == len(set(R10_SOURCES)) == 57
     sizes = {n: len((ROOT / n).read_text("utf-8").splitlines()) for n in R10_SOURCES}
     assert {n: s for n, s in sizes.items() if s > CEILING} == {}
+
+
+# ---- LOW (the Book writer's note): the roadmap names no next build until he chooses -------------
+GUIDE = ROOT / "docs" / "architecture" / "JARVIS-Architecture.md"
+BOOK = ROOT / "src" / "jarvis" / "buildbook" / "book"
+PLANNED = (
+    BOOK / "pages" / "pg_chapter_planned.md",
+    BOOK / "narration" / "story_planned.md",
+    BOOK / "flows" / "pg_chapter_planned.json",
+)
+WAITS = ("rows 279 and 280", "list of devices", "gesture control", "3D maps", "wardrobe extras")
+
+
+def test_the_roadmap_names_no_next_build_until_the_owner_chooses() -> None:
+    from jarvis.buildbook.gen import facts_guide
+
+    text = GUIDE.read_text("utf-8")
+    assert facts_guide.roadmap(text)[:2] == ("Nothing decided yet", "Later")
+    first = next(ln for ln in text[text.index("## 11. Roadmap") :].splitlines() if ln.startswith(
+        "| Nothing decided yet |"))  # fmt: skip
+    assert all(w in first for w in WAITS), first
+    for path in PLANNED:  # the planned chapter, its narration and its flowchart say the same
+        words = path.read_text("utf-8").lower()
+        for sentence in words.replace("\n", ". ").split(". "):
+            named_next = "medicine station" in sentence and "next" in sentence
+            assert not named_next, (path.name, sentence)

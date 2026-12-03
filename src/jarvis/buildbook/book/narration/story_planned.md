@@ -12,8 +12,8 @@ pages:
 - On your phone, for you and the people you look after with their own yes, it reads a thermometer and surveys a room for fall hazards.
 - It checks a sleep-study camera's view, a bed's incline and a nebuliser, and tracks skin around a stoma, keeping numbers only.
 - It is proved on made-up photos; your own phone and home are the live proof.
-- Next comes the medicine station: the care rows left out of this release until you choose a camera where the medicines are kept.
-- Later come smart-home extras, subscription releases, a trading desk and deeper tracing.
+- Nothing is decided next: every remaining free item waits on you.
+- Later come subscription releases, a trading desk and deeper tracing.
 - None of it is built yet, and plans change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
 - So a reader never mistakes a plan for a feature.
@@ -31,11 +31,11 @@ pages:
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.
 - [node:tour] It reads its next and after-that lines from the top rows of the roadmap.
-- [edge:guide>care] First on the roadmap now comes the medicine station.
-- [node:care] It would remind you of a medicine routine and check a pill organiser, read on the home laptop from a camera fixed where the medicines are kept.
-- That camera could be the kitchen camera's spot, or a care-corner camera of your own, and it would remind only, never confirming a dose.
+- [edge:guide>care] The roadmap's first row names no next build.
+- [node:care] It says what each free item waits on: the medicine station on a camera you choose, where the medicines are kept, and the smart-home extras on your list of devices.
+- Gesture control and the 3D maps wait for your approval, and the wardrobe extras on how you use the wardrobe.
 - [edge:care>later] Beyond that, the list goes on.
-- [node:later] Later come R12, with smart-home extras, and the subscription releases.
+- [node:later] Later come the subscription releases.
 - R19 is a trading desk, with the decision about it left for later, and there is deeper tracing with OpenTelemetry.
 - And only when you ask for them: a Simple or Technical toggle, an interactive architecture map, print views and a guest-safe full book.
 - [edge:guide>launch] One thing on the way needs you.
@@ -43,7 +43,7 @@ pages:
 - The guide adds that the speaker check's model slot is still empty.
 - [show:example] In the made-up example, Priya opens the Book one evening.
 - She wonders whether JARVIS can remind her father about his medicine routine.
-- She opens this chapter, and finds Care built in this release, with the medicine station now at the top of the list, waiting for a camera.
+- She opens this chapter, and finds Care built in this release, and the medicine station on the list, waiting for a camera nobody has chosen yet.
 - So she turns to the Camera coaches chapter, and reads how Care's thermometer check keeps only the numbers she confirms.
 - She makes a note to look here again after the next release.
 - [show:costs] Reading this list costs nothing.

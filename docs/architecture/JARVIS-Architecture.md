@@ -2673,13 +2673,14 @@ C84 to C90), and R8.1, "Fitness coach at your workout spot" (cards C91 to C95), 
 (`docs/plans/r9-1-kitchen-camera.md`), and R10, "Care & health assist" (cards C104 to C109), is built and joined on made-up photos, not yet deployed (`docs/plans/r10-care.md`); R6.4's plan's "Not in R6.4" (a guest-safe full book, print views, a
 Simple / Technical toggle, an interactive architecture map) waits for the owner to ask and has no row.
 The rows follow the owner's order, relayed by the Workshop on 23 Nov 2026 (the project's release plan,
-with each release's full content, is not in this repository). The short tour reads its "next" and
-"after that" from the first two rows.
+with each release's full content, is not in this repository). After R10 nothing is decided: the first
+row says what each remaining free item waits on, and no next build is named until the owner chooses.
+The short tour reads its "next" and "after that" from the first two rows.
 
 | Release | PLANNED content |
 |---|---|
-| Medicine station | Workbook rows 279 and 280, left out of R10 until you choose a camera fixed where the medicines are kept (the kitchen camera's spot, or a care-corner camera of about ₹2,000): medicine-routine reminders and a pill-organiser check, read on the home laptop, reminders only, never confirming a dose |
-| Later | R12 smart home extras, R15–R18 subscription releases, R19 a trading desk (decision later), Phase 7 OpenTelemetry tracing |
+| Nothing decided yet | No next build is named: every remaining free item waits on you. The medicine station (workbook rows 279 and 280: medicine-routine reminders and a pill-organiser check, read on the home laptop, reminders only, never confirming a dose) waits for you to choose a camera fixed where the medicines are kept (the kitchen camera's spot, or a care-corner camera of about ₹2,000); R12's smart-home extras wait for your list of devices; gesture control and the 3D maps wait for your approval; the wardrobe extras wait on how you use the wardrobe |
+| Later | R15–R18 subscription releases, R19 a trading desk (decision later), Phase 7 OpenTelemetry tracing |
 
 ## 12. Glossary
 

@@ -246,8 +246,8 @@ TOUR = {
     # the guide's roadmap after this release (R6.3.1's row went at R6.3.1, R6.4's at R6.4,
     # "Phone calls" at R18, "R5.2 Voice" at R5.2, "R8 Home cameras" at R8, "R8.1 Fitness coach"
     # at R8.1, "R9 Kitchen" at R9, "R9.1 Your kitchen camera" at R9.1 and "R10 Care & health
-    # assist" at R10: built; the medicine station, rows 279 and 280, is next)
-    "roadmap.next": "Medicine station",
+    # assist" at R10: built; R10's review: nothing is decided, each free item waits on him)
+    "roadmap.next": "Nothing decided yet",
     "roadmap.after": "Later",
 }
 

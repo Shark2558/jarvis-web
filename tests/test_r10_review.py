@@ -109,6 +109,10 @@ PLANNED = (
     BOOK / "flows" / "pg_chapter_planned.json",
 )
 WAITS = ("rows 279 and 280", "list of devices", "gesture control", "3D maps", "wardrobe extras")
+NAMED_NEXT = (  # the words that named it next (the Book step's)
+    "next the medicine station", "next comes the medicine station", "next: the medicine",
+    "right after", "first on the roadmap now comes", "at the top of the list",
+)  # fmt: skip
 
 
 def test_the_roadmap_names_no_next_build_until_the_owner_chooses() -> None:
@@ -120,10 +124,8 @@ def test_the_roadmap_names_no_next_build_until_the_owner_chooses() -> None:
         "| Nothing decided yet |"))  # fmt: skip
     assert all(w in first for w in WAITS), first
     for path in PLANNED:  # the planned chapter, its narration and its flowchart say the same
-        words = path.read_text("utf-8").lower()
-        for sentence in words.replace("\n", ". ").split(". "):
-            named_next = "medicine station" in sentence and "next" in sentence
-            assert not named_next, (path.name, sentence)
+        words = " ".join(path.read_text("utf-8").lower().split())
+        assert not [s for s in NAMED_NEXT if s in words], path.name
 
 
 # ---- LOW (the Book writer's note): the releases merged before R9.1 went live are called live -----

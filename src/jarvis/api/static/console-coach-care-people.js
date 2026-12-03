@@ -474,7 +474,8 @@ export function skin(host, P, K) {
     if (gen !== st.gen || !st.alive) return;
     rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const who2 = { person: K.cap(name), nurse: 'Stoma nurse', owner: 'You' };
-    s.append(fine(rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') + '. Colour change ' + (rows[rows.length - 1].tally.change_d10 / 10).toFixed(1) + ' on ' + K.short(rows[rows.length - 1].at) + ', ' + (rows[0].tally.change_d10 / 10).toFixed(1) + (K.short(rows[0].at) === 'today' ? ' today' : ' on ' + K.short(rows[0].at)) + '. Each with its reviewer\u2019s answer.' : 'No results in the last 30 days.'));
+    const on = (r) => (r.tally.change_d10 / 10).toFixed(1) + (K.short(r.at) === 'today' ? ' today' : ' on ' + K.short(r.at)); // I1 smoke: never "on today"
+    s.append(fine(rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') + '. Colour change ' + (rows.length === 1 ? on(rows[0]) : on(rows[rows.length - 1]) + ', ' + on(rows[0])) + '. Each with its reviewer\u2019s answer.' : 'No results in the last 30 days.'));
     rows.forEach((r) => {
       const t = r.tally, row = mk('div', 'hp-row r8-sess r10-hist'), mini = mk('span', 'r10-mini'), txt = mk('div', 'hp-txt');
       mini.append(ring(K, t.reach_d10.map((x) => x / 10), true));

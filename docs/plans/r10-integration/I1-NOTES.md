@@ -1,4 +1,4 @@
-Version v10.0.4 · 3 Dec 2026, 05:00 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.5 · 3 Dec 2026, 05:50 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 I1 — the join of builders A, B, C and D
 
@@ -62,6 +62,10 @@ D built the screens before B's and C's notes existed, against stand-in use cases
 4. **Bed incline, photo way (D ↔ B).** D sent `{roll_d10, aspect, from_d10, to_d10}`; now `{way: 'photo', taps, level (degrees), clinician: {bed_from, bed_to}}`.
 5. **Skin (D ↔ C).** D sent `{step, dir, ring}`; C counts a box only with `taps: {centre, edge}` and `cell: {d, k}`. Now C's keys (the box arithmetic was already C's).
 6. **"Me" (D ↔ the models).** See section 3; the request guard lets `people/me` and one skin result through.
+7. **Nebuliser parts (C ↔ the engine; phase 3, the Workshop's decision).** R8's engine tells a pose-asking use case a photo's Result only through a body it holds, so a parts photo (nobody in it) never reached C's rule: every part was "Not sure". While `MASK_LIVE` is False the registry's `nebuliser` is `measure`, `still`, and the module asks only `measure` (`const LIVE = false`, held equal to `MASK_LIVE`); the live mask path waits behind LIVE, and the gate's eval runs it in its own copy (`skin.mjs` `load(..., edit)`), its numbers unchanged. D's pane reviews a part in C's shape (base setup, bands then mean, the item by its name). Test, red first: `tests/test_r10_i1_parts.py` (a part with nobody in view recognised through the real engine).
+8. **Bed incline, sensor way (D ↔ B; found by the phase 3 smoke run).** D handed B's `between()` two angles; B's rule takes the two gravity vectors (zero and backrest), so every real measurement said "That didn't work". The pane now keeps `gravityOf` for Zero and Measure (and the zero's angle for its words). Test: the scenes smoke run (inside, above, unset, each kept with a 201).
+9. **Nebuliser set-up then review (D; found by the smoke run).** A kit set up in the session was reviewed as if not set up (D's `refs` and `setUp` were fixed at the start), so the parts became ticks; they now update when the set-up is saved. Test: the scenes run ("3 seen; 1 you ticked").
+10. **Skin history wording (D; found by the smoke run).** "Colour change 16.8 on today, 16.8 today." now reads "Colour change 16.8 today." Test: the smoke run.
 
 ## 5. Decisions
 
@@ -93,12 +97,17 @@ D built the screens before B's and C's notes existed, against stand-in use cases
 
 A real server with a made-up token key, the real pane, the real use cases and tasks, made-up photos from the R10 fixtures handed over by "Choose a photo", the passkey a stand-in (its proof dropped at the network edge; a dev server with none enrolled accepts that). At 390 × 844 Night and 1920 × 1080 Day: Care home with Me, adding an adult with their yes, a person on the home; the thermometer for Me (a made-up 37.8 °C screen read by the real `digits` v2, "Is this right?", Confirm, kept) and for the person (38.4 °C with the NHS adults' line and its source, kept); skin for Me (the door, the agreement, the photo with the white paper and the three taps, the real 80 measures, the ring drawn from the numbers, "Numbers only: the photo is gone.", the nurse's "Matches what I see", Save, the history, one result deleted); Settings (the "You" bed-range row) and Readings. 13 screenshots each; looked at: the 38.4 proposal (phone, Night), the skin result's ring (phone, Night) and Settings with the eight tabs 4 + 4 (wide, Day), each as the approved mockups draw them.
 
-Not in this smoke run (D's own browser file covers each screen with stand-in use cases; listed for the review): the fall survey and the sleep set-up on photos the real `objects` task recognises (drawn shapes are not a chair or a bed to SSD-MobileNet, so findings and "bed found" need real photos: his phone is the live proof, plan 11.10), the bed incline's tilt sensor, the nebuliser (limit 2), a child's guardian and a refusal, the baby's urgent row, Privacy's three rows on screen (the join test holds them), the R9.1 batter target choice (B's test).
+**Phase 3: the four screens** (`tests/browser/test_r10_i1_scenes.py`): the real pane and the real modules of B and C, with only the vision engine's task results injected at its boundary (`JarvisVision.use` wrapped so each module registers as on the phone; `still`/`run` hand it the made-up results of the R10 scenes: a held-out room from `rooms.mjs` with its objects and light, drawn from its own boxes with a face so the blur shows on real shapes; a usable and a "bed cut off on the left" set-up from `sleep.mjs` with their bed, person, light and cells; each part's colour bands; a fake tilt stream). The fall survey (room, the blurred photo with B's marks, his answers, the CDC ticks, kept: a 201), the sleep set-up (usable and not usable with its fix, each kept), the bed incline (inside, above, "isn't set" for Me, the photo way; each kept), the nebuliser for Me (the kit set up, three parts seen by C's rule and one "Not sure" ticked, the joins, D10's checklist, kept). It found mismatches 8 to 10 (section 4).
+
+**Every R10 screenshot was looked at** (64: 32 states × 390 px Night and 1920 px Day, as contact sheets in `/home/claude/notes/r10/smoke/sheets/`) beside the approved mockups: the tabs 4 + 4, the promise on every screen, "This is not a safety inspection." on the survey, the faces and personal things blurred before the photo shows, the NHS line with its source, D10's sentence, the ring drawn from the numbers. Nothing else broken. Shots from other browser files that ran with the same folder set are kept apart in `other-tests/`.
+
+Still not on screen (listed for the review): a child's guardian and a refusal, the baby's urgent row (D's browser file covers them with stand-ins), Privacy's three rows (the join test holds them), the R9.1 batter target (B's test).
 
 ## 10. Known limits
 
 1. **The skin door lives in one instance's memory.** Cloud Run runs at most one instance (`deploy/cloudrun.sh --max-instances 1`), so a restart or a new revision inside the 5 minutes asks for the passkey again (the safe direction). Holding it in the store would add a sealed write and read for a rare case.
-2. **Nebuliser parts in the pane never reach C's rule yet.** The engine tells a pose-asking use case a photo's Result only through a body it holds (R8), and a parts photo has no person in it; C's design opens the session on the person's face first, which the approved mockups don't draw. Until that step is decided, every part shows "Not sure" and is his tick (his tick always wins; nothing is ever wrongly "seen").
+2. **The live mask check needs `pose` again when it is re-tuned:** a re-tune that passes D10's bar sets `MASK_LIVE` and the module's `LIVE` to true and moves the registry back to `pose measure` (live); the parts then need the session's body again (section 4, item 7).
+7. **The smoke run injects task results, not pixels,** for the survey, sleep, incline and nebuliser: SSD-MobileNet and MediaPipe can't see drawn rooms; his phone is the live proof (plan 11.10).
 3. **A typed 111.1 °F is kept as 43.9 °C** (it rounds inside the body range); the pane's hint names 111.0 °F.
 4. **The photo way with no tilt sensor** sends level 0 (the pane says "Level not read.").
 5. **Privacy's "People in Care" row counts people;** with no one added, "me"'s set-up alone shows 0 people (its export and delete are offered, behind the passkey).
@@ -118,3 +127,4 @@ The ADD step adds: `CarePeople.me` and the skin delete to chapter 04; the nebuli
 |---|---|---|---|---|
 | v10.0.3 | 3 Dec 2026, 04:40 IST | R10 | First edition: merges, wiring, every join item and its test, the mismatches fixed, D10's gate, evals, runs, known limits, open items | 🛠 Mark XXVIII |
 | v10.0.4 | 3 Dec 2026, 05:00 IST | R10 | Phase 2 items 6 (the skin and People exports behind the passkey) and 7 (D13: results read with Voice on); the smoke run | 🛠 Mark XXVIII |
+| v10.0.5 | 3 Dec 2026, 05:50 IST | R10 | Phase 3: the nebuliser's parts need no person; the four screens smoke-run with the scenes' results injected (three mismatches found and fixed); all 64 screenshots looked at | 🛠 Mark XXVIII |

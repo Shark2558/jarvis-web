@@ -233,6 +233,9 @@ def _skin(s: Smoke) -> None:
     s.page.locator("#p-camera #r10-review label.seg-opt", has_text="Matches what I see").click()
     s.button("Save").click()
     s.wait("1 result", "the history")
+    assert "on today" not in s.text(), (
+        s.text()
+    )  # the smoke run found "Colour change 16.8 on today, 16.8 today."
     s.shot("7-skin-history")
     s.page.locator("#p-camera").get_by_role(
         "button", name="Delete the result of", exact=False

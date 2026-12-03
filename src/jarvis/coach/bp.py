@@ -19,6 +19,10 @@ chart "Blood Pressure Categories"); with it empty `category_of` would answer Non
 shown). `trend_of` / `trend_line` give his own readings' trend in numbers, and `reading_view` the
 two lines the pane shows beside a confirmed reading. Never a diagnosis, never a medicine or a dose:
 the category's own name and its source, nothing JARVIS adds (tests/test_r8_not_medical.py).
+
+R10 I0 (docs/plans/r10-care.md 4.7, seam S6, ADR-76): `digits` v2 reads a decimal point and a C or
+F glyph for the thermometer; a blood-pressure monitor shows neither, so a line carrying one
+(`dp` above 0, or a unit) is refused: the BP reading never changes.
 """
 
 from __future__ import annotations
@@ -127,9 +131,18 @@ CATEGORIES: tuple[BpCategory, ...] = (
 TREND_N = 5  # a trend compares his last five readings with the five before them
 
 
-def proposal_from_digits(lines: Sequence[tuple[int, float]]) -> BpProposal | None:
-    """Three lines (value, score) top to bottom -> a proposal, else None (never a guess)."""
-    if len(lines) != 3 or any(score < READ_MIN_SCORE for _, score in lines):
+DigitTuple = tuple[int, float] | tuple[int, float, int, str]  # (value, score[, dp, unit])
+
+
+def _whole(line: DigitTuple) -> bool:
+    """R10 (S6): a v1 pair, or a v2 line with no decimal point and no unit."""
+    return len(line) == 2 or (line[2] == 0 and line[3] == "")
+
+
+def proposal_from_digits(lines: Sequence[DigitTuple]) -> BpProposal | None:
+    """Three lines (value, score[, dp, unit]) top to bottom -> a proposal, else None (never a
+    guess); a line with a decimal point or a unit is refused (R10, `digits` v2)."""
+    if len(lines) != 3 or any(line[1] < READ_MIN_SCORE or not _whole(line) for line in lines):
         return None
     try:
         return BpProposal(systolic=lines[0][0], diastolic=lines[1][0], pulse=lines[2][0])

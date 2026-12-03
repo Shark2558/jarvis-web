@@ -91,6 +91,9 @@ PURPOSES: tuple[str, ...] = (
     # R8 (docs/plans/r8-vision.md 4.4, seam S7, ADR-51): the coaches' kept results (everyone's,
     # the owner's D6), the guests' registry, his reference routines and blood-pressure readings
     "coach",
+    # R10 (docs/plans/r10-care.md D4, ADR-75): the people in Care and their yes, their confirmed
+    # readings and checks, and skin tracking (its own collection): never sealed under "coach"
+    "care",
 )
 SECRET_PURPOSES: tuple[str, ...] = ("webpush_vapid",)
 MIN_SECRET_BYTES, MAX_SECRET_BYTES = 16, 64

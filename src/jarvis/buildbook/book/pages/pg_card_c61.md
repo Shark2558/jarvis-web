@@ -46,7 +46,7 @@ sources:
   "src/jarvis/homebridge/app.py": "48d9256170d79ab2"
   "src/jarvis/homebridge/arm.py": "5933796343a6086f"
   "src/jarvis/homebridge/auth.py": "ecdfd9a0f24456ab"
-  "src/jarvis/homebridge/camcheck.py": "9abf61d33c430943"
+  "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
   "src/jarvis/homebridge/camera.py": "a72e388114843dc7"
   "src/jarvis/homebridge/cloud.py": "af14f99e4e2a6198"
   "src/jarvis/homebridge/config.py": "d3012b66aee60046"

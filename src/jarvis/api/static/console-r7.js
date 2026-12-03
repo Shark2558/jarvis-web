@@ -13,7 +13,7 @@
 //   console-wardrobe-scan.js R13 D  Camera -> Wardrobe (the second pixel panel, D9), and console-wardrobe.css
 //   console-tryon-card.js   R13.1 D  the try-on card under a "what should I wear?" reply (row 388), console-tryon.css
 //   console-calls.js        R18 E    the Calls panel and the call cards (it loads console-calls.css and its parts); R8: the
-//                           Camera panes console-coach-desk.js, -workout.js, console-camera-setup.js (C, E, B), console-dock-edit.js (I); R9: -kitchen.js (E)
+//                           Camera panes console-coach-desk.js, -workout.js, console-camera-setup.js (C, E, B), console-dock-edit.js (I); R9: -kitchen.js (E); R10: -care.js (D)
 // (Helpers -> Watch and Wardrobe are loaded by the Helpers frame.) Each part's stylesheet may only
 // place things: existing tokens and classes, no new colours, fonts, radii or shadows (plan D0), at most 150
 // lines. No build step; CSP script-src 'self' and style-src 'self'; textContent only. A module asks the server
@@ -78,7 +78,7 @@ const MODULES = [
   ['console-calls.js', 'Calls', 'calls', () => import('./console-calls.js')], // R18 E: the Calls panel and the call cards
   ['console-voice-session.js', 'Your voice', '', () => import('./console-voice-session.js')], // R5.2 V3: Voice -> Your voice
   ['console-coach-desk.js', 'Camera, Desk', 'camera', () => import('./console-coach-desk.js')], ['console-coach-workout.js', 'Camera, Workout', 'camera', () => import('./console-coach-workout.js')], // R8 C, E
-  ['console-camera-setup.js', 'Camera setup', 'camera', () => import('./console-camera-setup.js')], ['console-dock-edit.js', 'Edit the bar', '', () => import('./console-dock-edit.js')], ['console-coach-kitchen.js', 'Camera, Kitchen', 'camera', () => import('./console-coach-kitchen.js')], // R8 B, I; R9 E
+  ['console-camera-setup.js', 'Camera setup', 'camera', () => import('./console-camera-setup.js')], ['console-dock-edit.js', 'Edit the bar', '', () => import('./console-dock-edit.js')], ['console-coach-kitchen.js', 'Camera, Kitchen', 'camera', () => import('./console-coach-kitchen.js')], ['console-coach-care.js', 'Camera, Care', 'camera', () => import('./console-coach-care.js')], // R8 B, I; R9 E; R10 D
 ];
 function noLoad(file, label, where, err) {
   console.warn('JARVIS: ' + file + ' could not load (' + (err && err.message ? err.message : 'unknown') + ').');

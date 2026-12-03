@@ -72,7 +72,8 @@ def test_the_feature_wiring_left_app_py() -> None:
     assert {"wire_features", "wire_slice12", "build_undo"} <= _defs(API / "feature_wiring.py")
     src = APP_PY.read_text(encoding="utf-8")
     assert "from jarvis.api.feature_wiring import" in src
-    assert len(src.splitlines()) <= 750  # 773 at R5.1, 739 after the I0 extraction (R6 + I1 room)
+    # 773 at R5.1, 739 after the I0 extraction (R6 + I1 room); R10 I0 +3 (Care: S9)
+    assert len(src.splitlines()) <= 752
 
 
 def _line_index(lines: list[str], needle: str) -> int:

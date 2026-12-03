@@ -20,6 +20,7 @@ from jarvis.api.auth import session_email
 from jarvis.api.console_calls_assets import CALLS_ASSETS
 from jarvis.api.console_r8_assets import R8_ASSETS
 from jarvis.api.console_r9_assets import R9_ASSETS
+from jarvis.api.console_r10_assets import R10_ASSETS
 from jarvis.api.console_r91_assets import R91_ASSETS
 from jarvis.config import Settings
 from jarvis.logging import get_logger
@@ -193,7 +194,7 @@ APP_ASSETS: dict[str, str] = {
     "console-book-flow.js": _JS, "console-book-flow-layout.js": _JS, **CALLS_ASSETS,  # + R18 E's
     "console-voice-session.js": _JS, "console-voiceprint.js": _JS,  # R5.2 V3, V5 (rows 81, 84)
     "console-voiceprint-math.js": _JS, "console-voiceprint-panel.js": _JS,  # R5.2 V5
-    **R8_ASSETS, **R9_ASSETS, **R91_ASSETS,  # R8 I0 (S18), R9 I0 (S11), R9.1 I0 (S13)
+    **R8_ASSETS, **R9_ASSETS, **R91_ASSETS, **R10_ASSETS,  # R8 I0, R9 I0, R9.1 I0, R10 I0 (S11)
 }
 
 # Self-hosted OFL fonts (licences beside them).

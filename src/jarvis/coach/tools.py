@@ -12,6 +12,9 @@ R8 review: each blood-pressure reading carries `shown`, the same words the pane 
 (`bp.reading_view`): above 180/120 the American Heart Association's own steps first, then the
 category line with its source, and the not-medical note. A reading that doesn't parse goes
 without them (its numbers only, as kept).
+
+R10 I0 (docs/plans/r10-care.md D5, seam S10): the tool never names a care check (the registry's
+spot `care`): Care is on the console only, never the AI's (ADR-75); the store refuses them too.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from pydantic import ValidationError
 
 from jarvis.coach.bp import BpReading, reading_view
 from jarvis.coach.people import CoachOff, is_who
-from jarvis.coach.store import BP_USE, KEEP_DAYS, CoachStore
+from jarvis.coach.store import BP_USE, KEEP_DAYS, CoachStore, is_care
 from jarvis.coach.usecases import BY_ID
 from jarvis.core.guardrails import ActionRisk
 from jarvis.tools.base import Tool
@@ -33,7 +36,7 @@ NAME = "coach_results"
 AGENT = "coach"
 DEFAULT_DAYS = 7
 ACTIVITY = "Read the coach results kept for you"
-USES: tuple[str, ...] = (*BY_ID, BP_USE)
+USES: tuple[str, ...] = (*(u for u in BY_ID if not is_care(u)), BP_USE)
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {

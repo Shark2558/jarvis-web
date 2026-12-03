@@ -7,7 +7,8 @@ extended Wardrobe (a laptop part sits with its domain: C17 in brain, C39 in home
 in coach), R8's C90, the bar's editor, extends the console, R8.1's C91-C95 (the Workout pane on
 the tripod phone and its coaches) and R9's C96-C99 (the kitchen: the `meals` package's meal log and
 dish learning, labels and the pantry's stock, the kitchen measures and the Kitchen pane) and R9.1's
-C100-C103 (the kitchen camera on the home laptop, its six coaches and its section) extend the camera
+C100-C103 (the kitchen camera on the home laptop, its six coaches and its section) and R10's
+C104-C109 (Care: the people and their yes, the six checks and Camera -> Care) extend the camera
 coaches; since R9.1 I0 a card id takes two or three digits (`_CARD`). The full
 book has a chapter page for each module (`pg_module_<id>`) with its cards' pages under it; the
 tour's "what else" scene (T14) lists the modules that are not one of his seven highlights.
@@ -81,6 +82,7 @@ MODULES: tuple[Module, ...] = (
         *(91, 92, 93, 94, 95),  # R8.1: the Workout pane on the tripod phone and its coaches
         *(96, 97, 98, 99),  # R9: the kitchen (meals, labels and stock, measures, the pane)
         *(100, 101, 102, 103),  # R9.1: the kitchen camera (the laptop, its coaches, the section)
+        *(104, 105, 106, 107, 108, 109),  # R10: Care (people, the five checks, the pane)
     ),
 )
 # his seven highlights (the tour's T07-T13), as modules, in his order

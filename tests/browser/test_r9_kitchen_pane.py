@@ -2,7 +2,7 @@
 # D2 the approved mockups on r9-mockups @ c2684ef; seams S11 and S16) in a real Chromium with its fake camera:
 #   - row 400 (G58): with Voice off the Workout pane still says "Come down now." and says no count and no tip
 #     (written red first against R8.1's pane, then the pane's speak() went through console-voice-safety.js)
-#   - Camera -> Kitchen: seven tabs laid 4 + 3; the picker's eleven coaches; a photo coach keeps NOTHING before its
+#   - Camera -> Kitchen: eight tabs 4 + 4 (R10); the picker's eleven coaches; a photo coach keeps NOTHING before its
 #     Confirm (no POST, PUT or DELETE before the tap) and no picture ever leaves but the paid check's one JPEG; the paid
 #     check shows the COMPUTED price (GET /v1/kitchen/ask) before anything is sent and sends only after its confirm;
 #     "Can't read it" states; the label, pantry, basket, plate and the five measure coaches keep only on their tap;
@@ -407,7 +407,7 @@ TABS_JS = """() => [...document.querySelectorAll('#p-camera .hp-tabs .hp-tab')].
 
 
 @pytest.mark.parametrize("vp", [PHONE, WIDE], ids=["phone", "wide"])
-def test_the_seven_tabs_are_four_and_three_and_the_picker_starts_nothing(
+def test_the_eight_tabs_are_four_and_four_and_the_picker_starts_nothing(
     browser: Any, server_url: str, token: str, vp: dict[str, int]
 ) -> None:
     k = kit(browser, server_url, token, vp)
@@ -422,12 +422,13 @@ def test_the_seven_tabs_are_four_and_three_and_the_picker_starts_nothing(
             "Desk",
             "Workout",
             "Kitchen",
+            "Care",  # R10 I0 (S7, docs/plans/r10-care.md D1): the eighth tab
         ]
         rows = sorted({t["top"] for t in tabs})
         assert (
             len(rows) == 2
             and [t["top"] for t in tabs].count(rows[0]) == 4
-            and [t["top"] for t in tabs].count(rows[1]) == 3
+            and [t["top"] for t in tabs].count(rows[1]) == 4
         )
         assert all(t["wide"] for t in tabs)  # WARDROBE fits at 390 px
         assert k.page.locator("#p-camera .r9-pick button[data-coach]").count() == 11

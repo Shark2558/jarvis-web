@@ -6,16 +6,16 @@ sources:
   "src/jarvis/api/permissions.py": "42dc725d201a9c43"
   "src/jarvis/api/rows.py": "ce44ffbc96a4122c"
   "src/jarvis/api/settings_audit.py": "9dec959653ce2070"
-  "src/jarvis/api/static/console-permissions.js": "eb3446689d3bd5f1"
+  "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
   "src/jarvis/permissions/__init__.py": "510511049c00348a"
   "src/jarvis/permissions/availability.py": "5208e7282127dd53"
   "src/jarvis/permissions/ceremony.py": "cdec19c471702f72"
   "src/jarvis/permissions/errors.py": "4d23c373369ba1cb"
   "src/jarvis/permissions/groups.py": "99a2940247d92ea1"
-  "src/jarvis/permissions/models.py": "bca58e1d5d389311"
+  "src/jarvis/permissions/models.py": "ef0f471966a4e0c7"
   "src/jarvis/permissions/notify.py": "5e89c30a0cf35e34"
   "src/jarvis/permissions/passkeys.py": "3f56a2944ccd1bf5"
-  "src/jarvis/permissions/service.py": "92907281d5426e11"
+  "src/jarvis/permissions/service.py": "347ea2e7cabd4f8f"
   "src/jarvis/permissions/store.py": "124f378427b1cfb4"
 ---
 ## In plain words
@@ -35,6 +35,7 @@ Your first passkey needs a fresh Google sign-in in the browser; every later chan
 Each check is a single-use challenge in `webauthn_challenges`, and for an approval `approval_binding` ties it to that card's id, its exact arguments, the conversation and the tool.
 A challenge is deleted as it is read, and the passkey's sign count must grow, so a copied answer is refused (`src/jarvis/permissions/passkeys.py`).
 With the passkey rule on, the gateway lets an irreversible card run only after that check (`PermissionsService`).
+Since R10 opening skin tracking in Care needs a passkey check bound to whose skin it is, every time (`src/jarvis/permissions/models.py`).
 If every passkey is lost, a fresh Google sign-in only starts a delayed reset that shows in the console, puts a notice in your Gmail inbox through `inbox_notifier`, and is cancelled by any passkey (`src/jarvis/permissions/service.py`).
 Every change and every refused check goes into the audit chain, and `record_change` does the same for Drive folders and Home or Work.
 `is_never` tells other settings screens when a row is Never, so they don't offer what every call would refuse (`src/jarvis/api/rows.py`).

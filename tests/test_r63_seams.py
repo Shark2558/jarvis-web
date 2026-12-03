@@ -37,10 +37,10 @@ def _load(path: Path, name: str) -> ModuleType:
 # ---- 1 · the version and the release ------------------------------------------------------------
 def test_the_version_is_six_point_three() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 6.3.2 at R6.3.1); the persona is unchanged
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9, 8.0.0 at R8)
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9, 8.0.0 at R8)
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R5.2 at R5.2
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R9 at R9, R5.2 at R5.2
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"
 
 
 # ---- 12 · the staged eval runner ----------------------------------------------------------------
@@ -77,18 +77,18 @@ def test_r6s_sealing_files_privacy_rows_routes_and_console_html_are_untouched() 
 
 
 def test_the_keyring_keeps_its_27_purposes() -> None:
-    assert len(PURPOSES) == 28  # R18 + 1 (calls), R8 + 1 (coach); the pages index: fact 16
+    assert len(PURPOSES) == 29  # R18 + 1 (calls), R8 + 1 (coach), R10 + 1 (care); fact 16
 
 
 # ---- the size guards -----------------------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") == 749  # R18 +6; R5.2 +1; R8 +2; R9 +4; R9.1 +4
+    assert _lines(SRC / "api" / "app.py") == 752  # R18 +6; R5.2 +1; R8 +2; R9 +4; R9.1 +4; R10 +3
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") == 713  # not edited
     assert _lines(SRC / "config.py") == 793  # R18 +2, R5.2 +1, R8 +1 (the base classes' imports)
     assert _lines(STATIC / "console.html") == 782
     assert _lines(SRC / "api" / "r6_wiring.py") <= 300
-    assert _lines(SRC / "api" / "console.py") <= 475  # R9 I0 +1: console_r9_assets; R9.1 +1
+    assert _lines(SRC / "api" / "console.py") <= 476  # R9 I0 +1: console_r9_assets; R9.1, R10 +1
     assert _lines(SRC / "buildbook" / "model.py") <= 420
     assert _lines(SRC / "buildbook" / "service.py") <= 400
     assert _lines(SRC / "buildbook" / "tour_model.py") <= 200

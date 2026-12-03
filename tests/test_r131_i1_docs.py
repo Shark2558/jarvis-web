@@ -40,7 +40,7 @@ def test_c72_and_c73_are_built_and_joined_not_planned() -> None:
     for title in ("#### C72 · Try-on figure (R13.1)", "#### C73 · See it on me (R13.1)"):
         card = _card(text, title)
         assert "PLANNED" not in card, title
-        assert "joined at I1, v13.1.0; not yet deployed" in card, title
+        assert "joined at I1, v13.1.0; live" in card, title  # R10 review: live (PR #38)
     assert "C72 Try-on figure, C73 See it on me (R13.1)" in text
     assert "(C72, C73, PLANNED)" not in text
     c72 = _card(text, "#### C72 · Try-on figure (R13.1)")

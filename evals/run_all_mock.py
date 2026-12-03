@@ -180,6 +180,16 @@ SUITES = [
     ("r9_1 boil_over (gated)", [sys.executable, str(HERE / "r9_1" / "boil_over.py")], True),
     ("r9_1 batter (gated)", [sys.executable, str(HERE / "r9_1" / "batter.py")], True),
     ("r9_1 cook_steps (gated)", [sys.executable, str(HERE / "r9_1" / "cook_steps.py")], True),
+    # R10 I1: "Care & health assist" -- the thermometer (A, row 260), the fall survey, the sleep
+    # set-up and the bed incline (B, rows 261, 264, 273), the nebuliser and its D10 gate and the
+    # skin (C, rows 278, 265), each on made-up photos, streams and faces through the real modules,
+    # every bar on held-out seeds; each suite's broken-on-purpose controls must fail it
+    ("r10 thermometer (gated)", [sys.executable, str(HERE / "r10" / "thermometer.py")], True),
+    ("r10 falls (gated)", [sys.executable, str(HERE / "r10" / "falls.py")], True),
+    ("r10 sleep_setup (gated)", [sys.executable, str(HERE / "r10" / "sleep_setup.py")], True),
+    ("r10 bed_incline (gated)", [sys.executable, str(HERE / "r10" / "bed_incline.py")], True),
+    ("r10 nebuliser (gated)", [sys.executable, str(HERE / "r10" / "nebuliser.py")], True),
+    ("r10 skin (gated)", [sys.executable, str(HERE / "r10" / "skin.py")], True),
 ]
 
 

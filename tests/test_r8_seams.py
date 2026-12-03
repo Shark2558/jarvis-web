@@ -92,7 +92,7 @@ def test_digits_are_a_displays_lines_and_nothing_else() -> None:
                          {"value": 71, "score": 0.9}]}  # fmt: skip
     assert parse_result(_result("digits", reading)) is not None
     for bad in (
-        {"lines": [{"value": 1000, "score": 0.9}]},
+        {"lines": [{"value": 10000, "score": 0.9}]},  # R10 I0 (S6): 4 digits (1000 fits now)
         {"lines": [{"value": 12.5, "score": 0.9}]},
         {"lines": [{"value": 1, "score": 0.9}] * 5},
         {"lines": [{"value": 120, "score": 0.9, "label": "systolic"}]},
@@ -332,7 +332,8 @@ async def test_his_routines_are_joint_angles_only() -> None:
 def test_the_coach_key_purpose_is_its_own() -> None:
     from jarvis.keyring import PURPOSES, Keyring
 
-    assert PURPOSES[-1] == "coach" and len(PURPOSES) == len(set(PURPOSES)) == 28
+    # R10 appended "care" after "coach" (never sealed under it: docs/plans/r10-care.md D4)
+    assert PURPOSES[-2:] == ("coach", "care") and len(PURPOSES) == len(set(PURPOSES)) == 29
     ring = Keyring(KEY)
     blob = ring.cipher("coach").encrypt(b"x", aad="coach_results/u/v1")
     with pytest.raises(Exception):  # noqa: B017 - the vision key never opens a coach blob
@@ -715,11 +716,11 @@ def test_the_version_is_eight_and_the_book_names_r8() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9); exact: test_about.py
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1); exact: test_about
     repo = Repo.from_git(ROOT)
     assert (
-        plans.release_label(repo) == "R9.1"  # R9.1 I0 (R9 at R9, R8.1 at R8.1)
-        and plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
+        plans.release_label(repo) == "R10"  # R10 I0 (R9.1 at R9.1, R9 at R9, R8.1 at R8.1)
+        and plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"
     )
 
 

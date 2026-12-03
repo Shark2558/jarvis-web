@@ -150,8 +150,9 @@ def test_the_measure_body_is_built_and_the_core_loads_it() -> None:
 # ---- S11 · Camera -> Kitchen, the deep link, the files -------------------------------------------
 def test_the_camera_panel_has_a_kitchen_mode_among_its_pixel_panes() -> None:
     js = _read("console-camera-panel.js")
-    assert "['workout', 'Workout'], ['kitchen', 'Kitchen']]" in js
-    assert "PIXEL_MODES = ['wardrobe', 'desk', 'workout', 'kitchen']" in js
+    # R10 I0 (S7): Care after Kitchen, the eighth tab (4 + 4)
+    assert "['workout', 'Workout'], ['kitchen', 'Kitchen'], ['care', 'Care']]" in js
+    assert "PIXEL_MODES = ['wardrobe', 'desk', 'workout', 'kitchen', 'care']" in js
     assert len(js.splitlines()) <= 483  # the panel's own guard
     pane = _read(PANE)
     assert "modes.register('kitchen', { mount, stop })" in pane
@@ -175,9 +176,9 @@ def test_the_deep_link_opens_the_kitchen_pane_and_never_the_camera() -> None:
 
     from jarvis.mobile.ports import LAUNCH_WORDS
 
-    assert links_words() == list(LAUNCH_WORDS) and LAUNCH_WORDS[-1] == "kitchen"
+    assert links_words() == list(LAUNCH_WORDS) and LAUNCH_WORDS[-2:] == ("kitchen", "care")  # R10
     js = _read("console-r7-links.js")
-    assert "const PANES = ['desk', 'workout', 'cameras', 'kitchen'];" in js
+    assert "const PANES = ['desk', 'workout', 'cameras', 'kitchen', 'care'];" in js  # R10 I0 (S7)
     assert "start(" not in js and "JarvisCamera" not in js
 
 

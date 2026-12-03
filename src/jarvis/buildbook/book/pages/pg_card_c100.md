@@ -6,7 +6,7 @@ sources:
   "deploy/home/bridge-requirements.txt": "65711d922348383f"
   "deploy/home/bridge.env.example": "0ad5a61a1dac4b8f"
   "deploy/home/models/MODELS.txt": "bd28ec68f04db05e"
-  "deploy/home/setup-windows.ps1": "9ef33770a850638c"
+  "deploy/home/setup-windows.ps1": "32d8cc442874828b"
   "deploy/home/setup-wsl.sh": "8aeee5fb2389914f"
   "evals/r9_1/kitchen_camera.py": "613bbe4cfe4ff95d"
   "src/jarvis/api/r91_join.py": "efba204e9b3f26c4"
@@ -26,9 +26,9 @@ sources:
   "src/jarvis/coach/kitchen/privacy.py": "c82717088817f172"
   "src/jarvis/coach/kitchen/store.py": "dc48a886984237e5"
   "src/jarvis/coach/live.py": "9d2b183c305776e6"
-  "src/jarvis/config_coach.py": "15e79c11d14adb5c"
+  "src/jarvis/config_coach.py": "2ded7a84615bfdcd"
   "src/jarvis/home/ports.py": "7b0c481bdadaa43f"
-  "src/jarvis/homebridge/camcheck.py": "9abf61d33c430943"
+  "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
   "src/jarvis/homebridge/config.py": "d3012b66aee60046"
   "src/jarvis/homebridge/homevision.py": "047e850cadf10c8c"
   "src/jarvis/homebridge/plugins.py": "1c4ee5b0b5bf58bc"
@@ -43,6 +43,7 @@ sources:
 ---
 ## In plain words
 This is the kitchen camera's half on your home laptop: a camera fixed over the counter whose pictures are looked at only on that laptop, as the home camera's are (`src/jarvis/homebridge/homevision.py`). It serves the kitchen coaches alone: it is never in the camera watcher, raises no alarm, records nothing, and looks only while a coach you started is running (`KitchenCamera`). Nobody in the kitchen is followed or named, and what it keeps is yours, as counts and fixed words (`src/jarvis/coach/home/runtime.py`). It reads a camera only after "Check a camera" passed, and the spots you mark stay on the laptop (`src/jarvis/coach/home/setups.py`).
+Since R10 the kit asks for the kitchen camera's set-up step first and Check a camera second, because the check reads the login that step keeps (`deploy/home/setup-windows.ps1`).
 
 ## Example (made up)
 Anil fixes a camera over his stove and runs Check a camera twice; the second check passes. In Camera, Cameras the new "Kitchen camera" waits until he taps Allow the kitchen coaches. On the laptop he marks one tiffin box with 3 compartments and 2 clips, and one pot. At 7:40 he starts a boil-over watch: the laptop opens the camera's stream, looks twice a second inside the pot's rim only, and sends up a few words and numbers. At 8:05 he says "Jarvis, cameras off" and both cameras on the laptop stop within a frame.

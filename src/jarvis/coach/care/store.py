@@ -1,0 +1,449 @@
+# src/jarvis/coach/care/store.py
+"""R10 I0 seam S2 (docs/plans/r10-care.md v10.0.1 4.4, 4.5, D4, ADR-75, ADR-77; frozen: a change
+needs a contract line in docs/plans/r10-integration/I0-SEAMS.md): Care's three sealed collections,
+each under the keyring's own `care` purpose (never `coach`).
+
+    {prefix}care_people/{uid}             uid, v, kid, n, rev, updated_at, blob = AES-GCM(JSON
+                                          CarePeople), AAD "care_people/{uid}/v1"
+    {prefix}care_readings/{uid}_{yyyymmdd} uid, day, v, kid, n, updated_at, blob = AES-GCM(JSON
+                                          {day, items: [Reading]}), AAD "care_readings/{uid}/v1"
+    {prefix}care_skin/{uid}_{who}         uid, who, v, kid, n, updated_at, blob = AES-GCM(JSON
+                                          {who, items: [SkinResult]}), AAD
+                                          "care_skin/{uid}/{who}/v1" (the AAD binds the person;
+                                          `who` is "me" or a `cp_` id: C's contract line on S2)
+
+No keyring: `CareOff`, nothing written (never in clear). A document that won't open is
+`CareUnavailable` and never overwritten; a day that won't open never hides the others. At most
+`PER_DAY_MAX` 200 readings a day and `SKIN_MAX` results a person. The morning sweep deletes
+readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings; the
+setting `care_keep_days` gives the readings' days until he sets his own).
+Removing a person deletes their readings and skin first, then the person (their yes) last. Logs
+carry class names and counts only: never a name, a number or a person id.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from datetime import date, datetime, timedelta
+from typing import Any, TypeVar
+
+from pydantic import ValidationError
+
+from jarvis.coach.care.models import (
+    KEEP_DAYS_RANGE,
+    READING_ID,
+    READINGS_KEEP_DAYS,
+    CarePeople,
+    CareSettings,
+    Keep,
+    MeCare,
+    Reading,
+    SkinResult,
+    is_person,
+    is_who,
+)
+from jarvis.integrations.vault import VaultError
+from jarvis.keyring import KEY_ID, Keyring
+from jarvis.logging import get_logger
+from jarvis.notify.quiet import local
+from jarvis.storage.docs import Delete, Doc, Docs, DocTx, Query
+from jarvis.storage.sessions import safe_id
+
+log = get_logger(__name__)
+
+T = TypeVar("T")
+PURPOSE = "care"
+PEOPLE, READINGS, SKIN = "care_people", "care_readings", "care_skin"
+COLLECTIONS: tuple[str, ...] = (PEOPLE, READINGS, SKIN)
+VERSION = 1
+PER_DAY_MAX = 200
+SKIN_MAX = 400  # a year of two a day at most
+BLOB_MAX = 900_000  # under Firestore's 1 MiB a document
+
+
+class CareOff(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Care keeps nothing, Sir: JARVIS has no token key.")
+
+
+class CareUnavailable(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Care couldn't be read just now, Sir.")
+
+
+class CareFull(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("That's more than Care keeps in a day, Sir.")
+
+
+def _uid(uid: str) -> str:
+    if not isinstance(uid, str) or not safe_id(uid):
+        raise ValueError("invalid user id")
+    return uid
+
+
+class CareStore:
+    def __init__(
+        self,
+        docs: Docs,
+        keyring: Keyring | None,
+        *,
+        prefix: str = "jarvis_",
+        now: Callable[[], datetime],
+        tz: str = "Asia/Kolkata",
+        keep_days: int = READINGS_KEEP_DAYS,
+    ) -> None:
+        self._docs, self._ring, self._prefix, self._now, self._tz = docs, keyring, prefix, now, tz
+        days = min(KEEP_DAYS_RANGE[1], max(KEEP_DAYS_RANGE[0], int(keep_days)))
+        # the setting `care_keep_days`: his readings' days until he sets his own in Care, Settings
+        self._fresh = CarePeople(settings=CareSettings(keep_days=Keep(readings=days)))
+
+    @property
+    def sealed(self) -> bool:
+        return self._ring is not None
+
+    def _ring_or_off(self) -> Keyring:
+        if self._ring is None:
+            raise CareOff()
+        return self._ring
+
+    def _col(self, name: str) -> str:
+        return f"{self._prefix}{name}"
+
+    def _today(self) -> date:
+        return local(self._now(), self._tz).date()
+
+    def _seal(self, aad: str, data: object) -> str:
+        plain = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
+        blob = self._ring_or_off().cipher(PURPOSE).encrypt(plain, aad=aad)
+        if len(blob) > BLOB_MAX:
+            raise CareFull()
+        return blob
+
+    def _unseal(self, aad: str, doc: Doc) -> Any:
+        try:
+            return json.loads(
+                self._ring_or_off().cipher(PURPOSE).decrypt(str(doc["blob"]), aad=aad)
+            )
+        except CareOff:
+            raise
+        except (KeyError, TypeError, ValueError, VaultError) as exc:
+            log.error("a care record did not open", extra={"error": type(exc).__name__})
+            raise CareUnavailable() from None
+
+    async def _rows(self, name: str, uid: str) -> list[tuple[str, Doc]]:
+        try:
+            return await self._docs.query(Query(self._col(name), where=("uid", _uid(uid))))
+        except ValueError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - the store: plain words, the class in the log
+            log.warning("care records unreadable", extra={"error": type(exc).__name__})
+            raise CareUnavailable() from None
+
+    # ---- people and their yes, his settings ------------------------------------------------------
+    def _people_path(self, uid: str) -> str:
+        return f"{self._col(PEOPLE)}/{_uid(uid)}"
+
+    def _open_people(self, uid: str, doc: Doc | None) -> CarePeople:
+        if not doc:
+            return self._fresh
+        try:
+            return CarePeople.model_validate(self._unseal(f"{PEOPLE}/{uid}/v1", doc))
+        except ValidationError:
+            log.error("care people did not open", extra={"error": "ValidationError"})
+            raise CareUnavailable() from None
+
+    async def people(self, uid: str) -> CarePeople:
+        self._ring_or_off()
+        return self._open_people(uid, await self._docs.get(self._people_path(uid)))
+
+    async def change_people(
+        self, uid: str, fn: Callable[[CarePeople], tuple[CarePeople | None, T]]
+    ) -> T:
+        """One transaction: `fn(current)` gives (the new record or None = unchanged, a result);
+        a change is saved whole as `rev + 1`. A `ValueError` from `fn` changes nothing."""
+        self._ring_or_off()
+        path = self._people_path(uid)
+
+        async def work(tx: DocTx) -> T:
+            current = self._open_people(uid, await tx.get(path))
+            new, out = fn(current)
+            if new is None or new == current:
+                return out
+            saved = CarePeople.model_validate({**new.model_dump(), "rev": current.rev + 1})
+            blob = self._seal(f"{PEOPLE}/{uid}/v1", saved.model_dump(mode="json"))
+            tx.set(path, {"uid": uid, "v": VERSION, "kid": KEY_ID, "n": len(saved.people),
+                          "rev": saved.rev, "blob": blob,
+                          "updated_at": self._now().isoformat()})  # fmt: skip
+            return out
+
+        return await self._docs.transaction(work)
+
+    # ---- readings and checks ---------------------------------------------------------------------
+    def _day_path(self, uid: str, day: str) -> str:
+        return f"{self._col(READINGS)}/{_uid(uid)}_{day.replace('-', '')}"
+
+    def _open_day(self, uid: str, doc: Doc) -> list[Reading]:
+        data = self._unseal(f"{READINGS}/{uid}/v1", doc)
+        if not isinstance(data, dict) or data.get("day") != doc.get("day"):
+            log.error("a care day did not open", extra={"error": "moved"})
+            raise CareUnavailable()
+        try:
+            return [Reading.model_validate(i) for i in data.get("items", [])]
+        except (ValidationError, TypeError):
+            log.error("a care day did not open", extra={"error": "ValidationError"})
+            raise CareUnavailable() from None
+
+    def _day_doc(self, uid: str, day: str, items: list[Reading]) -> Doc:
+        blob = self._seal(
+            f"{READINGS}/{uid}/v1",
+            {"day": day, "items": [i.model_dump(mode="json") for i in items]},
+        )
+        return {"uid": uid, "day": day, "v": VERSION, "kid": KEY_ID, "n": len(items),
+                "blob": blob, "updated_at": self._now().isoformat()}  # fmt: skip
+
+    async def keep(self, uid: str, reading: Reading) -> Reading:
+        """Keep one confirmed reading (the service checked the person's yes first)."""
+        self._ring_or_off()
+        day = self._today().isoformat()
+        path = self._day_path(uid, day)
+
+        async def work(tx: DocTx) -> Reading:
+            old = await tx.get(path)
+            items = self._open_day(uid, old) if old else []
+            if len(items) >= PER_DAY_MAX:
+                raise CareFull()
+            tx.set(path, self._day_doc(uid, day, [*items, reading]))
+            return reading
+
+        return await self._docs.transaction(work)
+
+    async def readings(self, uid: str, *, days: int, who: str | None = None) -> list[Reading]:
+        """Newest first, from the last `days` days; a day that doesn't open is left out (and
+        logged), never the others."""
+        self._ring_or_off()
+        first = (self._today() - timedelta(days=max(1, int(days)) - 1)).isoformat()
+        found: list[Reading] = []
+        unreadable = 0
+        for _, doc in await self._rows(READINGS, uid):
+            if str(doc.get("day", "")) < first:
+                continue
+            try:
+                found.extend(r for r in self._open_day(uid, doc) if who in (None, r.who))
+            except CareUnavailable:
+                unreadable += 1
+        if unreadable and not found:
+            raise CareUnavailable()
+        return sorted(found, key=lambda r: r.at, reverse=True)
+
+    async def drop_readings(self, uid: str, gone: Callable[[Reading], bool]) -> int:
+        dropped = 0
+        for _, doc in await self._rows(READINGS, uid):
+            day = str(doc.get("day", ""))
+            try:
+                if not any(gone(r) for r in self._open_day(uid, doc)):
+                    continue
+            except CareUnavailable:
+                continue  # that day stays as it is
+            path = self._day_path(uid, day)
+
+            async def work(tx: DocTx, path: str = path, day: str = day) -> int:
+                old = await tx.get(path)
+                items = self._open_day(uid, old) if old else []
+                left = [r for r in items if not gone(r)]
+                if left:
+                    tx.set(path, self._day_doc(uid, day, left))
+                else:
+                    tx.delete(path)
+                return len(items) - len(left)
+
+            dropped += await self._docs.transaction(work)
+        return dropped
+
+    async def delete_reading(self, uid: str, rid: str) -> bool:
+        if not isinstance(rid, str) or not READING_ID.match(rid):
+            return False
+        return await self.drop_readings(uid, lambda r: r.id == rid) > 0
+
+    # ---- skin (its own collection, one document a person) ----------------------------------------
+    def _skin_path(self, uid: str, who: str) -> str:
+        if not is_who(who):  # "me" too (R10 C's contract line on S2)
+            raise ValueError("not me or a person in Care")
+        return f"{self._col(SKIN)}/{_uid(uid)}_{who}"
+
+    def _open_skin(self, uid: str, who: str, doc: Doc | None) -> list[SkinResult]:
+        if not doc:
+            return []
+        data = self._unseal(f"{SKIN}/{uid}/{who}/v1", doc)
+        try:
+            if not isinstance(data, dict) or data.get("who") != who:
+                raise TypeError("moved")
+            return [SkinResult.model_validate(i) for i in data.get("items", [])]
+        except (ValidationError, TypeError):
+            log.error("a skin record did not open", extra={"error": "ValidationError"})
+            raise CareUnavailable() from None
+
+    def _skin_doc(self, uid: str, who: str, items: list[SkinResult]) -> Doc:
+        blob = self._seal(
+            f"{SKIN}/{uid}/{who}/v1",
+            {"who": who, "items": [i.model_dump(mode="json") for i in items]},
+        )
+        return {"uid": uid, "who": who, "v": VERSION, "kid": KEY_ID, "n": len(items),
+                "blob": blob, "updated_at": self._now().isoformat()}  # fmt: skip
+
+    async def keep_skin(self, uid: str, result: SkinResult) -> SkinResult:
+        self._ring_or_off()
+        path = self._skin_path(uid, result.who)
+
+        async def work(tx: DocTx) -> SkinResult:
+            items = self._open_skin(uid, result.who, await tx.get(path))
+            if len(items) >= SKIN_MAX:
+                raise CareFull()
+            tx.set(path, self._skin_doc(uid, result.who, [*items, result]))
+            return result
+
+        return await self._docs.transaction(work)
+
+    async def skin(self, uid: str, who: str) -> list[SkinResult]:
+        self._ring_or_off()
+        found = self._open_skin(uid, who, await self._docs.get(self._skin_path(uid, who)))
+        return sorted(found, key=lambda r: r.at, reverse=True)
+
+    async def delete_skin(self, uid: str, who: str, sid: str) -> bool:
+        """R10 I1 (D's history): one skin result of one person; False when it isn't there."""
+        self._ring_or_off()
+        path = self._skin_path(uid, who)
+
+        async def work(tx: DocTx) -> bool:
+            items = self._open_skin(uid, who, await tx.get(path))
+            left = [r for r in items if r.id != sid]
+            if len(left) == len(items):
+                return False
+            if left:
+                tx.set(path, self._skin_doc(uid, who, left))
+            else:
+                tx.delete(path)
+            return True
+
+        return await self._docs.transaction(work)
+
+    async def _skin_rows(self, uid: str) -> list[tuple[str, Doc]]:
+        return [(i, d) for i, d in await self._rows(SKIN, uid) if is_who(d.get("who"))]
+
+    async def drop_skin(self, uid: str, who: str | None = None) -> int:
+        """Every skin result of one person (or of everyone); the number gone."""
+        rows = [(i, d) for i, d in await self._skin_rows(uid) if who in (None, d.get("who"))]
+        if rows:
+            await self._docs.write([Delete(f"{self._col(SKIN)}/{i}") for i, _ in rows])
+        return sum(int(d.get("n", 0)) for _, d in rows)
+
+    # ---- removing a person, the sweep, Privacy's counts and exports ------------------------------
+    async def forget_person(self, uid: str, who: str) -> int:
+        """Everything of one person: readings, skin, then the person (their yes) last."""
+        if not is_person(who):
+            raise ValueError("not a person in Care")
+        gone = await self.drop_readings(uid, lambda r: r.who == who)
+        gone += await self.drop_skin(uid, who)
+
+        def drop(cur: CarePeople) -> tuple[CarePeople | None, int]:
+            left = tuple(p for p in cur.people if p.id != who)
+            return (cur.model_copy(update={"people": left}), 1) if left != cur.people else (None, 0)
+
+        return gone + await self.change_people(uid, drop)
+
+    async def sweep(self, uid: str) -> int:
+        """Readings past `keep_days.readings`, skin results past `keep_days.skin`."""
+        if not self.sealed:
+            return 0
+        keep = (await self.people(uid)).settings.keep_days
+        first = (self._today() - timedelta(days=keep.readings - 1)).isoformat()
+        old = [i for i, d in await self._rows(READINGS, uid) if str(d.get("day", "")) < first]
+        if old:
+            await self._docs.write([Delete(f"{self._col(READINGS)}/{i}") for i in old])
+        cut = (self._now() - timedelta(days=keep.skin)).isoformat()
+        gone = len(old)
+        for _, doc in await self._skin_rows(uid):
+            who = str(doc.get("who"))
+            path = self._skin_path(uid, who)
+
+            async def work(tx: DocTx, who: str = who, path: str = path) -> int:
+                items = self._open_skin(uid, who, await tx.get(path))
+                left = [r for r in items if r.at >= cut]
+                if len(left) == len(items):
+                    return 0
+                if left:
+                    tx.set(path, self._skin_doc(uid, who, left))
+                else:
+                    tx.delete(path)
+                return len(items) - len(left)
+
+            try:
+                gone += await self._docs.transaction(work)
+            except CareUnavailable:
+                continue  # a record that won't open is never overwritten
+        return gone
+
+    async def counts(self, uid: str) -> tuple[int, int, int]:
+        """(people, readings, skin results) for Privacy; nothing kept without a keyring."""
+        if not self.sealed:
+            return (0, 0, 0)
+        people = len((await self.people(uid)).people)
+        readings = sum(int(d.get("n", 0)) for _, d in await self._rows(READINGS, uid))
+        skin = sum(int(d.get("n", 0)) for _, d in await self._skin_rows(uid))
+        return (people, readings, skin)
+
+    async def export(self, uid: str, kind: str) -> dict[str, Any]:
+        """JSON of numbers and fixed labels (and the names he typed) for one Privacy row."""
+        if not self.sealed:
+            return {kind: []}
+        if kind == PEOPLE:
+            got = (await self.people(uid)).model_dump(mode="json")
+            return {"people": got["people"], "settings": got["settings"], "me": got["me"]}
+        if kind == READINGS:
+            days = (self._today() - date(2000, 1, 1)).days + 1
+            found = await self.readings(uid, days=days)
+            return {"readings": [r.model_dump(mode="json") for r in found]}
+        out: list[dict[str, Any]] = []
+        for _, doc in await self._skin_rows(uid):
+            found_skin = await self.skin(uid, str(doc.get("who")))
+            out += [r.model_dump(mode="json") for r in found_skin]
+        return {"skin": out}
+
+    async def delete_people(self, uid: str) -> int:
+        """Privacy's "People in Care": every person and all their care data ("me"'s readings
+        stay); R10 I1: "me"'s own nebuliser set-up and bed range in this record go too."""
+        people = (await self.people(uid)).people if self.sealed else ()
+        gone = 0
+        for person in people:
+            gone += await self.forget_person(uid, person.id)
+        if not self.sealed:
+            return gone
+
+        def clear(cur: CarePeople) -> tuple[CarePeople | None, int]:
+            if cur.me == MeCare():
+                return None, 0
+            return cur.model_copy(update={"me": MeCare()}), 1
+
+        return gone + await self.change_people(uid, clear)
+
+    async def delete_readings(self, uid: str) -> int:
+        rows = await self._rows(READINGS, uid)
+        if rows:
+            await self._docs.write([Delete(f"{self._col(READINGS)}/{i}") for i, _ in rows])
+        return sum(int(d.get("n", 0)) for _, d in rows)
+
+
+__all__ = [
+    "COLLECTIONS",
+    "PEOPLE",
+    "PER_DAY_MAX",
+    "PURPOSE",
+    "READINGS",
+    "SKIN",
+    "SKIN_MAX",
+    "CareFull",
+    "CareOff",
+    "CareStore",
+    "CareUnavailable",
+]

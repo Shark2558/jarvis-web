@@ -442,11 +442,12 @@ def test_the_cameras_pane_passes_the_visual_gate(
         c.close()
 
 
-def test_the_seven_tabs_are_four_and_three_and_this_device_has_one_switch(
+def test_the_eight_tabs_are_four_and_four_and_this_device_has_one_switch(
     browser: Any, b_url: str, token: str
 ) -> None:
-    """R8 I1 (the join's visual fixes), with R9's Kitchen tab: the Camera panel's seven tabs sit
-    4 + 3 (R9's approved mockup; R8's six sat 3 x 2), and
+    """R8 I1 (the join's visual fixes), with R9's Kitchen tab and R10's Care tab: the Camera
+    panel's eight tabs sit 4 + 4 (R10 I0, docs/plans/r10-care.md D1; R9's seven sat 4 + 3, R8's six
+    3 x 2), and
     once this device is in the list its row is its one switch: the panel's own "This device"
     row (the device's lock) hides; it shows again while this device isn't listed."""
     c = opened(browser, b_url, token)
@@ -455,7 +456,7 @@ def test_the_seven_tabs_are_four_and_three_and_this_device_has_one_switch(
             "() => [...document.querySelectorAll('#p-camera .hp-tabs .hp-tab')]"
             ".map((b) => Math.round(b.getBoundingClientRect().top))"
         )
-        assert len(tops) == 7 and len(set(tops[:4])) == 1 and len(set(tops[4:])) == 1
+        assert len(tops) == 8 and len(set(tops[:4])) == 1 and len(set(tops[4:])) == 1
         assert tops[4] > tops[0]
         switches = (
             "() => [...document.querySelectorAll('#camp-cameras button')].filter((b) =>"

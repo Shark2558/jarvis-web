@@ -69,13 +69,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name ------------------------------------------------
 def test_the_version_is_thirteen() -> None:
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9; nothing compares)
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9; nothing compares)
 
 
 def test_the_real_repository_is_r13_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R8.1 at R8.1, R18 at R18
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"  # r9-kitchen.md at R9
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R9 at R9, R8.1 at R8.1, R18 at R18
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"  # r9-1-kitchen-camera.md at R9.1
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 
@@ -104,8 +104,8 @@ def test_the_held_words_the_alerts_card_the_book_and_push_know_every_new_kind() 
 # ---- 3 · two key purposes ------------------------------------------------------------------------
 def test_two_key_purposes_make_twenty_four() -> None:
     # R13.1 + 2 after them, R18 + 1, R8 + 1
-    assert keyring.PURPOSES[-6:-4] == ("wardrobe", "wardrobe_photos")
-    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 28
+    assert keyring.PURPOSES[-7:-5] == ("wardrobe", "wardrobe_photos")  # R10 appended "care"
+    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 29
     ring = keyring.Keyring(bytes(range(7, 39)))
     blob = ring.cipher("wardrobe").encrypt(b"x", aad="wardrobe/u/v1")
     with pytest.raises(Exception):  # noqa: B017 - each purpose is its own key
@@ -489,6 +489,9 @@ PANELS += ("console-coach-desk.js", "console-coach-workout.js", "console-camera-
 # R9 I0 (S11): Camera -> Kitchen and its two parts (they hand his photo to JarvisVision.still)
 PANELS += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
 PANELS += ("console-coach-kitchen-measure.js",)
+# R10 I0 (S7): Camera -> Care and its two parts (they blur on their own canvas and hand his photo
+# to JarvisVision.still; the checks part reads the tilt sensor)
+PANELS += ("console-coach-care.js", "console-coach-care-people.js", "console-coach-care-checks.js")
 ENGINE = ("console-vision.js", "console-camera.js")  # the port and the camera's own door
 ENGINE += ("console-vision-r8.js", "console-vision-check.js")  # R8: A's task bodies, setup test
 ENGINE += ("console-vision-r9.js",)  # R9 I0 (S3): measure's body (C)
@@ -557,7 +560,8 @@ def test_the_camera_panel_mounts_one_wardrobe_mode_and_stops_it() -> None:
     assert "['wardrobe', 'Wardrobe']" in js and "window.JarvisCameraModes = Object.freeze(" in js
     # R8 I0 (S16): + Desk, Workout (pixel panes) and the Cameras pane's setup, each once
     assert "['desk', 'Desk'], ['workout', 'Workout']" in js
-    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen']" in js  # R9
+    # R9, R10 I0 (S7): + kitchen, care
+    assert "const MODE_IDS = ['wardrobe', 'desk', 'workout', 'cameras', 'kitchen', 'care']" in js
     assert "if (!MODE_IDS.includes(id) || MODES[id]" in js
     assert "stopLive(); stopModes(); clear();" in js  # the panel hidden: the mode stops too
     assert "if (PIXEL_MODES.includes(S.tab)) stopLive(); stopModes(S.tab);" in js
@@ -608,7 +612,8 @@ def test_the_wardrobe_css_only_places_things() -> None:
 
 # ---- size guards and "no real clock" -------------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
+    # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4; R10 3
+    assert _lines(SRC / "api" / "app.py") <= 752
     assert _lines(SRC / "tools" / "gateway.py") == 760
     assert _lines(SRC / "core" / "brain.py") <= 741
     for path in STATIC.glob("console*.js"):

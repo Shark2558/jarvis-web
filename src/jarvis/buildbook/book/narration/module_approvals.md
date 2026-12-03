@@ -6,8 +6,8 @@ pages:
   "pg_module_approvals": "37fc50a9574728ce"
   "pg_card_c18": "21a00a9000fa2fc7"
   "pg_card_c28": "7389696917f82c98"
-  "pg_card_c51": "8db6448a8dabe8f5"
-  "pg_card_c52": "1d94e343328a1fef"
+  "pg_card_c51": "6c123ddd32500c48"
+  "pg_card_c52": "cfac82ee58e4bf18"
   "pg_screen_approvals": "dda38ef437489da7"
 ---
 - [page:pg_module_approvals] [show:title] This chapter is about JARVIS's conscience: how it asks before it acts, and how you say yes.
@@ -78,7 +78,7 @@ pages:
 - Those kinds now include the numbers on your call cards.
 - The keys are never stored anywhere; they live only in the server's memory while it runs.
 - [show:how] [count:{{fact:src/jarvis/integrations/vault.py:KEY_BYTES}}] It starts from one master key of exactly {{fact:src/jarvis/integrations/vault.py:KEY_BYTES}} bytes, and with no master key, the sealed features stay off.
-- A separate key is worked out for each purpose on a fixed list, phone calls and the camera coaches' results among them, and an unknown purpose is an error, never a fresh key.
+- A separate key is worked out for each purpose on a fixed list, phone calls, the camera coaches' results and Care's records among them, and an unknown purpose is an error, never a fresh key.
 - [count:{{fact:src/jarvis/integrations/vault.py:NONCE_BYTES}}] Every seal uses AES-256-GCM, a fresh random value of {{fact:src/jarvis/integrations/vault.py:NONCE_BYTES}} bytes, and the record's own label.
 - So a sealed value moved onto another record fails to open.
 - The references that tell JARVIS a number was called before use a keyed hash, whose key comes from a separate label, never from a sealing key.
@@ -94,6 +94,7 @@ pages:
 - Only a passkey's public key is kept, and your first one needs a fresh Google sign-in.
 - Every later change needs a passkey check made for exactly that change.
 - For an approval, the single-use challenge is tied to that card, its exact arguments, the conversation and the tool.
+- Since R10, opening skin tracking in Care needs a passkey check bound to whose skin it is, every time.
 - If every passkey is lost, a Google sign-in only starts a delayed reset, announced in your inbox, that any passkey cancels.
 - [count:{{fact:src/jarvis/api/permissions.py:CHANGE_PER_MINUTE}}] The screen allows {{fact:src/jarvis/api/permissions.py:CHANGE_PER_MINUTE}} changes a minute, and {{fact:src/jarvis/api/permissions.py:CEREMONY_PER_MINUTE}} passkey steps.
 - [show:example] In the made-up example, Anil sets Send e-mail to Ask first, adds his laptop's fingerprint reader, and approves a reply with one touch.

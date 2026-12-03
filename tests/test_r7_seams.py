@@ -108,7 +108,7 @@ def _text(path: Path) -> str:
 # ---- 1, 2 · the version and the build book's release name --------------------------------------
 def test_the_version_is_seven() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 7.0.0 at R7 I0); nothing compares
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9, 8.1.1 at R8.1 hotfix 1)
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9)
 
 
 def _repo(tmp_path: Path, version: str | None) -> Repo:
@@ -157,8 +157,8 @@ def test_the_fallback_label_reads_the_checkouts_version_file(tmp_path: Path) -> 
 
 def test_the_real_repository_is_r7_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R18 at R18, R14 to hotfix 2
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"  # R9: r9-kitchen.md
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R9 at R9, R18 at R18, R14 to hotfix 2
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"  # R9.1: r9-1-kitchen-camera.md
     assert "docs/plans/r7-mobile.md" in plans.plan_paths(repo)
 
 
@@ -292,8 +292,9 @@ def test_no_row_lets_a_tool_send_an_sos() -> None:
 # ---- 7 · key purposes ---------------------------------------------------------------------------
 def test_three_key_purposes_make_twenty_one() -> None:
     # R14 + 1, R13 + 2, R13.1 + 2, R18 + 1
-    assert keyring.PURPOSES[-10:-7] == ("watch", "sos", "vision")  # R8 appended "coach"
-    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 28
+    # R8 appended "coach", R10 "care"
+    assert keyring.PURPOSES[-11:-8] == ("watch", "sos", "vision")
+    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 29
 
 
 # ---- 8, 20 · the parts' contract and wiring -----------------------------------------------------
@@ -309,7 +310,7 @@ def test_the_four_server_parts_and_what_each_owns() -> None:
     assert COLLECTIONS["vision"] == ("vision_results",) and COLLECTIONS["shell"] == ()
     assert PACKAGE == "io.github.shark2558.jarvis"
     assert LAUNCH_WORDS[:7] == ("talk", "look", "sos", "shared", "desk", "workout", "cameras")  # R8
-    assert LAUNCH_WORDS[7:] == ("kitchen",)  # R9 I0 (S11)
+    assert LAUNCH_WORDS[7:] == ("kitchen", "care")  # R9 I0 (S11), R10 I0 (S7)
     for name in PARTS:
         assert callable(importlib.import_module(wiring.PART_MODULES[name]).build), name
 
@@ -659,7 +660,8 @@ def test_new_css_stays_small() -> None:
 
 def test_the_line_budgets_hold() -> None:
     assert _lines(SRC / "tools" / "gateway.py") <= 760
-    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
+    # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4; R10 3
+    assert _lines(SRC / "api" / "app.py") <= 752
     for path in STATIC.glob("console*.js"):
         assert _lines(path) <= 800, path.name
 

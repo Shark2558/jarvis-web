@@ -7,9 +7,9 @@ pages:
   "pg_card_c38": "6ef7ab94de7a0919"
   "pg_card_c39": "4e1fc926d4284940"
   "pg_card_c40": "b8a8f56fd4f45bc5"
-  "pg_card_c63": "86452046ffa85b22"
+  "pg_card_c63": "046cda3c03a0b89b"
   "pg_screen_home": "c5657891cbd889b1"
-  "pg_screen_camera": "72d447dbe98959fc"
+  "pg_screen_camera": "0b617b9b0fc9173a"
   "pg_service_frigate": "6ae656a399dd6aaf"
   "pg_service_home_assistant": "d38f3d1da741a5f1"
   "pg_service_mosquitto": "1b5bf6f3e7f572ff"
@@ -83,6 +83,7 @@ pages:
 - The picture never leaves the device unless you press a button that sends it, and JARVIS never keeps a frame.
 - [show:how] Only one part of the console ever asks for the camera, only on your tap, and it stops when the page is hidden, unless a session's small window on top is open.
 - Since R9 the Camera panel has a Kitchen pane too, and its paid dish check sends its one photo through the same picture door, which counts it.
+- Since R10 its digits reader also sees a thermometer's decimal point and its C or F, for Care.
 - [count:{{fact:src/jarvis/vision/results.py:TEXT_MAX}}] A kept result is checked against its task's shape, with text of at most {{fact:src/jarvis/vision/results.py:TEXT_MAX}} characters, and anything else is dropped.
 - [count:{{fact:src/jarvis/vision/store.py:PER_DAY_MAX}}] Results are sealed, at most {{fact:src/jarvis/vision/store.py:PER_DAY_MAX}} a day, for {{fact:settings.vision_keep_days}} days, and the brain reads them fenced off as outside text.
 - [show:example] In the example, you scan the QR code on a gas bill and keep its link, and later JARVIS lists it, marked as text other people wrote.
@@ -107,7 +108,7 @@ pages:
 - [show:how] In Look you pick what to look for; Keep saves only the result, and Results lists what you kept, each with Delete.
 - In Cameras you give each camera a spot and a room, switch any of them off, and check that a home camera works with no cloud service.
 - Since R9.1 the home kit's kitchen camera is offered there too, and its coaches wait until you allow them.
-- The desk coaches have their own pane here, so do the workout coaches, for a phone on a tripod, and since R9 the kitchen coaches have a Kitchen tab.
+- The desk coaches have their own pane here, so do the workout coaches, for a phone on a tripod, since R9 the kitchen coaches have a Kitchen tab, and since R10 Care has a tab of its own.
 - [show:example] In the example, JARVIS reads the batch and expiry off a medicine strip, you set up your desk webcam, and later "Jarvis, cameras off" stops every camera while the alarm stays armed.
 - [show:costs] Looking is free, and asking the AI about a photo shows its rough price in rupees first.
 - [show:fails] If the camera is blocked, busy in another app or missing, the panel says so in plain words.

@@ -29,6 +29,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import jarvis.api.r7_wiring as r7
 import jarvis.api.r8_wiring as r8
 import jarvis.api.r9_wiring as r9
+import jarvis.api.r10_wiring as r10
 import jarvis.api.r13_wiring as r13
 import jarvis.api.r14_wiring as r14
 import jarvis.api.r18_wiring as r18
@@ -511,6 +512,7 @@ def _lifespan(
             r8.join_r8(app, s, docs)  # R8 I1: coaches, cameras, the home views (its tool, rows)
             r9.join_r9(app, s, docs, audit)  # R9 I1: the kitchen (A-D's ports over R11's parts)
             r91.join_r91(app, s, docs)  # R9.1 I1: the kitchen camera (E-H over R8's home path)
+            r10.join_r10(app, s, docs, audit)  # R10 I1: Care (its store and A-C's ports)
             closers.register_new()
             _wire_gateway(app, s, inj, built, docs, audit)
             closers.register_new()
@@ -707,6 +709,7 @@ def _include_routers(app: FastAPI, s: Settings, verifier: GoogleOIDCVerifier | N
     r8.install_r8_routes(app)  # R8: /v1/coach (+ /day), /v1/camera (wired at join_r8)
     r9.install_r9_routes(app)  # R9 I0: /v1/kitchen (404 kitchen_off until I1 wires it)
     r91.install_r91_routes(app)  # R9.1 I0: /v1/kitchen/camera (404 kitchen_camera_off until I1)
+    r10.install_r10_routes(app)  # R10 I0: /v1/care (404 care_off with care_enabled off)
     _mount_scheduler(app, s, verifier)
     app.include_router(console_router)
 

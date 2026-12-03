@@ -34,6 +34,13 @@ returns NUMBERS ONLY, in exactly one of four shapes named by the use case's `set
 each band once, the shares summing to at most 1), `{lab: {l, a, b}}` (a region's mean colour, for
 ΔE against an earlier number), `{level, sure}` (a liquid line in a calibrated box, 0..1 each) or
 `{area}` (a green or marked area's share, 0..1). Never a point, a box or a pixel.
+
+R10 I0 (docs/plans/r10-care.md v10.0.1 section 4.7, seam S6, ADR-76; the line in R7's
+INTEGRATION-B.md): `digits` v2 reads a thermometer too: a `DigitLine` gains `dp` (0..2, the digits
+after a decimal point the reader saw: 37.8 is value 378, dp 1) and `unit` ("", "C" or "F": a
+seven-segment C or F at the line's right end), and `value` widens to 0..9999 (at most 4 digits).
+A v1 line ({value, score}) still fits, as whole and unitless. A blood-pressure reading refuses a
+line with a decimal point or a unit (`jarvis.coach.bp.proposal_from_digits`).
 """
 
 from __future__ import annotations
@@ -68,7 +75,9 @@ BODIES_MAX = 4  # R8 D6: everyone in view, at most four bodies
 TRACK_MAX = 63
 WHO = r"^(?:|me|fp_[0-9a-f]{12})$"  # unknown, the owner, or a consented person (R3's PERSON_ID)
 DIGIT_LINES_MAX = 4
-DIGIT_MAX = 999
+DIGIT_MAX = 9999  # R10 (S6): four digits (999 at R8)
+DIGIT_DP_MAX = 2  # R10 (S6): digits after a decimal point
+DIGIT_UNITS: tuple[str, ...] = ("", "C", "F")  # R10 (S6): none, or the glyph at the line's end
 # R9 (S1): the colour bands `measure` may name (a use case picks its own list from these: a
 # fruit's stages and its dark spots, a plate's colours); `other` is every pixel no band took
 MEASURE_BANDS: tuple[str, ...] = (
@@ -193,6 +202,8 @@ class HandsData(_Strict):
 class DigitLine(_Strict):
     value: Annotated[int, Field(ge=0, le=DIGIT_MAX, strict=True)]
     score: Unit
+    dp: Annotated[int, Field(ge=0, le=DIGIT_DP_MAX, strict=True)] = 0  # R10 (S6)
+    unit: Literal["", "C", "F"] = ""  # R10 (S6)
 
 
 class DigitsData(_Strict):

@@ -9,7 +9,7 @@ sources:
   "src/jarvis/api/static/console-coach-partner.js": "75355d6f522db887"
   "src/jarvis/api/static/console-coach-sitstand.js": "4ce1e5f5727ec986"
   "src/jarvis/api/static/console-coach-walk.js": "0bbdd9b5b50af5e0"
-  "src/jarvis/coach/usecases.py": "44eb2ae727b8e21a"
+  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
   "tests/fixtures/r8/tests_sequences.mjs": "c1df63e3ca2c8ab7"
   "tests/test_r81_h_coaches.py": "6b64f5c74562b90b"
 ---

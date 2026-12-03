@@ -3,12 +3,12 @@ chapter: story_data
 written_by: Workshop · Mark XXV
 written_on: 2026-11-27
 pages:
-  "pg_chapter_data": "a4eeaa8311d05c57"
+  "pg_chapter_data": "449185933f08f3f7"
 ---
 - [show:title] This chapter is about where your data lives, how it is kept safe, and how it comes back if something goes wrong.
 - [show:plain] JARVIS runs on Google Cloud Run, and keeps its records in Google's Firestore database, in the Mumbai region.
 - Its secrets live in Google's Secret Manager, never in the code.
-- The most private things, such as the vault, your notes, your things, the numbers you call and your Google tokens, are sealed again by JARVIS with keys of its own.
+- The most private things, such as the vault, your notes, your things, the numbers you call, Care's readings and your Google tokens, are sealed again by JARVIS with keys of its own.
 - There is a separate key for each kind of data.
 - The privacy panel shows what is kept, phone calls and your voice included, with Export and Delete.
 - Once you switch backups on, Google copies the database every day, and JARVIS proves each month that a copy really restores.

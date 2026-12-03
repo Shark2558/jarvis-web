@@ -303,7 +303,7 @@ async def test_the_app_builds_the_four_parts_and_answers_v1_r13(settings: Settin
         got = await c.get("/v1/r13", headers=AUTH)
         assert got.status_code == 200 and got.headers["cache-control"] == "no-store"
         body = got.json()
-        assert body["version"] == "v9.1.0"  # R9.1 I0 (9.0.0 at R9, 18.0.0 at R18)
+        assert body["version"] == "v10.0.0"  # R10 I0 (9.1.0 at R9.1, 18.0.0 at R18)
         assert [p["part"] for p in body["parts"]] == list(PARTS)
         assert all(p["ready"] != wiring.SETUP_FAILED for p in body["parts"])
         assert body["parts"][0]["ready"].startswith("Off: the wardrobe needs")

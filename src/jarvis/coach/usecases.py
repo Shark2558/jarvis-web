@@ -40,6 +40,16 @@ batter's `per_hour` with `rise` widened to 0..300 % (a doubled batter is +100 %)
 `KITCHEN_HOME_USES` are the six, in row order. R9.1 I1: all six built, so none `waits` any more
 (each still starts only from his session on a kitchen camera he allowed, D6; `KITCHEN_CAMERA` is
 kept for the words).
+
+R10 I0 (docs/plans/r10-care.md v10.0.1 sections 2, 4.6, seam S1; frozen: a change needs a contract
+line in docs/plans/r10-integration/I0-SEAMS.md): the spot `care` and the release `R10`: six checks
+that run on the PHONE IN HIS HAND (`source` phone, a console module each), all health data, all
+offered. Five are photos on his tap (`still`); the nebuliser's mask is a live `pose` look then one
+`measure` photo (`live`, 5 a second). The bed incline's sensor way needs no task (the pane reads the
+tilt sensor). A care tally keeps a temperature in tenths of a degree, an angle in tenths, counts,
+the skin's eight reaches as tenths of the stoma's radius and labels from fixed lists: never a
+picture, a point, a box, a region or a word of his. `CARE_USES` are the six, in row order. A care
+tally is kept only by `jarvis.coach.care` (sealed `care`), never by the coach store (S10).
 """
 
 from __future__ import annotations
@@ -49,7 +59,15 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    create_model,
+    model_validator,
+)
 
 from jarvis.coach.sources import SourceKind
 
@@ -57,8 +75,8 @@ USE_ID = r"^[a-z][a-z-]{1,20}$"
 VIEW_KINDS: tuple[str, ...] = (
     *("big", "line", "tip", "timer", "pacer", "targets", "checklist", "bar", "paused"),
 )
-Spot = Literal["desk", "workout", "table", "kitchen"]  # R9: + kitchen
-Release = Literal["R8", "R8.1", "R9", "R9.1"]  # R9: + R9, R9.1
+Spot = Literal["desk", "workout", "table", "kitchen", "care"]  # R9: + kitchen; R10: + care
+Release = Literal["R8", "R8.1", "R9", "R9.1", "R10"]  # R9: + R9, R9.1; R10: + R10
 Mode = Literal["live", "still"]  # R9 (S4): R8's are all live; a photo coach is still
 DAY_S = 86_400
 # D1 (answered 1 Dec 2026, option b): a fixed RTSP/ONVIF camera over the counter, read on the home
@@ -90,6 +108,19 @@ Slot = Annotated[int, Field(ge=1, le=10, strict=True)]  # his container 1..10, n
 Rise = Annotated[int, Field(ge=0, le=300, strict=True)]
 PerHour = Annotated[float, Field(ge=-300.0, le=300.0, allow_inf_nan=False)]
 PLATE_SUM_MAX = 101  # a plate's or a basket's whole per cents add up to 100 (rounding: 101)
+# R10 (S1): the care checks' numbers. A body temperature 32.0..43.9 °C in tenths (D6: °F is kept
+# as tenths of a °C); an angle 0..90.0° in tenths; a reach 1.0..2.9 stoma radii in tenths; ΔE in
+# tenths; the nebuliser's four parts and three joins; up to 3 photos a room
+TempC10 = Annotated[int, Field(ge=320, le=439, strict=True)]
+Angle10 = Annotated[int, Field(ge=0, le=900, strict=True)]
+Reach10 = Annotated[int, Field(ge=10, le=29, strict=True)]
+Change10 = Annotated[int, Field(ge=0, le=1_500, strict=True)]
+Parts = Annotated[int, Field(ge=0, le=4, strict=True)]
+Joins = Annotated[int, Field(ge=0, le=3, strict=True)]
+Photos = Annotated[int, Field(ge=0, le=3, strict=True)]
+DIRECTIONS = 8  # the skin's directions around the stoma (D11)
+TICKS_MAX = 40  # the CDC checklist's questions he can tick in one survey
+CHECK_ID = r"^[a-z][a-z0-9_]{1,31}$"  # a checklist id (builder B's falls.CHECKLIST), never words
 
 
 class Tally(BaseModel):
@@ -136,7 +167,80 @@ STRENGTH = _labels("squat", "push_up", "lunge", "curl", "shoulder_press", "jumpi
 YOGA = _labels("mountain", "tree", "warrior_i", "warrior_ii", "triangle", "chair", "cobra", "child",
                "downward_dog", "bridge", "cat_cow", "seated_forward_bend")  # fmt: skip
 SIDES = _labels("left", "right")
+
 SUPPORT = _labels("wall", "spotter")
+
+
+def _unique(items: tuple[Any, ...]) -> tuple[Any, ...]:
+    if len(set(items)) != len(items):
+        raise ValueError("each label once")
+    return items
+
+
+# R10 (S1): the care checks' fixed lists (4.6)
+UNITS = _labels("C", "F")
+READ_BY = _labels("camera", "typed")
+ROOMS = _labels("bedroom", "bathroom", "kitchen", "hall", "stairs", "living_room", "other")
+SleepReason = Literal["no_bed", "bed_left", "bed_right", "bed_top", "bed_bottom", "person_out",
+                      "dark", "night_unseen", "moved", "blurred"]  # fmt: skip
+WAYS = _labels("sensor", "photo")
+INSIDE = _labels("yes", "below", "above", "none")  # "none": his clinician set no range
+MaskSeen = Literal["covers", "low", "high", "not_sure", "checklist"]
+MaskMode = Literal["live", "checklist"]
+REVIEWERS = _labels("person", "nurse", "owner")
+Ticks = Annotated[
+    tuple[Annotated[str, Field(pattern=CHECK_ID)], ...],
+    Field(max_length=TICKS_MAX),
+    AfterValidator(_unique),
+]
+Reasons = Annotated[tuple[SleepReason, ...], Field(max_length=10), AfterValidator(_unique)]
+Reaches = Annotated[tuple[Reach10, ...], Field(min_length=DIRECTIONS, max_length=DIRECTIONS)]
+
+
+class FallSeen(BaseModel):
+    """What the camera pointed out in a room (row 261): counts and a dim photo, never a box."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    furniture: Small
+    floor: Small
+    pet: Small
+    dim: Flag
+
+
+class SleepSetupTally(Tally):
+    """Row 264: usable exactly when no reason is given; each reason a fixed label."""
+
+    usable: Flag
+    reasons: Reasons
+    retakes: Small
+    night: Flag
+
+    @model_validator(mode="after")
+    def _reasons(self) -> SleepSetupTally:
+        if self.usable == bool(self.reasons):
+            raise ValueError("a usable set-up has no reason; an unusable one names one")
+        return self
+
+
+class NebuliserTally(Tally):
+    """Row 278: four parts at most in all; the checklist fallback says so in both fields (D10)."""
+
+    parts_seen: Parts
+    parts_ticked: Parts
+    joins: Joins
+    mask: MaskSeen
+    mode: MaskMode
+
+    @model_validator(mode="after")
+    def _parts(self) -> NebuliserTally:
+        if self.parts_seen + self.parts_ticked > 4:
+            raise ValueError("four parts at most")
+        if (self.mode == "checklist") != (self.mask == "checklist"):
+            raise ValueError("the checklist fallback is its own mode")
+        return self
+
+
 # R9 (S4): ripeness's fruit (the list can grow by a contract line) and stages; the seal's sides
 FRUIT = _labels("banana", "mango", "tomato", "papaya", "guava")
 STAGE = _labels("unripe", "ripe", "very_ripe")
@@ -417,6 +521,40 @@ TALLIES: Mapping[str, type[Tally] | None] = MappingProxyType(
             unsure=(Dishes, ...),  # R9.1 (S1): "Please look at clip 3."
             asked=(Flag, ...),
         ),  # fmt: skip
+        # ---- R10: care, the phone in his hand (S1; kept only by jarvis.coach.care) -------------
+        "thermo": _tally(
+            "ThermoTally",
+            temp_c10=(TempC10, ...),
+            unit=(UNITS, ...),  # the unit the screen showed (or he set), for his view
+            read=(READ_BY, ...),
+            corrected=(Flag, ...),
+            score=(Score, ...),  # the reader's score x 100; 0 when typed
+        ),  # fmt: skip
+        "fall-survey": _tally(
+            "FallSurveyTally",
+            room=(ROOMS, ...),
+            seen=(FallSeen, ...),
+            said_not=(Small, ...),  # his "Not a hazard" taps
+            ticks=(Ticks, ...),
+            photos=(Photos, ...),
+        ),  # fmt: skip
+        "sleep-setup": SleepSetupTally,
+        "skin": _tally(
+            "SkinTally",
+            reach_d10=(Reaches, ...),
+            change_d10=(Change10, ...),
+            white=(Flag, ...),
+            reviewer=(REVIEWERS, ...),
+            matches=(Flag, ...),  # "Matches what I see" (D11)
+        ),  # fmt: skip
+        "bed-incline": _tally(
+            "BedInclineTally",
+            angle_d10=(Angle10, ...),
+            way=(WAYS, ...),
+            zeroed=(Flag, ...),
+            inside=(INSIDE, ...),
+        ),  # fmt: skip
+        "nebuliser": NebuliserTally,
     }
 )
 
@@ -464,6 +602,12 @@ def _cam(uid: str, row: int, tasks: str, mode: Mode, rule: str, rate: float = 0.
     join). A `still` one is a check (3 looks, `once` or every 5 minutes: rate 0)."""
     return UseCase(uid, row, "R9.1", "kitchen", "home", tuple(tasks.split()), rate, False,
                    f"jarvis.coach.home.{rule}", mode)  # fmt: skip
+
+
+def _care(uid: str, row: int, tasks: str, mode: Mode, js: str, rate: float = 0.0) -> UseCase:
+    """An R10 care check: the care spot, the phone in his hand, health data (ADR-75)."""
+    return UseCase(uid, row, "R10", "care", "phone", tuple(tasks.split()), rate, True,
+                   f"console-coach-{js}.js", mode)  # fmt: skip
 
 
 def _js(name: str) -> str:
@@ -530,6 +674,17 @@ USE_CASES: tuple[UseCase, ...] = (
     _cam("boil-over", 249, "measure", "live", "boil_over", 2.0),
     _cam("batter", 257, "measure", "still", "batter"),
     _cam("latch", 259, "measure", "still", "latch"),
+    # R10 (6 rows): care, the phone in his hand (S1); the pane runs `face` and `objects` itself to
+    # blur (never a use case's task: tests/test_r13_d_scan.py TASK_USERS)
+    _care("thermo", 260, "digits quality", "still", "thermo"),
+    _care("fall-survey", 261, "objects quality", "still", "fallsurvey"),
+    # R10 B (S1 contract line): no `pose` task; the pane runs pose itself and hands the lying
+    # person's points in `setup.person` (a pose-asking use case has no state with nobody in view)
+    _care("sleep-setup", 264, "objects quality measure", "still", "sleepcam"),
+    _care("skin", 265, "measure quality", "still", "skin"),
+    _care("bed-incline", 273, "quality", "still", "incline"),  # the sensor way needs no task
+    # R10 I1 (I0-SEAMS.md S1): photos measured, no person needed; `pose measure` live with MASK_LIVE
+    _care("nebuliser", 278, "measure", "still", "nebuliser", 0.0),
 )
 BY_ID: Mapping[str, UseCase] = MappingProxyType({u.id: u for u in USE_CASES})
 ROWS_WITHOUT_USE_CASE: tuple[int, ...] = (216, 217, 184, 377, 183)
@@ -545,6 +700,11 @@ KITCHEN_USES: tuple[str, ...] = tuple(u.id for u in USE_CASES if u.spot == "kitc
 KITCHEN_HOME_USES: tuple[str, ...] = tuple(
     u.id for u in sorted(USE_CASES, key=lambda c: c.row) if u.release == "R9.1"
 )
+# R10 I0 (S1): the six care checks, in row order; their rows
+CARE_USES: tuple[str, ...] = tuple(
+    u.id for u in sorted(USE_CASES, key=lambda c: c.row) if u.spot == "care"
+)
+R10_ROWS: tuple[int, ...] = tuple(BY_ID[c].row for c in CARE_USES)
 
 
 def parse_tally(use: str, raw: object) -> Tally | None:
@@ -583,23 +743,31 @@ def listing() -> list[dict[str, Any]]:
 
 __all__ = [
     "BY_ID",
+    "CARE_USES",
+    "CHECK_ID",
+    "DIRECTIONS",
     "GROUPS",
     "KITCHEN_CAMERA",
     "KITCHEN_HOME_USES",
     "KITCHEN_USES",
+    "R10_ROWS",
     "R81_ROWS",
     "R8_ROWS",
     "R91_ROWS",
     "R9_ROWS",
     "R9_RULE_ROWS",
     "ROWS_WITHOUT_USE_CASE",
+    "TICKS_MAX",
     "TALLIES",
     "USE_CASES",
     "USE_ID",
     "VIEW_KINDS",
     "Mode",
+    "FallSeen",
+    "NebuliserTally",
     "Release",
     "Segment",
+    "SleepSetupTally",
     "Spot",
     "Tally",
     "UseCase",

@@ -4,15 +4,15 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r8/cameras.py": "89d86ddd03bd79c5"
-  "src/jarvis/api/camera_spots.py": "0afada252b46fc12"
+  "src/jarvis/api/camera_spots.py": "ffa4ad3b50de504e"
   "src/jarvis/api/static/console-camera-setup.css": "a183498223c4ac9c"
   "src/jarvis/api/static/console-camera-setup.js": "1109f69e892eb543"
   "src/jarvis/camera/health.py": "2035c9f7e47e44f3"
   "src/jarvis/camera/spots.py": "3fdf22d3c5c4488d"
   "src/jarvis/home/ports.py": "7b0c481bdadaa43f"
-  "src/jarvis/homebridge/camcheck.py": "9abf61d33c430943"
+  "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
-  "tests/browser/test_r8_camera_setup.py": "72b57fe8dba73e91"
+  "tests/browser/test_r8_camera_setup.py": "70bbbf977eeb9cd0"
   "tests/test_r8_b_camcheck.py": "e8a703b7d1265002"
   "tests/test_r8_b_health.py": "948477c04a1d7972"
   "tests/test_r8_b_spots.py": "1a0c23488c2aa559"
@@ -30,4 +30,4 @@ Your new home camera arrives. Its own app shows its address on your Wi-Fi, which
 Nothing: the switches and health are a few small sealed writes, and the check runs on your home laptop and talks only to the camera on your own network (`src/jarvis/homebridge/camcheck.py`). No outside service is used (`src/jarvis/api/camera_spots.py`).
 
 ## When it fails
-A change read at an old version is refused and the other device's change is shown (`StaleSpots`). Without the server's token key the routes answer that camera setup is off, and nothing is ever kept in clear (`build_camera_setup`). A stored setup that can't be opened is never overwritten (`src/jarvis/camera/spots.py`). A device's own clock is trusted only within {{fact:src/jarvis/camera/health.py:SKEW_S}} seconds (`HealthStore`). With the laptop off or not linked, the check says so in plain words (`camera_check`). A camera that drops a piece in any round of the second stage fails, with the piece named (`CamCheck`). The laptop can't see your router, so blocking the internet and restarting the camera are your steps (`src/jarvis/homebridge/camcheck.py`). The laptop's own page has no login form, so the check uses the login in the home or kitchen camera's address (`LoginBook`).
+A change read at an old version is refused and the other device's change is shown (`StaleSpots`). Without the server's token key the routes answer that camera setup is off, and nothing is ever kept in clear (`build_camera_setup`). A stored setup that can't be opened is never overwritten (`src/jarvis/camera/spots.py`). A device's own clock is trusted only within {{fact:src/jarvis/camera/health.py:SKEW_S}} seconds (`HealthStore`). With the laptop off or not linked, the check says so (`camera_check`). A camera that drops a piece in any round of the second stage fails, with the piece named (`CamCheck`). The laptop can't see your router, so blocking the internet and restarting the camera are your steps (`src/jarvis/homebridge/camcheck.py`). The laptop's own page has no login form, so the check uses the login in the home or kitchen camera's address (`LoginBook`); since R10 a camera wanting its login is told to run its set-up step.

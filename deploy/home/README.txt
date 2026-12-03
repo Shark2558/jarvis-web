@@ -108,11 +108,12 @@ Kitchen camera (optional, R9.1)
 A camera fixed over the kitchen counter for the kitchen coaches (tiffin and lid clips, prep,
 boil-over watch, batter, cooking steps). Its pictures are looked at on this laptop only, and only
 while a kitchen coach you started runs; it is never added to Frigate and records nothing.
- 1. In JARVIS: Camera -> Cameras -> Check a camera. It must say Passed with the camera's internet
-    blocked in your router.
- 2. In PowerShell as administrator, in C:\JARVIS-Home (or answer Y when -Update asks):
+ 1. In PowerShell as administrator, in C:\JARVIS-Home (or answer Y when -Update asks):
         powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -KitchenCamera
     Paste its sub-stream address, user name and password (they stay in bridge.env here).
+ 2. Then in JARVIS: Camera -> Cameras -> Check a camera, until it says Works with the camera's
+    internet blocked in your router (it uses the user name and password from step 1). The kitchen
+    coaches look only after that.
  3. In JARVIS: Camera -> Cameras -> the kitchen camera -> Add, spot Kitchen, room Kitchen, then
     Allow the kitchen coaches.
  4. Mark your spots once on this laptop: http://localhost:8098/kitchen (the Faces page's code).

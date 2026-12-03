@@ -98,6 +98,7 @@ DOOR_CAPS: Mapping[str, int] = {  # the body cap of each route, checked before a
 LAUNCH_WORDS: tuple[str, ...] = (
     *("talk", "look", "sos", "shared", "desk", "workout", "cameras"),
     "kitchen",  # R9 I0 (S11): Camera -> Kitchen, opened, never the camera
+    "care",  # R10 I0 (S7): Camera -> Care, opened, never the camera (docs/plans/r10-care.md D1)
 )
 
 

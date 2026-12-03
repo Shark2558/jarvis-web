@@ -96,6 +96,7 @@ _V = ("src/jarvis/vision", "src/jarvis/camera")
 # R9 and R9.1: the kitchen's code is the meals package, the coaches (the kitchen camera's
 # rules on the laptop, its cloud half) and the console's kitchen coaches, beside vision
 _K = ("src/jarvis/meals", "src/jarvis/coach", "src/jarvis/api/static", *_V)
+_C = ("src/jarvis/coach", "src/jarvis/api", "src/jarvis/api/static", *_V)  # R10: jarvis.coach.care
 
 # Workbook module -> layer, skill, code. A module not listed here maps to "—" (and the chapter
 # lists it under "Modules with no architectural home"), so a new module shows up at once.
@@ -178,7 +179,7 @@ MODULES: Mapping[str, Home] = {
         "L5", "health", ("src/jarvis/helpers", "src/jarvis/groceries", "src/jarvis/meals")
     ),  # R9: rows 175, 176
     "Kitchen & nutrition": Home("L5", "health", _K),  # R9 and R9.1 (the kitchen camera)
-    "Care & health assist": Home("L5", "health", ("src/jarvis/health", "src/jarvis/vision")),
+    "Care & health assist": Home("L5", "health", _C),  # R10: never jarvis.health, the systems check
     "Kitchen / wardrobe (AI)": Home("L5", "creative", ()),
     "Wardrobe": Home("L5", "task", _W),
     "Laundry": Home("L5", "task", _W),
@@ -380,6 +381,12 @@ OVERRIDES: Mapping[int, str] = MappingProxyType({
     394: "src/jarvis/api/static/console-book-fx.js",
     400: "src/jarvis/api/static/console-voice-safety.js",  # R9: safety lines said with Voice off
     401: "src/jarvis/api/static/console-coach-kitchen.js",  # R9.1 D15: `chip()`'s data-status
+    260: "src/jarvis/api/static/console-coach-thermo.js",  # R10 (on the phone): shown once Done
+    261: "src/jarvis/api/static/console-coach-fallsurvey.js",  # the camera's findings, his ticks
+    264: "src/jarvis/api/static/console-coach-sleepcam.js",  # the set-up's usable or its fixes
+    265: "src/jarvis/api/static/console-coach-skin.js",  # the reaches against his own skin
+    273: "src/jarvis/api/static/console-coach-incline.js",  # the sensor way: console-coach-tilt.js
+    278: "src/jarvis/api/static/console-coach-nebuliser.js",  # the parts, the joins, the mask
 })
 
 # Done rows the review could not tie to one file or folder, and why.

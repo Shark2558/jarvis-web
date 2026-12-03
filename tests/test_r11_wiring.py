@@ -302,7 +302,7 @@ def _at(lines: list[str], needle: str) -> int:
 
 def test_app_py_has_the_six_r11_slots_and_stays_under_its_guard() -> None:
     lines = _lines()
-    assert len(lines) <= 750
+    assert len(lines) <= 752  # R10 I0 +3 (docs/plans/r10-care.md S9: Care's import, routes, join)
     # R11.1 and R7 are wired between them: their parts' jobs ride the helpers' clock
     assert _at(lines, "await wire_r11(app, s, docs, audit)") == _at(lines, "await wire_r6(") + 3
     assert _at(lines, "install_r11_routes(app)") == _at(lines, "install_r6_routes(app)") + 1

@@ -193,7 +193,8 @@ def test_things_in_view_reach_every_bodys_session() -> None:
 def test_hands_and_pose_v2_are_registered_and_say_not_installed() -> None:
     out = run_dom("r8tasks")
     tasks = {t["id"]: t for t in out["tasks"]}
-    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 1
+    # R10 I0 (S6): digits v2 (docs/plans/r10-care.md 4.7)
+    assert tasks["pose"]["v"] == 2 and tasks["hands"]["v"] == 1 and tasks["digits"]["v"] == 2
     assert out["sealed"] is True
     assert out["errors"] == {
         "pose": "not installed",
@@ -285,6 +286,7 @@ def test_every_coach_module_passes_the_guard_and_geometry_is_the_one_import() ->
     names = {p.name for p in use_case_modules()}
     coach = {p.name for p in STATIC.glob("console-coach-*.js")}
     pure = {"console-coach-geom.js", "console-coach-bp.js", "console-coach-gasket.js"}  # R9: +1
+    pure |= {"console-coach-tilt.js"}  # R10 I0 (S11): the bed incline's tilt rule (B)
     assert coach - names == set(COACH_PANES) | pure
     for path in use_case_modules():
         assert use_case_problems(path.read_text(encoding="utf-8")) == [], path.name
@@ -312,7 +314,8 @@ def test_the_panes_register_their_modes_and_load_their_use_cases() -> None:
     assert "modes.register('desk'," in desk and "modes.register('workout'," in workout
     assert "modes.register('cameras'," in setup and "import('./console-vision-check.js')" in setup
     for u in USE_CASES:
-        if not u.module.endswith(".js") or u.spot == "kitchen":  # R9's pane: test_r9_console_seams
+        # R9's pane: test_r9_console_seams; R10's Care pane (builder D): test_r10_d_pane
+        if not u.module.endswith(".js") or u.spot in ("kitchen", "care"):
             continue
         pane = desk if u.spot == "desk" else workout
         assert f"'{u.id}': () => import('./{u.module}')" in pane, u.id

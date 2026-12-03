@@ -30,7 +30,7 @@ sources:
   "src/jarvis/api/static/console-privacy.js": "337b45452ddeb5a6"
   "src/jarvis/api/static/console-r111-files.js": "1fec6c5ad6de99be"
   "src/jarvis/api/static/console-r7-send.js": "d03443958b331426"
-  "src/jarvis/api/static/console-r7.js": "ffeeb5cdbb5b69a0"
+  "src/jarvis/api/static/console-r7.js": "3c8649a18d6b1ff7"
   "src/jarvis/api/static/console-tryon-3d.js": "c3c07a9cd8e4edf9"
   "src/jarvis/api/static/console-tryon-card.js": "7735889bded44c4b"
   "src/jarvis/api/static/console-tryon-cloth.js": "7a78ee65b5efce5f"

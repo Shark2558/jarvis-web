@@ -13,19 +13,29 @@
 # the laptop's kitchen page and its static files when builder F adds them) and its console part are
 # held to the kitchen scan AND to kitchen_words.VERDICTS (never "done", "safe" or "spoiled", never
 # "leave the stove", never the stove or the gas worked by JARVIS), with negative controls.
+# R10 I0 (docs/plans/r10-care.md 6.3, seam S8): every R10 string (each R10 console file, every
+# jarvis.coach.care module, Care's routes and wiring: the refusals and the Privacy rows' words) is
+# held to the CARE scan (jarvis.coach.care.words: R8's list plus the care words; "heal" never
+# matches "health"). A sourced quotation (the NHS's fever pages, the CDC's STEADI checklist, 112)
+# passes only as a `Quote` in its OWN module's table, never anywhere else; every evals/r10 suite
+# scans its views with `care_hits`; the six bad lines of 6.3 are caught.
 from __future__ import annotations
 
 import ast
+import importlib
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from r7_jsguard import tokens
 
 from jarvis.api.console_r9_assets import R9_ASSETS
+from jarvis.api.console_r10_assets import R10_ASSETS
 from jarvis.api.console_r91_assets import R91_ASSETS
 from jarvis.coach import bp
+from jarvis.coach.care import words as care
 from jarvis.coach.home import kitchen_words as camera_words
 from jarvis.coach.words import COACH_WORDS, NOT_MEDICAL, SAFETY, medical_hits, scan
 from jarvis.meals import words as kitchen
@@ -35,6 +45,7 @@ STATIC = ROOT / "src" / "jarvis" / "api" / "static"
 HOME = ROOT / "src" / "jarvis" / "coach" / "home"
 R9_COACHES = tuple(sorted(n for n in R9_ASSETS if n.startswith("console-coach-")))
 R91_COACHES = tuple(sorted(n for n in R91_ASSETS if n.startswith("console-coach-")))
+R10_JS = tuple(sorted(n for n in R10_ASSETS if n.endswith(".js")))  # R10 (S8): the care scan
 
 
 def _js_strings(path: Path) -> list[str]:
@@ -72,6 +83,9 @@ def test_every_fixed_coach_word_may_be_said() -> None:
 
 @pytest.mark.parametrize("path", sorted(STATIC.glob("console-coach-*.js")), ids=lambda p: p.name)
 def test_no_console_coach_says_anything_medical(path: Path) -> None:
+    if path.name in R10_JS:  # R10 (S8): the care scan, stricter (below)
+        assert care.scan(_js_strings(path)) == [], path.name
+        return
     if path.name in R91_COACHES:  # R9.1 (S14): the kitchen scan and the cooking verdicts
         assert camera_problems(_js_strings(path)) == [], path.name
         return
@@ -81,7 +95,7 @@ def test_no_console_coach_says_anything_medical(path: Path) -> None:
     assert scan(_js_strings(path)) == [], path.name
 
 
-# ---- R9 (S12): the kitchen's words ------------------------------------------------------------
+# ---- R9 (S12): the kitchen's words ---------------------------------------------------------------
 def test_the_kitchen_scan_covers_every_r9_coach_and_its_own_words() -> None:
     assert len(R9_COACHES) == 14 and all((STATIC / n).is_file() for n in R9_COACHES)
     assert set(NOT_MEDICAL) <= set(kitchen.KITCHEN_NOT_MEDICAL)
@@ -119,7 +133,7 @@ def test_a_labels_units_are_quantities_not_doses() -> None:
     assert medical_hits("Sodium 400 mg") == ["mg"]  # R8's own list would refuse it
 
 
-# ---- R9 review (G76): every refusal and error an R9 route or module can show ------------------
+# ---- R9 review (G76): every refusal and error an R9 route or module can show ---------------------
 # A label refusal on screen said "...: was it mg?" and named a field key ("per_100.sodium_mg"), and
 # no test read the words the R9 routes and modules show. Now every one of them is held to the
 # kitchen scan, and none may carry a field key or a library's words: the static strings of each
@@ -261,7 +275,7 @@ def test_no_home_rule_says_anything_medical(path: Path) -> None:
     assert scan(_py_strings(path)) == [], path.name
 
 
-# ---- R9.1 (S14): the kitchen camera's words -----------------------------------------------------
+# ---- R9.1 (S14): the kitchen camera's words ------------------------------------------------------
 R91_PY = tuple(
     ROOT / "src" / "jarvis" / p
     for p in (
@@ -394,3 +408,135 @@ def test_counts_and_tips_are_not_caught() -> None:
     fine = ["Ten reps, Sir.", "Hold for 30 seconds.", "Sit back and lift your head, Sir.",
             "Breathe in for four.", "Lower your hips a little.", "Guest 2: 12 squats."]  # fmt: skip
     assert scan(fine) == []
+
+
+# ---- R10 (S8): the care scan ---------------------------------------------------------------------
+SRC = ROOT / "src" / "jarvis"
+R10_PY = (*sorted((SRC / "coach" / "care").glob("*.py")), SRC / "api" / "care.py",
+          SRC / "api" / "r10_wiring.py")  # fmt: skip
+EVALS_R10 = ROOT / "evals" / "r10"
+OWN_CARE_LIST = frozenset(care.CARE_EXTRA)  # the scan's own list, never said
+
+
+def _module(path: Path) -> str:
+    return ".".join(path.relative_to(SRC.parent).with_suffix("").parts).removesuffix(".__init__")
+
+
+def care_problems(strings: list[str], quotes: tuple[care.Quote, ...] = ()) -> list[Any]:
+    """The care scan's hits, a module's own quotations (text and source) let through."""
+    own = {q.text for q in quotes} | {q.source for q in quotes}
+    return care.scan([s for s in strings if s not in own])
+
+
+def test_every_r10_string_passes_the_care_scan() -> None:
+    assert set(NOT_MEDICAL) <= set(care.CARE_NOT_MEDICAL) and len(R10_JS) == 10
+    assert all(path.is_file() for path in R10_PY) and len(R10_PY) >= 9
+    said = [line for group in care.CARE_WORDS.values() for line in group]
+    assert care.scan(said) == []
+    for path in R10_PY:
+        quotes = care.quotes_in(importlib.import_module(_module(path)))
+        strings = [s for s in _py_strings(path) if s not in OWN_CARE_LIST]
+        assert care_problems(strings, quotes) == [], path.name
+        said += strings
+    for name in R10_JS:
+        strings = _js_strings(STATIC / name)
+        assert care.scan(strings) == [], name
+        said += strings
+    assert len(said) > 150
+
+
+def test_every_r10_eval_scans_its_views_with_the_care_scan() -> None:
+    for path in sorted(EVALS_R10.glob("*.py")):  # builders A, B and C add them
+        assert "care_hits" in path.read_text("utf-8"), path.name
+
+
+def test_a_sourced_line_passes_only_in_its_own_modules_table() -> None:
+    cdc = care.Quote("Do you have throw rugs on the floor?", care.SOURCES[2])
+    assert care.care_hits(cdc.text) == ["you have"]  # the CDC's own question
+    assert care_problems([cdc.text, cdc.source], (cdc,)) == []  # in its own table: its words
+    assert care_problems([cdc.text]) == [(cdc.text, ["you have"])]  # anywhere else: caught
+    for path in R10_PY:  # every quote names one of the plan's sources (Quote checks it)
+        for q in care.quotes_in(importlib.import_module(_module(path))):
+            assert q.source in care.SOURCES and q.text.strip(), path.name
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "You may have an infection.",
+        "Take 5 ml of the medicine.",
+        "The angle should be 30°.",
+        "Your home is safe.",
+        "A 2.5 mg dose may help.",
+        "This rash is healing.",
+    ],
+)
+def test_the_care_negative_controls_are_caught(planted: str) -> None:
+    assert care.care_hits(planted) != []
+    assert care.scan(["Backrest: about 32°.", planted]) == [(planted, care.care_hits(planted))]
+
+
+def test_care_words_that_may_be_said_are_not_caught() -> None:
+    fine = ["Backrest: about 32°.", "37.8 °C", "Health and fitness", "Talk to your doctor.",
+            "Inside the 30–45° your clinician set.", "Not sure: please check the mask in a mirror.",
+            "Numbers only: the photo is gone."]  # fmt: skip
+    assert care.scan(fine) == []
+
+
+# ---- R10 review: Care's cards in the Book and the guide reach the care scan ----------------------
+# The Book's cards C104 to C109 and the guide's own six cards are owner-facing words (R9.1's
+# review put C100 to C103 under the kitchen scan). They name what Care never says ("JARVIS never
+# gives a diagnosis, a medicine or a dose of its own", 'never "medicine"'): only that shape is let
+# through, "never" (or "never gives", "says", "states") and then a list of the plan's own nouns.
+# Any other use of a care word is caught, as on a screen.
+R10_BOOK = tuple(
+    ROOT / "src" / "jarvis" / "buildbook" / "book" / "pages" / f"pg_card_c{n}.md"
+    for n in range(104, 110)
+)
+GUIDE = ROOT / "docs" / "architecture" / "JARVIS-Architecture.md"
+_NEVER_NOUN = (
+    r"(?:an? |any |the )?[\"“]?"
+    r"(?:angle|band|diagnosis|medicine|dose|treatment|infection|picture)[\"”]?"
+)
+NEVER_LIST = re.compile(
+    rf"\bnever (?:gives? |says? |states? )?{_NEVER_NOUN}(?:(?:,| or| and|, or) {_NEVER_NOUN})*",
+    re.IGNORECASE,
+)
+
+
+def _guide_cards(first: int, last: int) -> list[str]:
+    lines = GUIDE.read_text("utf-8").splitlines()
+    out: list[str] = []
+    for n in range(first, last + 1):
+        start = next(i for i, ln in enumerate(lines) if ln.startswith(f"#### C{n} · "))
+        end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("#"))
+        out += [ln.strip() for ln in lines[start:end] if ln.strip()]
+    return out
+
+
+def care_book_problems(lines: list[str]) -> list[tuple[str, list[str]]]:
+    """The care scan's hits on each line once its "never ..." lists of the plan's nouns are out."""
+    return [(ln, hits) for ln in lines if (hits := care.care_hits(NEVER_LIST.sub(" ", ln)))]
+
+
+def test_r10s_cards_in_the_book_and_the_guide_pass_the_care_scan() -> None:
+    lines = [ln for path in R10_BOOK for ln in _book_lines(path)] + _guide_cards(104, 109)
+    assert len(lines) > 100 and sum("not a safety inspection" in ln for ln in lines) >= 2
+    assert care_book_problems(lines) == []
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "Never skip a dose.",
+        "Take the dose, never a picture.",
+        "It never sees an infection, so you may have an infection.",
+        "None gives a diagnosis of its own.",
+        "JARVIS gives a dose of its own.",
+    ],
+)
+def test_only_a_never_list_of_the_plans_own_nouns_is_let_through(planted: str) -> None:
+    fine = "JARVIS never gives a diagnosis, a medicine or a dose of its own."
+    quoted = 'The cup, never "medicine"; a session, never "treatment".'
+    assert care_book_problems([fine, quoted]) == []
+    assert care_book_problems([fine]) == [] and len(care_book_problems([fine, planted])) == 1

@@ -1,0 +1,274 @@
+/* src/jarvis/api/static/console-care.css -- R10 builder D (docs/plans/r10-care.md 4.3; seam S11; the approved mockups'
+   tools/r10-common.css on r10-mockups @ 6c49f5d and tools/r10b-common.css on r10-mockups-b @ fc8f489, their mock
+   chrome left out): the Care pane's places only, loaded by console-coach-care.js after console-kitchen.css and
+   console-kitchen-camera.css (the Kitchen coaches' pieces it reuses: .r9-head, .r9-stage, .r9-corners, .r9-cap,
+   .r9-hint, .r9-ctl, .r9-shot, .r9-steps, .r9-pic). The console's own tokens and classes; no new colours, fonts, radii
+   or shadows (the owner's rule: never change the aesthetics). The Care root is its own class (.r10-care): the few rules
+   the Kitchen pane keeps under .r9-kit and .r91-kit are repeated for it here, never borrowed. Nothing here moves. */
+.care-pane{display:block}
+.r10-care .btn svg{flex:none;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.r10-care .opt-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.r10-care .seg-opt{min-height:44px;padding:0 4px;font-size:11.5px;letter-spacing:.08em;line-height:1.2}
+.r10-care label.hp-field{display:block;margin:10px 0 0}
+.r10-care label.hp-field > .snote{display:block;margin:0 0 4px}
+.r10-care .minput{height:44px}
+.r10-care .sacts .btn.sact,.r10-care .hp-acts .btn.sact{height:44px}
+.r10-care .r8-sess .hp-txt b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.r10-care .r8-sess .vt-chip{margin-top:0;font-size:10.5px}
+.r10-care .hp-sec.r8-add{margin-top:14px}
+.r10-care .vlist{margin:0}
+.r10-care .vopt{min-height:44px;padding:6px 0;align-items:start}
+.r10-care .vopt .vin{margin-top:2px}
+.r10-care .r8-card .r8-checks{margin-top:8px}
+.r10-care .r8-checks small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--ink-2)}
+.r10-care .r8-card .r8-checks .warn em{color:var(--amber-ink)}
+.r10-care .r8-card .mbar{margin-top:8px;height:8px}
+.r10-care .r8-card > .tiles{margin:10px 0 0}
+.r10-care .r8-bp-key{margin-top:4px}
+#p-camera .r10-care .r8-card h4.r8-sub-h,.r10-care .r8-sub-h{margin:12px 0 2px}
+.r10-care .r9-steps > li.r91-now{box-shadow:inset 2px 0 0 var(--accent-2)}
+.r10-care .r9-steps > li.r91-now::before{color:var(--accent-ink);border-color:var(--accent-2)}
+.r10-care .r9-steps > li.r91-now small{color:var(--accent-ink)}
+.r10-soft{font-weight:400;color:var(--ink-3)}
+.r10-nw{white-space:nowrap}
+.r10-care .r9-hint{margin:8px 0 0}
+.r10-care .r9-ctl + .sfine,.r10-body > .sfine{margin:6px 0 0}
+.r10-one{grid-template-columns:1fr}
+.r9-ctl.r10-one .btn{grid-column:1/-1}
+.r10-care .r8-card .r8-big{margin-top:6px}
+.r10-care .r8-card .r8-big + .r8-lead{margin-top:2px}
+.r10-care .r8-checks li > span:nth-child(2){overflow-wrap:anywhere}
+/* the two fixed lines on every Care screen (6.2): the coaches' promise box, one line each; whose check; the source first */
+.r10-care .r8-promise{margin:10px 0}
+.r10-care .r8-promise svg{width:16px;height:16px}
+.r10-promise > span > span{display:block}
+.r10-promise > span > span + span{margin-top:3px}
+.r10-check > .r8-promise{margin-top:0}
+.r10-forwho{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+.r10-forwho svg{flex:none;width:16px;height:16px;color:var(--accent-ink)}
+.r10-forwho b{font-weight:600;color:var(--ink)}
+.r10-first{margin:0 0 8px;padding:8px 10px;font-size:13px;line-height:1.45;color:var(--ink)}
+.r10-first b{display:inline;margin:0;font-weight:600}
+/* ---- screen 1: whose care, the checks, the 112 line ----------------------------------------------------------------- */
+.r10-who{margin:0}
+.r10-care .seg.r10-people{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 0}
+.r10-who .r10-wholine{margin:6px 0 0}
+.r10-who .sacts{margin-top:8px}
+.r10-who .r10-empty{margin:2px 0 0}
+.r10-care .r10-group .hp-row{min-height:56px}
+.r10-for{margin:-2px 0 2px}
+#r10-due{margin:12px 0 0}
+.r10-sos{margin:16px 0 4px;color:var(--ink)}
+.r10-sos b{font-weight:600}
+/* ---- screen 2: add a person and their yes (the statement wears Faces' .fstmt look: a 3 px rule) ---------------------- */
+.r10-fs{min-width:0;margin:10px 0 0;padding:0;border:0}
+.r10-fs > legend{display:block;padding:0;margin:0 0 4px;font-size:13px;line-height:1.4}
+.r10-fs > legend .snote{margin:0}
+.r10-linknote,.r10-agenote{margin:6px 0 0}
+.seg.r10-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 0}
+.r10-yes{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-yes .sfine{margin:0}
+.r10-stmt{margin:8px 0 6px;padding:8px 10px;border-left:3px solid var(--line);font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.r10-tick{border-top:0;padding:8px 0}
+.r10-tick.r10-bad{box-shadow:inset 2px 0 0 var(--bad-line)}
+.r10-tick .vin[aria-invalid="true"]{outline:2px solid var(--bad-line);outline-offset:1px}
+.r10-yes .lerr{margin:2px 0 0}
+.r10-rules{margin:10px 0 0}
+.r10-remove{margin:16px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-remove .sfine{margin:0}
+.r10-dlg .actions .btn{height:44px}
+/* ---- screen 3: the thermometer ------------------------------------------------------------------------------------- */
+.r9-corners.r10-wide{left:25%;top:30%;width:52%;height:42%}
+.r10-status{text-align:center}
+.r10-ask{margin-top:10px}
+.r10-temp{margin-top:10px;padding:12px 10px 10px;border-radius:var(--r-sm);background:var(--well-2);border:1px solid var(--line-2);text-align:center}
+.r10-temp .k{display:block}
+.r10-temp b{display:block;margin-top:6px;font:400 52px/1 var(--tech);letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r10-temp b span{margin-left:6px;font-size:26px;color:var(--ink-2)}
+.r10-temp small{display:block;margin-top:6px;font:400 11px/1.3 var(--tech);letter-spacing:.08em;color:var(--ink-2)}
+.r10-typed{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:2px}
+.r10-typed .minput{height:56px;font:400 26px/1 var(--tech);letter-spacing:.04em;text-align:center}
+.r10-unit .snote{display:block;margin:0 0 4px}
+.r10-unit .seg{height:56px;box-sizing:border-box}
+.r10-unit .seg-opt{font-size:15px}
+.r10-doc{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.r10-care .r10-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r10-th .r8-bp-cat + .r10-doc{margin-top:4px}
+.r10-trend .r10-sum{margin:0 0 2px}
+/* ---- screen 4: the fall survey: the not-an-inspection line stays in view; the blurred photo, the marks he drags ------- */
+.r10-inspect{display:flex;align-items:flex-start;gap:8px;margin:0 0 4px;color:var(--ink)}
+.r10-check .r10-inspect{position:sticky;top:0;z-index:2}
+.r10-inspect svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--amber-ink)}
+.r10-inspect b{font-weight:600}
+.r10-room .seg.r10-rooms{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 0}
+.r10-room .r9-steps{margin-top:10px}
+.r10-room .r10-blurred{margin:8px 0 0}
+.r10-still{position:relative;margin:10px 0 0;border-radius:var(--r-md);border:1px solid var(--line-2);overflow:hidden;background:var(--well-2)}
+.r10-still > canvas,.r10-tapc{display:block;width:100%;height:auto}
+.r10-still figcaption{position:absolute;left:8px;top:8px;padding:3px 7px 2px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 10.5px/1.2 var(--tech);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.r10-marks{position:absolute;inset:0;pointer-events:none}
+.r10-floor{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--accent-2)}
+.r10-tag{position:absolute;padding:3px 6px 2px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 10.5px/1.2 var(--tech);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.r10-floor .r10-tag{left:8px;top:-24px}
+.r10-grab{position:absolute;right:10px;top:-15px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:ns-resize;touch-action:none;
+  background:var(--panel-solid);border:2px solid var(--accent-2);color:var(--accent-ink)}
+.r10-grab svg{width:16px;height:16px}
+.r10-path{position:absolute;bottom:0;box-sizing:border-box;pointer-events:auto;cursor:ew-resize;touch-action:none;border-left:2px dashed var(--accent-2);border-right:2px dashed var(--accent-2);
+  background:color-mix(in srgb,var(--accent-2) 12%,transparent)}
+.r10-path .r10-pathtag{left:50%;top:6px;transform:translateX(-50%)}
+.r10-num{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
+  font:400 12px/1 var(--tech);font-style:normal;color:var(--ink);background:var(--panel-solid);border:2px solid var(--amber)}
+.r10-blurred{margin:8px 0 0}
+.r10-finds-sec{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+.r10-finds{list-style:none;margin:4px 0 0;padding:0}
+.r10-finds > li{padding:10px 0;border-top:1px dashed var(--line-2)}
+.r10-finds > li:first-child{border-top:0;padding-top:4px}
+.r10-fhead{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.r10-fhead .r10-num{position:static;margin:0}
+.r10-fhead .r10-q{border-color:var(--ink-3)}
+.r10-fhead b{display:block;font:600 14px/1.3 var(--hud);color:var(--ink)}
+.r10-fhead small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.r10-finds .seg.r10-ans{margin:8px 0 0 34px}
+.r10-ticks .r10-cant{margin:2px 0 6px;color:var(--ink)}
+.r10-ticks .vlab small{margin-top:4px;color:var(--ink)}
+.r10-tip{font:400 10.5px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-ink)}
+.r10-src{margin:8px 0 0}
+#r10-fk .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#r10-res .tiles .tile:last-child b{white-space:normal} /* review: "Bottom right" wraps in its tile, never cut */
+#p-camera #r10-fk h4.r8-sub-h{margin:14px 0 2px}
+/* ---- screen 5: the sleep set-up's photos side by side; the bed incline's guide, live angle, level and bullet chart ---- */
+.r10-stage{min-height:0}
+.r10-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.r10-lines line{stroke:var(--accent-2);stroke-width:2.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.r10-spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 16%,transparent)}
+.r10-spot.now{border-width:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-2) 30%,transparent)}
+.r10-badge{position:absolute;right:-12px;top:-12px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
+  font:400 12px/1 var(--tech);font-style:normal;color:var(--ink);background:var(--panel-solid);border:2px solid var(--accent-2)}
+.r10-spot.r10-lead .r10-badge{right:auto;left:-12px}
+.r10-box{position:absolute;box-sizing:border-box;border:2px dashed var(--accent-2);border-radius:6px;background:color-mix(in srgb,var(--accent-2) 10%,transparent)}
+.r10-box .r10-tag{left:4px;bottom:4px}
+.r10-box.r10-end .r10-tag{left:auto;right:4px}
+.r10-circle{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);border:2px dashed var(--accent-2);border-radius:50%}
+.r10-free.band{transform:translateY(-50%)}
+.r10-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0}
+.r10-thumbs:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.r10-thumb .r10-tcv{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.r10-thumb figcaption{left:4px;top:4px;padding:2px 5px 1px;font-size:9.5px;letter-spacing:.1em}
+.r10-tw{position:absolute;right:4px;bottom:4px;padding:2px 5px 1px;border-radius:4px;background:var(--panel-solid);border:1px solid var(--line-2);
+  font:400 9.5px/1.2 var(--tech);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.r10-ways{margin:0 0 4px}
+.r10-guidebox{position:relative;margin:8px 0 0;padding:6px 8px 30px;border-radius:var(--r-md);background:var(--well-2);border:1px solid var(--line-2)}
+.r10-guide{display:block;width:100%;height:auto;max-height:150px}
+.r10-guide .g-floor{stroke:var(--ink-3);stroke-width:2}
+.r10-guide .g-bed{fill:var(--panel-solid);stroke:var(--ink-2);stroke-width:2}
+.r10-guide .g-leg{stroke:var(--ink-3);stroke-width:3}
+.r10-guide .g-hinge{fill:var(--ink-2)}
+.r10-guide .g-phone{fill:color-mix(in srgb,var(--accent-2) 30%,transparent);stroke:var(--accent-2);stroke-width:2.5}
+.r10-guide .g-arc{fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-dasharray:4 3}
+.r10-guidebox figcaption{position:absolute;left:10px;right:10px;bottom:8px;font:400 10.5px/1.2 var(--tech);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.r10-live{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
+.r10-live .r8-big b{font-size:40px}
+.r10-live .vt-chip{margin-top:0;font-size:12px}
+.r10-care .r8-bar{margin-top:8px}
+.r10-photo{cursor:crosshair}
+.r10-level{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.r10-level svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--ok-ink)}
+.r10-level b{font-weight:600;color:var(--ink)}
+.r10-verdict{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink)}
+.r10-verdict svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ink-2)}
+.r10-verdict.ok svg{color:var(--ok-ink)}
+.r10-verdict.warn,.r10-verdict.warn svg{color:var(--amber-ink)}
+.r10-gauge{max-height:80px;margin-top:10px}
+.r10-gauge .r10-track{fill:var(--line-2)}
+.r10-gauge .r10-band{fill:color-mix(in srgb,var(--ok) 22%,transparent);stroke:var(--ok);stroke-width:1.5}
+.r10-gauge .r10-mark{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.r10-gauge .r10-markhead{fill:var(--ink)}
+.r10-gkey{margin-top:2px}
+.r10-sw{display:inline-block;flex:none;box-sizing:border-box}
+.r10-sw.band{width:22px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--ok) 22%,transparent);border:1.5px solid var(--ok)}
+.r10-sw.mark{width:12px;height:12px;clip-path:polygon(0 0,100% 0,50% 70%);background:var(--ink);margin:0 5px}
+/* ---- screen 6: the nebuliser: the kit drawn with its joins, the live mask view (the oval over the picture) ------------ */
+.r10-kitpic{margin:8px 0 0}
+.r10-kitpic > svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.r10-kitpic figcaption{left:auto;right:6px;top:auto;bottom:6px}
+.r10-kitpic .k-part{fill:var(--panel-solid);stroke:var(--ink-2);stroke-width:2}
+.r10-kitpic .k-tube{fill:none;stroke:var(--ink-2);stroke-width:4;stroke-linecap:round}
+.r10-kitpic .k-join{fill:var(--panel-solid);stroke:var(--accent-2);stroke-width:2}
+.r10-kitpic text{font:400 12px/1 var(--tech);fill:var(--ink)}
+.r10-maskview{aspect-ratio:16/10}
+.r10-maskview .r9-video{position:absolute;inset:0;height:100%;object-fit:cover}
+.r10-ovl{position:absolute;inset:0;width:100%;height:100%}
+.r10-ovl .m-oval{fill:none;stroke:var(--accent-2);stroke-width:3;stroke-dasharray:10 7}
+.r10-ovl .m-oval.fit{stroke-dasharray:none}
+.r10-ovl .m-band{stroke:var(--ink);stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:4 5}
+.r10-ovl .m-pt{fill:var(--panel-solid);stroke:var(--accent-2);stroke-width:3}
+.r10-ovl .m-mask{fill:color-mix(in srgb,var(--accent-2) 22%,transparent);stroke:var(--accent-2);stroke-width:3}
+.r10-ovl .m-mask.faint{fill-opacity:.4;stroke-opacity:.5;stroke-dasharray:6 6}
+.r10-maskview .r10-free{left:6px}
+.r10-say{min-height:0;margin:0;font-size:19px}
+.r10-care .r10-live:has(.r10-say){flex-direction:column;align-items:flex-start;gap:6px}
+.r10-fallback{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:8px 10px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.r10-fallback svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent-ink)}
+/* ---- screen 7: skin: the door, the open timer, the ring drawn from the numbers, the reach in eight directions -------- */
+.r10-door{text-align:center;padding-top:18px}
+.r10-lock{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--well-2);border:2px solid var(--line);color:var(--accent-ink)}
+.r10-lock svg{width:30px;height:30px}
+.r10-door-h{margin:0 0 6px;font:400 12px/1.3 var(--tech);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.r10-door .r8-lead{font-size:15px}
+.r10-door .r9-ctl{margin-top:12px}
+.r10-door .sfine,.r10-door .snote{text-align:left}
+.r10-open{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px}
+.r10-open[hidden]{display:none}
+.r10-open .vt-chip{margin-top:0;font-size:12px}
+.r10-closes{flex:1;min-width:0;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.r10-open .btn.sact{flex:none;height:44px;padding:0 12px;font-size:12px}
+.r10-colour{margin:10px 0 0;padding:8px 10px;font-size:13px;line-height:1.45;color:var(--ink)}
+.r10-colour b{display:inline;margin:0;font-weight:600}
+.r10-agree{border-top:0}
+.r10-ring{display:block;width:100%;max-width:340px;height:auto;margin:4px auto 0}
+.r10-ring .k-grid{fill:none;stroke:var(--line-2);stroke-width:1.2}
+.r10-ring .k-area{fill:color-mix(in srgb,var(--accent-2) 24%,transparent);stroke:var(--accent-2);stroke-width:2.5;stroke-linejoin:round}
+.r10-ring .k-dot{fill:var(--accent-2);stroke:var(--panel-solid);stroke-width:2}
+.r10-ring .k-stoma{fill:var(--well-2);stroke:var(--ink-3);stroke-width:1.5}
+.r10-ring text{font:400 12px/1 var(--tech);letter-spacing:.04em;fill:var(--ink-2)}
+.r10-ring .k-in{fill:var(--ink-2);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.r10-ring .k-r{font-size:10.5px}
+.r10-ring.sm{width:48px;height:48px;margin:0}
+.r10-ring.sm .k-area{stroke-width:1.5}
+.r10-reach{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 0}
+.r10-rc{padding:5px 4px 4px;border-radius:4px;background:var(--well-2);border:1px solid var(--line-2);text-align:center}
+.r10-rc span{display:block;font:400 9.5px/1.2 var(--tech);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.r10-rc b{display:block;margin-top:3px;font:400 15px/1 var(--tech);color:var(--ink);font-variant-numeric:tabular-nums}
+.r10-gone{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink)}
+.r10-gone svg{flex:none;width:18px;height:18px;color:var(--ok-ink)}
+.r10-q{margin-top:12px}
+.r10-hist{align-items:center}
+.r10-mini{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-sm);background:var(--well-2);border:1px solid var(--line-2)}
+/* ---- screen 8: readings (the band line, the delete question) and settings ------------------------------------------- */
+.r10-view .r9-head{margin-bottom:8px}
+.r10-who3{margin:0 0 4px}
+.r10-band-line{margin:10px 0 0;padding:8px 10px}
+.r10-band-line p{margin:0;font-size:13px;line-height:1.45;color:var(--ink)}
+.r10-band-line p + p{margin-top:4px}
+.r10-band-line b{font-weight:600}
+.r10-del{margin:0 0 8px;padding:10px;border-color:var(--bad-line)}
+.r10-del[hidden]{display:none}
+.r10-del p{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.r10-del p b{display:inline;font-weight:600}
+.r10-del .sacts{margin-top:8px}
+.r10-asking{border-bottom:0}
+.r10-asking .hp-acts[hidden]{display:none}
+.r10-set{cursor:pointer}
+.r10-set select.minput{flex:none;width:128px;height:44px;padding:0 8px}
+.r10-angle{flex-wrap:wrap}
+.r10-range{display:flex;align-items:center;gap:6px;font:400 13px/1 var(--tech);color:var(--ink-2)}
+.r10-range .minput{width:64px;height:44px;text-align:center;font:400 18px/1 var(--tech)}
+.r10-care .r8-bp-table .btn.sact{height:44px;padding:0 10px;font-size:11px}
+/* the phone: the console's 44 px targets */
+@media (max-width:899px){
+  .r10-care .btn.sact{min-height:44px}
+  .r10-grab{width:44px;height:44px;top:-23px}
+  #p-camera.r8-full .r10-care .r9-head.r9-live{margin-bottom:calc(var(--top-h, 56px) + 4px)}
+}

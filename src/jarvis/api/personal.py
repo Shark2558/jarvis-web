@@ -30,6 +30,7 @@ from jarvis.api.r6_wiring import r6_privacy_sources
 from jarvis.api.r7_wiring import mobile_privacy_sources
 from jarvis.api.r8_wiring import r8_privacy_sources
 from jarvis.api.r9_wiring import r9_privacy_sources
+from jarvis.api.r10_wiring import r10_privacy_sources
 from jarvis.api.r11_1_wiring import fix_privacy_sources
 from jarvis.api.r11_wiring import r11_privacy_sources
 from jarvis.api.r13_wiring import r13_privacy_sources
@@ -296,6 +297,7 @@ def privacy_sources(
         *r8_privacy_sources(app),  # R8: health and fitness (you, people, guests), camera setup
         *r9_privacy_sources(app),  # R9 I1: meals (health and fitness), dishes and products
         *r91_privacy_sources(app),  # R9.1 I1: your kitchen camera lists, its set-ups on the laptop
+        *r10_privacy_sources(app),  # R10 I0: People in Care, Care readings, Skin tracking
         *r52_privacy_sources(app),  # R5.2: your voice profile, recordings, wake-word files
         *home_privacy_sources(app),  # R3 I1: C's FacesPrivacy replaces the placeholder, last
     ]

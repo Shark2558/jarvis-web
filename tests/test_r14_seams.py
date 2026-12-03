@@ -96,13 +96,13 @@ async def running(s: Settings) -> AsyncIterator[tuple[FastAPI, AsyncClient]]:
 # ---- 1 · the version and the book's release name -------------------------------------------------
 def test_the_version_is_fourteen() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 14.0.2 at hotfix 2); nothing compares
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (9.0.0 at R9, 8.0.0 at R8)
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9, 8.0.0 at R8)
 
 
 def test_the_real_repository_is_r14_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)  # R6.4: the release is now R6.4 (tests/test_r63_seams.py)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R18 at R18, R14 to hotfix 2
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"  # R9: r9-kitchen.md
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R9 at R9, R18 at R18, R14 to hotfix 2
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"  # R9.1: r9-1-kitchen-camera.md
     assert "docs/plans/r14-hardening.md" in plans.plan_paths(repo)
 
 
@@ -258,8 +258,8 @@ def test_a_self_health_ring_that_reached_no_channel_gives_its_slot_back() -> Non
 # ---- 3 · the key purpose -------------------------------------------------------------------------
 def test_one_key_purpose_makes_twenty_two() -> None:
     # R13 appended 2 (wardrobe), R13.1 2 (tryon), R18 1 (calls), R8 1 (coach)
-    assert keyring.PURPOSES[-7] == "backup_probe"
-    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 28
+    assert keyring.PURPOSES[-8] == "backup_probe"  # R10 appended "care"
+    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 29
 
 
 # ---- 4 · permissions: no new row, the new tools in their rows, the words ------------------------
@@ -475,7 +475,8 @@ def test_the_wiring_files_have_their_slots() -> None:
 
 
 def test_the_line_budgets_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 749  # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4
+    # R18 I1 +4; R5.2 +1; R8, R9 +2; R9 I1 +2; R9.1 +4; R10 3
+    assert _lines(SRC / "api" / "app.py") <= 752
     assert _lines(SRC / "tools" / "gateway.py") <= 760
     assert _lines(STATIC / "console.html") <= 782
     assert _lines(SRC / "config.py") < 800

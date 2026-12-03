@@ -33,13 +33,13 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name -----------------------------------------------
 def test_the_version_is_thirteen_point_one() -> None:
-    assert jarvis.__version__ == "9.1.0"  # R9.1 I0 (13.1.0 at R13.1); persona p13.0
+    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 13.1.0 at R13.1); persona p13.0
 
 
 def test_the_real_repository_is_r13_1_and_its_plan_comes_first() -> None:
     repo = Repo.from_git(ROOT)
-    assert plans.release_label(repo) == "R9.1"  # R9 at R9, R18 at R18 (R6.3 at R6.3 I0)
-    assert plans.plan_paths(repo)[0] == "docs/plans/r9-1-kitchen-camera.md"
+    assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R18 at R18 (R6.3 at R6.3 I0)
+    assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"  # r9-1-kitchen-camera.md at R9.1
     assert "docs/plans/r13-wardrobe.md" in plans.plan_paths(repo)
 
 
@@ -51,9 +51,10 @@ def test_the_persona_stays_p13_0() -> None:
 
 # ---- 2 · two key purposes ------------------------------------------------------------------------
 def test_two_key_purposes_make_twenty_six() -> None:
-    assert keyring.PURPOSES[-4:-2] == ("tryon", "tryon_photos")  # R18 "calls", R8 "coach"
-    assert keyring.PURPOSES[-6:-4] == ("wardrobe", "wardrobe_photos")
-    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 28
+    # R18 "calls", R8 "coach", R10 "care" after them
+    assert keyring.PURPOSES[-5:-3] == ("tryon", "tryon_photos")
+    assert keyring.PURPOSES[-7:-5] == ("wardrobe", "wardrobe_photos")
+    assert len(keyring.PURPOSES) == len(set(keyring.PURPOSES)) == 29  # R10 + 1 (care)
     ring = keyring.Keyring(bytes(range(9, 41)))
     blob = ring.cipher("tryon_photos").encrypt(b"x", aad="tryon/person/u/v1")
     with pytest.raises(Exception):  # noqa: B017 - each purpose is its own key
@@ -250,7 +251,7 @@ def test_the_words_and_ids() -> None:
     assert re.fullmatch(m.REQUEST_ID, "tq_" + "0123456789abcdef")
     assert m.aad_person("u") == "tryon/person/u/v1"
     assert m.aad_picture("u", "tp_0123456789ab") == "tryon/picture/u/tp_0123456789ab/v1"
-    assert (m.PURPOSE, m.PHOTO_PURPOSE) == keyring.PURPOSES[-4:-2]
+    assert (m.PURPOSE, m.PHOTO_PURPOSE) == keyring.PURPOSES[-5:-3]  # R10 appended "care"
     assert re.fullmatch(m.GARMENT_ID, m.new_garment_id()) and m.GARMENT == "tryon_garment"
     assert m.aad_garment("u", "tg_0123456789ab") == "tryon/garment/u/tg_0123456789ab/v1"
 
@@ -902,7 +903,8 @@ def test_the_book_knows_the_mannequins_licences() -> None:
 
 # ---- size guards, "no real clock", ₹ only ------------------------------------------------------
 def test_the_size_guards_hold() -> None:
-    assert _lines(SRC / "api" / "app.py") <= 749  # R13.1 732; R18 +4, R5.2 +1, R8 +2, R9 +4, R9.1 4
+    # R13.1 732; R18 +4, R5.2 +1, R8 +2, R9 +4, R9.1 4, R10 3
+    assert _lines(SRC / "api" / "app.py") <= 752
     assert _lines(SRC / "tools" / "gateway.py") == 760  # not edited
     assert _lines(SRC / "core" / "brain.py") <= 741  # not edited (713)
     assert _lines(SRC / "config.py") <= 793  # R18 +2, R5.2 +1, R8 +1: the base classes' imports
@@ -917,7 +919,7 @@ def test_the_size_guards_hold() -> None:
     for path in (SRC / "wardrobe").rglob("*.py"):
         assert _lines(path) <= 400, path.name
     assert _lines(SRC / "api" / "r13_wiring.py") <= 400
-    assert _lines(SRC / "api" / "console.py") <= 475
+    assert _lines(SRC / "api" / "console.py") <= 476  # R10 I0 +1: console_r10_assets
     assert _lines(SRC / "wardrobe" / "styling" / "actions.py") <= 400
     new = [
         SRC / "llm" / "tryon.py",

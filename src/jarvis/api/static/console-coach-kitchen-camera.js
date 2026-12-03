@@ -38,6 +38,13 @@ const WHAT = Object.freeze({
 });
 const KIND = Object.freeze({ tiffin: 'box', latch: 'box', prep: 'prep', batter: 'jar', 'boil-over': 'pot', 'cook-steps': 'pot' });
 const CHECKS = Object.freeze(['tiffin', 'latch']);
+// R10 (plan 7.4 item 2; Q4's default): the batter's target, his choice on its row, sent with Start (the server's
+// BATTER_TARGET is 50..200; doubled, 100, when he picks nothing). The laptop says the words when it is reached.
+const TARGETS = Object.freeze([[100, 'Doubled'], [50, '+50 %'], [150, '+150 %'], [200, '+200 %']]);
+const targetOf = (choice) => { const n = Number(choice); return TARGETS.some(([t]) => t === n) ? n : 100; };
+/** The extra a row's Start sends: the batter's target, else nothing. */
+function startArgs(id, choice) { return id === 'batter' ? { target: targetOf(choice) } : null; }
+const reachedLine = (n) => (n === 100 ? DOUBLED : 'Your batter is up ' + n + ' %: your target.'); // the laptop's own
 // the kitchen camera's fixed words, as src/jarvis/coach/home/kitchen_words.py says them (a test holds the two equal)
 const BOIL_OVER = 'Your pot may boil over. Check the stove.';
 const LOST_POT = "I can't see the pot now. Please watch it yourself.";
@@ -149,7 +156,7 @@ function rowOf(id, ctx) {
     return ['ok', 'Calm', 'Pot ' + s.slot + until, 'Stop'];
   }
   if (s && id === 'prep') { const p = prepOf(c); return ['ok', p.seen + ' of ' + p.total, (p.title || 'Your recipe') + until, 'Stop']; }
-  if (s && id === 'batter') { const b = bigs(v)[0]; return ['ok', b ? signed(b.n) + ' %' : 'Started', 'Since ' + hhmm(s.started) + ' \u00b7 a check every 5 minutes', 'Stop']; }
+  if (s && id === 'batter') { const b = bigs(v)[0], aim = targetOf(s.target); return ['ok', b ? signed(b.n) + ' %' : 'Started', 'Since ' + hhmm(s.started) + (aim === 100 ? '' : ' \u00b7 target +' + aim + ' %') + ' \u00b7 a check every 5 minutes', 'Stop']; }
   if (s && id === 'cook-steps') { const n = arr(c.cook && c.cook.steps).length; return ['ok', 'Step ' + Math.min(n, c.step + 1) + ' of ' + n, 'Say ' + NEXT + ' for the next step', 'Stop']; }
   if (held && id === 'tiffin') return tiffinRow(held, c);
   if (held && id === 'latch') return latchRow(held);
@@ -249,7 +256,8 @@ async function pollLive() {
 }
 function heard(use, x, old) { // a new view: the lines said with Voice on (the safety lines go through the guard)
   if (use === 'boil-over' && holds(x.view, LID_ON) && !(old && holds(old.view, LID_ON))) speak(LID_ON);
-  if (use === 'batter' && holds(x.view, DOUBLED) && !(old && holds(old.view, DOUBLED))) speak(DOUBLED);
+  const line = use === 'batter' ? reachedLine(targetOf((running().find((s) => s.use === 'batter') || {}).target)) : '';
+  if (line && holds(x.view, line) && !(old && holds(old.view, line))) speak(line);
   if (use === 'cook-steps') { const at = stepAfter(S.step, stepIn(x.view), old ? stepIn(old.view) : null); if (at !== null) { S.step = at; sayStep(); } }
   if (use === 'batter') { const b = bigs(x.view)[0]; if (b) S.rise = (S.rise || []).concat([{ t: x.at, n: b.n }]).slice(-400); }
 }
@@ -316,7 +324,8 @@ async function answer(use, part, word, then) { if (await write(R + '/answer', 'P
 function tap(id, act) { // a row's own button
   if (act === 'Stop') return stopUse(id);
   if ((id === 'prep' || id === 'cook-steps') && act === 'Start') return pick(id);
-  return start(id);
+  const choice = S.el && S.el.rows[id] && S.el.rows[id].target ? S.el.rows[id].target.value : undefined;
+  return start(id, startArgs(id, choice));
 }
 function pick(id) { // a saved recipe for prep or cooking steps (his words, shown with textContent)
   const list = [...S.recipes.values()];
@@ -429,8 +438,10 @@ function build(host) {
     const row = mk('div', 'hp-row r8-sess r91-coach'), t = mk('div', 'hp-txt'), b = mk('b', '', NAMES[id]), c = chip('', ''), line = mk('small', ''), a = mk('div', 'hp-acts');
     row.id = 'r91-row-' + id; b.append(c); t.append(b, line);
     const go = btn('Start', '', () => tap(id, go.dataset.act));
+    const target = id === 'batter' ? mk('select', 'minput') : null; // R10 7.4: Doubled unless he picks another
+    if (target) { TARGETS.forEach(([n, w]) => { const o = mk('option', '', w); o.value = String(n); target.append(o); }); target.setAttribute('aria-label', 'Batter rise target'); a.append(target); }
     a.append(go); row.append(t, a); co.s.append(row);
-    el.rows[id] = { row, chip: c, line, go, acts: a };
+    el.rows[id] = { row, chip: c, line, go, acts: a, target };
     if (id === 'boil-over') co.s.append(extra());
   });
   el.foot = mk('p', 'sfine', W.foot);
@@ -497,6 +508,7 @@ function paintRows(c) {
     r.line.textContent = line;
     r.acts.hidden = !act; r.go.dataset.act = act; r.go.textContent = act || 'Start';
     r.go.setAttribute('aria-label', (act || 'Start') + ' ' + NAMES[id]); r.go.disabled = S.busy;
+    if (r.target) r.target.hidden = act !== 'Start';
   });
 }
 
@@ -582,9 +594,10 @@ function chart(points, since) {
 function batterCard(c) {
   const s = c.sess.batter, v = c.view.batter && c.view.batter.view, b = bigs(v), since = s ? s.started : (S.rise && S.rise[0] ? S.rise[0].t : nowS());
   const rise = b[0] ? b[0].n : (S.rise && S.rise.length ? S.rise[S.rise.length - 1].n : 0), bub = b.find((w) => w.word.includes('bubble')), hr = b.find((w) => w.word.includes('hour'));
-  const cd = card('r91-batter', 'Batter rise', s ? 'ok' : '', s ? (holds(v, DOUBLED) ? 'Doubled' : 'Rising') : 'Ended');
+  const aim = targetOf(s && s.target), line = reachedLine(aim), got = holds(v, line);
+  const cd = card('r91-batter', 'Batter rise', s ? 'ok' : '', s ? (got ? (aim === 100 ? 'Doubled' : 'Target reached') : 'Rising') : 'Ended');
   const big = mk('div', 'r8-big'); big.append(mk('b', '', signed(rise) + ' %'), mk('span', '', 'since ' + hhmm(since)));
-  cd.append(big, mk('p', 'sfine', 'Of the jar\u2019s marked height.' + (hr ? ' About ' + Math.round(hr.n) + ' % an hour now.' : '') + (holds(v, DOUBLED) ? ' ' + DOUBLED : ' I\u2019ll say when it has doubled.')), ...more(v));
+  cd.append(big, mk('p', 'sfine', 'Of the jar\u2019s marked height.' + (hr ? ' About ' + Math.round(hr.n) + ' % an hour now.' : '') + (got ? ' ' + line : aim === 100 ? ' I\u2019ll say when it has doubled.' : ' I\u2019ll say when it is up ' + aim + ' %.')), ...more(v));
   const pts = (S.rise || []).filter((p) => p.t >= since - 60).sort((a, z) => a.t - z.t);
   cd.append(mk('h4', 'r8-sub-h', 'The rise so far'));
   if (pts.length >= 2) {
@@ -723,4 +736,4 @@ function stop() {
   if (S.el && S.el.alarm) S.el.alarm.remove();
   S.el = null; S.views = new Map(); S.sigs = {}; S.rise = []; S.pendingCheck = 0; S.lastAlarm = ''; // numbers only, dropped with the screen
 }
-export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, recipeOf, ofThisSession, tellLooking, mount, stop };
+export { CSS, NOT_BUILT, LAPTOP_WORDS, USES, NAMES, TARGETS, startArgs, guard, shown, nameOf, rowOf, items, speak, setVoice, stepAfter, visualFor, recipeOf, ofThisSession, tellLooking, mount, stop };

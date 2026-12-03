@@ -122,8 +122,11 @@ COACH_PANES += ("console-coach-kitchen.js", "console-coach-kitchen-meal.js")
 COACH_PANES += ("console-coach-kitchen-measure.js",)
 # R9.1 I0 (S13): the Kitchen camera section, a part of the Kitchen pane (no pixels: E)
 COACH_PANES += ("console-coach-kitchen-camera.js",)
+# R10 I0 (S7, S11): Camera -> Care, a pixel pane, and its two parts (D); the tilt's pure rule (B)
+COACH_PANES += ("console-coach-care.js", "console-coach-care-people.js")
+COACH_PANES += ("console-coach-care-checks.js",)
 PURE_MODULES = ("console-coach-geom.js", "console-coach-bp.js", "console-dock-layout.js")
-PURE_MODULES += ("console-coach-gasket.js",)
+PURE_MODULES += ("console-coach-gasket.js", "console-coach-tilt.js")
 
 
 def use_case_modules() -> list[Path]:

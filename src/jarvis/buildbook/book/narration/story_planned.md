@@ -1,59 +1,56 @@
 ---
 chapter: story_planned
 written_by: Workshop · Mark XXVIII
-written_on: 2026-12-02
+written_on: 2026-12-03
 pages:
-  "pg_chapter_planned": "42426172db96680d"
+  "pg_chapter_planned": "75a13504bea940f3"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
 - Every other page of this book describes the code as it runs now. This one looks ahead.
-- But first, what has just left the list: this release, {{fact:release.label}}, your kitchen camera, is built.
-- A camera fixed over your kitchen counter has its pictures looked at on your home laptop only.
-- It checks your packed tiffin and its lid clips, and ticks a recipe's prep bowls as they fill.
-- It warns you aloud when a pot may boil over, follows your batter overnight, and guides a saved recipe's steps.
-- It is proved on made-up footage; the camera itself is still to be bought.
-- Next comes care and health assist, in R10.
-- Later come smart-home extras, subscription releases, a trading desk and deeper tracing.
+- But first, what has just left the list: this release, {{fact:release.label}}, care and health assist, is built.
+- On your phone, for you and the people you look after with their own yes, it reads a thermometer and surveys a room for fall hazards.
+- It checks a sleep-study camera's view, a bed's incline and a nebuliser, and tracks skin around a stoma, keeping numbers only.
+- It is proved on made-up photos; your own phone and home are the live proof.
+- Nothing is decided next: every remaining free item waits on you.
+- Later come subscription releases, a trading desk and deeper tracing.
 - None of it is built yet, and plans change.
 - [show:how] The architecture guide gives every part of JARVIS a card, and marks in capitals any part that isn't built yet.
 - So a reader never mistakes a plan for a feature.
 - Its roadmap lists the next releases in the order you set, with what each one holds, and says plainly that nothing in it is built.
 - Each release has a plan, which says what it holds and what it leaves for later.
-- This release's plan holds the rows that need a camera over the counter, built on made-up footage, with the live proof left until you install the camera.
+- This release's plan holds the care rows that run on the phone in your hand, each with its test, built on made-up photos, with the live proof left to your phone.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
-- [node:built] It starts with {{fact:release.label}}, built: the kitchen camera.
-- The guide's cards for the kitchen camera on the laptop, its coaches and the Kitchen camera section call them built and joined, though not yet deployed.
+- [node:built] It starts with {{fact:release.label}}, built: Care.
+- The guide's cards for the people in Care, the checks and the Care tab call them built and joined, though not yet deployed.
 - [edge:built>left] The plan's known limits record what is still open.
-- [node:left] The camera isn't bought yet, a lid can hide the pot's rim, and steam and changing light can look like foam.
-- The warning needs your home internet and the laptop awake, the tiffin check knows filled from empty but not rice from dal, and cooking steps are research-grade.
-- The guide adds that the thresholds may need one tuning pass after your first week.
+- [node:left] Thermometer screens differ, the camera sees few fall hazards, phones brighten dim rooms, and redness shows less on darker skin.
+- The live mask check missed its bar and is a checklist you tick, and nothing has run on your phone or in your home yet.
+- The guide adds that the skin door lives in one server's memory, so a restart asks for your passkey again.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.
 - [edge:guide>tour] The short tour takes what comes next from here.
 - [node:tour] It reads its next and after-that lines from the top rows of the roadmap.
-- [edge:guide>care] First on the roadmap now comes care and health assist.
-- [node:care] R10 reads a thermometer's screen into a care log, and surveys a home for fall hazards from photos.
-- It checks how a sleep study's camera, a bed's incline and a nebuliser are set up, and tracks how skin looks.
-- And it brings medicine-routine reminders with a pill-organiser check that never confirms a dose.
+- [edge:guide>care] The roadmap's first row names no next build.
+- [node:care] It says what each free item waits on: the medicine station on a camera you choose, where the medicines are kept, and the smart-home extras on your list of devices.
+- Gesture control and the 3D maps wait for your approval, and the wardrobe extras on how you use the wardrobe.
 - [edge:care>later] Beyond that, the list goes on.
-- [node:later] Later come R12, with smart-home extras, and the subscription releases.
+- [node:later] Later come the subscription releases.
 - R19 is a trading desk, with the decision about it left for later, and there is deeper tracing with OpenTelemetry.
 - And only when you ask for them: a Simple or Technical toggle, an interactive architecture map, print views and a guest-safe full book.
 - [edge:guide>launch] One thing on the way needs you.
 - [node:launch] Before any public launch, you need your own wake-word model, with freely licensed parts under it.
 - The guide adds that the speaker check's model slot is still empty.
 - [show:example] In the made-up example, Priya opens the Book one evening.
-- She wonders whether JARVIS can warn her before the milk boils over.
-- She opens this chapter, and finds the kitchen camera is no longer on the list: it was built in this release, and care and health assist is now at the top.
-- So she turns to the Camera coaches chapter, and reads how the boil-over watch speaks even with Voice off.
+- She wonders whether JARVIS can remind her father about his medicine routine.
+- She opens this chapter, and finds Care built in this release, and the medicine station on the list, waiting for a camera nobody has chosen yet.
+- So she turns to the Camera coaches chapter, and reads how Care's thermometer check keeps only the numbers she confirms.
 - She makes a note to look here again after the next release.
 - [show:costs] Reading this list costs nothing.
 - What a release on it would cost is worked out in that release's own plan, before any work starts, and is not guessed here.
-- This release did exactly that: its plan priced it at nothing a month, with all the looking on your home laptop by fixed rules, and no AI call.
-- The camera is a one-time purchase of your own, priced in the same plan.
+- This release did exactly that: its plan priced it at nothing a month, everything on your phone with fixed rules, no AI call, and nothing to buy.
 - [show:fails] A roadmap row goes out of date when plans change.
 - The guide is updated with each release, and its change log at the end says what moved.
-- A plan's own change log says what changed in it after approval, as this plan records your answers at its approval stop, and then where the build differs.
+- A plan's own change log says what changed in it after approval, as this plan records your answer at its approval stop, to go with the defaults, and then where the build differs.
 - The roadmap follows the order relayed from your release plan, which isn't kept with the code, so a change there reaches this chapter only when the guide is updated.
 - That is the road ahead: in your order, honestly marked, and never mistaken for what runs today.

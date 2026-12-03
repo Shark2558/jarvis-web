@@ -131,6 +131,7 @@ def test_the_console_passkey_helper_allows_the_book_purposes() -> None:
         "book_resume",
         "phone_link",  # R7 I0 seam 27: show a phone link code
         "device_unlock",  # R7 I0 seam 27: unlock the phone app (D21)
+        "care_open",  # R10 I0 S4: open one person's skin tracking (tests/test_r10_seams.py)
     }
 
 

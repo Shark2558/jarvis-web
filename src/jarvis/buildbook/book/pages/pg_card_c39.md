@@ -3,7 +3,7 @@ page: pg_card_c39
 written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
-  "deploy/home/README.txt": "045580d1e3cae7e5"
+  "deploy/home/README.txt": "c4ae1d83085f136e"
   "deploy/home/bridge-requirements.txt": "65711d922348383f"
   "deploy/home/bridge.Dockerfile": "310fb462130ef3c4"
   "deploy/home/docker-compose.yml": "ac45cc68052dbd05"
@@ -16,7 +16,7 @@ sources:
   "deploy/home/models/MODELS.txt": "bd28ec68f04db05e"
   "deploy/home/mosquitto/acl": "39c602bca80a945f"
   "deploy/home/mosquitto/mosquitto.conf": "82979e5f4e46fbe0"
-  "deploy/home/setup-windows.ps1": "9ef33770a850638c"
+  "deploy/home/setup-windows.ps1": "32d8cc442874828b"
   "deploy/home/setup-wsl.sh": "8aeee5fb2389914f"
   "deploy/home/start-home.ps1": "b7b542257f3142ce"
   "deploy/home/stop-home.ps1": "80a7e2e8e35e8e7f"
@@ -27,7 +27,7 @@ sources:
   "src/jarvis/homebridge/app.py": "48d9256170d79ab2"
   "src/jarvis/homebridge/arm.py": "5933796343a6086f"
   "src/jarvis/homebridge/auth.py": "ecdfd9a0f24456ab"
-  "src/jarvis/homebridge/camcheck.py": "9abf61d33c430943"
+  "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
   "src/jarvis/homebridge/camera.py": "a72e388114843dc7"
   "src/jarvis/homebridge/cloud.py": "af14f99e4e2a6198"
   "src/jarvis/homebridge/config.py": "d3012b66aee60046"

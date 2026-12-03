@@ -1,15 +1,15 @@
 ---
 chapter: module_coach
-written_by: Workshop · Mark XXVII
-written_on: 2026-12-01
+written_by: Workshop · Mark XXVIII
+written_on: 2026-12-03
 pages:
-  "pg_module_coach": "d7fa601ec40bbf63"
-  "pg_card_c84": "6d8fd97b2507e133"
-  "pg_card_c85": "3fd4a680dddbed9b"
+  "pg_module_coach": "a6118966a0c8e137"
+  "pg_card_c84": "4cc7faa7f421ebb0"
+  "pg_card_c85": "832c8e85b51f396f"
   "pg_card_c86": "56f3ad8c0dbb96fb"
-  "pg_card_c87": "7f11b1b2b1001886"
+  "pg_card_c87": "2b1eb87f2429acc6"
   "pg_card_c88": "610a0856505d9595"
-  "pg_card_c89": "bd5e1902aaa160d1"
+  "pg_card_c89": "e5e4a2d0038febb4"
   "pg_card_c91": "61b62056af1bd0bc"
   "pg_card_c92": "8ddfced87dda6a38"
   "pg_card_c93": "9395ff8dd32ddc3b"
@@ -19,10 +19,16 @@ pages:
   "pg_card_c97": "49a3900d5446f7b2"
   "pg_card_c98": "d681acbc0bc42719"
   "pg_card_c99": "58797be25b4838cb"
-  "pg_card_c100": "45be017e1366c6f7"
+  "pg_card_c100": "e122fa1aa9915837"
   "pg_card_c101": "b516f373a9e20bd1"
-  "pg_card_c102": "d9fc9cb4c042dd9a"
-  "pg_card_c103": "f121baf9a9093186"
+  "pg_card_c102": "9b255f66f6d58b3f"
+  "pg_card_c103": "b120feea5496a4bc"
+  "pg_card_c104": "9c2d2c61d2757f68"
+  "pg_card_c105": "15b57019bbf04c80"
+  "pg_card_c106": "48477701c4a59f53"
+  "pg_card_c107": "684efc2ffde00724"
+  "pg_card_c108": "c147b4481189514c"
+  "pg_card_c109": "282f1ee7fcee8066"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"
 ---
 - [page:pg_module_coach] [show:title] This chapter is about JARVIS's cameras as a quiet coach at your desk, at your workout spot and in your kitchen, all on your own devices.
@@ -31,7 +37,8 @@ pages:
 - A phone on a tripod is your trainer for strength, flow, dynamic moves and gentler practice measures.
 - Your phone in the kitchen logs meals, reads labels, lists your pantry and measures food.
 - And a camera over the kitchen counter, read on the home laptop, checks your tiffin, your prep bowls, a pot and your batter.
-- Posture notes, a strip of your day, screen time, short exercises, that reading and the kitchen's coaches all come from fixed rules, never from an AI.
+- And Care, on your phone, reads a thermometer and checks a room, a bed, a sleep-study camera, a nebuliser or skin, for you and the people who gave their yes.
+- Posture notes, a strip of your day, screen time, short exercises, that reading, the kitchen's coaches and Care's checks all come from fixed rules, never from an AI.
 - Nothing is recorded: only counts, times and scores are kept, sealed, and you can export or delete them in the Privacy panel.
 - [show:overview] Here is the whole path, from a camera to a kept result.
 - [node:tap] It starts with you, switching a coach on.
@@ -42,7 +49,7 @@ pages:
 - [edge:switches>phone] On the tripod phone, a session fills the screen, and the phone's own browser does the looking for the workout coaches.
 - [edge:switches>home] [node:home] On the home and kitchen cameras, the home laptop reads the smaller stream, looks at each frame and drops it.
 - The kitchen camera is read only after its no-cloud check, and only in a session you start.
-- [edge:tap>kitchen] [node:kitchen] In the kitchen, your phone looks once at a photo you take.
+- [edge:tap>kitchen] [node:kitchen] In the kitchen and in Care, your phone looks once at a photo you take.
 - [node:faces] Who a body is comes only from faces enrolled with consent; anyone else is a guest of that session.
 - [edge:home>rules] The kitchen camera skips this step: it follows no one, and what it keeps is yours.
 - Its boil-over warning is said aloud even with Voice off, and pushed to your phone as well.
@@ -51,6 +58,7 @@ pages:
 - [node:target] The coaches follow everyone, only you, or one enrolled person, set by voice or on screen.
 - [edge:kitchen>confirm] [edge:confirm>store] A meal, a label or a blood-pressure reading is kept only once you have confirmed it.
 - [node:store] [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] Kept results are sealed under their own key, and swept after {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days.
+- Care keeps only the numbers you confirm, for you or a person with their own yes, sealed under Care's own key.
 - [edge:store>day] From them comes your day, a strip of your hours, and a line in the next morning's brief.
 - [show:example] In the made-up example, the home camera learns how you sit upright, and a quiet note asks you to sit back after you lean in.
 - At lunch you photograph your plate, and the phone suggests rice and dal from your past meals.
@@ -62,7 +70,8 @@ pages:
 - Without the server's token key nothing is kept, and nothing is ever kept in clear.
 - A kitchen photo a coach can't read says why and keeps nothing.
 - Before the kitchen camera passes its no-cloud check no kitchen coach looks, and a boil-over warning needs the laptop awake and online.
-- And the workout coaches haven't yet run on a real upright phone.
+- The workout coaches haven't yet run on a real upright phone.
+- And the nebuliser's mask is your tick while its live check is shut.
 - [page:pg_card_c84] [show:title] The first part is the vision engine's second version, the eyes every camera coach uses.
 - [show:plain] The looking happens in your browser, and a coach is handed only plain numbers and short labels, never a picture.
 - [show:how] The live driver runs only during a look you started with a tap, and hands each result, one body at a time, to the coaches that look named.
@@ -70,6 +79,7 @@ pages:
 - [count:{{fact:src/jarvis/vision/results.py:HAND_POINTS}}] The hands task gives each hand its side and {{fact:src/jarvis/vision/results.py:HAND_POINTS}} points.
 - [count:{{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}}] The digits task reads up to {{fact:src/jarvis/vision/results.py:DIGIT_LINES_MAX}} lines from a monitor with plain arithmetic and no model.
 - A line read with any doubt scores too low to be proposed.
+- Since R10 it also reads a thermometer's decimal point and its C or F, and a blood-pressure screen reads exactly as before.
 - Before its first use, it reads a known display through the device's own canvas, so a browser that changes pixels is found, never trusted.
 - The model files were pinned by an automatic check on GitHub, from two downloads that agreed, and a file is served only when its bytes match its recorded fingerprint.
 - A setup test measures frames a second, and keeps the full pose model only where pose still runs at its full rate with it.
@@ -92,6 +102,7 @@ pages:
 - The check takes only an address on your home network, and the laptop talks to that camera alone.
 - [count:{{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}}] With the camera's internet blocked, the second stage passes only when everything answers in all {{fact:src/jarvis/homebridge/camcheck.py:ROUNDS}} rounds, {{fact:src/jarvis/homebridge/camcheck.py:GAP_S}} seconds apart.
 - The camera's login stays on the laptop, and the answer names only which pieces worked.
+- Since R10 a camera that wants its login is told to run its set-up step on the laptop first, then check again.
 - Since R9.1 the laptop keeps each address that passed, and a camera new to the Kitchen spot waits until you allow its coaches.
 - [show:example] In the example, a new camera passes on your Wi-Fi, then again with its internet blocked, and is added for the desk.
 - [show:costs] It costs nothing: a few small sealed writes, and a check that talks only to the camera on your own network.
@@ -116,7 +127,7 @@ pages:
 - [show:plain] On the webcam there is a reaction game, a breathing pacer, a water counter, hand exercises and a reach-and-grasp practice.
 - On the home camera there is seated movement, and a checklist for sitting right before a reading.
 - Every coach says only fixed sentences: practice only, never a diagnosis or a dose.
-- The same list holds the workout coaches and, since R9, the kitchen coaches, which have parts of their own.
+- The same list holds the workout coaches, since R9 the kitchen coaches and since R10 Care's checks, which have parts of their own.
 - [show:how] One list holds every coach, its camera, its tasks, and the one shape its kept numbers must fit; a tally that doesn't fit is dropped.
 - The reaction game times each touch of a lit circle, and the breathing pacer estimates your breaths a minute from your shoulders, as practice only.
 - The water counter counts a sip when a cup in your hand reaches your lips and comes down again.
@@ -129,6 +140,7 @@ pages:
 - [node:rule] [count:{{fact:src/jarvis/coach/bp.py:READ_MIN_SCORE}}] Each line must be read with a score of at least {{fact:src/jarvis/coach/bp.py:READ_MIN_SCORE}}, and the top number must be the larger.
 - [edge:rule>ask] A sure reading shows its top, bottom and pulse numbers large, with the question: is this right?
 - [edge:rule>refused] When the reader isn't sure, it never guesses: it asks you to type the numbers, or hold the monitor up and retake.
+- Since R10 a line with a decimal point or a unit is never a blood-pressure reading.
 - [edge:ask>edit] You may correct what the camera read, and only numbers in the monitor's ranges are taken.
 - [edge:ask>confirm] When it is right, you press Confirm.
 - [edge:confirm>kept] Only now is anything sent: the numbers, when they were taken, and whether they were read or typed.
@@ -165,6 +177,7 @@ pages:
 - A name becomes a person only through the Faces consent registry, and only when exactly one enrolled person has it.
 - [count:{{fact:src/jarvis/coach/people.py:GUESTS_MAX}}] A body JARVIS didn't know gets a guest id, at most {{fact:src/jarvis/coach/people.py:GUESTS_MAX}} guests, and you may rename a guest or merge it later.
 - [count:{{fact:src/jarvis/coach/store.py:PER_DAY_MAX}}] Each tally must fit its coach's shape, at most {{fact:src/jarvis/coach/store.py:PER_DAY_MAX}} a day, sealed with JARVIS's own key.
+- Since R10 this store refuses every Care check, which Care seals under its own key.
 - [count:{{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}}] They stay {{fact:src/jarvis/config_coach.py:COACH_KEEP_DAYS}} days by default, and the Privacy panel counts, exports and deletes them with your passkey.
 - [count:{{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}}] When you ask, the brain reads your kept results, {{fact:src/jarvis/coach/tools.py:DEFAULT_DAYS}} days unless you say otherwise, and answers with the numbers; a blood-pressure reading comes with its category and source.
 - [show:example] In the example, a neighbour becomes the first guest and you rename him, while a name nobody enrolled is politely refused.
@@ -272,6 +285,7 @@ pages:
 - [show:how] [count:{{fact:src/jarvis/home/ports.py:MAX_RUNTIMES}}] It is a second loop beside the home camera's, at most {{fact:src/jarvis/home/ports.py:MAX_RUNTIMES}} in all, each with its own stop.
 - It has no pose model and no face matching, so nobody in the kitchen is followed or named.
 - Its stream stays shut until the laptop's own record shows the camera passed the no-cloud check.
+- Since R10 the kit asks for the camera's set-up step first and the check second, because the check reads the login that step keeps.
 - The browser's measure task runs on the laptop too, giving numbers only, inside the regions a coach asks for.
 - And the browser's pinned object model runs there, loaded only when its fingerprint matches; whatever it finds outside your spots is dropped.
 - The spots you mark stay on the laptop as boxes and numbers, never pixels, and the cloud sees only their counts.
@@ -297,6 +311,7 @@ pages:
 - A warning comes when the foam line has climbed most of the bands and is still rising, and each warning is pushed once, as urgent.
 - The batter check reads your jar every few minutes overnight, and its rise and trend reach your morning brief.
 - Cooking steps shows a saved recipe one step at a time, moving on when you say "Jarvis, next", because watching the pot for each step isn't reliable enough yet.
+- Since R10, saying "Jarvis, cameras off" ends every running kitchen session at once.
 - [show:example] In the example, milk foams at the rim, the phone says the warning aloud, and the brief later reports the batter's rise.
 - [show:costs] It costs nothing: fixed rules on the laptop, and the free push channels.
 - [show:fails] The warning needs your home internet and the laptop awake, and a pot already foaming in the first seconds is warned only after them.
@@ -307,10 +322,76 @@ pages:
 - A boil-over warning fills a red banner and is said through the one safety helper, even with Voice off, and repeated while it lasts.
 - If no new view of the pot arrives for a while, it says it can't see the pot and asks you to watch it yourself.
 - Helpers, Kitchen gains your tiffin lists and what the camera looks for in each recipe step.
+- Since R10 the batter's row has a small target choice, doubled unless you pick another, sent when you start it.
 - [count:{{fact:src/jarvis/homebridge/kitchen_page.py:STILL_KEEP_S}}] You mark your spots on the laptop's own page, on a still kept in memory at most {{fact:src/jarvis/homebridge/kitchen_page.py:STILL_KEEP_S}} seconds, never written or sent.
 - [show:example] In the example, the banner turns red and the phone says the warning aloud with Voice off, until Meena taps Dismiss.
 - [show:costs] It costs nothing, and it polls only while it is open and a coach runs.
 - [show:fails] If you leave the section, the warning still reaches you by the push alone.
+- [page:pg_card_c104] [show:title] The twentieth part is Care's people, and each person's own yes.
+- [show:plain] Care is for you, and for the people you look after at home once each has given their own yes.
+- An adult agrees for themselves; for a child or a baby a parent or legal guardian agrees, and a yes to face recognition is never a yes to Care.
+- What Care keeps is numbers you confirmed and fixed labels, sealed with a key of its own, and seen only on the console, never by the AI.
+- [show:how] [count:{{fact:src/jarvis/coach/care/models.py:MAX_PEOPLE}}] You may add up to {{fact:src/jarvis/coach/care/models.py:MAX_PEOPLE}} people, each name once, in your own words.
+- A link to someone in Faces only fills in a name you didn't type, and never skips the yes.
+- A reading for anyone but you, without their yes on record, is refused.
+- Removing a person, with your passkey, deletes their readings, then their skin results, then the person last.
+- [count:{{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}}] Readings stay {{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}} days unless you change it, and each morning the older ones are deleted.
+- Privacy lists Care's records, and both their export and their delete ask for your passkey.
+- [show:example] In the example, Ravi's father ticks the statement himself, and a year later the yearly yes is asked again.
+- [show:costs] It costs nothing: a few small sealed documents, no AI call and no outside service.
+- [show:fails] Without the token key Care keeps nothing, and a statement ticked by the wrong person is refused in plain words.
+- [page:pg_card_c105] [show:title] The twenty-first part is the thermometer reading.
+- [show:plain] You photograph a digital thermometer's screen, and your phone reads the number with plain arithmetic, no AI.
+- You confirm it, correct it or retake it, and nothing is kept before you confirm.
+- [show:how] The digits reader now also sees a decimal point and a C or F at the end of a line.
+- The rule takes the one line read surely, with exactly {{fact:src/jarvis/coach/care/thermo.py:DECIMALS}} digit after its point, and only a body temperature's range.
+- From a high temperature up, the card shows the NHS fever page's own line with the page named, and says to talk to your doctor about this reading.
+- For a baby, the NHS children's page's urgent row comes first.
+- JARVIS never gives a diagnosis, a medicine or a dose of its own, and never guesses a number.
+- [show:example] In the example, a child's reading is confirmed, and the NHS line and its source appear below it.
+- [show:costs] It costs nothing: arithmetic in your phone's browser, and one small sealed write.
+- [show:fails] A glary or cut-off screen, or any doubt, is refused, and you type the number instead.
+- [page:pg_card_c106] [show:title] The twenty-second part is the fall-hazard survey of a room.
+- [show:plain] You photograph a room from its doorway, and the camera points out furniture in the way, things on the floor, a pet on the path, or a dim photo.
+- Every screen says it is not a safety inspection: it points things out, and you decide what to change.
+- [show:how] The floor is the photo below a line you can drag, and the path is the floor's middle, also yours to move.
+- Each finding needs your answer, a hazard or not, and a dim photo is asked as a question, because phones brighten dark rooms.
+- The camera can't see rugs, cords, wet floors, loose steps or handrails, so you tick those from the US CDC's home checklist, word for word with its source.
+- [show:example] In the example, a chair across the path is a hazard, a bag about to be picked up is not, and the dark path to the bathroom is ticked.
+- [show:costs] It costs nothing: the object model runs on your phone with fixed rules.
+- [show:fails] The camera sees few hazards, so most of the checklist is always yours to tick.
+- [page:pg_card_c107] [show:title] The twenty-third part is the set-up checks, for someone at home who uses the equipment.
+- [show:plain] The sleep-study check says whether the whole bed, and the person on it, is in view, lit by day, visible at night and steady, or what to fix.
+- The bed incline measures the backrest's angle and compares it only with the range the person's clinician set; JARVIS never suggests one.
+- The nebuliser check recognises the parts you show, and you tick the joins.
+- [show:how] For the bed, your phone feels gravity flat on the mattress, then flat along the backrest, and the angle between the two takes the mattress's own tilt out.
+- A side photo with your taps on the backrest and the bed is the second way.
+- Each nebuliser part is set up once as colour numbers, and a part is seen only when its colours sit nearest its own.
+- The live mask check missed its bar on made-up faces, so the mask is a checklist you tick, and the parts are measured on still photos with nobody in them.
+- [show:example] In the example, the backrest reads inside the range the doctor wrote, and a night photo too dark to show the bed asks for a dim night light.
+- [show:costs] It costs nothing: fixed arithmetic on your phone.
+- [show:fails] A phone with no motion sensor offers the photo way only, and a wobble means hold still, never an angle.
+- [page:pg_card_c108] [show:title] The twenty-fourth part is skin tracking, the most private part of Care.
+- [show:plain] It measures the colour of the skin around a stoma from one photo, as numbers, so the person and their nurse can see a change grow or fade.
+- It opens only with your passkey, every time, and only with the person's agreement.
+- [show:how] Every opening is written to the audit first, and the door stays open only a few minutes, on this server alone.
+- With a plain white paper beside the area and your taps on the stoma's centre and edge, small areas around it are measured against the person's own skin further out.
+- So the same rule works on every skin tone, and the photo is gone once it is measured.
+- A result is kept only with the reviewer's answer, matches what I see or doesn't match.
+- It measures colour only, and never says why the skin changed.
+- [show:example] In the example, the nurse agrees with the ring the numbers draw, and the door closes by itself.
+- [show:costs] It costs nothing: about a second of arithmetic on your phone.
+- [show:fails] Without a passkey on the browser, or if the audit can't be written, the door stays shut.
+- [page:pg_card_c109] [show:title] The twenty-fifth part is Care itself, the Camera panel's newest tab.
+- [show:plain] You pick whose check it is, add a person with their yes, start a check, and see your readings and settings.
+- Every screen says pictures stay on the device, only the numbers you confirm are kept, and it is not medical advice.
+- [show:how] A check starts the camera only from your tap, takes one frame, and empties the photo on Confirm, Retake or Back.
+- Before a photo is shown, faces and personal things are blurred on the phone; if that can't run, the photo isn't shown at all.
+- Every request carries numbers and fixed labels only, never a picture, a point or a box.
+- With Speak replies set to Always on your device, a result is read aloud, and no Care line is ever a safety line.
+- [show:example] In the example, a grandmother's face and a handbag are blurred in a hall photo before anyone sees it.
+- [show:costs] It costs nothing: everything runs on your phone.
+- [show:fails] If the browser blocks the camera, you can choose a photo instead.
 - [page:pg_service_google_cloud_storage] [show:title] Last, Google Cloud Storage, the one outside service in this chapter.
 - [show:plain] It is Google's file store, where MediaPipe publishes the model files the home laptop's coaches use.
 - Nothing of yours ever goes to it: no picture, no result and no account detail.

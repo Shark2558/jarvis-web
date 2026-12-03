@@ -5,11 +5,14 @@
 // that task's lines into what the pane shows him, the same rule as jarvis.coach.bp.proposal_from_digits: three lines
 // top to bottom, each read with a score of at least READ_MIN_SCORE, the top number the larger; else null (never a
 // guess). The desk pane shows the proposal; he confirms or corrects it; only then is it sent (POST
-// /v1/coach/bp/readings), and the server keeps only a confirmed reading (BpConfirm).
+// /v1/coach/bp/readings), and the server keeps only a confirmed reading (BpConfirm). R10 I0 (S6, ADR-76): `digits`
+// v2 reads a decimal point and a C or F for the thermometer; a monitor shows neither, so a line with one is refused.
 export const READ_MIN_SCORE = 0.8;
 const within = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const whole = (l) => (l.dp === undefined || l.dp === 0) && (l.unit === undefined || l.unit === '');
 export function proposal(lines) {
-  if (!Array.isArray(lines) || lines.length !== 3 || lines.some((l) => !l || !(l.score >= READ_MIN_SCORE))) return null;
+  if (!Array.isArray(lines) || lines.length !== 3
+    || lines.some((l) => !l || !(l.score >= READ_MIN_SCORE) || !whole(l))) return null;
   const [s, d, p] = lines.map((l) => l.value);
   if (!within(s, 60, 260) || !within(d, 30, 160) || !within(p, 30, 220) || d >= s) return null;
   return Object.freeze({ systolic: s, diastolic: d, pulse: p });

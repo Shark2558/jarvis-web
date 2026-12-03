@@ -48,6 +48,7 @@ from jarvis.faces.tools import faces_tools  # noqa: E402
 from jarvis.home.ports import Ack, FacesState, HomeOffline  # noqa: E402
 from jarvis.homebridge.faces import FaceLibrary, FaceRefused  # noqa: E402
 from jarvis.homebridge.retention import Retention  # noqa: E402
+from jarvis.integrations.vault import VaultError  # noqa: E402
 from jarvis.keyring import Keyring  # noqa: E402
 from jarvis.llm.base import ToolCall  # noqa: E402
 from jarvis.logging import configure_logging  # noqa: E402
@@ -642,16 +643,47 @@ async def _c32() -> list[str]:
     return f
 
 
+SEALED = "blob"  # the one field that holds sealed base64, never searched as text
+
+
+def _clear_text(value: Any) -> str:
+    """Every key and value of a Firestore dump except the sealed blobs, lower-cased."""
+    if isinstance(value, dict):
+        return " ".join(f"{k} {_clear_text(v)}" for k, v in value.items() if k != SEALED).lower()
+    if isinstance(value, (list, tuple)):
+        return " ".join(_clear_text(v) for v in value)
+    return str(value).lower()
+
+
+def names_in_clear(
+    data: dict[str, Any], ring: Keyring, uid: str, needles: tuple[str, ...]
+) -> list[str]:
+    """R10 D16 (ADD G104): no needle in any field but the blob, and each one inside the registry's
+    blob once it is opened (purpose `faces`, AAD `faces/{uid}/v1`): sealed, not dropped. Searching
+    the base64 blob as text matched a short name such as "mini" by chance, about 1 run in 1,000."""
+    f: list[str] = []
+    clear = _clear_text(data)
+    for needle in needles:
+        check_(needle not in clear, f"{needle} in Firestore in clear", f)
+    doc = next((d for path, d in data.items() if path.endswith(f"faces/{uid}")), {})
+    try:
+        blob = str(doc.get(SEALED, ""))
+        sealed = ring.cipher("faces").decrypt(blob, aad=f"faces/{uid}/v1").decode().lower()
+    except (VaultError, UnicodeDecodeError):  # a blob that doesn't open is the finding
+        return [*f, "the registry's sealed blob doesn't open"]
+    for needle in needles:
+        check_(needle in sealed, f"{needle} not sealed in the registry", f)
+    return f
+
+
 @case("the_registry_holds_no_name_in_clear_in_firestore")
 async def _c33() -> list[str]:
     r = Rig()
     await r.adult("Anjali Verma")
     await r.child("Mini")
-    dump = str(r.docs._data).lower()  # type: ignore[attr-defined]
-    f: list[str] = []
-    for needle in ("anjali", "verma", "mini", "friend", "parent_guardian"):
-        check_(needle not in dump, f"{needle} in Firestore in clear", f)
-    return f
+    data = r.docs._data  # type: ignore[attr-defined]
+    needles = ("anjali", "verma", "mini", "friend", "parent_guardian")
+    return names_in_clear(data, Keyring(ROOT_KEY), UID, needles)
 
 
 # ---- retention (5) -------------------------------------------------------------------------------

@@ -885,6 +885,7 @@ def test_r3_cipher_purposes_are_pinned() -> None:
         # R18: the numbers on call cards and records, sealed, and their keyed references
         "calls",
         "coach",  # R8: the coaches' kept results, guests, routines (tests/test_r8_seams.py)
+        "care",  # R10: people in Care, their readings and skin (tests/test_r10_seams.py)
     }
     ring = Keyring(KEY)
     for purpose in ("home", "home_feed", "faces", "webpush"):

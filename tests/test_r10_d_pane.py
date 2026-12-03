@@ -128,7 +128,7 @@ const answer = (path, o) => {
   REQ.push({ path, method: m, body: o && o.body !== undefined ? o.body : null, headers: (o && o.headers) || {} });
   LOG.push(['api', m + ' ' + path]);
   if (path === '/v1/care') return care;
-  if (path.startsWith('/v1/care/readings?')) return { readings: [] };
+  if (path.startsWith('/v1/care/readings?')) return { readings: SC.readings || [] };
   if (path === '/v1/care/readings') return { kept: { id: 'cr_000000000001', at: new Date(at).toISOString() } };
   if (path === '/v1/care/skin/open') return { token: 'view-token-1', expires_in: 300 };
   if (path.startsWith('/v1/care/skin')) return { skin: [] };
@@ -227,6 +227,10 @@ if (SC.run === 'unit') {
   out.doorAfter = door.isOpen();
   try { await door.api('/v1/care/skin?who=me'); out.lateCall = 'sent'; } catch (e) { out.lateCall = e.message; }
   door.close();
+}
+if (SC.run === 'readings') { // R10 review: the chosen person's readings, opened from Care's home
+  const b = all('button').find((x) => x.attrs['data-view'] === 'readings'); b.click(); await settle(30);
+  out.text = host.innerText;
 }
 if (SC.run === 'voice') { // I1 (D13): a result is read only with Voice on, through S16's speak()
   const SPOKEN = [];
@@ -370,6 +374,20 @@ def test_the_photo_is_emptied_on_confirm_retake_and_back(tmp_path: Path, end: st
     else:
         assert posts == []  # nothing is kept before Confirm
     _bodies_ok(out)
+
+
+@pytest.mark.parametrize("n", [1, 3])
+def test_one_thermometer_reading_is_the_last_reading_never_last_1_readings(
+    tmp_path: Path, n: int
+) -> None:
+    """R10 review: with one reading kept, Readings said "Last 1 readings"."""
+    rows = [{"id": f"cr_00000000000{i}", "at": f"2026-12-0{i + 1}T08:00:00+00:00", "use": "thermo",
+             "who": "me", "tally": THERMO["tally"]} for i in range(n)]  # fmt: skip
+    amma = {"id": "cp_0123456789ab", "name": "Amma", "relation": "family", "age_group": "adult",
+            "child": False, "consent_at": "2026-12-01T00:00:00+00:00"}  # fmt: skip
+    out = _node({"run": "readings", "people": [amma], "readings": rows}, tmp_path)
+    assert "Last 1 readings" not in out["text"]
+    assert ("Last reading" if n == 1 else "Last 3 readings") in out["text"], out["text"][:600]
 
 
 @pytest.mark.parametrize("then", ["Retake", "Next photo"])

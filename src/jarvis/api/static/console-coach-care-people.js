@@ -194,8 +194,8 @@ function paintReadings(body, K, rows, state) {
     const c = K.card('Thermometer', K.chip('', 'Last 10'));
     c.id = 'r10-thermo';
     const vals = ten.map((r) => r.tally.temp_c10), lo = K.shownTemp(Math.min(...vals), u), hi = K.shownTemp(Math.max(...vals), u);
-    c.append(K.big(K.shownTemp(last.tally.temp_c10, u) + ' \u00b0' + u, K.today(last.at)), K.sub('Last ' + ten.length + ' readings'),
-      K.tempChart(ten.map((r) => ({ at: r.at, c10: r.tally.temp_c10 })), { unit: u, whole: true, label: K.possessive(who) + ' last ' + ten.length + ' temperatures: ' + lo + ' to ' + hi + ' \u00b0' + u + ', ' + K.shownTemp(last.tally.temp_c10, u) + ' the latest' }));
+    c.append(K.big(K.shownTemp(last.tally.temp_c10, u) + ' \u00b0' + u, K.today(last.at)), K.sub(ten.length === 1 ? 'Last reading' : 'Last ' + ten.length + ' readings'),
+      K.tempChart(ten.map((r) => ({ at: r.at, c10: r.tally.temp_c10 })), { unit: u, whole: true, label: K.possessive(who) + (ten.length === 1 ? ' last temperature: ' : ' last ' + ten.length + ' temperatures: ') + lo + ' to ' + hi + ' \u00b0' + u + ', ' + K.shownTemp(last.tally.temp_c10, u) + ' the latest' }));
     const key = mk('ul', 'r8-bp-key'), li = mk('li', ''), sw = mk('i', 'r8-bp-sw');
     sw.setAttribute('aria-hidden', 'true'); li.append(sw, document.createTextNode('Temperature, each reading you confirmed')); key.append(li);
     c.append(key);

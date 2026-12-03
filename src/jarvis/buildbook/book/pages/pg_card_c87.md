@@ -28,7 +28,7 @@ sources:
   "src/jarvis/coach/care/privacy.py": "b19e32a115b0f610"
   "src/jarvis/coach/care/readings.py": "05e3a3d10825ceeb"
   "src/jarvis/coach/care/setups.py": "0a9d0737c6eab851"
-  "src/jarvis/coach/care/skin.py": "d8460e65dac04b62"
+  "src/jarvis/coach/care/skin.py": "09e0014e78bbe270"
   "src/jarvis/coach/care/store.py": "7037825952ad86ef"
   "src/jarvis/coach/care/thermo.py": "9edd727cc7fa8715"
   "src/jarvis/coach/care/words.py": "20c29c81bbecd972"
@@ -78,7 +78,7 @@ sources:
   "tests/test_r8_d_coaches.py": "13b03e5125ee0c84"
   "tests/test_r8_i1_safety.py": "b3edf58b510f1dc0"
   "tests/test_r8_k_bp_card.py": "f3ecb1a5e24ff2b9"
-  "tests/test_r8_not_medical.py": "89b08e798962deb8"
+  "tests/test_r8_not_medical.py": "4fdbf06164ba67d0"
   "tests/test_r8_review_aspect.py": "86252a3b9642bd58"
 ---
 ## In plain words

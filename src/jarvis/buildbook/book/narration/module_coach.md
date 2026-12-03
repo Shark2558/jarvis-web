@@ -26,7 +26,7 @@ pages:
   "pg_card_c104": "9c2d2c61d2757f68"
   "pg_card_c105": "15b57019bbf04c80"
   "pg_card_c106": "48477701c4a59f53"
-  "pg_card_c107": "2acdb85e82f8851d"
+  "pg_card_c107": "684efc2ffde00724"
   "pg_card_c108": "c147b4481189514c"
   "pg_card_c109": "282f1ee7fcee8066"
   "pg_service_google_cloud_storage": "ca58d0fcf85752e9"

@@ -4,10 +4,10 @@ written_by: Workshop · Mark XXVIII
 written_on: 2026-12-03
 sources:
   "evals/r10/skin.py": "a3709fbea9c2dd4c"
-  "src/jarvis/api/care.py": "f03c4c5de1d09c92"
+  "src/jarvis/api/care.py": "08bfc0781439b762"
   "src/jarvis/api/static/console-coach-skin.js": "3f6bdfaf788c610d"
   "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
-  "src/jarvis/coach/care/skin.py": "d8460e65dac04b62"
+  "src/jarvis/coach/care/skin.py": "09e0014e78bbe270"
   "src/jarvis/coach/care/store.py": "7037825952ad86ef"
   "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
   "src/jarvis/permissions/models.py": "ef0f471966a4e0c7"

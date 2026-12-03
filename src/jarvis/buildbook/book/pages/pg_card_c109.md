@@ -6,18 +6,18 @@ sources:
   "src/jarvis/api/console.py": "5b958ca2aac91562"
   "src/jarvis/api/console_r10_assets.py": "ecdd54a6417cd41d"
   "src/jarvis/api/static/console-camera-panel.js": "2a9faa12c8264a2e"
-  "src/jarvis/api/static/console-care.css": "58010b014eb6a04a"
-  "src/jarvis/api/static/console-coach-care-checks.js": "b7d49325183209e9"
-  "src/jarvis/api/static/console-coach-care-people.js": "0df8239529a1af5a"
+  "src/jarvis/api/static/console-care.css": "a46b7dbaebdb889c"
+  "src/jarvis/api/static/console-coach-care-checks.js": "adee5651a209e389"
+  "src/jarvis/api/static/console-coach-care-people.js": "29974e86f1475b50"
   "src/jarvis/api/static/console-coach-care.js": "bb2780b55e81257a"
   "src/jarvis/api/static/console-r7-links.js": "5099439219ed4ee0"
   "src/jarvis/api/static/console-r7.js": "3c8649a18d6b1ff7"
   "src/jarvis/api/static/console-voice-safety.js": "ec13f12bb4808333"
   "src/jarvis/mobile/ports.py": "407913c8d8d7224a"
-  "tests/browser/test_r10_care_pane.py": "19da17914ff8c1f5"
+  "tests/browser/test_r10_care_pane.py": "173cb663bfe4d304"
   "tests/browser/test_r10_i1_smoke.py": "5d11fa378acbacb6"
   "tests/test_r10_console_seams.py": "438d26171ae0b83d"
-  "tests/test_r10_d_pane.py": "2924622b1ef758f2"
+  "tests/test_r10_d_pane.py": "b0d70224acb2cf0d"
 ---
 ## In plain words
 Care is the Camera panel's own tab for looking after yourself and the people at home (`src/jarvis/api/static/console-camera-panel.js`). You pick whose check it is, add a person with their yes, start a check, and see your readings and settings (`src/jarvis/api/static/console-coach-care.js`). Every screen says that pictures stay on the device, that only the numbers you confirm are kept, and that it is not medical advice, and the home screen alone names India's emergency number with its source (`src/jarvis/api/static/console-coach-care.js`). It uses only the console's own buttons, colours and fonts, Night and Day (`src/jarvis/api/static/console-care.css`).

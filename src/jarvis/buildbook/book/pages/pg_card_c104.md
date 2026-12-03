@@ -3,7 +3,7 @@ page: pg_card_c104
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-03
 sources:
-  "src/jarvis/api/care.py": "f03c4c5de1d09c92"
+  "src/jarvis/api/care.py": "08bfc0781439b762"
   "src/jarvis/api/personal.py": "6ed38a31a76425eb"
   "src/jarvis/api/r10_wiring.py": "40f774886df0a82f"
   "src/jarvis/api/tick_wiring.py": "05b48f3996c3afa7"

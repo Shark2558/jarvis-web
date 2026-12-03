@@ -82,7 +82,7 @@ MODULES: tuple[Module, ...] = (
         *(91, 92, 93, 94, 95),  # R8.1: the Workout pane on the tripod phone and its coaches
         *(96, 97, 98, 99),  # R9: the kitchen (meals, labels and stock, measures, the pane)
         *(100, 101, 102, 103),  # R9.1: the kitchen camera (the laptop, its coaches, the section)
-        *(104, 105, 106, 107, 108, 109),  # R10: Care (people, thermometer, falls, set-ups, skin, pane)
+        *(104, 105, 106, 107, 108, 109),  # R10: Care (people, the five checks, the pane)
     ),
 )
 # his seven highlights (the tour's T07-T13), as modules, in his order

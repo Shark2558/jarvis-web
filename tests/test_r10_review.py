@@ -41,7 +41,7 @@ def _client(settings: Settings, care: CareApp) -> TestClient:
     return TestClient(app)
 
 
-# ---- row 2 (LOW): skin's two writes take their own keys only, as a reading does -------------------
+# ---- LOW: skin's two writes take their own keys only, as a reading does --------------------------
 async def test_a_skin_result_with_anything_but_who_and_its_tally_is_refused_whole() -> None:
     skin = SkinService(care_store(Keyring(KEY)), audit=AuditLog(), now=Clock())
     door = await skin.open(UID, "me")

@@ -537,5 +537,6 @@ def test_r10s_cards_in_the_book_and_the_guide_pass_the_care_scan() -> None:
 )
 def test_only_a_never_list_of_the_plans_own_nouns_is_let_through(planted: str) -> None:
     fine = "JARVIS never gives a diagnosis, a medicine or a dose of its own."
-    assert care_book_problems([fine, 'The cup, never "medicine"; a session, never "treatment".']) == []
+    quoted = 'The cup, never "medicine"; a session, never "treatment".'
+    assert care_book_problems([fine, quoted]) == []
     assert care_book_problems([fine]) == [] and len(care_book_problems([fine, planted])) == 1

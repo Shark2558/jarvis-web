@@ -96,9 +96,7 @@ _V = ("src/jarvis/vision", "src/jarvis/camera")
 # R9 and R9.1: the kitchen's code is the meals package, the coaches (the kitchen camera's
 # rules on the laptop, its cloud half) and the console's kitchen coaches, beside vision
 _K = ("src/jarvis/meals", "src/jarvis/coach", "src/jarvis/api/static", *_V)
-# R10: Care's code is `jarvis.coach.care` (people and their yes, the store, the rules' server
-# twins), the routes in `jarvis.api`, and the Care pane and its six use cases in the console
-_C = ("src/jarvis/coach", "src/jarvis/api", "src/jarvis/api/static", *_V)
+_C = ("src/jarvis/coach", "src/jarvis/api", "src/jarvis/api/static", *_V)  # R10: jarvis.coach.care
 
 # Workbook module -> layer, skill, code. A module not listed here maps to "—" (and the chapter
 # lists it under "Modules with no architectural home"), so a new module shows up at once.
@@ -181,7 +179,7 @@ MODULES: Mapping[str, Home] = {
         "L5", "health", ("src/jarvis/helpers", "src/jarvis/groceries", "src/jarvis/meals")
     ),  # R9: rows 175, 176
     "Kitchen & nutrition": Home("L5", "health", _K),  # R9 and R9.1 (the kitchen camera)
-    "Care & health assist": Home("L5", "health", _C),  # R10 (not jarvis.health: the systems check)
+    "Care & health assist": Home("L5", "health", _C),  # R10: never jarvis.health, the systems check
     "Kitchen / wardrobe (AI)": Home("L5", "creative", ()),
     "Wardrobe": Home("L5", "task", _W),
     "Laundry": Home("L5", "task", _W),
@@ -383,15 +381,11 @@ OVERRIDES: Mapping[int, str] = MappingProxyType({
     394: "src/jarvis/api/static/console-book-fx.js",
     400: "src/jarvis/api/static/console-voice-safety.js",  # R9: safety lines said with Voice off
     401: "src/jarvis/api/static/console-coach-kitchen.js",  # R9.1 D15: `chip()`'s data-status
-    # R10, reviewed by R10's Book writer against the code on 3 Dec 2026: each the use case that
-    # does the row's job on the phone (its server twin in `jarvis.coach.care`); they show once the
-    # workbook says Done
-    260: "src/jarvis/api/static/console-coach-thermo.js",  # the screen read, then the care log
+    260: "src/jarvis/api/static/console-coach-thermo.js",  # R10 (on the phone): shown once Done
     261: "src/jarvis/api/static/console-coach-fallsurvey.js",  # the camera's findings, his ticks
     264: "src/jarvis/api/static/console-coach-sleepcam.js",  # the set-up's usable or its fixes
     265: "src/jarvis/api/static/console-coach-skin.js",  # the reaches against his own skin
-    273: "src/jarvis/api/static/console-coach-incline.js",  # the registry's module; the sensor way
-    # first is its pure rule, console-coach-tilt.js
+    273: "src/jarvis/api/static/console-coach-incline.js",  # the sensor way: console-coach-tilt.js
     278: "src/jarvis/api/static/console-coach-nebuliser.js",  # the parts, the joins, the mask
 })
 

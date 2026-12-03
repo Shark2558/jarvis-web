@@ -3,6 +3,7 @@
 # first. Every name and number here is made up.
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -60,3 +61,40 @@ def test_skins_door_takes_whose_skin_and_the_proof_only(settings: Settings) -> N
         assert (bad.status_code, bad.json()["error"]) == (422, "bad_request")
         good = c.post("/v1/care/skin/open", headers=AUTH, json={"who": "me"})
         assert good.status_code == 200, good.text
+
+
+# ---- MEDIUM: every source file R10 changed stays under the 800-line ceiling ----------------------
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = "src/jarvis/api/static/"
+CARE = "src/jarvis/coach/care/"
+R10_SOURCES = (  # `git diff --name-only origin/main...HEAD`, its source files (R9's lesson)
+    "deploy/home/setup-windows.ps1", "scripts/docs/adds_traceability.py", "src/jarvis/__init__.py",
+    *(f"src/jarvis/api/{n}.py" for n in ("app", "camera_spots", "care", "console",
+                                          "console_r10_assets", "personal", "r10_wiring",
+                                          "tick_wiring")),
+    *(STATIC + n for n in ("console-camera-panel.js", "console-care.css", "console-coach-bp.js",
+                           "console-coach-care-checks.js", "console-coach-care-people.js",
+                           "console-coach-care.js", "console-coach-fallsurvey.js",
+                           "console-coach-incline.js", "console-coach-kitchen-camera.js",
+                           "console-coach-nebuliser.js", "console-coach-skin.js",
+                           "console-coach-sleepcam.js", "console-coach-thermo.js",
+                           "console-coach-tilt.js", "console-permissions.js",
+                           "console-r7-links.js", "console-r7.js", "console-vision-r8.js",
+                           "console-vision.js")),
+    *(f"{CARE}{n}.py" for n in ("__init__", "consent", "falls", "models", "nebuliser", "people",
+                                "ports", "privacy", "readings", "setups", "skin", "store",
+                                "thermo", "words")),
+    "src/jarvis/buildbook/gen/modules.py", "src/jarvis/coach/bp.py",
+    "src/jarvis/coach/kitchen/sessions.py", "src/jarvis/coach/store.py",
+    "src/jarvis/coach/tools.py", "src/jarvis/coach/usecases.py", "src/jarvis/config_coach.py",
+    "src/jarvis/homebridge/camcheck.py", "src/jarvis/keyring.py", "src/jarvis/mobile/ports.py",
+    "src/jarvis/permissions/models.py", "src/jarvis/permissions/service.py",
+    "src/jarvis/vision/results.py",
+)  # fmt: skip
+CEILING = 800
+
+
+def test_every_source_file_r10_changed_stays_under_the_800_line_ceiling() -> None:
+    assert len(R10_SOURCES) == len(set(R10_SOURCES)) == 57
+    sizes = {n: len((ROOT / n).read_text("utf-8").splitlines()) for n in R10_SOURCES}
+    assert {n: s for n, s in sizes.items() if s > CEILING} == {}

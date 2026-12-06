@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: Home, Fall watch</title>
+<!-- docs/plans/r12-mockups/fall-watch.html -- Screen 6. Home -> Fall watch (the R12 plan's D20-D24, 4.8): built but off until it passes its safety test (the gate); the set-up with the person it is for (from Care), their room's camera, their own yes and the yes of others who use the room; on, watching a room. 'An extra alert only' on every state.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=gate|setup|on -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['gate', 'setup', 'on'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock('11:40');
+  const B = R.fallWatch(st);
+  const panel = { id: 'home', title: 'Home', icon: 'home', meta: 'Alarm and camera', bodyId: 'homeBody', body: B };
+  if (P.v === 'phone') phone({ panel });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], log: 'Home, Fall watch' });
+  requestAnimationFrame(() => scrollTo('r12-fh', 4));
+}());
+</script>
+</body>
+</html>

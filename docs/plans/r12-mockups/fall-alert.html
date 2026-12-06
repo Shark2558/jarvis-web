@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: the fall alert</title>
+<!-- docs/plans/r12-mockups/fall-alert.html -- Screen 7. The fall alert (the R12 plan's D22, 4.8): the banner above every panel of an open console in the room, spoken even with Voice off (Are you okay? Say I'm fine or tap.); the owner's phone: the urgent notification on the lock screen, the app with the banner, 'They said they're fine', and 'No answer yet' with SOS one tap away. No picture anywhere.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=ask|push|owner|fine|noanswer -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['ask', 'push', 'owner', 'fine', 'noanswer'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock({ ask: '14:02', push: '14:02', owner: '14:02', fine: '14:03', noanswer: '14:04' }[st]);
+  if (st === 'push') { if (P.v === 'phone') phone({ panel: { id: 'home', title: 'Home', icon: 'home', body: '' }, alarm: R.pushScreen() }); else laptop({ panels: [], alarm: R.pushScreen() }); return; }
+  const alarm = R.fallBanner(P.v === 'phone' ? 'phone' : 'laptop', st);
+  const panel = { id: 'home', title: 'Home', icon: 'home', meta: 'Alarm and camera', bodyId: 'homeBody', body: R.fallWatch('on') };
+  if (P.v === 'phone') phone({ panel, alarm, alert: st !== 'fine' });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], alarm, alert: st !== 'fine', log: st === 'fine' ? 'They said they are fine' : 'Fall watch: asking aloud' });
+  requestAnimationFrame(() => scrollTo('r12-fh', 4));
+}());
+</script>
+</body>
+</html>

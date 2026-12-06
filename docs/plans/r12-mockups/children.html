@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: Approvals, Permissions, a child</title>
+<!-- docs/plans/r12-mockups/children.html -- Screen 4. Approvals -> Permissions -> Whose permissions: You, Anu, Add a child (the R12 plan's D11-D16): adding a child with the parent's yes; what the child may do as Allowed or Never (R3 and personal rows locked Never for children); topics, the caring line, filtered-search sites and how long the log is kept; the parent's log.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=add|rows|topics|log -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['add', 'rows', 'topics', 'log'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock('19:10');
+  const B = R.children(st);
+  const panel = { id: 'approvals', title: 'Approvals', icon: 'approvals', meta: '', bodyId: 'apprBody', body: B };
+  if (P.v === 'phone') phone({ panel });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], log: 'Approvals, Permissions open' });
+  requestAnimationFrame(() => scrollTo('r12-whose', 4));
+}());
+</script>
+</body>
+</html>

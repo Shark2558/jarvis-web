@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: the restricted console (guest mode, a child's device)</title>
+<!-- docs/plans/r12-mockups/restricted.html -- Screen 3. The restricted console at /guest (the R12 plan's D10, D12-D14, 4.5): starting guest mode (the owner's confirm), the guest's console (a personal question refused, a general one answered), leaving guest mode (the passkey), and a child's console (answers, a switched-off skill and a blocked topic, outside the child's hours, the caring line). Chat and voice only; the top bar's pill says whose it is.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=start|guest|leave|child|blocked|hours|caring -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['start', 'guest', 'leave', 'child', 'blocked', 'hours', 'caring'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock({ start: '13:58', guest: '14:05', leave: '16:40', child: '16:55', blocked: '17:10', hours: '21:05', caring: '18:42' }[st]);
+  const out = R.restricted(st);
+  if (out.owner) {
+    const B = out.body;
+    const panel = { id: 'integrations', title: 'Integrations', icon: 'integrations', meta: '', bodyId: 'integBody', body: B };
+    if (P.v === 'phone') phone({ panel, alarm: out.extra });
+    else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], alarm: out.extra, log: 'Integrations, Modes open' });
+    return;
+  }
+  if (P.v === 'phone') phone({ chat: out.chat, pill: out.pill, alarm: out.extra });
+  else laptop({ panels: [], chat: Object.assign(out.chat, { front: true, x: 780, w: 520 }), pill: out.pill, alarm: out.extra, log: out.pill.text });
+}());
+</script>
+</body>
+</html>

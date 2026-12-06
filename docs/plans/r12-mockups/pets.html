@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: Home, Pets</title>
+<!-- docs/plans/r12-mockups/pets.html -- Screen 5. Home -> Pets (the R12 plan's D17-D19, 4.7): where each pet was last seen, today's hours strip, food, water and walks as his chores with Fed ticks, a keep-out alert, the set-up, and the home laptop's own areas page (localhost:8098/areas) where the areas are marked once.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=card|keepout|setup|areas -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['card', 'keepout', 'setup', 'areas'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock(st === 'areas' ? '11:20' : '14:05');
+  if (st === 'areas') {
+    localPage({ where: 'localhost:8098/areas', panel: { id: 'areas', title: 'Home camera areas', icon: 'camera', meta: 'On this laptop only', full: false, body: R.areasPage(), front: true, x: 24, y: 84, w: 1392, h: 790 } });
+    return;
+  }
+  const B = R.pets(st);
+  const panel = { id: 'home', title: 'Home', icon: 'home', meta: 'Alarm and camera', bodyId: 'homeBody', body: B };
+  if (P.v === 'phone') phone({ panel });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], log: 'Home, Pets' });
+  requestAnimationFrame(() => scrollTo('r12-ph', 4));
+}());
+</script>
+</body>
+</html>

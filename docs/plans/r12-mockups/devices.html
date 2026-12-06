@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R12 mockup: Integrations, Your devices</title>
+<!-- docs/plans/r12-mockups/devices.html -- Screen 2. Integrations -> Your devices (the R12 plan's D2-D6): every signed-in device with its name, kind, last use and mode; Rename; Sign out this device (the confirm dialog); the new-device rule; Sign out everywhere; the new device's own page (Is this your device?); Continue here in the chat.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=list|rename|signout|trust|continue -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { laptop, phone, localPage, P, scrollTo, setClock } = window.R9;
+  const R = window.R12;
+  const STATES = ['list', 'rename', 'signout', 'trust', 'continue'];
+  const st = STATES.includes(P.st) ? P.st : STATES[0];
+  setClock('14:20');
+  if (st === 'trust') {
+    if (P.v === 'phone') phone({ panel: { id: 'chat', title: 'Conversation', icon: 'chat', body: '' }, alarm: R.trust() });
+    else laptop({ panels: [], noChat: true, alarm: R.trust(), log: 'A new device' });
+    return;
+  }
+  if (st === 'continue') {
+    const c = R.continueChat();
+    const chat = { body: c.body, above: c.above };
+    if (P.v === 'phone') phone({ chat });
+    else laptop({ panels: [], chat: Object.assign(chat, { front: true }), log: 'Conversation open' });
+    return;
+  }
+  const out = R.devices(st);
+  const B = typeof out === 'string' ? out : out.body;
+  const extra = typeof out === 'string' ? '' : out.extra;
+  const panel = { id: 'integrations', title: 'Integrations', icon: 'integrations', meta: '', bodyId: 'integBody', body: B };
+  if (P.v === 'phone') phone({ panel, alarm: extra });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: 240, y: 84, w: 500, h: 730 })], alarm: extra, log: 'Integrations, Your devices open' });
+}());
+</script>
+</body>
+</html>

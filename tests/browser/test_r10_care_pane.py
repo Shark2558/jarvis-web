@@ -5,7 +5,7 @@
 #     opens Care and never the camera
 #   - a check keeps NOTHING before Confirm and no picture ever leaves (every request's bytes read)
 #   - skin asks the passkey first every time it opens (for "Me" too) and every skin request carries its view token
-#   - every state of section 9 (the 8 screens' 55 states) passes the visual gate (ui_checks.DOM_CHECKS_JS and the audit's
+#   - every state of section 9 (the 8 screens' 56 states; v10.0.1 adds a reading's question) passes the visual gate (ui_checks.DOM_CHECKS_JS and the audit's
 #     own probes, tests/browser/test_ui_audit.py) at 390 x 844 and 1920 x 1080, Night and Day; with JARVIS_SHOTS_DIR set,
 #     each is saved there as a PNG (builder D's, looked at against the mockups: /home/claude/notes/r10/screens-d/)
 # The use cases are stand-ins in the page (A, B and C build the real ones in parallel; the I1 join wires them and runs the
@@ -498,6 +498,44 @@ def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(
         r.close()
 
 
+def test_a_readings_delete_asks_first_as_a_checks_does(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """v10.0.1: Readings -> Every reading's Delete deleted a thermometer reading at once; a
+    check's Delete in the same screen asks first. A reading's asks the same question now."""
+    r = rig(browser, server_url, token)
+    try:
+        r.care()
+        r.who("Amma")
+        r.page.locator("#p-camera button[data-view='readings']").click()
+        until(r.page, lambda: "Bed incline" in r.text(), "the readings")
+        table = r.page.locator("#p-camera .r8-bp-table")
+        r.page.locator("#p-camera .r8-bp-every summary").click()
+        label = table.get_by_role("button", name="Delete the reading of", exact=False).first
+        newest = table.locator(f'button[aria-label="{label.get_attribute("aria-label")}"]')
+        newest.click()
+        until(r.page, lambda: "Delete this reading? It can’t be undone." in r.text(), "the question")
+        r.page.wait_for_timeout(300)
+        assert r.writes() == []  # nothing is deleted before he says yes
+        ask = table.get_by_role("alertdialog")
+        assert ask.count() == 1 and ask.is_visible() and not newest.is_visible()
+        assert r.page.evaluate("document.activeElement.textContent") == "Keep it"
+        table.get_by_role("button", name="Keep it").click()
+        assert not ask.is_visible() and newest.is_visible() and r.writes() == []
+        assert r.page.evaluate("document.activeElement.getAttribute('aria-label')").startswith(
+            "Delete the reading of"
+        )
+        newest.click()
+        table.get_by_role("button", name="Delete", exact=True).click()
+        until(r.page, lambda: "Deleted." in r.text(), "deleted")
+        assert r.writes() == [("DELETE", "/v1/care/readings/cr_000000000019", None)]
+        assert table.get_by_role("alertdialog").count() == 0
+        assert table.get_by_role("button", name="Delete the reading of", exact=False).count() == 9
+        assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.close()
+
+
 def test_the_where_tile_shows_its_whole_direction_at_phone_width(
     browser: Any, server_url: str, token: str
 ) -> None:
@@ -529,6 +567,10 @@ def test_the_where_tile_shows_its_whole_direction_at_phone_width(
 
 # ---- every state of section 9: the visual gate, 390 x 844 and 1920 x 1080, Night and Day ----------------------------------------
 PANE = "#p-camera .hp-pane:not([hidden])"
+# v10.0.1: a reading's question is gated on its own: the open "Every reading" table (R8's, unchanged)
+# has cells whose boxes touch by design, which the run-together probe reads as texts run together
+ASK = "#p-camera .r8-bp-table .r10-del:not([hidden])"
+SELECTORS = {"remove": (PANE, "dialog.r10-dlg[open]"), "reading-delete": (ASK,)}
 
 
 def _home(r: Rig, shot: Callable[[str], None]) -> None:
@@ -813,6 +855,12 @@ def _readings_settings(r: Rig, shot: Callable[[str], None]) -> None:
     ).click()
     r.page.locator("#r10-checks").scroll_into_view_if_needed()
     shot("readings-delete")
+    r.page.locator("#p-camera .r8-bp-every summary").click()  # v10.0.1: a reading's asks too
+    r.page.locator("#p-camera .r8-bp-table").get_by_role(
+        "button", name="Delete the reading of", exact=False
+    ).first.click()
+    r.page.locator("#p-camera .r8-bp-table").get_by_role("alertdialog").scroll_into_view_if_needed()
+    shot("reading-delete")
     r.back()
     r.page.locator("#p-camera button[data-view='settings']").click()
     r.page.locator("#r10-angles").wait_for()
@@ -829,7 +877,7 @@ SCREENS: dict[str, tuple[Callable[[Rig, Callable[[str], None]], None], tuple[str
     "5-sleep-incline": (_sleep_incline, ("sleep-day", "sleep-night", "sleep-usable", "sleep-unusable", "incline-zero", "incline-measure", "incline-inside", "incline-below", "incline-photo", "incline-unset")),
     "6-nebuliser": (_nebuliser, ("setup", "part", "joins", "mask-fit", "mask-still", "mask-covers", "mask-low", "mask-high", "mask-unsure", "checklist", "kept")),
     "7-skin": (_skin, ("door", "agree", "photo", "measuring", "result", "review", "history", "timeout")),
-    "8-readings-settings": (_readings_settings, ("readings", "readings-delete", "settings", "settings-angle")),
+    "8-readings-settings": (_readings_settings, ("readings", "readings-delete", "reading-delete", "settings", "settings-angle")),
 }  # fmt: skip
 
 
@@ -849,7 +897,7 @@ def test_every_state_passes_the_visual_gate(
     def shot(state: str) -> None:
         r.page.evaluate(FINISH_ANIMATIONS_JS)
         r.page.wait_for_timeout(150)
-        for sel in (PANE, "dialog.r10-dlg[open]") if state == "remove" else (PANE,):
+        for sel in SELECTORS.get(state, (PANE,)):
             res = r.page.evaluate(DOM_CHECKS_JS, sel)
             found = {
                 k: v

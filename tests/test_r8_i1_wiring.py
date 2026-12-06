@@ -276,7 +276,7 @@ def test_the_kit_carries_the_four_home_rules_and_says_it_is_newer() -> None:
         assert f"JARVIS-Home/bridge-src/jarvis/coach/home/{rule}.py" in names, rule
     for rule in kitchen:
         assert f"JARVIS-Home/bridge-src/jarvis/coach/home/{rule.replace('-', '_')}.py" in names
-    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.4.0"  # R9.1 I0 (0.3.0 at R8 I1)
+    assert BRIDGE_VERSION == kit.KIT_VERSION == "0.4.1"  # v10.0.1 (0.4.0 R9.1 I0, 0.3.0 R8 I1)
     assert kit.outdated("0.2.0")  # an R11.1 bridge is told to update its kit
 
 

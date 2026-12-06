@@ -25,16 +25,16 @@ No keyring: `CareOff`, nothing written (never in clear). A document that won't o
 readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings; the
 setting `care_keep_days` gives the readings' days until he sets his own).
 Removing a person deletes their readings and skin first, then the person (their yes) last; once
-his own record has opened, a readings day that won't open goes whole (v10.0.1, G119: it can't be
-read to tell whose readings it holds). Logs carry class names and counts only: never a name, a
-number or a person id.
+his own record has opened, a readings day whose seal won't open at all goes whole (v10.0.1, G119:
+it can't be read to tell whose readings it holds); one that opens but holds what this version
+doesn't read stays. Logs carry class names and counts only: never a name, a number or a person id.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
 from typing import Any, TypeVar
 
@@ -250,42 +250,60 @@ class CareStore:
             raise CareUnavailable()
         return sorted(found, key=lambda r: r.at, reverse=True)
 
+    def _shut(self, uid: str, doc: Doc) -> bool:
+        """v10.0.1 review (G119): True only when the day's seal won't open with the live key at
+        all (no seal, or it fails authentication), so nobody can read it. A day that opens but
+        holds what this version doesn't read (a later check after a roll-back) is readable data."""
+        try:
+            self._ring_or_off().cipher(PURPOSE).decrypt(
+                str(doc["blob"]), aad=f"{READINGS}/{uid}/v1"
+            )
+        except (KeyError, TypeError, VaultError):
+            return True
+        return False
+
     async def drop_readings(
         self, uid: str, gone: Callable[[Reading], bool], *, whole: bool = False
     ) -> int:
         """The readings `gone` picks, day by day. A day that won't open stays as it is, unless
-        `whole` (a person's removal, after his own record opened: v10.0.1, G119): it can't be read
-        to tell whose readings it holds, and nobody can read it, so it goes whole."""
+        `whole` (a person's removal, after his own record opened: v10.0.1, G119) and its seal
+        won't open at all: it can't be read to tell whose readings it holds, and nobody can read
+        it, so it goes whole, by its own document id (the clear `day` field is never trusted)."""
         dropped = 0
-        for _, doc in await self._rows(READINGS, uid):
-            day = str(doc.get("day", ""))
+        for i, doc in await self._rows(READINGS, uid):
             try:
                 if not any(gone(r) for r in self._open_day(uid, doc)):
                     continue
             except CareUnavailable:
-                if not whole:
+                if not (whole and self._shut(uid, doc)):
                     continue  # that day stays as it is
-            path = self._day_path(uid, day)
-
-            async def work(tx: DocTx, path: str = path, day: str = day) -> int:
-                old = await tx.get(path)
-                try:
-                    items = self._open_day(uid, old) if old else []
-                except CareUnavailable:
-                    if not whole:
-                        raise
-                    tx.delete(path)  # G119: unreadable to everyone, so nothing of theirs stays
-                    log.warning("an unreadable care day was deleted", extra={"error": "G119"})
-                    return int(old.get("n", 0)) if old else 0
-                left = [r for r in items if not gone(r)]
-                if left:
-                    tx.set(path, self._day_doc(uid, day, left))
-                else:
-                    tx.delete(path)
-                return len(items) - len(left)
-
-            dropped += await self._docs.transaction(work)
+            dropped += await self._docs.transaction(
+                self._drop_day(uid, f"{self._col(READINGS)}/{i}", gone, whole=whole)
+            )
         return dropped
+
+    def _drop_day(
+        self, uid: str, path: str, gone: Callable[[Reading], bool], *, whole: bool
+    ) -> Callable[[DocTx], Awaitable[int]]:
+        async def work(tx: DocTx) -> int:
+            old = await tx.get(path)
+            try:
+                items = self._open_day(uid, old) if old else []
+            except CareUnavailable:
+                if not (whole and old and self._shut(uid, old)):
+                    raise
+                tx.delete(path)  # G119: unreadable to everyone, so nothing of theirs stays
+                log.warning("an unreadable care day was deleted", extra={"error": "G119"})
+                n = old.get("n")
+                return n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else 0
+            left = [r for r in items if not gone(r)]
+            if left and old:  # its `day` field opened as the sealed day's (`_open_day`)
+                tx.set(path, self._day_doc(uid, str(old["day"]), left))
+            else:
+                tx.delete(path)
+            return len(items) - len(left)
+
+        return work
 
     async def delete_reading(self, uid: str, rid: str) -> bool:
         if not isinstance(rid, str) or not READING_ID.match(rid):
@@ -438,8 +456,9 @@ class CareStore:
     # ---- removing a person, the sweep, Privacy's counts and exports ------------------------------
     async def forget_person(self, uid: str, who: str) -> int:
         """Everything of one person: readings, skin, then the person (their yes) last. v10.0.1
-        (G119): his own record is opened first, so the key is known to be right; then a day that
-        won't open goes whole (with no record of his to open, such a day stays as before)."""
+        (G119): his own record is opened first, so the key is known to be right; then a day whose
+        seal won't open at all goes whole (with no record of his to open, such a day stays as
+        before; a day that opens but holds what this version doesn't read always stays)."""
         if not is_person(who):
             raise ValueError("not a person in Care")
         doc = await self._docs.get(self._people_path(uid))

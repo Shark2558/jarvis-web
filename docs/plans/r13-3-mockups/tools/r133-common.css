@@ -1,0 +1,73 @@
+/* docs/plans/r13-3-mockups/tools/r133-common.css -- the NEW places the R13.3 Wardrobe extras screens add (mockups only;
+   the builders' few lines in console-wardrobe.css, which only places things). Everything else on the page is the
+   console's own CSS, copied verbatim by tools/kit.py: console.css, console-deck.css, console-memory.css,
+   console-voice.css, console-vitals.css, console-faces.css, console-helpers.css, console-camera.css,
+   console-wardrobe.css, console-tryon.css and console-coach.css. Every colour, font, radius and shadow below is a
+   console token (var(--...)) or a mix the console already makes. The only colours that are not tokens are inside the
+   drawn picture of a belt on a shop counter (tools/wardrobe.js): they stand for what the camera sees.
+   Prefix: x- (r9- for the mock chrome R9 already had). Nothing here moves. */
+
+/* ---- mock chrome, R9's: what console-fx.js derive() sets inline for the Workshop theme; the canvas grid; the radar --- */
+html[data-surface="night"]{--accent-ink:#2190FF}
+html[data-surface="day"]{--accent-ink:#0064C9}
+.r9-field{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
+  background:linear-gradient(color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px,
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px}
+html[data-surface="day"] .r9-field{opacity:.28}
+.r9-radar{position:absolute;inset:4%;color:var(--accent-2)}
+.r9-radar svg{width:100%;height:100%;overflow:visible}
+.r9-radar .g{fill:none;stroke:currentColor;stroke-width:.7;opacity:.55}
+.r9-radar text{font:400 4px/1 var(--tech);fill:var(--ink-3);letter-spacing:.1em}
+#p-chat .r9-empty{flex:1}
+
+/* ---- the segmented control and ticks inside the Wardrobe tabs (the console's .seg, .vlist/.vopt, as Care uses them) --- */
+#hpp-wardrobe .opt-in,#camp-wardrobe .opt-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+#hpp-wardrobe .seg-opt,#camp-wardrobe .seg-opt{min-height:44px;padding:0 4px;font-size:11.5px;letter-spacing:.08em;line-height:1.2}
+#hpp-wardrobe .seg.x-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hpp-wardrobe .seg.x-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hpp-wardrobe .x-fs{min-width:0;margin:10px 0 0;padding:0;border:0}
+#hpp-wardrobe .x-fs > legend{display:block;padding:0;margin:0 0 4px}
+#hpp-wardrobe .vlist{margin:4px 0 0}
+#hpp-wardrobe .vopt{min-height:44px;padding:6px 0;align-items:start}
+#hpp-wardrobe .vopt .vin{margin-top:3px}
+#hpp-wardrobe .vlab{display:flex;flex-direction:column;gap:2px;min-width:0}
+#hpp-wardrobe .vlab small{color:var(--ink-3);font-size:12px;line-height:1.35}
+#hpp-wardrobe .vlab b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#hpp-wardrobe .vlab .x-warn{color:var(--amber-ink)}
+
+/* ---- the whose-wardrobe picker (D14): at the top of the tab, only once a member exists ------------------------------- */
+#hpp-wardrobe .x-whose{margin:0 0 14px}
+#hpp-wardrobe .x-whose .sfine{margin:6px 0 0}
+
+/* ---- an opened row's form (Plan ahead, Wear and review, Settings): the tab's own .hp-form, a rule above it ---------- */
+#hpp-wardrobe .x-open{margin:6px 0 12px;padding:8px 0 0;border-top:1px solid var(--line-2)}
+#hpp-wardrobe .x-open > .hp-h:first-child{margin-top:0}
+#hpp-wardrobe .x-open .sfine,#hpp-wardrobe .x-open .snote{margin:6px 0 0}
+#hpp-wardrobe .x-day{margin:8px 0 10px}
+#hpp-wardrobe .x-day .hp-row{min-height:0;padding:5px 0}
+#hpp-wardrobe .x-day .sfine{margin:4px 0 0}
+#hpp-wardrobe .x-sub{margin:10px 0 2px}
+#hpp-wardrobe .x-count{margin:8px 0 0;font-weight:600;color:var(--ink)}
+#hpp-wardrobe .x-ok{color:var(--ok-ink)}
+
+/* ---- the statement a member's yes is ticked on (Faces' .fstmt look, as R10's yes) ---------------------------------- */
+#hpp-wardrobe .x-yes{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+#hpp-wardrobe .x-yes .fstmt{margin:8px 0 6px;font-size:14px;line-height:1.5}
+#hpp-wardrobe .x-tick.x-bad{box-shadow:inset 2px 0 0 var(--bad-line)}
+#hpp-wardrobe .x-tick .vin[aria-invalid="true"]{outline:2px solid var(--bad-line);outline-offset:1px}
+#hpp-wardrobe .x-rules{margin:10px 0 0}
+
+/* ---- Camera -> Wardrobe: the sixth step and the drawn photo; the Whose? chips --------------------------------------- */
+#camp-wardrobe .x-photo{display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line-2);border-radius:var(--r-md)}
+#camp-wardrobe .x-cap{margin:6px 0 0}
+#camp-wardrobe .x-sub{margin:12px 0 2px}
+
+/* ---- the confirm dialog: the console's .bdialog as showModal() draws it, with its own backdrop colour (R10's) ------- */
+.x-scrim{position:fixed;inset:0;z-index:94;background:var(--scrim,rgba(4,8,16,.55))}
+dialog.bdialog.x-dlg{position:fixed;z-index:96;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);animation:none;max-width:min(92vw,440px)}
+.x-dlg .actions .btn{height:44px}
+
+@media (max-width:899px){
+  #hpp-wardrobe .btn.sact,#camp-wardrobe .btn.sact{min-height:44px}
+  #hpp-wardrobe .hp-grid{grid-template-columns:minmax(0,1fr)}
+}

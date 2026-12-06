@@ -3,7 +3,7 @@ page: pg_chapter_planned
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-03
 sources:
-  "docs/architecture/JARVIS-Architecture.md": "76fd7cfc4dd8e648"
+  "docs/architecture/JARVIS-Architecture.md": "a85661c0e5629f8b"
   "docs/plans/r10-care.md": "776de069905748c7"
 ---
 ## In plain words

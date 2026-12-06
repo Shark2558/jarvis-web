@@ -49,7 +49,7 @@ sources:
   "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
   "src/jarvis/homebridge/camera.py": "a72e388114843dc7"
   "src/jarvis/homebridge/cloud.py": "af14f99e4e2a6198"
-  "src/jarvis/homebridge/config.py": "d3012b66aee60046"
+  "src/jarvis/homebridge/config.py": "d17925b94c893966"
   "src/jarvis/homebridge/decoder.py": "cda8f3cd13aacc84"
   "src/jarvis/homebridge/detections.py": "3538da65b39ab9a3"
   "src/jarvis/homebridge/devices.py": "3d7760fac1bc28b2"

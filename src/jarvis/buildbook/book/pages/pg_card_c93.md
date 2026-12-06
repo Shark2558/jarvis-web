@@ -11,7 +11,7 @@ sources:
   "src/jarvis/api/static/console-coach-taichi.js": "645c5612ac8d2b4a"
   "src/jarvis/api/static/console-coach-yoga.js": "e86bc1b4aeadfc67"
   "src/jarvis/coach/store.py": "6a986b2769b8dd7a"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "tests/fixtures/r8/flow_sequences.mjs": "340073ef4ed72e3e"
   "tests/test_r81_f_coaches.py": "d6544fc040430ffd"
 ---

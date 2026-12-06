@@ -12,16 +12,16 @@ sources:
   "src/jarvis/coach/care/people.py": "8ebe14db6eb3d94c"
   "src/jarvis/coach/care/ports.py": "68b986b09d6d4a09"
   "src/jarvis/coach/care/privacy.py": "b19e32a115b0f610"
-  "src/jarvis/coach/care/store.py": "7037825952ad86ef"
+  "src/jarvis/coach/care/store.py": "459de1bf09982743"
   "src/jarvis/coach/care/words.py": "20c29c81bbecd972"
   "src/jarvis/coach/store.py": "6a986b2769b8dd7a"
   "src/jarvis/coach/tools.py": "ab1d4a8d75feb48f"
   "src/jarvis/config_coach.py": "2ded7a84615bfdcd"
   "tests/test_r10_a_people.py": "a9046bb0f5400232"
-  "tests/test_r10_care.py": "130d9b66ca253155"
+  "tests/test_r10_care.py": "dc4593886ffc9dd7"
   "tests/test_r10_i1_join.py": "89d6fccdbaed94b8"
   "tests/test_r10_routes.py": "ea303f30449dc23a"
-  "tests/test_r10_seams.py": "7f29c62503ede63c"
+  "tests/test_r10_seams.py": "a34a587f18a63021"
 ---
 ## In plain words
 Care is for you, and for the people you look after at home once each has given their own yes (`src/jarvis/coach/care/consent.py`). An adult ticks the statement for themselves; for a child or a baby a parent or legal guardian ticks it, and a yes to face recognition is never a yes to Care (`check`). Until you add someone, every check is yours (`src/jarvis/coach/care/models.py`). What Care keeps is numbers you confirmed and fixed labels, sealed with a key of its own, and seen only on the console: never by the AI, Telegram, the brief or a push (`src/jarvis/coach/care/store.py`, `is_care`). Removing a person removes everything of theirs (`src/jarvis/coach/care/people.py`).

@@ -12,7 +12,7 @@ sources:
   "src/jarvis/api/static/console-coach-trim.js": "bb1796674f3c2f21"
   "src/jarvis/api/static/console-vision-r9.js": "9b32ba2bfcc968ff"
   "src/jarvis/api/static/console-vision.js": "5b109274c027a455"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "src/jarvis/coach/water.py": "3d42d214227d41cf"
   "src/jarvis/config_coach.py": "2ded7a84615bfdcd"
   "src/jarvis/vision/results.py": "1ccc70da6e4ae0be"

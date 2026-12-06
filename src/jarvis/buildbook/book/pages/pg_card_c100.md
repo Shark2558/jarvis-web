@@ -29,7 +29,7 @@ sources:
   "src/jarvis/config_coach.py": "2ded7a84615bfdcd"
   "src/jarvis/home/ports.py": "7b0c481bdadaa43f"
   "src/jarvis/homebridge/camcheck.py": "8c35b69b066b91ff"
-  "src/jarvis/homebridge/config.py": "d3012b66aee60046"
+  "src/jarvis/homebridge/config.py": "d17925b94c893966"
   "src/jarvis/homebridge/homevision.py": "047e850cadf10c8c"
   "src/jarvis/homebridge/plugins.py": "1c4ee5b0b5bf58bc"
   "tests/browser/test_r91_camera_setup.py": "783e08e085b2071c"

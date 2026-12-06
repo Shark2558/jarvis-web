@@ -11,7 +11,7 @@ sources:
   "src/jarvis/coach/kitchen/held.py": "84ec517cfca2aa6b"
   "src/jarvis/coach/kitchen/lists.py": "0ffc5ee3b9857e9d"
   "src/jarvis/coach/kitchen/prep_plan.py": "58447a1ae06fe5b6"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "tests/fixtures/r9_1/prep_scenes.py": "f25ffd11d5c969e0"
   "tests/fixtures/r9_1/tiffin_scenes.py": "25f2d8c8d0f19d6b"
   "tests/test_r91_g_latch.py": "3afb37b0dd89c2a8"

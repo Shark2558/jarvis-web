@@ -7,13 +7,13 @@ sources:
   "src/jarvis/api/care.py": "08bfc0781439b762"
   "src/jarvis/api/static/console-coach-skin.js": "3f6bdfaf788c610d"
   "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
-  "src/jarvis/coach/care/skin.py": "09e0014e78bbe270"
-  "src/jarvis/coach/care/store.py": "7037825952ad86ef"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/care/skin.py": "0a78cc889be3270b"
+  "src/jarvis/coach/care/store.py": "459de1bf09982743"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "src/jarvis/permissions/models.py": "ef0f471966a4e0c7"
   "src/jarvis/permissions/service.py": "347ea2e7cabd4f8f"
   "tests/fixtures/r10/skin.mjs": "6887544753239794"
-  "tests/test_r10_c_skin.py": "49a8caf0f5db375a"
+  "tests/test_r10_c_skin.py": "406663dea67aba9b"
 ---
 ## In plain words
 Skin tracking measures the colour of the skin around a stoma from one photo, as numbers, so the person and their nurse can see whether a change grows or fades (`src/jarvis/api/static/console-coach-skin.js`). It is the most private part of Care: it opens only with your passkey, every time, and only with the person's agreement, for you or someone in Care (`src/jarvis/coach/care/skin.py`). The photo is gone once it is measured; what is kept is how far the change reaches and how strong it is, with the reviewer's answer (`src/jarvis/api/static/console-coach-skin.js`). It measures colour only and never says why the skin changed (`src/jarvis/api/static/console-coach-skin.js`).

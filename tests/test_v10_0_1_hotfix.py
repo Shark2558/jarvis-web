@@ -1,6 +1,7 @@
 # tests/test_v10_0_1_hotfix.py -- v10.0.1, "R10 hotfix 1": the small fixes after R10 went live.
 #   1. the home kit is 0.4.1: R10 changed its set-up words, so a 0.4.0 kit is told it is older
 #   3. the nebuliser never says its kit is kept only for a person (R10's join gave "Me" a kit)
+#   4. the public guide says R10 is live since 3 Dec 2026 (PR #55), never "not yet deployed"
 #   5. the registry's docstring: the nebuliser is the still `measure` path (MASK_LIVE is off)
 #   6. G119: removing a person deletes everything of theirs in Care, a day that won't open included
 #      G121: whose skin results exist is never readable without the `care` key (old records moved)
@@ -31,6 +32,7 @@ from jarvis.tools.audit import AuditLog, args_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "jarvis" / "api" / "static"
+GUIDE = ROOT / "docs" / "architecture" / "JARVIS-Architecture.md"
 
 
 # ---- 1 · the home kit's version ------------------------------------------------------------------
@@ -260,3 +262,21 @@ async def test_g121_the_skin_audit_names_nobody_in_clear() -> None:
 # ---- 7 · the version ---------------------------------------------------------------------------
 def test_the_about_line_says_v10_0_1() -> None:
     assert about.version() == "v10.0.1"
+
+
+# ---- 4 · the public guide: R10 is live --------------------------------------------------------
+def test_the_guide_says_r10_is_live_since_3_dec_2026() -> None:
+    """R10 is live since 16:17 IST on 3 Dec 2026 (PR #55, merge commit 880111e); the guide still
+    said "not yet deployed" in nine places (the opening, the skills row, C104 to C109 and the
+    releases' summary)."""
+    text = GUIDE.read_text("utf-8")
+    body = text[: text.index("## Change log")]
+    assert "not yet deployed" not in body
+    cards = [ln for ln in body.splitlines() if ln.startswith("| What it does | Built in R10 (")]
+    assert len(cards) == 6 and all("live since 3 Dec 2026" in ln for ln in cards)
+    opening = " ".join(body[: body.index("For engineers")].split())
+    assert "program at version v10.0.1" in opening and "This is edition v10.0.3" in opening
+    r10 = opening[opening.index('release R10, "Care & health assist"') :]
+    assert "live since 3 Dec 2026" in r10.split(". ")[0]
+    assert text.splitlines()[0].startswith("Version v10.0.3 · 7 Dec 2026, ")
+    assert "\n| v10.0.3 | 7 Dec 2026, " in text

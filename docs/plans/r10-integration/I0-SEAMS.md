@@ -1,4 +1,4 @@
-Version v10.0.5 · 7 Dec 2026, 04:20 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.5 · 7 Dec 2026, 03:43 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 — the I0 seams (code against these)
 
@@ -138,4 +138,4 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | v10.0.2 | 3 Dec 2026, 04:10 IST | R10 | I1 join (phase 1): builders A, B and C's contract lines merged; I1's own: the source keys aligned, "me"'s set-up, each check's rule in `Readings.keep`, `join_r10` filling every port | 🛠 Mark XXVIII |
 | v10.0.3 | 3 Dec 2026, 05:00 IST | R10 | I1 phase 2: one skin result deleted behind the door, the CDC rows in D's shape, the People row's class with "me"'s set-up | 🛠 Mark XXVIII |
 | v10.0.4 | 3 Dec 2026, 05:40 IST | R10 | I1: the nebuliser's parts need no person (`measure` only while `MASK_LIVE` is False) | 🛠 Mark XXVIII |
-| v10.0.5 | 7 Dec 2026, 04:20 IST | R10 | The v10.0.1 hotfix's contract lines on S2: removing a person deletes a readings day that won't open (G119); whose skin results exist is a keyed reference, never in clear, old records moved (G121) | 🛠 Mark XXVIII |
+| v10.0.5 | 7 Dec 2026, 03:43 IST | R10 | The v10.0.1 hotfix's contract lines on S2: removing a person deletes a readings day that won't open (G119); whose skin results exist is a keyed reference, never in clear, old records moved (G121) | 🛠 Mark XXVIII |

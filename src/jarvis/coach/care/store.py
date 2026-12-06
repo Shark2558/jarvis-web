@@ -17,8 +17,10 @@ No keyring: `CareOff`, nothing written (never in clear). A document that won't o
 `PER_DAY_MAX` 200 readings a day and `SKIN_MAX` results a person. The morning sweep deletes
 readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings; the
 setting `care_keep_days` gives the readings' days until he sets his own).
-Removing a person deletes their readings and skin first, then the person (their yes) last. Logs
-carry class names and counts only: never a name, a number or a person id.
+Removing a person deletes their readings and skin first, then the person (their yes) last; once
+his own record has opened, a readings day that won't open goes whole (v10.0.1, G119: it can't be
+read to tell whose readings it holds). Logs carry class names and counts only: never a name, a
+number or a person id.
 """
 
 from __future__ import annotations
@@ -237,7 +239,12 @@ class CareStore:
             raise CareUnavailable()
         return sorted(found, key=lambda r: r.at, reverse=True)
 
-    async def drop_readings(self, uid: str, gone: Callable[[Reading], bool]) -> int:
+    async def drop_readings(
+        self, uid: str, gone: Callable[[Reading], bool], *, whole: bool = False
+    ) -> int:
+        """The readings `gone` picks, day by day. A day that won't open stays as it is, unless
+        `whole` (a person's removal, after his own record opened: v10.0.1, G119): it can't be read
+        to tell whose readings it holds, and nobody can read it, so it goes whole."""
         dropped = 0
         for _, doc in await self._rows(READINGS, uid):
             day = str(doc.get("day", ""))
@@ -245,12 +252,20 @@ class CareStore:
                 if not any(gone(r) for r in self._open_day(uid, doc)):
                     continue
             except CareUnavailable:
-                continue  # that day stays as it is
+                if not whole:
+                    continue  # that day stays as it is
             path = self._day_path(uid, day)
 
             async def work(tx: DocTx, path: str = path, day: str = day) -> int:
                 old = await tx.get(path)
-                items = self._open_day(uid, old) if old else []
+                try:
+                    items = self._open_day(uid, old) if old else []
+                except CareUnavailable:
+                    if not whole:
+                        raise
+                    tx.delete(path)  # G119: unreadable to everyone, so nothing of theirs stays
+                    log.warning("an unreadable care day was deleted", extra={"error": "G119"})
+                    return int(old.get("n", 0)) if old else 0
                 left = [r for r in items if not gone(r)]
                 if left:
                     tx.set(path, self._day_doc(uid, day, left))
@@ -340,10 +355,15 @@ class CareStore:
 
     # ---- removing a person, the sweep, Privacy's counts and exports ------------------------------
     async def forget_person(self, uid: str, who: str) -> int:
-        """Everything of one person: readings, skin, then the person (their yes) last."""
+        """Everything of one person: readings, skin, then the person (their yes) last. v10.0.1
+        (G119): his own record is opened first, so the key is known to be right; then a day that
+        won't open goes whole (with no record of his to open, such a day stays as before)."""
         if not is_person(who):
             raise ValueError("not a person in Care")
-        gone = await self.drop_readings(uid, lambda r: r.who == who)
+        doc = await self._docs.get(self._people_path(uid))
+        if doc:
+            self._open_people(uid, doc)  # CareUnavailable: the key itself is wrong, nothing goes
+        gone = await self.drop_readings(uid, lambda r: r.who == who, whole=bool(doc))
         gone += await self.drop_skin(uid, who)
 
         def drop(cur: CarePeople) -> tuple[CarePeople | None, int]:

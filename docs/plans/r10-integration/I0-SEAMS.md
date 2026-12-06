@@ -1,4 +1,4 @@
-Version v10.0.4 · 3 Dec 2026, 05:40 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
+Version v10.0.5 · 7 Dec 2026, 04:20 IST · Release R10 · Status: Current · Owner: 🛠 Mark XXVIII
 
 # R10 — the I0 seams (code against these)
 
@@ -127,6 +127,7 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | S5 (I1 phase 2, D's item 1) | B's `Checklist.sources()` is one row a CDC question: `{use: "fall-survey", name, publisher, address, reviewed, id, rooms (space-separated), question, tip}`; `checklist` unchanged | `tests/test_r10_b_falls.py::test_the_port_names_its_source`, the join's source-keys test |
 | S2 (I1 phase 2, item 6) | Privacy's "People in Care" keeps its "passkey" class (export and delete behind the passkey) while it holds only "me"'s set-up | `tests/test_r10_i1_join.py::test_the_skin_and_people_exports_need_the_passkey_like_their_deletes` |
 | S1, S2 (I1, the Workshop's decision of 3 Dec) | **The nebuliser's parts need no person.** While `MASK_LIVE` is False the registry's `nebuliser` is `measure`, `still` (was `pose measure`, `live` 5/s) and the module registers `tasks: LIVE ? ['pose', 'measure'] : ['measure']` with `const LIVE = false` held equal to `MASK_LIVE`. Why: R8's engine tells a pose-asking use case a photo's Result only through a body it holds, and a parts photo has nobody in it, so the parts never reached C's rule on the phone. The live mask path stays in the module for a re-tune: `evals/r10/nebuliser.py`'s gate runs it in its own copy with LIVE on (`skin.mjs` `load(..., edit)`); a re-tune that passes sets both to true and moves the registry back | `tests/test_r10_i1_parts.py` (a part with nobody in view recognised through the real engine; the gate, the module and the registry held together), `tests/test_r10_seams.py` (S1 pin), D's `TASKS` pin |
+| S2 (v10.0.1 hotfix, G119) | **Removing a person deletes a day that won't open.** `forget_person` opens his own Care record first (`CareUnavailable`, nothing deleted, when it won't: the key itself is wrong); then `drop_readings(uid, gone, whole=True)` deletes a readings day that won't open whole (it can't be read to tell whose readings it holds, and nobody can read it). Without a record of his to open, such a day stays as before. Privacy's "People in Care" delete gets the same through `forget_person` | `tests/test_v10_0_1_hotfix.py::test_g119_removing_a_person_deletes_a_day_that_wont_open`, `::test_g119_a_day_is_deleted_whole_only_once_his_own_record_opens`, `::test_g119_privacys_people_row_removes_a_spoiled_day_too` |
 
 ## Change log
 
@@ -136,3 +137,4 @@ Each builder's change to a frozen seam is a row here: the seam, the change, its 
 | v10.0.2 | 3 Dec 2026, 04:10 IST | R10 | I1 join (phase 1): builders A, B and C's contract lines merged; I1's own: the source keys aligned, "me"'s set-up, each check's rule in `Readings.keep`, `join_r10` filling every port | 🛠 Mark XXVIII |
 | v10.0.3 | 3 Dec 2026, 05:00 IST | R10 | I1 phase 2: one skin result deleted behind the door, the CDC rows in D's shape, the People row's class with "me"'s set-up | 🛠 Mark XXVIII |
 | v10.0.4 | 3 Dec 2026, 05:40 IST | R10 | I1: the nebuliser's parts need no person (`measure` only while `MASK_LIVE` is False) | 🛠 Mark XXVIII |
+| v10.0.5 | 7 Dec 2026, 04:20 IST | R10 | The v10.0.1 hotfix's contract line on S2: removing a person deletes a readings day that won't open (G119) | 🛠 Mark XXVIII |

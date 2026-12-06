@@ -629,11 +629,11 @@ function nebuliser(host, K, st) {
   function part1(notSure) { // step 1: each part shown alone, recognised by its colours, or ticked (his tick always wins)
     const body = screen('Nebuliser \u00b7 session check'), part = NEB.find((x) => S.seen[x] === undefined && !S.ticked[x]);
     if (S.cur) S.cur.stop();
-    if (!setUp) { // no colours kept for this kit (for you, or a kit not set up): the parts are his ticks
+    if (!setUp) { // no set-up to read (Care's record didn't load; "Me" keeps a kit too since I1): the parts are his ticks
       const list = mk('div', 'vlist');
       NEB.forEach((x) => list.append(K.tick('r10-p-' + x, PART_NAME[x], '', S.ticked[x], (on) => { S.ticked[x] = on; }).el));
       const fs = mk('fieldset', 'r9-fs'); fs.append(mk('legend', 'hp-h', 'Tick each part you checked'), list);
-      body.replaceChildren(stepH(1, 'Parts'), fs, fine(canSet ? 'Set up the kit once to have the camera recognise the parts.' : 'For you, the parts are your ticks: the kit\u2019s colours are kept only for a person you added.'), K.acts(K.button('Next: the joins', 'primary', joins)));
+      body.replaceChildren(stepH(1, 'Parts'), fs, fine('The kit\u2019s set-up couldn\u2019t be read just now, so the parts are your ticks.'), K.acts(K.button('Next: the joins', 'primary', joins)));
       return;
     }
     if (notSure) {

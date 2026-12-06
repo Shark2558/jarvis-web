@@ -12,7 +12,7 @@ sources:
   "src/jarvis/coach/care/people.py": "8ebe14db6eb3d94c"
   "src/jarvis/coach/care/ports.py": "68b986b09d6d4a09"
   "src/jarvis/coach/care/privacy.py": "b19e32a115b0f610"
-  "src/jarvis/coach/care/store.py": "459de1bf09982743"
+  "src/jarvis/coach/care/store.py": "736a11ee43d1b142"
   "src/jarvis/coach/care/words.py": "20c29c81bbecd972"
   "src/jarvis/coach/store.py": "6a986b2769b8dd7a"
   "src/jarvis/coach/tools.py": "ab1d4a8d75feb48f"

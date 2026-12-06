@@ -148,7 +148,7 @@ sources:
   "src/jarvis/coach/care/readings.py": "05e3a3d10825ceeb"
   "src/jarvis/coach/care/setups.py": "0a9d0737c6eab851"
   "src/jarvis/coach/care/skin.py": "0a78cc889be3270b"
-  "src/jarvis/coach/care/store.py": "459de1bf09982743"
+  "src/jarvis/coach/care/store.py": "736a11ee43d1b142"
   "src/jarvis/coach/care/thermo.py": "9edd727cc7fa8715"
   "src/jarvis/coach/care/words.py": "20c29c81bbecd972"
   "src/jarvis/coach/day.py": "c4dcbf968fa06436"

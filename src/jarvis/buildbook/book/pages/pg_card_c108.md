@@ -8,7 +8,7 @@ sources:
   "src/jarvis/api/static/console-coach-skin.js": "3f6bdfaf788c610d"
   "src/jarvis/api/static/console-permissions.js": "93bca6a5d8fed9ce"
   "src/jarvis/coach/care/skin.py": "0a78cc889be3270b"
-  "src/jarvis/coach/care/store.py": "459de1bf09982743"
+  "src/jarvis/coach/care/store.py": "736a11ee43d1b142"
   "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "src/jarvis/permissions/models.py": "ef0f471966a4e0c7"
   "src/jarvis/permissions/service.py": "347ea2e7cabd4f8f"

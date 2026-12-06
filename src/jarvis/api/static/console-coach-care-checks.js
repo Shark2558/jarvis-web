@@ -469,8 +469,8 @@ function keptCard(K, body, lead, rows, more, again) {
 function incline(host, K, st) {
   const { mk, fine, L } = K, who = K.who, p = K.setup(), clin = p && p.clinician ? p.clinician : null; // I1: Me's range too
   const f = frame(host, K, { title: 'Bed incline', who: true, first: L.angleOnly }), body = f.body;
-  const S = { way: 'sensor', zero: null, zeroWas: null, tilt: null, photo: null, taps: [], roll: null, cur: null, live: null };
-  const clear = () => { K.drop(S.photo); S.photo = null; S.taps = []; wipe(body); };
+  const S = { way: 'sensor', zero: null, zeroWas: null, tilt: null, photo: null, shown: null, taps: [], roll: null, cur: null, live: null };
+  const clear = () => { K.drop(S.photo); K.drop(S.shown); S.photo = null; S.shown = null; S.taps = []; wipe(body); }; // v10.0.1 (G120): its blurred copy too
   st.on(() => { if (S.cur) S.cur.stop(); listen(null); clear(); });
   const insideOf = (d10) => (!clin ? 'none' : d10 < clin.from * 10 ? 'below' : d10 > clin.to * 10 ? 'above' : 'yes');
   const clinLine = () => (clin ? [fine(K.possessive(who) + ' clinician set ' + clin.from + '\u2013' + clin.to + '\u00b0 (Care, Settings).')] : []);
@@ -547,16 +547,25 @@ function incline(host, K, st) {
     S.cur = K.shoot({ hint: 'Stand side on to the bed, the phone upright, then take the photo.', head: f.h, onPhoto: got, status: msg });
     let roll = null;
     listen((e) => { const g = e && e.accelerationIncludingGravity; if (g && Number.isFinite(g.x) && Number.isFinite(g.y)) roll = Math.round(Math.atan2(g.x, g.y) * 1800 / Math.PI); });
-    async function got(ph) {
-      listen(null); S.roll = roll; S.photo = ph; S.taps = []; taps();
+    async function got(ph) { // v10.0.1 (G120): the photo is blurred BEFORE it shows, as the survey's and the sleep set-up's
+      listen(null); S.roll = roll; S.photo = ph; S.taps = [];
+      body.replaceChildren(ways(), looking(K));
+      const shown = await K.masked(ph);
+      if (!st.alive || S.photo !== ph) { K.drop(shown); return; }
+      if (!shown) { // fail closed: never shown, so it can't be tapped; the phone on the bed needs no photo
+        K.drop(ph); S.photo = null;
+        body.replaceChildren(ways(), mk('p', 'bnote', 'Faces couldn\u2019t be blurred on this device, so the side photo isn\u2019t shown or measured. Use the phone on the bed, or retake.'), K.acts(K.button('Retake', 'primary', () => photoWay())));
+        return;
+      }
+      S.shown = shown; taps();
     }
     body.replaceChildren(ways(), S.cur.el);
   }
   function taps() {
-    const stage = K.stageEl({ cap: 'Photo \u00b7 on this phone only' }), cv = K.thumb(S.photo, 'r10-tapc'), marks = mk('div', 'r10-marks');
+    const stage = K.stageEl({ cap: 'Photo \u00b7 on this phone only' }), cv = K.thumb(S.shown, 'r10-tapc'), marks = mk('div', 'r10-marks'); // only the blurred copy is drawn
     stage.classList.add('r10-photo');
-    cv.width = S.photo.width; cv.height = S.photo.height; cv.getContext('2d').drawImage(S.photo, 0, 0);
-    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'The side photo: tap the backrest twice, then the bed\u2019s flat part twice');
+    cv.width = S.shown.width; cv.height = S.shown.height; cv.getContext('2d').drawImage(S.shown, 0, 0);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'The side photo, blurred: tap the backrest twice, then the bed\u2019s flat part twice');
     stage.prepend(cv); stage.append(marks);
     const say = mk('p', 'r9-hint', ['Tap the backrest: its lower end.', 'Tap the backrest again, higher up.', 'Tap the bed\u2019s flat part.', 'Tap the bed\u2019s flat part again.'][0]);
     const lvl = mk('p', 'r10-level'), span = mk('span', '');
@@ -588,7 +597,7 @@ function incline(host, K, st) {
       if (!t || !Number.isInteger(t.angle_d10)) { body.append(K.card('Can\u2019t read this one', K.chip('amber', 'Can\u2019t read'), 'r8-warn', 'status'), fine(K.texts(res.view, ['tip', 'line'])[0] || (res.error ? K.said(res.error) : K.WORDS.failed)), K.acts(K.button('Retake', 'primary', () => photoWay()))); return; }
       result({ angle_d10: t.angle_d10, way: 'photo', zeroed: false, inside: insideOf(t.angle_d10) });
     }
-    body.replaceChildren(ways(), stage, say, lvl);
+    body.replaceChildren(ways(), stage, say, lvl, fine(L.blurred, 'r10-blurred'));
   }
   sensorWay();
 }

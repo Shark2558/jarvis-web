@@ -61,6 +61,7 @@ html[data-surface="day"] .r9-field{opacity:.28}
 #camp-wardrobe .x-photo{display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line-2);border-radius:var(--r-md)}
 #camp-wardrobe .x-cap{margin:6px 0 0}
 #camp-wardrobe .x-sub{margin:12px 0 2px}
+#camp-wardrobe .wd-chips .btn.sact{min-width:44px}
 
 /* ---- the confirm dialog: the console's .bdialog as showModal() draws it, with its own backdrop colour (R10's) ------- */
 .x-scrim{position:fixed;inset:0;z-index:94;background:var(--scrim,rgba(4,8,16,.55))}

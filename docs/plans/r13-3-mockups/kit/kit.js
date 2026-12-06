@@ -300,7 +300,7 @@
         fine('Business casual for your 10:00 event. Light blue goes with navy.') + acts(B('Wearing it'), B('Done for today'), B('Show in 3D'))));
   const tryon = (who) => sec('Try it on', who === 'Kiran' ? fine('Kiran’s looks show as a checklist: a figure for family members comes later.')
     : row('Your figure', 'From your six measurements. Approximate.', B('Open')));
-  const laundry = () => sec('Laundry', row('In the basket (3)', 'Navy polo, Black shorts, Kiran’s School uniform shirt') + acts(B('Start a wash with these')) +
+  const laundry = (members) => sec('Laundry', row('In the basket (3)', 'Navy polo, Black shorts, ' + (members ? 'Kiran’s School uniform shirt' : 'Grey gym T-shirt')) + acts(B('Start a wash with these')) +
     fine('JARVIS prepares the laundry and reminds you; it never orders, pays, calls or sends a message.'));
   const pieces = (who) => who === 'Kiran'
     ? sec('Pieces', row('42 pieces, 35 ready', 'Pieces in the laundry are still yours and counted.') + row('Tops', '12 owned, 10 ready') + row('Bottoms', '9 owned, 8 ready'))
@@ -341,7 +341,7 @@
   function tab(o) { // the whole tab, in the plan's order
     const who = o.who || 'Me';
     return `<div class="hp-paused" role="status" hidden></div><div>${note}${o.members ? whose(PEOPLE.indexOf(who)) : ''}` +
-      needs(who) + today(who) + tryon(who) + planAhead(who, o.plan) + laundry() + (who === 'Kiran' ? '' : repair(o.care)) + pieces(who) +
+      needs(who) + today(who) + tryon(who) + planAhead(who, o.plan) + laundry(o.members) + (who === 'Kiran' ? '' : repair(o.care)) + pieces(who) +
       (o.pieces || '') + (who === 'Kiran' ? '' : review(o.review)) + labels() + settings(o.members) + (o.settings || '') + '</div>';
   }
 
@@ -420,7 +420,7 @@
       row('Smart casual', after ? '24 looks · 16 ready now' : '12 looks · 8 ready now') +
       row('Business casual', after ? '9 looks · 0 ready now: the belt needs a repair' : '6 looks · 0 ready now: the belt needs a repair') +
       fine('Ready now leaves out the Khaki chinos (in the laundry) and the Brown belt (needs a repair). ' + L.drawers) +
-      (after ? '' : h3('What would help', 'x-sub', 'x-help') + row('White sneakers', 'Yours, ready · adds 14 casual and 12 smart casual looks', B('Add to the capsule', 'primary')) +
+      (after ? '' : h3('What would help', 'x-sub', 'x-help') + row('White sneakers', 'Yours, ready · adds 14 casual, 12 smart casual and 3 business casual looks', B('Add to the capsule', 'primary')) +
         row('Brown sandals', 'Yours, in the laundry · adds 6 casual looks', B('Add to the capsule')) + row('Tan boots', 'Yours, ready · adds 6 smart casual looks', B('Add to the capsule'))) +
       h3('Each piece’s looks', 'x-sub') + row('Navy chinos', 'in ' + (after ? '19' : '9') + ' looks') + row('Light blue shirt', 'in ' + (after ? '12' : '6') + ' looks') +
       row('Olive T-shirt', after ? 'in 8 looks' : 'in no look yet: needs casual shoes') + row('Pink shirt', 'in ' + (after ? '6' : '3') + ' looks') +
@@ -564,6 +564,8 @@
       fine('Shared pieces appear in everyone’s outfits; private basics are never shared.') + '</section>';
     return `<p class="sfine">${INTRO}</p>${flows('add')}<div class="cam-stage">${PHOTO}</div><p class="snote" role="status">1 piece found.</p><div class="wd-scan">${card}</div>`;
   }
+  const hoodie = h3('Grey hoodie', 'x-sub', 'x-hoodie') + row('Ready · Wardrobe shelf', 'Worn 9 times · last 2 weeks ago') +
+    acts(B('Archive'), B('Remove'), B('Move to someone else’s wardrobe', '', ' aria-haspopup="dialog"'));
   const transferDlg = '<div class="x-scrim" aria-hidden="true"></div><dialog class="bdialog x-dlg" open role="alertdialog" aria-labelledby="x-dlg-h" aria-describedby="x-dlg-p">' +
     '<h2 id="x-dlg-h">Move Grey hoodie to Kiran’s wardrobe?</h2><p class="strong" id="x-dlg-p">It leaves your outfits, counts and kits and joins Kiran’s. Its history goes with it.</p>' +
     '<p>You can move it back the same way.</p><div class="actions"><button class="btn" type="button">Keep it mine</button><button class="btn primary" type="button">Move to Kiran</button></div></dialog>';
@@ -620,7 +622,7 @@
       child: () => H(tab({ members: true, settings: household('child') }), 'x-house'),
       refused: () => H(tab({ settings: household('refused') }), 'x-yes'),
       whose: () => C(camWhose(), 'x-whosecard'),
-      transfer: () => { const s = H(tab({ members: true }), 'x-whose'); s.extra = transferDlg; return s; },
+      transfer: () => { const s = H(tab({ members: true, pieces: hoodie }), 'x-hoodie'); s.extra = transferDlg; return s; },
     },
   };
 

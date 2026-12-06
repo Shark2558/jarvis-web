@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R8.2 mockup: Camera, Cameras, Gestures</title>
+<!-- docs/plans/r8-2-mockups/gestures-card.html -- Screen 1. Camera -> Cameras -> Gestures (the R8.2 plan's D6, D10,
+     D11; section 6.2's card lines): off by default (the promise and the never line), on (Start gesture mode, Practice,
+     the eight gestures with drawn hands), the settings on this device (Hold time, Swap left and right) and today's
+     counts with Clear, and Practice (what it sees, as lines; no hand seen). No new tab: the Camera panel keeps its eight.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=off|on|settings|practice|practice-none -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, scrollTo, chatX } = window.R9;
+  const G = window.R82;
+  const STATES = ['off', 'on', 'settings', 'practice', 'practice-none'];
+  const st = STATES.includes(P.st) ? P.st : 'on';
+  const card = G.gesturesCard(st === 'settings' ? 'on' : st);
+  const panel = { id: 'camera', title: 'Camera', icon: 'camera', meta: 'On', bodyId: 'cameraBody', body: camFrame('cameras', G.thisDevice() + card) };
+  const practice = st === 'practice' || st === 'practice-none';
+  const chip = practice ? 'Camera on' : '';
+  if (P.v === 'phone') phone({ panel, chip });
+  else laptop({ panels: [Object.assign(panel, { front: true, x: Math.max(250, chatX() - 470), y: 92, w: 450, h: Math.min(760, window.innerHeight - 140) })], chip, log: 'Camera, Cameras open' });
+  requestAnimationFrame(() => {
+    if (st === 'settings') scrollTo('r82-set', 6);
+    else scrollTo('r82-gest', 6);
+  });
+}());
+</script>
+</body>
+</html>

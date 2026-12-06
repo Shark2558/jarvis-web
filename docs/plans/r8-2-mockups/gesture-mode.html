@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R8.2 mockup: Gesture mode over the console</title>
+<!-- docs/plans/r8-2-mockups/gesture-mode.html -- Screen 2. Gesture mode while he uses the console (the R8.2 plan's D4,
+     D6-D8; section 6.2's chip lines): the gesture chip under the console's own "Camera on" chip, in each state: ready,
+     the wake's ring (hold still, now a fist), listening, Stop while JARVIS talks in Chat, Next on Camera -> Kitchen's
+     Cooking steps, Not now (no question open), paused while he types, and stopped by "cameras off".
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day
+     ?st=ready|waking|fist|listening|stop|next|notnow|typing|stopped -->
+<link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const { camFrame, laptop, phone, P, chatX, scrollTo } = window.R9;
+  const G = window.R82;
+  const STATES = ['ready', 'waking', 'fist', 'listening', 'stop', 'next', 'notnow', 'typing', 'stopped'];
+  const st = STATES.includes(P.st) ? P.st : 'next';
+  const kitchen = st === 'next';
+  const live = st !== 'stopped';
+  const gest = G.gestChip(st, { alone: !live });
+  const conv = G.conversation(st);
+  const chatPanel = { id: 'chat', title: 'Conversation', icon: 'chat', bodyId: 'chatBody', flush: true, body: conv + window.R9.composer() };
+  const camPanel = { id: 'camera', title: 'Camera', icon: 'camera', meta: 'Kitchen camera on', bodyId: 'cameraBody', body: camFrame('kitchen', G.cookingSteps()) };
+  if (P.v === 'phone') phone({ panel: kitchen ? camPanel : chatPanel, chip: live ? 'Camera on' : '', gest });
+  else laptop({ panels: kitchen ? [Object.assign(camPanel, { front: true, x: Math.max(250, chatX() - 470), y: 92, w: 450, h: Math.min(760, window.innerHeight - 140) })] : [],
+    conv, chip: live ? 'Camera on' : '', gest, log: kitchen ? 'Gesture: next step' : 'Gesture mode on' });
+  requestAnimationFrame(() => { if (kitchen) scrollTo('r91-steps', 4); });
+}());
+</script>
+</body>
+</html>

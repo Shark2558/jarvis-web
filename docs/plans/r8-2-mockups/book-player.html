@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="workshop" data-surface="night" data-book="r64">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>JARVIS R8.2 mockup: the Book's chapter player with Gestures</title>
+<!-- docs/plans/r8-2-mockups/book-player.html -- Screen 3. The Build Book's narrated chapter player (/book/read, the
+     markup of console-book-chapter-view.js, styled by the Book's own sheets) with its Gestures button in the player's
+     own control bar (the R8.2 plan's D14, Q3; owner opens only), the chips while Gesture mode runs on this page, and
+     the narration paused by an open hand.
+     MOCKUP ONLY: fixed example data.  ?v=phone|laptop  ?s=night|day  ?st=button|running|paused -->
+<link rel="stylesheet" href="kit/book.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  const surface = q.get('s') === 'day' ? 'day' : 'night', phone = q.get('v') === 'phone';
+  const STATES = ['button', 'running', 'paused'];
+  const st = STATES.includes(q.get('st')) ? q.get('st') : 'running';
+  const root = document.documentElement;
+  root.dataset.surface = surface; root.dataset.theme = 'workshop'; root.dataset.motion = 'off';
+  document.body.innerHTML = window.R82.bookPlayer(st, phone);
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.ready = '1'; }));
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+/* docs/plans/r8-2-mockups/tools/r82-common.css -- the only new styling in the R8.2 mockups (builder B's
+   console-gesture.css; builder C's few Book lines), in the console's own tokens: no colour, font, radius or shadow the
+   console doesn't already have. The chip is the console's plain status pill (green dot and ink, as "Online"), amber
+   only once stopped, like "Camera on". Places only: the gesture chip under "Camera on", the Gestures card's list, Practice's
+   stage, the Book's Gestures button. The pills, rows, switches, segments, tiles, notes and buttons are the console's. */
+
+/* ---- mock chrome, R9's and R10's (not product CSS): what console-fx.js derive() sets inline for the Workshop theme on
+   the console and the Book's pages; the canvas grid; the radar --------------------------------------------------------- */
+html[data-surface="night"]{--accent-ink:#2190FF}
+html[data-surface="day"]{--accent-ink:#0064C9}
+.r9-field{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
+  background:linear-gradient(color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px,
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 32%,transparent) 1px,transparent 1px) 0 0/56px 56px}
+html[data-surface="day"] .r9-field{opacity:.28}
+.r9-radar{position:absolute;inset:4%;color:var(--accent-2)}
+.r9-radar svg{width:100%;height:100%;overflow:visible}
+.r9-radar .g{fill:none;stroke:currentColor;stroke-width:.7;opacity:.55}
+.r9-radar text{font:400 4px/1 var(--tech);fill:var(--ink-3);letter-spacing:.1em}
+#p-chat .r9-empty{flex:1}
+
+/* ---- the gesture chip: the console's status pill (a button: Stop), under "Camera on", and its one-line caption ---- */
+.r82-gest{position:fixed;z-index:85;left:50%;transform:translateX(-50%);top:calc(var(--top-h, 56px) + 60px);
+  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+.r82-gest.alone{top:calc(var(--top-h, 56px) + 8px)}
+html[data-book] .r82-gest{top:calc(var(--bk-top) + 60px)}
+html[data-book] button.status.cam-chip{top:calc(var(--bk-top) + 8px)}
+button.status.r82-chip{height:44px;margin:0;padding:0 16px 0 8px;box-sizing:border-box;appearance:none;-webkit-appearance:none;cursor:pointer;pointer-events:auto}
+button.status.r82-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.r82-chip .r82-ico{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px}
+.r82-chip .r82-ico .r82-hand{width:18px;height:18px}
+.r82-chip .r82-ring{position:absolute;inset:0;width:28px;height:28px}
+.r82-ring circle{fill:none}
+.r82-ring .t{stroke:var(--line);stroke-width:2}
+.r82-ring .f{stroke:var(--accent);stroke-width:2.6;stroke-linecap:round}
+.r82-cap{margin:0;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:7px 14px;border-radius:var(--r-sm);
+  background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:var(--sh-1);font:500 14px/1.35 var(--font);color:var(--ink);
+  text-align:center;pointer-events:auto;max-width:min(92vw,420px)}
+.r82-wrong{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+
+/* ---- Camera -> Cameras -> Gestures --------------------------------------------------------------------------------- */
+#p-camera .r82-switch{margin-top:10px}
+#p-camera .r82-gx{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#p-camera .r82-gx li{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:var(--r-sm);background:var(--well-2);border:1px solid var(--line-2)}
+.r82-gi{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--tint);color:var(--accent-ink)}
+.r82-gi .r82-hand{width:36px;height:36px}
+.r82-gt{min-width:0}
+.r82-gt b,.r82-saw b{display:block;font:700 13px/1.25 var(--hud);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.r82-gt small,.r82-saw small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+#p-camera .r82-never{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0}
+#p-camera .r82-never svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ok-ink)}
+#p-camera .r82-sec .r8-sub-h{margin:16px 0 6px}
+#p-camera .r82-field{display:flex;flex-direction:column;gap:4px;margin:8px 0 0}
+#p-camera .r82-field .sfine{margin:2px 0 0}
+#p-camera .r82-sec .seg{position:relative}
+#p-camera .r82-sec .opt-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+#p-camera .r82-sec .seg-opt{min-height:44px}
+
+/* Practice: what it sees, as lines on the console's well (never a picture) */
+#p-camera .r82-prac-note{margin:12px 0 0}
+#p-camera .r82-prac{position:relative;margin:10px 0 0;aspect-ratio:4/3;border-radius:var(--r-md);background:var(--well);border:1px solid var(--line-2);overflow:hidden}
+.r82-bones{position:absolute;inset:6% 12%;width:76%;height:88%}
+.r82-bones .b line{stroke:var(--accent);stroke-width:1.3;stroke-linecap:round}
+.r82-bones .d circle{fill:var(--accent-ink)}
+.r82-prac-tag{position:absolute;left:10px;top:10px;padding:5px 10px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--line);
+  font:700 12px/1 var(--hud);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+#p-camera .r82-saw{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+
+/* ---- the Book's player: its Gestures button and a drawn stage ------------------------------------------------------- */
+html[data-book] .bk-ctl .r82-bkg{display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 8px}
+html[data-book] .bk-ctl .r82-bkg .r82-gi{width:26px;height:26px;background:none}
+html[data-book] .bk-ctl .r82-bkg .r82-hand{width:20px;height:20px}
+html[data-book] .r82-stage{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+html[data-book] .r82-flow{width:min(100%,620px);height:auto;color:var(--ink-3)}
+.r82-flow rect{fill:var(--panel-solid);stroke:var(--line);stroke-width:1.2}
+.r82-flow text{fill:var(--ink);font:600 13px var(--font);text-anchor:middle}
+.r82-flow .done rect{stroke:var(--accent)}
+.r82-flow .now rect{fill:var(--bk-now);stroke:var(--accent);stroke-width:2.4}
+.r82-flow .ln path{fill:none;stroke:currentColor;stroke-width:1.5}
+html[data-book] .r82-fill{flex:1}
+@media (max-width:899px){
+  /* the phone: the chip sits above the tab bar, near the thumb, so the panel's top stays readable */
+  .r82-gest,.r82-gest.alone{top:auto;bottom:calc(76px + env(safe-area-inset-bottom, 0px));flex-direction:column-reverse}
+  /* the Book on a phone: both chips over the stage, clear of the chapter's title, the caption and the controls */
+  html[data-book] button.status.cam-chip{top:calc(var(--bk-top) + 160px)}
+  html[data-book] .r82-gest{top:calc(var(--bk-top) + 212px);bottom:auto;flex-direction:column}
+  #p-camera .r82-gx{grid-template-columns:minmax(0,1fr)}
+  html[data-book] .bk-ctl .r82-bkg span:not(.r82-gi){display:none}
+}

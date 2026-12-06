@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-03
 pages:
-  "pg_chapter_planned": "75a13504bea940f3"
+  "pg_chapter_planned": "a13d2459ff53d623"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.

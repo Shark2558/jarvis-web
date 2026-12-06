@@ -1,4 +1,4 @@
-Version v13.3.1 · 7 Dec 2026, 04:30 IST · Release R13.3 · Status: Draft · Owner: 🛠 Mark XXVIII
+Version v13.3.1 · 7 Dec 2026, 03:55 IST · Release R13.3 · Status: Draft · Owner: 🛠 Mark XXVIII
 
 # R13.3 — Wardrobe extras: the plan
 
@@ -479,7 +479,9 @@ for the figure doesn't arise.
 
 Mockups on branch `r13-3-mockups` (`docs/plans/r13-3-mockups/`, never merged; the owner's ui-ux-pro-max rule; the
 console's look unchanged, its tokens and components only; Night and Day; phone 390 × 844 and desktop 1440 × 900), each
-screen listed with one plain sentence in its `INDEX.md`:
+screen listed with one plain sentence in its `INDEX.md`. **Drawn** on `r13-3-mockups` @ `f9ce343`: 10 screens, 32
+states, 128 shots and a contact sheet; the shots' check pass found nothing (no cut label or overflow, every phone
+target at least 44 px, every text line at WCAG AA contrast or better).
 
 1. **Helpers → Wardrobe, the new sections:** Plan ahead, Repair and care, Wear and review in their places; with a
    member: the whose-wardrobe picker (Me chosen; a member chosen).
@@ -580,7 +582,7 @@ new account, key, secret or paid call, nothing to buy. Built on the Claude subsc
 
 | Version | Date | Release | What changed | By |
 |---|---|---|---|---|
-| v13.3.1 | 7 Dec 2026, 04:30 IST | R13.3 | First edition: the nine extras rows 367–375 (EXT-01 … EXT-09) with acceptance tests from the workbook's checks; decisions D1–D20; the extras' own sealed documents (R13's index untouched for rollback); trips with Open-Meteo's free geocoding and 16-day forecast; capsules, kits and Before you buy on R13's engine and the phone's matching; gaps, repair and care, wear and cost, unused pieces; household wardrobes with each member's yes, one profile view and members seen only on the console; household types and a whole slot; six tools under the existing rows; two Privacy rows; I0 seams S1–S13; builders A–D; evals on held-out made-up data; mockups; owner steps; ₹0; risks; what checking the code found; rows 364 and 321 stay Later | 🛠 Mark XXVIII |
+| v13.3.1 | 7 Dec 2026, 03:55 IST | R13.3 | First edition: the nine extras rows 367–375 (EXT-01 … EXT-09) with acceptance tests from the workbook's checks; decisions D1–D20; the extras' own sealed documents (R13's index untouched for rollback); trips with Open-Meteo's free geocoding and 16-day forecast; capsules, kits and Before you buy on R13's engine and the phone's matching; gaps, repair and care, wear and cost, unused pieces; household wardrobes with each member's yes, one profile view and members seen only on the console; household types and a whole slot; six tools under the existing rows; two Privacy rows; I0 seams S1–S13; builders A–D; evals on held-out made-up data; mockups; owner steps; ₹0; risks; what checking the code found; rows 364 and 321 stay Later | 🛠 Mark XXVIII |
 
 ---
 

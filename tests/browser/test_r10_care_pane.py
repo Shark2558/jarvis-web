@@ -514,7 +514,9 @@ def test_a_readings_delete_asks_first_as_a_checks_does(
         label = table.get_by_role("button", name="Delete the reading of", exact=False).first
         newest = table.locator(f'button[aria-label="{label.get_attribute("aria-label")}"]')
         newest.click()
-        until(r.page, lambda: "Delete this reading? It can’t be undone." in r.text(), "the question")
+        until(
+            r.page, lambda: "Delete this reading? It can’t be undone." in r.text(), "the question"
+        )
         r.page.wait_for_timeout(300)
         assert r.writes() == []  # nothing is deleted before he says yes
         ask = table.get_by_role("alertdialog")

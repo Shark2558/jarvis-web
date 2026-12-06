@@ -3,25 +3,29 @@
 #   3. the nebuliser never says its kit is kept only for a person (R10's join gave "Me" a kit)
 #   5. the registry's docstring: the nebuliser is the still `measure` path (MASK_LIVE is off)
 #   6. G119: removing a person deletes everything of theirs in Care, a day that won't open included
+#      G121: whose skin results exist is never readable without the `care` key (old records moved)
 from __future__ import annotations
 
 import io
+import json
 import re
 import zipfile
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from r10_fakes import KID, NOON, PID, UID, Clock, care_store, person, tally
+from r10_fakes import KEY, KID, NOON, PID, UID, Clock, care_store, person, tally
 
 from jarvis.coach import usecases
 from jarvis.coach.care import models as M
 from jarvis.coach.care.nebuliser import MASK_LIVE
+from jarvis.coach.care.skin import SkinService
 from jarvis.coach.care.store import CareStore, CareUnavailable
 from jarvis.home import kit
 from jarvis.homebridge import config as bridge_config
 from jarvis.keyring import Keyring
 from jarvis.storage.docs import MemoryDocs
+from jarvis.tools.audit import AuditLog, args_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "jarvis" / "api" / "static"
@@ -130,3 +134,122 @@ async def test_g119_privacys_people_row_removes_a_spoiled_day_too() -> None:
     _spoil(docs, "20261203")
     assert await store.delete_people(UID) == 2  # the spoiled day's one, and the person
     assert await store.counts(UID) == (0, 0, 0)
+
+
+# ---- 6 · G121: whose skin results exist is never readable in clear -------------------------------
+SKIN = "jarvis_care_skin/"
+HEX32 = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _skin(who: str, at: str = NOON.isoformat()) -> M.SkinResult:
+    return M.skin_of(who, tally("skin"), at)
+
+
+def _clear(doc: dict[str, object]) -> str:
+    return json.dumps({k: v for k, v in doc.items() if k != "blob"})
+
+
+def _legacy(docs: MemoryDocs, who: str, *results: M.SkinResult) -> str:
+    """A record as R10 (v10.0.0) wrote it: the id and a field name the person, AAD v1."""
+    items = [r.model_dump(mode="json") for r in results]
+    plain = json.dumps({"who": who, "items": items}, separators=(",", ":")).encode()
+    blob = Keyring(KEY).cipher("care").encrypt(plain, aad=f"care_skin/{UID}/{who}/v1")
+    path = f"{SKIN}{UID}_{who}"
+    docs._data[path] = {"uid": UID, "who": who, "v": 1, "kid": "tk1", "n": len(items),
+                        "blob": blob, "updated_at": NOON.isoformat()}  # fmt: skip
+    return path
+
+
+async def test_g121_the_skin_documents_name_nobody_in_clear() -> None:
+    docs = MemoryDocs()
+    store = care_store(docs=docs)
+    await _people(store, person())
+    mine = await store.keep_skin(UID, _skin("me"))
+    theirs = await store.keep_skin(UID, _skin(PID))
+    ring = Keyring(KEY)
+    refs = {who: ring.mac("care", f"skin/{UID}/{who}")[:32] for who in ("me", PID)}
+    assert store.skin_ref(UID, "me") == refs["me"] and store.skin_ref(UID, PID) == refs[PID]
+    paths = sorted(k for k in docs._data if k.startswith(SKIN))
+    assert paths == sorted(f"{SKIN}{UID}_{ref}" for ref in refs.values())
+    for path in paths:
+        doc = docs._data[path]
+        ref = path.rsplit("_", 1)[1]
+        assert HEX32.match(ref) and doc["ref"] == ref and "who" not in doc and doc["v"] == 2
+        assert "me" not in json.loads(_clear(doc)).values() and PID not in _clear(doc)
+        assert ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{ref}/v2")
+    other = care_store(Keyring(bytes(range(9, 41))), docs=MemoryDocs())
+    assert other.skin_ref(UID, "me") != refs["me"]  # another key never finds them
+    assert [r.id for r in await store.skin(UID, "me")] == [mine.id]
+    assert [r.id for r in await store.skin(UID, PID)] == [theirs.id]
+    assert (await store.counts(UID))[2] == 2
+    assert len((await store.export(UID, "care_skin"))["skin"]) == 2
+    assert await store.forget_person(UID, PID) == 2  # their skin result and the person
+    assert [r.id for r in await store.skin(UID, "me")] == [mine.id]
+
+
+async def test_g121_a_record_moved_to_another_persons_place_never_opens() -> None:
+    docs = MemoryDocs()
+    store = care_store(docs=docs)
+    await store.keep_skin(UID, _skin("me"))
+    mine = docs._data[f"{SKIN}{UID}_{store.skin_ref(UID, 'me')}"]
+    theirs = store.skin_ref(UID, PID)
+    docs._data[f"{SKIN}{UID}_{theirs}"] = {**mine, "ref": theirs}
+    with pytest.raises(CareUnavailable):
+        await store.skin(UID, PID)
+
+
+async def test_g121_an_old_record_moves_to_its_keyed_place_and_reads_the_same() -> None:
+    """R10 has been live since 3 Dec 2026: an old record may exist. It reads as before, and the
+    first touch moves it (the door, a keep, a delete, the morning sweep or an export)."""
+    docs = MemoryDocs()
+    store = care_store(docs=docs)
+    await _people(store, person())
+    old_me = _skin("me")
+    old = _legacy(docs, "me", old_me)
+    assert (await store.counts(UID))[2] == 1  # counted before it moves
+    assert [r.id for r in await store.skin(UID, "me")] == [old_me.id]
+    assert old not in docs._data
+    new = docs._data[f"{SKIN}{UID}_{store.skin_ref(UID, 'me')}"]
+    assert new["n"] == 1 and "who" not in new
+    later = await store.keep_skin(UID, _skin("me"))
+    assert {r.id for r in await store.skin(UID, "me")} == {old_me.id, later.id}
+    _legacy(docs, PID, _skin(PID))
+    assert len((await store.export(UID, "care_skin"))["skin"]) == 3  # the export moves it too
+    assert not [k for k in docs._data if k.startswith(SKIN) and k.endswith((PID, "_me"))]
+
+
+async def test_g121_an_old_record_is_swept_and_removed_with_its_person() -> None:
+    docs, clock = MemoryDocs(), Clock()
+    store = care_store(docs=docs, clock=clock)
+    await _people(store, person(), person(KID, "Chinnu", "child"))
+    _legacy(docs, PID, _skin(PID))
+    _legacy(docs, KID, _skin(KID))
+    _legacy(docs, "me", _skin("me"))
+    assert await store.forget_person(UID, KID) == 2  # the old record goes unopened, then KID
+    clock.at = NOON + timedelta(days=31)
+    assert await store.sweep(UID) == 2  # skin keeps 30 days: both left are past it
+    assert not [k for k in docs._data if k.startswith(SKIN)]
+    _legacy(docs, "me", _skin("me"))
+    assert await store.drop_skin(UID) == 1  # Privacy's "Skin tracking" delete takes old ones too
+
+
+async def test_g121_the_skin_audit_names_nobody_in_clear() -> None:
+    """Each audited open named the person ("me" or the person's id) in clear, and the entry's
+    arguments are only hashed in the clear: "me" could be guessed. The entry keeps when, and
+    whose as the keyed reference (in its hashed arguments), never "me" or an id."""
+    audit, store = AuditLog(), care_store()
+    await _people(store, person())
+    skin = SkinService(store, audit=audit, now=Clock())
+    await skin.open(UID, "me")
+    await skin.open(UID, PID)
+    entries = (await audit.tail(10)).entries
+    assert [(e.tool, e.outcome, e.detail) for e in entries] == [
+        ("care_skin_open", "opened", "skin tracking opened")
+    ] * 2
+    for e, who in zip(entries, ("me", PID), strict=True):
+        assert e.args_hash == args_hash({"user": UID, "ref": store.skin_ref(UID, who)})
+        assert e.args_hash != args_hash({"user": UID, "who": who})
+        entry = json.loads(e.model_dump_json())
+        assert who not in entry.values() and PID not in json.dumps(entry)
+        assert not entry["detail"].endswith(("me", PID))
+    assert await audit.verify_all()

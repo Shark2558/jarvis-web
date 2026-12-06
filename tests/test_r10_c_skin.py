@@ -79,9 +79,10 @@ async def test_my_skin_is_its_own_sealed_document_bound_to_me() -> None:
     kept = await store.keep_skin(UID, M.skin_of("me", tally("skin"), NOON.isoformat()))
     await store.keep_skin(UID, M.skin_of(PID, tally("skin"), NOON.isoformat()))
     assert [r.id for r in await store.skin(UID, "me")] == [kept.id]
-    doc = docs._data[f"jarvis_care_skin/{UID}_me"]
-    assert doc["who"] == "me" and "change_d10" not in json_text(doc)  # sealed, never in clear
-    assert ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/me/v1")
+    ref = store.skin_ref(UID, "me")  # v10.0.1 (G121): whose, only as a keyed reference
+    doc = docs._data[f"jarvis_care_skin/{UID}_{ref}"]
+    assert doc["ref"] == ref and "who" not in doc and "change_d10" not in json_text(doc)
+    assert ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{ref}/v2")
     assert (await store.counts(UID))[2] == 2
     assert len((await store.export(UID, "care_skin"))["skin"]) == 2
     assert await store.delete_people(UID) == 0  # nobody in Care: my own skin stays
@@ -160,7 +161,9 @@ def _service(store: Any = None, audit: Any = None, clock: Any = None) -> Any:
 
 
 async def test_every_open_is_audited_with_when_and_whose_and_never_a_number() -> None:
-    from jarvis.tools.audit import AuditLog
+    """v10.0.1 (G121): whose is the keyed reference in the entry's hashed arguments; the words
+    say what happened and never name the person ("me" or an id) in clear."""
+    from jarvis.tools.audit import AuditLog, args_hash
 
     audit, store = AuditLog(), care_store(Keyring(KEY))
     await _with_person(store)
@@ -170,10 +173,13 @@ async def test_every_open_is_audited_with_when_and_whose_and_never_a_number() ->
     assert first != second and len(first) >= 32  # a fresh door each time
     entries = (await audit.tail(10)).entries
     assert [(e.tool, e.outcome) for e in entries] == [("care_skin_open", "opened")] * 2
-    assert "me" in entries[0].detail and PID in entries[1].detail
+    assert [e.detail for e in entries] == ["skin tracking opened"] * 2
+    assert [e.args_hash for e in entries] == [
+        args_hash({"user": UID, "ref": store.skin_ref(UID, who)}) for who in ("me", PID)
+    ]
     for e in entries:
         assert first not in e.model_dump_json() and second not in e.model_dump_json()
-        assert not any(ch.isdigit() for ch in e.detail.replace(PID, "")), e.detail
+        assert PID not in e.model_dump_json() and not any(ch.isdigit() for ch in e.detail)
     assert await audit.verify_all()
 
 

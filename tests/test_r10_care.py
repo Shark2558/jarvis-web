@@ -276,12 +276,13 @@ async def test_skin_is_its_own_collection_bound_to_the_person() -> None:
     kept = await store.keep_skin(UID, M.skin_of(PID, _skin(), NOON.isoformat()))
     assert [r.id for r in await store.skin(UID, PID)] == [kept.id]
     assert await store.skin(UID, KID) == []
-    doc = docs._data[f"jarvis_care_skin/{UID}_{PID}"]
+    ref, kid_ref = store.skin_ref(UID, PID), store.skin_ref(UID, KID)  # v10.0.1 (G121): keyed
+    doc = docs._data[f"jarvis_care_skin/{UID}_{ref}"]
     ring = Keyring(KEY)
-    assert ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{PID}/v1")
+    assert ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{ref}/v2")
     with pytest.raises(Exception):  # noqa: B017 - the AAD binds the person
-        ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{KID}/v1")
-    docs._data[f"jarvis_care_skin/{UID}_{KID}"] = {**doc, "who": KID}  # moved to another person
+        ring.cipher("care").decrypt(doc["blob"], aad=f"care_skin/{UID}/{kid_ref}/v2")
+    docs._data[f"jarvis_care_skin/{UID}_{kid_ref}"] = {**doc, "ref": kid_ref}  # moved
     with pytest.raises(CareUnavailable):
         await store.skin(UID, KID)
     assert await store.skin(UID, "me") == []  # mine is its own (C's contract line on S2)

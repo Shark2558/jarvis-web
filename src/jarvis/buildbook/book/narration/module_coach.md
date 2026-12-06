@@ -335,6 +335,7 @@ pages:
 - A link to someone in Faces only fills in a name you didn't type, and never skips the yes.
 - A reading for anyone but you, without their yes on record, is refused.
 - Removing a person, with your passkey, deletes their readings, then their skin results, then the person last.
+- Once your own Care record opens, even a day of readings that won't open goes, since nobody can tell whose readings it holds.
 - [count:{{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}}] Readings stay {{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}} days unless you change it, and each morning the older ones are deleted.
 - Privacy lists Care's records, and both their export and their delete ask for your passkey.
 - [show:example] In the example, Ravi's father ticks the statement himself, and a year later the yearly yes is asked again.
@@ -374,7 +375,7 @@ pages:
 - [page:pg_card_c108] [show:title] The twenty-fourth part is skin tracking, the most private part of Care.
 - [show:plain] It measures the colour of the skin around a stoma from one photo, as numbers, so the person and their nurse can see a change grow or fade.
 - It opens only with your passkey, every time, and only with the person's agreement.
-- [show:how] Every opening is written to the audit first, and the door stays open only a few minutes, on this server alone.
+- [show:how] Every opening is written to the audit first, naming whose only as a reference Care's key alone can tell, and the door stays open only a few minutes, on this server alone.
 - With a plain white paper beside the area and your taps on the stoma's centre and edge, small areas around it are measured against the person's own skin further out.
 - So the same rule works on every skin tone, and the photo is gone once it is measured.
 - A result is kept only with the reviewer's answer, matches what I see or doesn't match.
@@ -383,10 +384,10 @@ pages:
 - [show:costs] It costs nothing: about a second of arithmetic on your phone.
 - [show:fails] Without a passkey on the browser, or if the audit can't be written, the door stays shut.
 - [page:pg_card_c109] [show:title] The twenty-fifth part is Care itself, the Camera panel's newest tab.
-- [show:plain] You pick whose check it is, add a person with their yes, start a check, and see your readings and settings.
+- [show:plain] You pick whose check it is, add a person with their yes, start a check, and see your readings and settings, where deleting a reading or a check asks first.
 - Every screen says pictures stay on the device, only the numbers you confirm are kept, and it is not medical advice.
 - [show:how] A check starts the camera only from your tap, takes one frame, and empties the photo on Confirm, Retake or Back.
-- Before a photo is shown, faces and personal things are blurred on the phone; if that can't run, the photo isn't shown at all.
+- Before a photo is shown, the bed's side photo too, faces and personal things are blurred on the phone; if that can't run, the photo isn't shown at all.
 - Every request carries numbers and fixed labels only, never a picture, a point or a box.
 - With Speak replies set to Always on your device, a result is read aloud, and no Care line is ever a safety line.
 - [show:example] In the example, a grandmother's face and a handbag are blurred in a hall photo before anyone sees it.

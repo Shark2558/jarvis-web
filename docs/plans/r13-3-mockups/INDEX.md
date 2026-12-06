@@ -33,7 +33,7 @@ a folded school shirt) are drawings, with no person and no brand.
 
 | Screen | State | What it shows |
 |---|---|---|
-| 1 | `plan` | Plan ahead with a trip (Munnar, packed 5 of 14), a capsule (Weekend) and two kits (Gym, Swim), each with Open or Fill, and New trip, New capsule, New kit. |
+| 1 | `plan` | Plan ahead with a trip (Munnar, packed 5 of 9), a capsule (Weekend) and two kits (Gym, Swim), each with Open or Fill, and New trip, New capsule, New kit. |
 | 1 | `review` | Repair and care (black dress shoes at the cobbler with a due date, a brown belt with a broken buckle, a blazer's loose button marked still wearable) and Wear and review's four rows. |
 | 1 | `household` | The top of the tab with the Helpers tabs, the whose-wardrobe picker (Me, Meera, Kiran; Me chosen) and "Meera's and Kiran's wardrobes are seen only here, on your console." |
 | 1 | `member` | Kiran chosen: "Kiran's wardrobe is seen only here, on your console: never by the AI, Telegram or an alert.", plans made by hand, Try it on as a checklist, Kiran's own kit. |

@@ -324,7 +324,7 @@
         h3('Kits', 'x-sub') + row('School PE kit', 'A T-shirt, shorts, socks, sports shoes', B('Fill')) + acts(B('New kit')), 'x-plan');
     }
     return sec('Plan ahead', inner || (h3('Trips', 'x-sub') +
-      row('Munnar · Sat 12 – Mon 14 Dec', '3 days · you · cool, rain likely on Sunday · packed 5 of 14', B('Open')) + acts(B('New trip')) +
+      row('Munnar · Sat 12 – Mon 14 Dec', '3 days · you · cool, rain likely on Sunday · packed 5 of 9', B('Open')) + acts(B('New trip')) +
       h3('Capsules', 'x-sub') + row('Weekend', '9 pieces · 3 occasions · 21 looks', B('Open')) + acts(B('New capsule')) +
       h3('Kits', 'x-sub') + row('Gym', 'A T-shirt, shorts, socks, sneakers + towel, water bottle', B('Fill')) +
       row('Swim', 'Swimwear, slippers + towel', B('Fill')) + acts(B('New kit'))), 'x-plan');
@@ -430,7 +430,7 @@
   // ---- screen 4: kits ----------------------------------------------------------------------------------------------------
   function kits(st) {
     if (st === 'list') {
-      return h3('Trips', 'x-sub') + row('Munnar · Sat 12 – Mon 14 Dec', '3 days · you · packed 5 of 14', B('Open')) + acts(B('New trip')) +
+      return h3('Trips', 'x-sub') + row('Munnar · Sat 12 – Mon 14 Dec', '3 days · you · packed 5 of 9', B('Open')) + acts(B('New trip')) +
         h3('Kits', 'x-sub', 'x-kits') + row('Gym', 'A T-shirt, shorts, socks, sneakers + towel, water bottle', B('Fill') + B('Change')) +
         row('Swim', 'Swimwear, slippers + towel', B('Fill') + B('Change')) + acts(B('New kit')) +
         h3('Starters', 'x-sub') + fine('Copy one and change it to suit you.') + row('Yoga', 'A T-shirt, joggers + mat, towel', B('Copy')) +

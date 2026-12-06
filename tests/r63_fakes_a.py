@@ -215,7 +215,7 @@ INVENTORY_FILES: dict[str, str] = {
 # the plan's "The tour's facts" table, on this branch (the release's own values)
 TOUR = {
     "release.label": "R10",  # R10 (R9.1 at R9.1, R9 at R9, R8 at R8, R5.2 at R5.2, R18 at R18)
-    "release.version": "v10.0.0",  # R10 I0 (v9.1.0 at R9.1, v9.0.0 at R9, v8.0.0 at R8)
+    "release.version": "v10.0.1",  # R10 hotfix 1 (v10.0.0 at R10 I0, v9.1.0 at R9.1)
     # R10: its own plan (R9.1's was "Your kitchen camera: the plan"; R9's "Kitchen & nutrition
     # vision: the plan"; R8 and R8.1's "Vision core, your desk camera and your workout spot")
     "release.new": "Care & health assist: the plan",

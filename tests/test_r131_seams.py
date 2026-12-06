@@ -33,7 +33,7 @@ def _lines(path: Path) -> int:
 
 # ---- 1 · the version and the book's release name -----------------------------------------------
 def test_the_version_is_thirteen_point_one() -> None:
-    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 13.1.0 at R13.1); persona p13.0
+    assert jarvis.__version__ == "10.0.1"  # R10 hotfix 1 (10.0.0 at R10 I0); persona p13.0
 
 
 def test_the_real_repository_is_r13_1_and_its_plan_comes_first() -> None:

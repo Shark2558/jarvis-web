@@ -4,6 +4,7 @@
 #   5. the registry's docstring: the nebuliser is the still `measure` path (MASK_LIVE is off)
 #   6. G119: removing a person deletes everything of theirs in Care, a day that won't open included
 #      G121: whose skin results exist is never readable without the `care` key (old records moved)
+#   7. JARVIS is 10.0.1: "About JARVIS · v10.0.1"
 from __future__ import annotations
 
 import io
@@ -16,6 +17,7 @@ from pathlib import Path
 import pytest
 from r10_fakes import KEY, KID, NOON, PID, UID, Clock, care_store, person, tally
 
+from jarvis import about
 from jarvis.coach import usecases
 from jarvis.coach.care import models as M
 from jarvis.coach.care.nebuliser import MASK_LIVE
@@ -253,3 +255,8 @@ async def test_g121_the_skin_audit_names_nobody_in_clear() -> None:
         assert who not in entry.values() and PID not in json.dumps(entry)
         assert not entry["detail"].endswith(("me", PID))
     assert await audit.verify_all()
+
+
+# ---- 7 · the version ---------------------------------------------------------------------------
+def test_the_about_line_says_v10_0_1() -> None:
+    assert about.version() == "v10.0.1"

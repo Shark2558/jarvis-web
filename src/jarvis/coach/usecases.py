@@ -44,12 +44,14 @@ kept for the words).
 R10 I0 (docs/plans/r10-care.md v10.0.1 sections 2, 4.6, seam S1; frozen: a change needs a contract
 line in docs/plans/r10-integration/I0-SEAMS.md): the spot `care` and the release `R10`: six checks
 that run on the PHONE IN HIS HAND (`source` phone, a console module each), all health data, all
-offered. Five are photos on his tap (`still`); the nebuliser's mask is a live `pose` look then one
-`measure` photo (`live`, 5 a second). The bed incline's sensor way needs no task (the pane reads the
-tilt sensor). A care tally keeps a temperature in tenths of a degree, an angle in tenths, counts,
-the skin's eight reaches as tenths of the stoma's radius and labels from fixed lists: never a
-picture, a point, a box, a region or a word of his. `CARE_USES` are the six, in row order. A care
-tally is kept only by `jarvis.coach.care` (sealed `care`), never by the coach store (S10).
+offered. All six are photos on his tap (`still`): the nebuliser's too, its parts measured on photos
+(`measure`, no person needed), since the live mask check (a `pose` look at 5 a second, then one
+`measure` photo) stays off while `MASK_LIVE` is False (D10's eval missed its bar), so the mask is a
+checklist he ticks. The bed incline's sensor way needs no task (the pane reads the tilt sensor). A
+care tally keeps a temperature in tenths of a degree, an angle in tenths, counts, the skin's eight
+reaches as tenths of the stoma's radius and labels from fixed lists: never a picture, a point, a
+box, a region or a word of his. `CARE_USES` are the six, in row order. A care tally is kept only by
+`jarvis.coach.care` (sealed `care`), never by the coach store (S10).
 """
 
 from __future__ import annotations

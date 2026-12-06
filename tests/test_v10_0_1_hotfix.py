@@ -1,6 +1,7 @@
 # tests/test_v10_0_1_hotfix.py -- v10.0.1, "R10 hotfix 1": the small fixes after R10 went live.
 #   1. the home kit is 0.4.1: R10 changed its set-up words, so a 0.4.0 kit is told it is older
 #   3. the nebuliser never says its kit is kept only for a person (R10's join gave "Me" a kit)
+#   5. the registry's docstring: the nebuliser is the still `measure` path (MASK_LIVE is off)
 from __future__ import annotations
 
 import io
@@ -8,6 +9,8 @@ import re
 import zipfile
 from pathlib import Path
 
+from jarvis.coach import usecases
+from jarvis.coach.care.nebuliser import MASK_LIVE
 from jarvis.home import kit
 from jarvis.homebridge import config as bridge_config
 
@@ -45,3 +48,15 @@ def test_the_nebuliser_never_says_the_kit_is_kept_only_for_a_person() -> None:
     line = "The kit\u2019s set-up couldn\u2019t be read just now, so the parts are your ticks."
     assert line in ticks[1]
     assert "for you" not in ticks[1].lower() and "person you added" not in ticks[1]
+
+
+# ---- 5 · the registry's docstring ---------------------------------------------------------------
+def test_the_registry_docstring_says_the_nebuliser_is_still_measure_photos() -> None:
+    """The docstring called the nebuliser's mask "a live `pose` look", but its entry is the still
+    `measure` path: the live mask check is off (`MASK_LIVE` is False)."""
+    entry = usecases.BY_ID["nebuliser"]
+    assert (entry.mode, entry.tasks, MASK_LIVE) == ("still", ("measure",), False)
+    doc = " ".join((usecases.__doc__ or "").split())
+    care = doc[doc.index("R10 I0") :]
+    assert "live `pose` look" not in care and "Five are photos" not in care
+    assert "All six are photos on his tap (`still`)" in care and "`MASK_LIVE`" in care

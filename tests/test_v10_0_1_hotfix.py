@@ -275,8 +275,8 @@ def test_the_guide_says_r10_is_live_since_3_dec_2026() -> None:
     cards = [ln for ln in body.splitlines() if ln.startswith("| What it does | Built in R10 (")]
     assert len(cards) == 6 and all("live since 3 Dec 2026" in ln for ln in cards)
     opening = " ".join(body[: body.index("For engineers")].split())
-    assert "program at version v10.0.1" in opening and "This is edition v10.0.3" in opening
+    assert "program at version v10.0.1" in opening and "This is edition v10.0.4" in opening
     r10 = opening[opening.index('release R10, "Care & health assist"') :]
     assert "live since 3 Dec 2026" in r10.split(". ")[0]
-    assert text.splitlines()[0].startswith("Version v10.0.3 · 7 Dec 2026, ")
+    assert text.splitlines()[0].startswith("Version v10.0.4 · 7 Dec 2026, ")
     assert "\n| v10.0.3 | 7 Dec 2026, " in text

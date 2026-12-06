@@ -335,7 +335,7 @@ pages:
 - A link to someone in Faces only fills in a name you didn't type, and never skips the yes.
 - A reading for anyone but you, without their yes on record, is refused.
 - Removing a person, with your passkey, deletes their readings, then their skin results, then the person last.
-- Once your own Care record opens, even a day of readings that won't open goes, since nobody can tell whose readings it holds.
+- Once your own Care record opens, even a day of readings whose seal won't open at all goes, since nobody can tell whose readings it holds.
 - [count:{{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}}] Readings stay {{fact:src/jarvis/coach/care/models.py:READINGS_KEEP_DAYS}} days unless you change it, and each morning the older ones are deleted.
 - Privacy lists Care's records, and both their export and their delete ask for your passkey.
 - [show:example] In the example, Ravi's father ticks the statement himself, and a year later the yearly yes is asked again.

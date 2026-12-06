@@ -239,7 +239,7 @@ sources:
   "src/jarvis/vision/results.py": "1ccc70da6e4ae0be"
   "src/jarvis/vitals/own.py": "332e4fc25a6b0532"
   "src/jarvis/voice/commands.py": "1b9447e9f5e1a326"
-  "tests/browser/test_r10_care_pane.py": "4f6596f116f5fc81"
+  "tests/browser/test_r10_care_pane.py": "d6906efeb5e57a43"
   "tests/browser/test_r10_i1_smoke.py": "5d11fa378acbacb6"
   "tests/browser/test_r81_workout_pane.py": "257080aaac45f9dd"
   "tests/browser/test_r8_camera_setup.py": "70bbbf977eeb9cd0"

@@ -14,7 +14,7 @@ sources:
   "src/jarvis/api/static/console-r7.js": "3c8649a18d6b1ff7"
   "src/jarvis/api/static/console-voice-safety.js": "ec13f12bb4808333"
   "src/jarvis/mobile/ports.py": "407913c8d8d7224a"
-  "tests/browser/test_r10_care_pane.py": "4f6596f116f5fc81"
+  "tests/browser/test_r10_care_pane.py": "d6906efeb5e57a43"
   "tests/browser/test_r10_i1_smoke.py": "5d11fa378acbacb6"
   "tests/test_r10_console_seams.py": "438d26171ae0b83d"
   "tests/test_r10_d_pane.py": "b0d70224acb2cf0d"

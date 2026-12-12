@@ -6,7 +6,7 @@ sources:
   "evals/r10/falls.py": "d0a1fbafbb0d1562"
   "src/jarvis/api/static/console-coach-fallsurvey.js": "68a5a1792623af00"
   "src/jarvis/coach/care/falls.py": "af1070a3a19116a2"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "tests/fixtures/r10/rooms.mjs": "ef2368ba2cb4f908"
   "tests/test_r10_b_falls.py": "804ce9e0952ab615"
 ---

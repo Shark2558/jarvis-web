@@ -266,6 +266,8 @@
 .r10-range{display:flex;align-items:center;gap:6px;font:400 13px/1 var(--tech);color:var(--ink-2)}
 .r10-range .minput{width:64px;height:44px;text-align:center;font:400 18px/1 var(--tech)}
 .r10-care .r8-bp-table .btn.sact{height:44px;padding:0 10px;font-size:11px}
+/* v10.0.1: a reading's Delete hides while its question (the check's own) asks; nothing is drawn new */
+.r10-care .r8-bp-table .btn[hidden]{display:none}
 /* the phone: the console's 44 px targets */
 @media (max-width:899px){
   .r10-care .btn.sact{min-height:44px}

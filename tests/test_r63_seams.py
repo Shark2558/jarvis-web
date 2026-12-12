@@ -37,7 +37,7 @@ def _load(path: Path, name: str) -> ModuleType:
 # ---- 1 · the version and the release ------------------------------------------------------------
 def test_the_version_is_six_point_three() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 6.3.2 at R6.3.1); the persona is unchanged
-    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9, 8.0.0 at R8)
+    assert jarvis.__version__ == "10.0.1"  # R10 hotfix 1 (10.0.0 at R10 I0, 9.1.0 at R9.1)
     repo = Repo.from_git(ROOT)
     assert plans.release_label(repo) == "R10"  # R9.1 at R9.1, R9 at R9, R5.2 at R5.2
     assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"

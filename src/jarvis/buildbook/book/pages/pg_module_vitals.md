@@ -4,7 +4,7 @@ written_by: Workshop · Mark XXVI
 written_on: 2026-11-30
 sources:
   "evals/r14/selfwatch.py": "1dadce66510eae7e"
-  "src/jarvis/__init__.py": "d7860fb41d8c5bcc"
+  "src/jarvis/__init__.py": "082b7459f63c97bf"
   "src/jarvis/about.py": "c310b3bdce51c135"
   "src/jarvis/api/r14_status.py": "efb328e795d63aa9"
   "src/jarvis/api/r14_wiring.py": "9a389842728e9471"

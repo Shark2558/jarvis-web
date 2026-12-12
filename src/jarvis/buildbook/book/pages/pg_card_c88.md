@@ -12,7 +12,7 @@ sources:
   "src/jarvis/coach/home/runtime.py": "fc8c5d4c03368d47"
   "src/jarvis/coach/live.py": "9d2b183c305776e6"
   "src/jarvis/home/ports.py": "7b0c481bdadaa43f"
-  "src/jarvis/homebridge/config.py": "d3012b66aee60046"
+  "src/jarvis/homebridge/config.py": "d17925b94c893966"
   "src/jarvis/homebridge/homevision.py": "047e850cadf10c8c"
   "src/jarvis/homebridge/r8_stub.py": "795d7293410a3c0c"
   "tests/test_r8_j_homevision.py": "8cc93f536009a1b0"

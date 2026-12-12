@@ -12,7 +12,7 @@ sources:
   "src/jarvis/api/static/console-coach-tilt.js": "1221cdf28f20febc"
   "src/jarvis/coach/care/nebuliser.py": "e941a98f7ff2a962"
   "src/jarvis/coach/care/setups.py": "0a9d0737c6eab851"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "tests/test_r10_b_incline.py": "c033ac629032b7bf"
   "tests/test_r10_b_sleep.py": "532707d8c91a62cf"
   "tests/test_r10_c_nebuliser.py": "18b6e816ba78e803"

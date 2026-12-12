@@ -11,7 +11,7 @@ sources:
   "src/jarvis/coach/bp.py": "5ac5fefa869f10f1"
   "src/jarvis/coach/care/readings.py": "05e3a3d10825ceeb"
   "src/jarvis/coach/care/thermo.py": "9edd727cc7fa8715"
-  "src/jarvis/coach/usecases.py": "7d55822b998bb0ae"
+  "src/jarvis/coach/usecases.py": "b69cffe4fb9e585b"
   "src/jarvis/vision/results.py": "1ccc70da6e4ae0be"
   "tests/test_r10_a_digits.py": "164bec1214fca59e"
   "tests/test_r10_a_readings.py": "e2eb4633845d58ce"

@@ -5,7 +5,7 @@
 #     opens Care and never the camera
 #   - a check keeps NOTHING before Confirm and no picture ever leaves (every request's bytes read)
 #   - skin asks the passkey first every time it opens (for "Me" too) and every skin request carries its view token
-#   - every state of section 9 (the 8 screens' 55 states) passes the visual gate (ui_checks.DOM_CHECKS_JS and the audit's
+#   - every state of section 9 (the 8 screens' 56 states; v10.0.1 adds a reading's question) passes the visual gate (ui_checks.DOM_CHECKS_JS and the audit's
 #     own probes, tests/browser/test_ui_audit.py) at 390 x 844 and 1920 x 1080, Night and Day; with JARVIS_SHOTS_DIR set,
 #     each is saved there as a PNG (builder D's, looked at against the mockups: /home/claude/notes/r10/screens-d/)
 # The use cases are stand-ins in the page (A, B and C build the real ones in parallel; the I1 join wires them and runs the
@@ -108,7 +108,7 @@ export function between(zero, back) { if (!zero || !back) return null; return te
 # R10 review: I1 phase 3 hands B's rule the two gravity readings (gravityOf, then between of the two vectors), as the real
 # console-coach-tilt.js takes them; this stand-in kept the angles and every sensor measurement stopped at "zeroed"
 FAKES = """async () => {
-  const W = window, real = W.JarvisVision, C = W.__care = { thermo: 'confirm', mask: 'covers', pose: 'in', slow: 0, survey: 'three', sleep: 'usable', incline: 480, reach: null };
+  const W = window, real = W.JarvisVision, C = W.__care = { thermo: 'confirm', mask: 'covers', pose: 'in', slow: 0, survey: 'three', sleep: 'usable', incline: 480, reach: null, blur: 'ok' };
   W.__stills = []; W.__runs = []; W.__proves = [];
   const T = (o) => Object.assign({ started_at: 1764768900, ended_at: 1764768960 }, o), last = {};
   const THERMO = { confirm: [378, []], kept: [384, []], baby: [392, []],
@@ -137,7 +137,7 @@ FAKES = """async () => {
     still: async (ids, photo, o) => { W.__stills.push({ ids, uses: o.uses, setup: o.setup === undefined ? null : JSON.parse(JSON.stringify(o.setup)) }); last[o.uses[0]] = o.setup || {}; if (C.slow) await new Promise((r) => setTimeout(r, C.slow)); },
     tally: (id) => (tallies[id] ? tallies[id](last[id] || {}) : { view: [], tally: null }), reset: () => true,
     run: async (task, photo, o) => { W.__runs.push(task);
-      if (task === 'face') return { ok: true, data: { found: true, count: 1, boxes: [{ x: 0.42, y: 0.12, w: 0.14, h: 0.2 }] } };
+      if (task === 'face') { W.__orig = photo; return C.blur === 'fails' ? { ok: false, error: { code: 'not_installed' } } : { ok: true, data: { found: true, count: 1, boxes: [{ x: 0.42, y: 0.12, w: 0.14, h: 0.2 }] } }; } // v10.0.1: the photo the blur ran on
       if (task === 'pose') return pose(); // I1: the sleep set-up runs the pane's own pose (B's protocol)
       if (task === 'objects') return { ok: true, data: { objects: [{ label: 'handbag', score: 0.9, box: { x: 0.64, y: 0.6, w: 0.14, h: 0.16 } }] } };
       if (task === 'measure') return { ok: true, data: o && o.setup && o.setup.mode === 'bands' ? { shares: [{ band: 'white', share: 0.6 }, { band: 'other', share: 0.4 }] } : { lab: { l: 60, a: 8, b: 12 } } };
@@ -498,6 +498,115 @@ def test_skin_asks_the_passkey_first_each_time_it_opens_and_sends_its_token(
         r.close()
 
 
+def test_a_readings_delete_asks_first_as_a_checks_does(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """v10.0.1: Readings -> Every reading's Delete deleted a thermometer reading at once; a
+    check's Delete in the same screen asks first. A reading's asks the same question now."""
+    r = rig(browser, server_url, token)
+    try:
+        r.care()
+        r.who("Amma")
+        r.page.locator("#p-camera button[data-view='readings']").click()
+        until(r.page, lambda: "Bed incline" in r.text(), "the readings")
+        table = r.page.locator("#p-camera .r8-bp-table")
+        r.page.locator("#p-camera .r8-bp-every summary").click()
+        label = table.get_by_role("button", name="Delete the reading of", exact=False).first
+        newest = table.locator(f'button[aria-label="{label.get_attribute("aria-label")}"]')
+        newest.click()
+        until(
+            r.page, lambda: "Delete this reading? It can’t be undone." in r.text(), "the question"
+        )
+        r.page.wait_for_timeout(300)
+        assert r.writes() == []  # nothing is deleted before he says yes
+        ask = table.get_by_role("alertdialog")
+        assert ask.count() == 1 and ask.is_visible() and not newest.is_visible()
+        assert r.page.evaluate("document.activeElement.textContent") == "Keep it"
+        table.get_by_role("button", name="Keep it").click()
+        assert not ask.is_visible() and newest.is_visible() and r.writes() == []
+        assert r.page.evaluate("document.activeElement.getAttribute('aria-label')").startswith(
+            "Delete the reading of"
+        )
+        newest.click()
+        table.get_by_role("button", name="Delete", exact=True).click()
+        until(r.page, lambda: "Deleted." in r.text(), "deleted")
+        assert r.writes() == [("DELETE", "/v1/care/readings/cr_000000000019", None)]
+        assert table.get_by_role("alertdialog").count() == 0
+        assert table.get_by_role("button", name="Delete the reading of", exact=False).count() == 9
+        assert r.c.errors == [] and r.c.csp_violations() == []
+    finally:
+        r.close()
+
+
+# v10.0.1 (G120): every drawImage into the side photo's canvas, and whether its source was the photo itself
+DRAWS_JS = """() => { const P = CanvasRenderingContext2D.prototype, draw = P.drawImage; window.__tapDraws = [];
+  P.drawImage = function (src, ...rest) { const c = this.canvas;
+    if (c && c.classList && c.classList.contains('r10-tapc')) window.__tapDraws.push(src === window.__orig ? 'photo' : 'copy');
+    return draw.call(this, src, ...rest); }; }"""
+
+
+def _side_photo(r: Rig) -> None:
+    r.care()
+    r.page.evaluate(DRAWS_JS)
+    r.who("Amma")
+    r.start("bed-incline")
+    r.page.locator("#p-camera .r10-ways label.seg-opt", has_text="Side photo").click()
+    r.page.evaluate("window.__runs.length = 0")
+    r.snap()
+
+
+def test_the_bed_inclines_side_photo_is_blurred_before_it_shows(
+    browser: Any, server_url: str, token: str
+) -> None:
+    """v10.0.1 (G120): the side photo of the bed (a person may lie on it) was drawn unblurred
+    while he tapped. Faces and personal things are blurred first, as the survey's and the sleep
+    set-up's photos are; only that copy is drawn, and the taps still measure the photo itself."""
+    r = rig(browser, server_url, token)
+    try:
+        _side_photo(r)
+        r.page.locator("#p-camera .r10-tapc").wait_for()
+        assert r.page.evaluate("window.__runs.slice(0, 2)") == ["face", "objects"]
+        draws = r.page.evaluate("window.__tapDraws")
+        assert draws and set(draws) == {"copy"}, draws  # never the photo itself
+        assert "Faces and personal things are blurred on this screen." in r.text()
+        label = r.page.locator("#p-camera .r10-tapc").get_attribute("aria-label") or ""
+        assert "blurred" in label
+        box = r.page.locator("#p-camera .r10-tapc").bounding_box()
+        for fx, fy in ((0.2, 0.62), (0.34, 0.36), (0.55, 0.62), (0.85, 0.62)):
+            r.page.mouse.click(box["x"] + box["width"] * fx, box["y"] + box["height"] * fy)
+        until(r.page, lambda: "Backrest: about 48" in r.text(), "the photo way")
+        r.button("Retake").click()  # the photo and its blurred copy go
+        assert r.page.evaluate(
+            "[...document.querySelectorAll('#p-camera canvas.r10-tapc')].every((c) => c.width === 0)"
+        )
+        assert r.writes() == [] and r.pictures() == [] and r.c.errors == []
+    finally:
+        r.close()
+
+
+def test_when_the_blur_cant_run_the_side_photo_is_never_shown(
+    browser: Any, server_url: str, token: str
+) -> None:
+    r = rig(browser, server_url, token)
+    try:
+        r.care()
+        r.set("C.blur = 'fails'")
+        r.page.evaluate(DRAWS_JS)
+        r.who("Amma")
+        r.start("bed-incline")
+        r.page.locator("#p-camera .r10-ways label.seg-opt", has_text="Side photo").click()
+        r.snap()
+        until(r.page, lambda: "couldn’t be blurred" in r.text(), "fail closed")
+        assert r.page.evaluate("window.__tapDraws") == []
+        assert r.page.locator("#p-camera .r10-tapc").count() == 0
+        assert r.button("Retake").is_visible()
+        r.page.locator("#p-camera .r10-ways label.seg-opt", has_text="Phone on the bed").click()
+        r.button("Zero").wait_for()  # the sensor way needs no photo
+        assert r.writes() == [] and r.pictures() == [] and r.c.errors == []
+    finally:
+        r.close()
+
+
 def test_the_where_tile_shows_its_whole_direction_at_phone_width(
     browser: Any, server_url: str, token: str
 ) -> None:
@@ -529,6 +638,10 @@ def test_the_where_tile_shows_its_whole_direction_at_phone_width(
 
 # ---- every state of section 9: the visual gate, 390 x 844 and 1920 x 1080, Night and Day ----------------------------------------
 PANE = "#p-camera .hp-pane:not([hidden])"
+# v10.0.1: a reading's question is gated on its own: the open "Every reading" table (R8's, unchanged)
+# has cells whose boxes touch by design, which the run-together probe reads as texts run together
+ASK = "#p-camera .r8-bp-table .r10-del:not([hidden])"
+SELECTORS = {"remove": (PANE, "dialog.r10-dlg[open]"), "reading-delete": (ASK,)}
 
 
 def _home(r: Rig, shot: Callable[[str], None]) -> None:
@@ -813,6 +926,12 @@ def _readings_settings(r: Rig, shot: Callable[[str], None]) -> None:
     ).click()
     r.page.locator("#r10-checks").scroll_into_view_if_needed()
     shot("readings-delete")
+    r.page.locator("#p-camera .r8-bp-every summary").click()  # v10.0.1: a reading's asks too
+    r.page.locator("#p-camera .r8-bp-table").get_by_role(
+        "button", name="Delete the reading of", exact=False
+    ).first.click()
+    r.page.locator("#p-camera .r8-bp-table").get_by_role("alertdialog").scroll_into_view_if_needed()
+    shot("reading-delete")
     r.back()
     r.page.locator("#p-camera button[data-view='settings']").click()
     r.page.locator("#r10-angles").wait_for()
@@ -829,7 +948,7 @@ SCREENS: dict[str, tuple[Callable[[Rig, Callable[[str], None]], None], tuple[str
     "5-sleep-incline": (_sleep_incline, ("sleep-day", "sleep-night", "sleep-usable", "sleep-unusable", "incline-zero", "incline-measure", "incline-inside", "incline-below", "incline-photo", "incline-unset")),
     "6-nebuliser": (_nebuliser, ("setup", "part", "joins", "mask-fit", "mask-still", "mask-covers", "mask-low", "mask-high", "mask-unsure", "checklist", "kept")),
     "7-skin": (_skin, ("door", "agree", "photo", "measuring", "result", "review", "history", "timeout")),
-    "8-readings-settings": (_readings_settings, ("readings", "readings-delete", "settings", "settings-angle")),
+    "8-readings-settings": (_readings_settings, ("readings", "readings-delete", "reading-delete", "settings", "settings-angle")),
 }  # fmt: skip
 
 
@@ -849,7 +968,7 @@ def test_every_state_passes_the_visual_gate(
     def shot(state: str) -> None:
         r.page.evaluate(FINISH_ANIMATIONS_JS)
         r.page.wait_for_timeout(150)
-        for sel in (PANE, "dialog.r10-dlg[open]") if state == "remove" else (PANE,):
+        for sel in SELECTORS.get(state, (PANE,)):
             res = r.page.evaluate(DOM_CHECKS_JS, sel)
             found = {
                 k: v

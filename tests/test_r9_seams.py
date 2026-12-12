@@ -722,7 +722,7 @@ def test_the_version_is_nine_and_the_book_names_r9() -> None:
     from jarvis.buildbook.gen import plans
     from jarvis.buildbook.gen.repo import Repo
 
-    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1); exact: test_about
+    assert jarvis.__version__ == "10.0.1"  # R10 hotfix 1 (10.0.0 at R10 I0); exact: test_about
     repo = Repo.from_git(ROOT)
     assert plans.release_label(repo) == "R10"  # R10 I0 (R9.1 at R9.1, R9 at R9)
     assert plans.plan_paths(repo)[0] == "docs/plans/r10-care.md"

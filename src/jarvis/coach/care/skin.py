@@ -6,8 +6,9 @@ tracking, the strictest part of Care, behind its own door.
 
 - `open(uid, who)`: the route has checked a FRESH passkey for (`care_open`, who) and that the
   request came from the console; "me" or a person in Care with their yes on record (`NoConsent`
-  otherwise). Every open is written to the append-only audit FIRST (when, and whose: "me" or the
-  `cp_` id; never a number, never the door's key): no audit, no door (`CareUnavailable`). The
+  otherwise). Every open is written to the append-only audit FIRST (when, and whose as the
+  store's keyed reference, v10.0.1, G121; never "me" or an id in clear, never a number, never
+  the door's key): no audit, no door (`CareUnavailable`). The
   door is a random key held only in this instance's memory, hashed, bound to (owner, whose),
   for `VIEW_S` (5 minutes); opening it again closes the last one for the same skin.
 - `list(uid, who, key)` and `keep(uid, who, key, raw)`: only through an open door bound to the
@@ -140,13 +141,16 @@ class SkinService:
 
     # ---- the audit -----------------------------------------------------------------------------
     async def _record(self, tool: str, outcome: str, uid: str, who: str, *, strict: bool) -> None:
-        """When (the entry's own time) and whose skin: never a number, never the key. An open is
-        written BEFORE the door opens (strict: no audit, no door); a keep after it is kept (an
-        outage is logged loudly, never turned into an error for what already happened)."""
-        try:
+        """When (the entry's own time) and whose skin, as the store's keyed reference that only
+        the `care` key can tell (v10.0.1, G121: never "me" or a person's id in clear): never a
+        number, never the key. An open is written BEFORE the door opens (strict: no audit, no
+        door); a keep after it is kept (an outage is logged loudly, never turned into an error
+        for what already happened)."""
+        try:  # v10.0.1 (G121): whose is the keyed reference, in the hashed arguments only
+            ref = self._store.skin_ref(uid, who)
             await self._audit.append(
                 agent=AGENT, tool=tool, risk=ActionRisk.READ_ONLY, outcome=outcome,
-                args={"user": uid, "who": who}, detail=f"skin tracking {outcome}: {who}",
+                args={"user": uid, "ref": ref}, detail=f"skin tracking {outcome}",
             )  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - the class in the log, plain words to him
             log.error("CARE SKIN AUDIT NOT WRITTEN", extra={"error": type(exc).__name__})

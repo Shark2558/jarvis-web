@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
-BRIDGE_VERSION = "0.4.0"  # R9.1 I0: the kitchen camera (0.3.0 at R8 I1: the home coaches)
-# (0.2.0, R11.1: photos, face groups and the watched folder)
+BRIDGE_VERSION = "0.4.1"  # v10.0.1: R10's set-up words (0.4.0 at R9.1 I0: the kitchen camera)
+# (0.3.0 at R8 I1: the home coaches; 0.2.0, R11.1: photos, face groups and the watched folder)
 PHOTOS_SINCE = "0.2.0"  # the first version that serves the photo and face-group routes
 SIGNED_PORT = 8099  # the signed API (Funnel proxies to it)
 LOCAL_PORT = 8098  # the local Faces page (never funnelled)

@@ -7,24 +7,34 @@ each under the keyring's own `care` purpose (never `coach`).
                                           CarePeople), AAD "care_people/{uid}/v1"
     {prefix}care_readings/{uid}_{yyyymmdd} uid, day, v, kid, n, updated_at, blob = AES-GCM(JSON
                                           {day, items: [Reading]}), AAD "care_readings/{uid}/v1"
-    {prefix}care_skin/{uid}_{who}         uid, who, v, kid, n, updated_at, blob = AES-GCM(JSON
+    {prefix}care_skin/{uid}_{ref}         uid, ref, v 2, kid, n, updated_at, blob = AES-GCM(JSON
                                           {who, items: [SkinResult]}), AAD
-                                          "care_skin/{uid}/{who}/v1" (the AAD binds the person;
-                                          `who` is "me" or a `cp_` id: C's contract line on S2)
+                                          "care_skin/{uid}/{ref}/v2"; `ref` = the first 32 hex of
+                                          HMAC-SHA256 under the `care` MAC domain of
+                                          "skin/{uid}/{who}" (`skin_ref`), and the sealed `who`
+                                          must give the same ref. `who` is "me" or a `cp_` id (C's
+                                          contract line on S2), never in clear (v10.0.1, G121)
+
+A v1 skin record (R10 as first built: `care_skin/{uid}_{who}` with `who` in clear, AAD
+"care_skin/{uid}/{who}/v1") is read as before and moved to its keyed place, in one transaction,
+the first time it is touched (the door, a keep, a delete, the morning sweep or an export).
 
 No keyring: `CareOff`, nothing written (never in clear). A document that won't open is
 `CareUnavailable` and never overwritten; a day that won't open never hides the others. At most
 `PER_DAY_MAX` 200 readings a day and `SKIN_MAX` results a person. The morning sweep deletes
 readings past `keep_days.readings` and skin results past `keep_days.skin` (his Care settings; the
 setting `care_keep_days` gives the readings' days until he sets his own).
-Removing a person deletes their readings and skin first, then the person (their yes) last. Logs
-carry class names and counts only: never a name, a number or a person id.
+Removing a person deletes their readings and skin first, then the person (their yes) last; once
+his own record has opened, a readings day whose seal won't open at all goes whole (v10.0.1, G119:
+it can't be read to tell whose readings it holds); one that opens but holds what this version
+doesn't read stays. Logs carry class names and counts only: never a name, a number or a person id.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+import re
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
 from typing import Any, TypeVar
 
@@ -57,6 +67,9 @@ PURPOSE = "care"
 PEOPLE, READINGS, SKIN = "care_people", "care_readings", "care_skin"
 COLLECTIONS: tuple[str, ...] = (PEOPLE, READINGS, SKIN)
 VERSION = 1
+SKIN_VERSION = 2  # v10.0.1 (G121): whose skin as a keyed reference, never in clear
+SKIN_REF_HEX = 32
+_SKIN_REF = re.compile(r"^[0-9a-f]{32}$")
 PER_DAY_MAX = 200
 SKIN_MAX = 400  # a year of two a day at most
 BLOB_MAX = 900_000  # under Firestore's 1 MiB a document
@@ -237,44 +250,104 @@ class CareStore:
             raise CareUnavailable()
         return sorted(found, key=lambda r: r.at, reverse=True)
 
-    async def drop_readings(self, uid: str, gone: Callable[[Reading], bool]) -> int:
+    def _shut(self, uid: str, doc: Doc) -> bool:
+        """v10.0.1 review (G119): True only when the day's seal won't open with the live key at
+        all (no seal, or it fails authentication), so nobody can read it. A day that opens but
+        holds what this version doesn't read (a later check after a roll-back) is readable data."""
+        try:
+            self._ring_or_off().cipher(PURPOSE).decrypt(
+                str(doc["blob"]), aad=f"{READINGS}/{uid}/v1"
+            )
+        except (KeyError, TypeError, VaultError):
+            return True
+        return False
+
+    async def drop_readings(
+        self, uid: str, gone: Callable[[Reading], bool], *, whole: bool = False
+    ) -> int:
+        """The readings `gone` picks, day by day. A day that won't open stays as it is, unless
+        `whole` (a person's removal, after his own record opened: v10.0.1, G119) and its seal
+        won't open at all: it can't be read to tell whose readings it holds, and nobody can read
+        it, so it goes whole, by its own document id (the clear `day` field is never trusted)."""
         dropped = 0
-        for _, doc in await self._rows(READINGS, uid):
-            day = str(doc.get("day", ""))
+        for i, doc in await self._rows(READINGS, uid):
             try:
                 if not any(gone(r) for r in self._open_day(uid, doc)):
                     continue
             except CareUnavailable:
-                continue  # that day stays as it is
-            path = self._day_path(uid, day)
-
-            async def work(tx: DocTx, path: str = path, day: str = day) -> int:
-                old = await tx.get(path)
-                items = self._open_day(uid, old) if old else []
-                left = [r for r in items if not gone(r)]
-                if left:
-                    tx.set(path, self._day_doc(uid, day, left))
-                else:
-                    tx.delete(path)
-                return len(items) - len(left)
-
-            dropped += await self._docs.transaction(work)
+                if not (whole and self._shut(uid, doc)):
+                    continue  # that day stays as it is
+            dropped += await self._docs.transaction(
+                self._drop_day(uid, f"{self._col(READINGS)}/{i}", gone, whole=whole)
+            )
         return dropped
+
+    def _drop_day(
+        self, uid: str, path: str, gone: Callable[[Reading], bool], *, whole: bool
+    ) -> Callable[[DocTx], Awaitable[int]]:
+        async def work(tx: DocTx) -> int:
+            old = await tx.get(path)
+            try:
+                items = self._open_day(uid, old) if old else []
+            except CareUnavailable:
+                if not (whole and old and self._shut(uid, old)):
+                    raise
+                tx.delete(path)  # G119: unreadable to everyone, so nothing of theirs stays
+                log.warning("an unreadable care day was deleted", extra={"error": "G119"})
+                n = old.get("n")
+                return n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else 0
+            left = [r for r in items if not gone(r)]
+            if left and old:  # its `day` field opened as the sealed day's (`_open_day`)
+                tx.set(path, self._day_doc(uid, str(old["day"]), left))
+            else:
+                tx.delete(path)
+            return len(items) - len(left)
+
+        return work
 
     async def delete_reading(self, uid: str, rid: str) -> bool:
         if not isinstance(rid, str) or not READING_ID.match(rid):
             return False
         return await self.drop_readings(uid, lambda r: r.id == rid) > 0
 
-    # ---- skin (its own collection, one document a person) ----------------------------------------
-    def _skin_path(self, uid: str, who: str) -> str:
+    # ---- skin (its own collection, one document a person, whose only as a keyed ref) ------------
+    def skin_ref(self, uid: str, who: str) -> str:
+        """Whose skin, as only the `care` key can tell it (v10.0.1, G121): the document's id, its
+        `ref` and the skin door's audit carry this, never "me" or a person's id."""
         if not is_who(who):  # "me" too (R10 C's contract line on S2)
             raise ValueError("not me or a person in Care")
+        return self._ring_or_off().mac(PURPOSE, f"skin/{_uid(uid)}/{who}")[:SKIN_REF_HEX]
+
+    def _skin_path(self, uid: str, who: str) -> str:
+        return f"{self._col(SKIN)}/{_uid(uid)}_{self.skin_ref(uid, who)}"
+
+    def _old_skin_path(self, uid: str, who: str) -> str:
+        """Where R10 as first built kept it (whose in the id): read and moved, never written."""
         return f"{self._col(SKIN)}/{_uid(uid)}_{who}"
+
+    def _open_skin_at(self, uid: str, ref: str, doc: Doc) -> tuple[str, list[SkinResult]]:
+        """(whose, the results) of a keyed record; the sealed `who` must give its own ref."""
+        data = self._unseal(f"{SKIN}/{uid}/{ref}/v{SKIN_VERSION}", doc)
+        try:
+            who = data.get("who") if isinstance(data, dict) else None
+            if not isinstance(who, str) or not is_who(who) or doc.get("ref") != ref:
+                raise TypeError("moved")
+            if self.skin_ref(uid, who) != ref:
+                raise TypeError("moved")  # another person's record, moved here
+            return who, [SkinResult.model_validate(i) for i in data.get("items", [])]
+        except (ValidationError, TypeError):
+            log.error("a skin record did not open", extra={"error": "ValidationError"})
+            raise CareUnavailable() from None
 
     def _open_skin(self, uid: str, who: str, doc: Doc | None) -> list[SkinResult]:
         if not doc:
             return []
+        found, items = self._open_skin_at(uid, self.skin_ref(uid, who), doc)
+        if found != who:
+            raise CareUnavailable()
+        return items
+
+    def _open_old_skin(self, uid: str, who: str, doc: Doc) -> list[SkinResult]:
         data = self._unseal(f"{SKIN}/{uid}/{who}/v1", doc)
         try:
             if not isinstance(data, dict) or data.get("who") != who:
@@ -285,15 +358,45 @@ class CareStore:
             raise CareUnavailable() from None
 
     def _skin_doc(self, uid: str, who: str, items: list[SkinResult]) -> Doc:
+        ref = self.skin_ref(uid, who)
         blob = self._seal(
-            f"{SKIN}/{uid}/{who}/v1",
+            f"{SKIN}/{uid}/{ref}/v{SKIN_VERSION}",
             {"who": who, "items": [i.model_dump(mode="json") for i in items]},
         )
-        return {"uid": uid, "who": who, "v": VERSION, "kid": KEY_ID, "n": len(items),
+        return {"uid": uid, "ref": ref, "v": SKIN_VERSION, "kid": KEY_ID, "n": len(items),
                 "blob": blob, "updated_at": self._now().isoformat()}  # fmt: skip
+
+    async def _move_old_skin(self, uid: str, who: str) -> None:
+        """A v1 record of `who` goes to its keyed place (merged with anything there), and the
+        old one is deleted, in one transaction. One that won't open stays: never overwritten."""
+        old_path, path = self._old_skin_path(uid, who), self._skin_path(uid, who)
+
+        async def work(tx: DocTx) -> None:
+            old = await tx.get(old_path)
+            if not old:
+                return
+            moved = self._open_old_skin(uid, who, old)
+            kept = self._open_skin(uid, who, await tx.get(path))
+            seen = {r.id for r in kept}
+            tx.set(path, self._skin_doc(uid, who, [*(r for r in moved if r.id not in seen), *kept]))
+            tx.delete(old_path)
+
+        await self._docs.transaction(work)
+
+    async def _move_every_old_skin(self, uid: str, *, strict: bool) -> None:
+        """Every v1 record moved; one that won't open stays (`strict`: an export says so)."""
+        for _, doc in await self._rows(SKIN, uid):
+            if "ref" not in doc and is_who(doc.get("who")):
+                try:
+                    await self._move_old_skin(uid, str(doc["who"]))
+                except CareUnavailable:
+                    if strict:
+                        raise
+                    continue  # it stays as it is; Privacy's delete still removes it
 
     async def keep_skin(self, uid: str, result: SkinResult) -> SkinResult:
         self._ring_or_off()
+        await self._move_old_skin(uid, result.who)
         path = self._skin_path(uid, result.who)
 
         async def work(tx: DocTx) -> SkinResult:
@@ -307,12 +410,14 @@ class CareStore:
 
     async def skin(self, uid: str, who: str) -> list[SkinResult]:
         self._ring_or_off()
+        await self._move_old_skin(uid, who)
         found = self._open_skin(uid, who, await self._docs.get(self._skin_path(uid, who)))
         return sorted(found, key=lambda r: r.at, reverse=True)
 
     async def delete_skin(self, uid: str, who: str, sid: str) -> bool:
         """R10 I1 (D's history): one skin result of one person; False when it isn't there."""
         self._ring_or_off()
+        await self._move_old_skin(uid, who)
         path = self._skin_path(uid, who)
 
         async def work(tx: DocTx) -> bool:
@@ -329,21 +434,37 @@ class CareStore:
         return await self._docs.transaction(work)
 
     async def _skin_rows(self, uid: str) -> list[tuple[str, Doc]]:
-        return [(i, d) for i, d in await self._rows(SKIN, uid) if is_who(d.get("who"))]
+        """Every skin record, keyed (`ref`) or not yet moved (`who`, v1)."""
+        return [
+            (i, d)
+            for i, d in await self._rows(SKIN, uid)
+            if _SKIN_REF.match(str(d.get("ref", ""))) or ("ref" not in d and is_who(d.get("who")))
+        ]
 
     async def drop_skin(self, uid: str, who: str | None = None) -> int:
-        """Every skin result of one person (or of everyone); the number gone."""
-        rows = [(i, d) for i, d in await self._skin_rows(uid) if who in (None, d.get("who"))]
+        """Every skin result of one person (or of everyone), moved or not; the number gone."""
+        ref = None if who is None else self.skin_ref(uid, who)
+        rows = [
+            (i, d)
+            for i, d in await self._skin_rows(uid)
+            if who is None or d.get("ref") == ref or ("ref" not in d and d.get("who") == who)
+        ]
         if rows:
             await self._docs.write([Delete(f"{self._col(SKIN)}/{i}") for i, _ in rows])
         return sum(int(d.get("n", 0)) for _, d in rows)
 
     # ---- removing a person, the sweep, Privacy's counts and exports ------------------------------
     async def forget_person(self, uid: str, who: str) -> int:
-        """Everything of one person: readings, skin, then the person (their yes) last."""
+        """Everything of one person: readings, skin, then the person (their yes) last. v10.0.1
+        (G119): his own record is opened first, so the key is known to be right; then a day whose
+        seal won't open at all goes whole (with no record of his to open, such a day stays as
+        before; a day that opens but holds what this version doesn't read always stays)."""
         if not is_person(who):
             raise ValueError("not a person in Care")
-        gone = await self.drop_readings(uid, lambda r: r.who == who)
+        doc = await self._docs.get(self._people_path(uid))
+        if doc:
+            self._open_people(uid, doc)  # CareUnavailable: the key itself is wrong, nothing goes
+        gone = await self.drop_readings(uid, lambda r: r.who == who, whole=bool(doc))
         gone += await self.drop_skin(uid, who)
 
         def drop(cur: CarePeople) -> tuple[CarePeople | None, int]:
@@ -363,12 +484,18 @@ class CareStore:
             await self._docs.write([Delete(f"{self._col(READINGS)}/{i}") for i in old])
         cut = (self._now() - timedelta(days=keep.skin)).isoformat()
         gone = len(old)
+        await self._move_every_old_skin(uid, strict=False)  # v10.0.1 (G121): the sweep moves them
         for _, doc in await self._skin_rows(uid):
-            who = str(doc.get("who"))
-            path = self._skin_path(uid, who)
+            ref = str(doc.get("ref", ""))
+            if not _SKIN_REF.match(ref):
+                continue  # an old record that won't open: never overwritten
+            path = f"{self._col(SKIN)}/{uid}_{ref}"
 
-            async def work(tx: DocTx, who: str = who, path: str = path) -> int:
-                items = self._open_skin(uid, who, await tx.get(path))
+            async def work(tx: DocTx, ref: str = ref, path: str = path) -> int:
+                now = await tx.get(path)
+                if not now:
+                    return 0
+                who, items = self._open_skin_at(uid, ref, now)
                 left = [r for r in items if r.at >= cut]
                 if len(left) == len(items):
                     return 0
@@ -405,8 +532,10 @@ class CareStore:
             found = await self.readings(uid, days=days)
             return {"readings": [r.model_dump(mode="json") for r in found]}
         out: list[dict[str, Any]] = []
+        await self._move_every_old_skin(uid, strict=True)  # v10.0.1 (G121)
         for _, doc in await self._skin_rows(uid):
-            found_skin = await self.skin(uid, str(doc.get("who")))
+            _, found_skin = self._open_skin_at(uid, str(doc.get("ref", "")), doc)
+            found_skin.sort(key=lambda r: r.at, reverse=True)
             out += [r.model_dump(mode="json") for r in found_skin]
         return {"skin": out}
 
@@ -442,6 +571,7 @@ __all__ = [
     "READINGS",
     "SKIN",
     "SKIN_MAX",
+    "SKIN_VERSION",
     "CareFull",
     "CareOff",
     "CareStore",

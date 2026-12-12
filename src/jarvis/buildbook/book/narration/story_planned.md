@@ -3,7 +3,7 @@ chapter: story_planned
 written_by: Workshop · Mark XXVIII
 written_on: 2026-12-03
 pages:
-  "pg_chapter_planned": "75a13504bea940f3"
+  "pg_chapter_planned": "a13d2459ff53d623"
 ---
 - [show:title] This chapter is the list of what isn't part of JARVIS yet.
 - [show:plain] It tells you which parts you use today, and which exist only on paper.
@@ -22,10 +22,10 @@ pages:
 - This release's plan holds the care rows that run on the phone in your hand, each with its test, built on made-up photos, with the live proof left to your phone.
 - [show:overview] Here is the roadmap, in your order, starting from the release you are reading.
 - [node:built] It starts with {{fact:release.label}}, built: Care.
-- The guide's cards for the people in Care, the checks and the Care tab call them built and joined, though not yet deployed.
+- The guide's cards for the people in Care, the checks and the Care tab call them built, joined and live since the third of December.
 - [edge:built>left] The plan's known limits record what is still open.
 - [node:left] Thermometer screens differ, the camera sees few fall hazards, phones brighten dim rooms, and redness shows less on darker skin.
-- The live mask check missed its bar and is a checklist you tick, and nothing has run on your phone or in your home yet.
+- The live mask check missed its bar and is a checklist you tick, and, when its plan was written, nothing had run on your phone or in your home.
 - The guide adds that the skin door lives in one server's memory, so a restart asks for your passkey again.
 - [edge:built>guide] After this release, the guide's roadmap takes over, in your order.
 - [node:guide] The roadmap lists the next releases with what each one holds, and says plainly that none of it is built.

@@ -7,7 +7,7 @@
 //              statement by a parent or guardian; refusals in plain words (the server's own when it refuses)
 //   edit       the same form, and Remove: the console's confirm dialog, then the passkey (privacy_delete, care:<id>)
 //   readings   the chosen person's last 30 days: the thermometer's line (the BP card's chart), the latest NHS band line
-//              with its source, every reading; each check with Delete, asked first
+//              with its source, every reading and each check, each with Delete, asked first (v10.0.1: a reading's too)
 //   settings   how long each kind is kept (7 to 365 days), the thermometer's unit, each person's clinician bed angle
 // and skin(host, P, K) draws the skin check (row 265), the strictest, beside the person's yes: below.
 // It asks the server only through the pane's kit (K.api: /v1/care, and /v1/faces for the names to link to; skin only
@@ -222,12 +222,15 @@ function everyReading(K, temps, u, state) {
   ['Date', '\u00b0' + u, 'How', ''].forEach((t, i) => { const th = mk('th', '', t); th.scope = 'col'; if (i === 3) th.append(mk('span', 'sr-only', 'Delete')); headRow.append(th); });
   const thead = mk('thead', ''), tbody = mk('tbody', '');
   thead.append(headRow);
-  temps.slice().reverse().forEach((r) => {
-    const tr = mk('tr', ''), del = K.button('Delete', '', () => forget(K, r.id, tr, state));
+  temps.slice().reverse().forEach((r) => { // v10.0.1: a reading's Delete asks first, as a check's does
+    const tr = mk('tr', ''), more = mk('tr', 'r10-del-row'), wide = mk('td', '');
+    const { ask, keep } = deleteAsk(K, r.id, 'reading', () => forget(K, r.id, [tr, more], state), () => { ask.hidden = true; more.hidden = true; del.hidden = false; del.focus(); });
+    const del = K.button('Delete', '', () => { more.hidden = false; ask.hidden = false; del.hidden = true; keep.focus(); });
     del.setAttribute('aria-label', 'Delete the reading of ' + K.dayTime(r.at));
     const cell = mk('td', ''); cell.append(del);
     tr.append(mk('td', '', K.dayTime(r.at)), mk('td', '', K.shownTemp(r.tally.temp_c10, u)), mk('td', '', r.tally.read === 'typed' ? 'Typed' : 'Camera'), cell);
-    tbody.append(tr);
+    wide.colSpan = 4; wide.append(ask); more.hidden = true; more.append(wide);
+    tbody.append(tr, more);
   });
   table.append(thead, tbody);
   det.append(table);
@@ -244,18 +247,20 @@ function checkLine(K, r) {
   }
   return [K.CHECKS[r.use] ? K.CHECKS[r.use][0] : 'Check', ['', 'Kept'], at];
 }
+function deleteAsk(K, id, what, yes, no) { // the question a Delete asks first (a check's, a reading's): Delete, or Keep it
+  const { mk } = K, ask = mk('div', 'bnote r10-del'), q = mk('p', ''), keep = K.button('Keep it', '', no);
+  ask.hidden = true; ask.setAttribute('role', 'alertdialog');
+  q.id = 'r10-q-' + id; ask.setAttribute('aria-labelledby', q.id);
+  q.append(mk('b', '', 'Delete this ' + what + '?'), document.createTextNode(' It can\u2019t be undone.'));
+  ask.append(q, K.acts(K.button('Delete', 'danger', yes), keep));
+  return { ask, keep };
+}
 function checkRow(K, r, state) {
   const { mk } = K, [name, [cs, cw], line] = checkLine(K, r), row = mk('div', 'hp-row r8-sess r10-rd'), txt = mk('div', 'hp-txt'), b = mk('b', '', name), a = mk('div', 'hp-acts');
   b.append(K.chip(cs, cw));
   txt.append(b, mk('small', '', line));
-  const ask = mk('div', 'bnote r10-del');
-  ask.hidden = true; ask.setAttribute('role', 'alertdialog');
-  const q = mk('p', ''); q.id = 'r10-q-' + r.id; ask.setAttribute('aria-labelledby', q.id);
-  q.append(mk('b', '', 'Delete this check?'), document.createTextNode(' It can\u2019t be undone.'));
-  const keepIt = K.button('Keep it', '', () => { ask.hidden = true; row.classList.remove('r10-asking'); a.hidden = false; del.focus(); });
-  const yes = K.button('Delete', 'danger', () => forget(K, r.id, [row, ask], state));
-  ask.append(q, K.acts(yes, keepIt));
-  const del = K.button('Delete', '', () => { ask.hidden = false; row.classList.add('r10-asking'); a.hidden = true; keepIt.focus(); });
+  const { ask, keep } = deleteAsk(K, r.id, 'check', () => forget(K, r.id, [row, ask], state), () => { ask.hidden = true; row.classList.remove('r10-asking'); a.hidden = false; del.focus(); });
+  const del = K.button('Delete', '', () => { ask.hidden = false; row.classList.add('r10-asking'); a.hidden = true; keep.focus(); });
   del.setAttribute('aria-label', 'Delete ' + name + ', ' + line.split(' \u00b7 ')[0]);
   a.append(del);
   row.append(txt, a);

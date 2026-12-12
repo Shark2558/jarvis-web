@@ -96,7 +96,7 @@ async def running(s: Settings) -> AsyncIterator[tuple[FastAPI, AsyncClient]]:
 # ---- 1 · the version and the book's release name -------------------------------------------------
 def test_the_version_is_fourteen() -> None:
     # R5.2 (18.0.0 at R18, 6.4.0 at R6.4, 14.0.2 at hotfix 2); nothing compares
-    assert jarvis.__version__ == "10.0.0"  # R10 I0 (9.1.0 at R9.1, 9.0.0 at R9, 8.0.0 at R8)
+    assert jarvis.__version__ == "10.0.1"  # R10 hotfix 1 (10.0.0 at R10 I0, 9.1.0 at R9.1)
 
 
 def test_the_real_repository_is_r14_and_its_plan_comes_first() -> None:
